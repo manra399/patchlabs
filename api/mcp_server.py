@@ -61,7 +61,20 @@ TOOLS = [
 BY_NAME = {t["name"]: t for t in TOOLS}
 # /mcp/public: the four tools that need no key, for clients that only support no-auth servers (the Claude connector directory).
 PUBLIC = ("rls_check", "headers_check", "start_check", "get_check")
-PUBLIC_TOOLS = [t for t in TOOLS if t["name"] in PUBLIC]
+RECOVER = (" If the id is lost, it is the id= value in the check link that start_check returned and emailed to the report address.")
+
+
+def _public(t):
+    """Public copy of a tool: no mention of the key-only tools (run_check, list_apps), which /mcp/public does not serve."""
+    if t["name"] != "get_check":
+        return t
+    t = json.loads(json.dumps(t))
+    t["inputSchema"]["properties"]["check_id"]["description"] = "The check id that start_check returned"
+    t["description"] = t["description"].replace("Use after start_check or run_check; ", "Use after start_check; ") + RECOVER
+    return t
+
+
+PUBLIC_TOOLS = [_public(t) for t in TOOLS if t["name"] in PUBLIC]
 PUBLIC_INSTRUCTIONS = INSTRUCTIONS.split(" list_apps,")[0]
 
 

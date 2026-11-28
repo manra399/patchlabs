@@ -134,8 +134,13 @@ def test_public_endpoint_has_only_open_tools(client):
         return r.json()
     init = prpc("initialize", {"protocolVersion": "2025-06-18"})["result"]
     assert "X-API-Key" not in init["instructions"] and "rls_check" in init["instructions"]
-    names = [t["name"] for t in prpc("tools/list")["result"]["tools"]]
+    tools = prpc("tools/list")["result"]["tools"]
+    names = [t["name"] for t in tools]
     assert names == ["rls_check", "headers_check", "start_check", "get_check"]
+    # no pointer to tools this endpoint does not serve (Glama's tool-quality review flagged a phantom run_check)
+    text = json.dumps(tools)
+    assert "run_check" not in text and "list_apps" not in text and "id=" in text
+    assert "run_check" in json.dumps(rpc(client, "tools/list")["result"]["tools"])
     err = prpc("tools/call", {"name": "list_apps", "arguments": {}})
     assert err["error"]["code"] == -32602 and "Unknown tool" in err["error"]["message"]
     assert client.get("/mcp/public").status_code == 405
