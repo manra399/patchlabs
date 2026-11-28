@@ -12,7 +12,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <p class="lab">PatchLabs vs Lovable security scan</p>
     <h1>Lovable checks your app as you build. PatchLabs proves the fix before it ships.</h1>
     <p class="lede">Lovable’s built-in security tools scan your app when you publish and can fix some issues inside the editor. PatchLabs is the independent check: it works on the code in GitHub, rebuilds your database, writes a migration and proves it as three different people before your engineer approves it. Use both: the builder’s scan while you build, an independent check before real users arrive.</p>
-    <div class="meta-line"><span>Last checked 10 Nov 2026</span><span>Sources at the end</span><span>Independent of Lovable</span></div>
+    <div class="meta-line"><span>Last checked 28 Nov 2026</span><span>Sources at the end</span><span>Independent of Lovable</span></div>
   </div>
 </section>
 
@@ -72,8 +72,8 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
         <tbody>
           <tr><th scope="row">Where it runs</th><td class="us">On your GitHub repo, in our disposable lab</td><td>Inside Lovable, on publish or on demand</td></tr>
           <tr><th scope="row">What it checks</th><td class="us">Who can read which rows (core), plus exposed keys in code and full git history</td><td>Quick scan: database review, dependency audit, MCP server check. Deep scan: all app code, including access control, auth, payments and leaked secrets</td></tr>
-          <tr><th scope="row">Writes fixes</th><td class="us"><span class="yes">A SQL migration for every leak, plus code notes</span></td><td><span class="part">Auto-fix for a few critical quick-scan findings</span><span class="cell-note">Deep-scan findings aren’t auto-fixed. “Try to fix all”: 10 free fixes per account, renewing 24 hours after use, then credits</span></td></tr>
-          <tr><th scope="row">Proves the fix as anon, stranger and owner</th><td class="us"><span class="yes">Every fix, before you see it</span></td><td><span class="no">Not described in Lovable’s docs</span></td></tr>
+          <tr><th scope="row">Writes fixes</th><td class="us"><span class="yes">A SQL migration for every leak, plus code notes</span></td><td><span class="part">Auto-fix for a few critical quick-scan findings</span><span class="cell-note">Deep-scan findings aren’t auto-fixed. “Fix all”: 10 free fixes per account, renewing 24 hours after use, then credits. Lovable’s CTO says it is moving toward fixes users never touch, “not quite there yet” (28 Nov 2026)</span></td></tr>
+          <tr><th scope="row">Proves who can read the data</th><td class="us"><span class="yes">Every fix, read as anon, a signed-in stranger and the owner, before you see it</span></td><td><span class="part">For databases created in Lovable</span><span class="cell-note">Its CTO says the scanners formally verify whether the access rules Lovable writes leave data reachable, and loop the agent until they don’t (podcast, 28 Nov 2026). Not yet in Lovable’s docs</span></td></tr>
           <tr><th scope="row">Who approves the change</th><td class="us">Your engineer, by applying a migration. Nothing changes until then</td><td>Fixes are made by the Lovable agent inside the build flow</td></tr>
           <tr><th scope="row">Works outside Lovable</th><td class="us"><span class="yes">Any public repo with Supabase migrations</span></td><td><span class="no">Lovable projects only</span></td></tr>
           <tr><th scope="row">Blocks publishing</th><td class="us"><span class="no">No publish gate yet</span></td><td><span class="yes">Optional; on by default for new Enterprise workspaces</span></td></tr>
@@ -86,7 +86,23 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
         </tbody>
       </table>
     </div>
-    <p class="small muted mt-2">Last checked 10 Nov 2026 against Lovable’s public docs and blog. <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">Report a correction</a>.</p>
+    <p class="small muted mt-2">Last checked 28 Nov 2026 against Lovable’s public docs and its CTO’s 28 Nov podcast (blog details from 10 Nov). <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">Report a correction</a>.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="new-h">
+  <div class="wrap narrow">
+    <p class="lab">New on 28 Nov 2026</p>
+    <h2 id="new-h" class="h-md">Lovable now proves its own access rules. Here is what that covers.</h2>
+    <p>On The Cognitive Revolution podcast, Lovable’s CTO Fabian Hedin said that when you create a database in Lovable, it writes the row-level security rules and its scanners formally verify whether your data can still be reached. If there is a way in, the agent patches the rules and the check runs again until the data is provably inaccessible. He also said Lovable scans every project for free and is moving toward security fixes users never have to touch, though it is “not quite there yet”.</p>
+    <p>That is good news for anyone building on Lovable, and it is the same loop we run: find the hole, patch it, prove it closed. Where an outside check still earns its place:</p>
+    <ul class="ticks">
+      <li><b>Apps that left the pipeline.</b> As described, the proof runs on databases Lovable creates. Projects exported to GitHub and edited in Cursor or Claude Code, or moved to your own Supabase project, change outside it.</li>
+      <li><b>Apps built elsewhere.</b> Bolt, Replit, Cursor and hand-written Supabase apps get the same check here.</li>
+      <li><b>Apps already live.</b> Lovable hasn’t said whether projects created earlier are re-verified; a re-check shows where yours stands today.</li>
+      <li><b>A second opinion.</b> A client, buyer or investor may want proof from someone other than the platform that wrote the code, as a migration their own engineer approves and a signed receipt they can keep.</li>
+    </ul>
+    <p class="small muted">Lovable hasn’t published details of the verification method; we’ll update this page when it does. Source: the episode page and transcript, linked below.</p>
   </div>
 </section>
 
@@ -133,6 +149,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     </div>
     <div>
       <details class="acc"><summary>Lovable’s scan passed. Do I still need this?</summary><div class="acc-body"><p>Not always. If your app holds no personal data, the built-in scan may be enough. If it stores emails, phone numbers, addresses or dates of birth, a proof that strangers can’t read them is worth having. In our study of 318 rebuilt apps, 97 let the wrong people read personal data (PatchLabs lab study, Nov 2026, re-checked 24 Nov 2026).</p></div></details>
+      <details class="acc"><summary>Lovable now formally verifies its access rules. Is this redundant?</summary><div class="acc-body"><p>Not if your app is built in Lovable and stays there: then Lovable’s own check is a strong first line, and we’d keep it on. It matters if your code left Lovable (exported, edited in another tool, moved to your own Supabase project), was built on another platform, or if someone else needs an independent proof and a fix their engineer approves. Lovable described the verification on a podcast on 28 Nov 2026; it isn’t in its docs yet.</p></div></details>
       <details class="acc"><summary>Will your fix conflict with changes Lovable makes?</summary><div class="acc-body"><p>The fix is an ordinary migration in <code>supabase/migrations</code>. Your engineer applies it like any other change, and our scheduled re-checks will tell you if a later change reopens the leak.</p></div></details>
       <details class="acc"><summary>Is PatchLabs a Lovable connector?</summary><div class="acc-body"><p>No. We have no partnership with Lovable and nothing runs inside the editor. We work from your GitHub repo.</p></div></details>
       <details class="acc"><summary>Do you check dependencies like Lovable does?</summary><div class="acc-body"><p>No. We focus on who can read your data, plus exposed keys in your code and git history. Keep Lovable’s dependency audit on.</p></div></details>
@@ -145,11 +162,12 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <p class="lab">Sources</p>
     <h2 id="src-h" class="h-md">Where these facts come from.</h2>
     <ul class="sources">
-      <li><span><a href="https://docs.lovable.dev/features/security" rel="noopener">Lovable docs: Security</a> · scan types, auto-fix limits, “Try to fix all” quota, publish blocking, plan gating, connectors, the limits disclaimer</span><span class="when">checked 10 Nov 2026</span></li>
+      <li><span><a href="https://docs.lovable.dev/features/security" rel="noopener">Lovable docs: Security</a> · scan types, auto-fix limits, “Try to fix all” quota, publish blocking, plan gating, connectors, the limits disclaimer</span><span class="when">checked 28 Nov 2026</span></li>
       <li><span><a href="https://lovable.dev/blog/how-lovable-protects-your-apps-automatically" rel="noopener">Lovable blog: how Lovable protects your apps automatically</a> · quick scan timing (10 to 15 s), deep scan (2 to 4 min), security memory</span><span class="when">checked 10 Nov 2026</span></li>
+      <li><span><a href="https://www.cognitiverevolution.ai/1m-projects-a-week-600m-arr-lovable-cto-fabian-hedin-on-empowering-everyone-to-shape-the-world/" rel="noopener">The Cognitive Revolution: Lovable CTO Fabian Hedin</a> · formal verification of row-level security rules for databases Lovable creates (transcript 37:45 to 39:17), free scanning of every project, the move toward automatic fixes</span><span class="when">published 28 Nov 2026</span></li>
       <li><span><a href="/research/1-in-4">PatchLabs lab study</a> · 97 of 318 apps (re-checked 24 Nov 2026; 106 on 5 Nov); 17 of 20 fixes (n=20, 9 Nov 2026, re-checked 24 Nov 2026)</span><span class="when">ours</span></li>
     </ul>
-    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is independent and not affiliated with Lovable.</b> Product names are used only to identify them. Facts were checked on 10 Nov 2026 and may have changed since; we update these pages when we hear about a change.</p></div>
+    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is independent and not affiliated with Lovable.</b> Product names are used only to identify them. Facts were checked on 28 Nov 2026 and may have changed since; we update these pages when we hear about a change.</p></div>
   </div>
 </section>
 
