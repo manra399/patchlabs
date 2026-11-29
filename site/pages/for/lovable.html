@@ -80,7 +80,22 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
   </div>
 </section>
 
-<section class="sec band" aria-labelledby="land-h">
+<section class="sec band" aria-labelledby="decay-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab red">Stuck in a fix loop?</p>
+      <h2 id="decay-h">Debugging decay: when the fix that clears the error opens the table.</h2>
+      <p class="lede">Builders call it debugging decay: each round of fixes changes more code, and the bug moves instead of leaving. Lovable’s own debugging guide says to use <b>Try to fix</b> once or twice, then restore a working version from version history if fixes have tangled the code.<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup> There is a security side too. When the error is a row-level security error, the quickest change that makes it go away is to switch RLS off or add a policy that allows everyone. Both clear the error. Both let anyone with the app’s public key read the table.</p>
+    </div>
+    <div class="fit">
+      <div><h3>What we saw in our lab</h3><ul class="ticks compact mb-0"><li class="x"><span>Sign-up failing with “new row violates row-level security policy”: switching RLS off on <code>profiles</code> fixed sign-up, and an anonymous visitor could then read every email and phone number.</span></li><li class="x"><span>Contact form failing on <code>.insert().select()</code>: adding “Enable read access for all users” fixed the form, and anyone could then read every submission.</span></li><li class="x"><span>Switching RLS off on the form table: an anonymous visitor could edit and delete every row.</span></li></ul><p class="small muted mt-2">Supabase’s Postgres 17.11 and PostgREST 12.2.12 with Supabase’s default grants, 23 and 24 Nov 2026. Test data only.</p></div>
+      <div><h3>Before you accept a fix that touched the database</h3><ul class="ticks compact mb-0"><li><span>Ask the agent which tables and policies it changed.</span></li><li><span>Search the change for <code>disable row level security</code> and <code>using (true)</code>.</span></li><li><span>If either is there, revert and use the safe fix for your error: <a href="/learn/lovable-authentication-errors">sign-up errors</a>, <a href="/learn/lovable-contact-form-rls-error">form errors</a>, <a href="/learn/lovable-supabase-storage-errors">upload errors</a>.</span></li><li><span><a href="#repo-lovable">Run the free check</a> to see who can read each table now.</span></li></ul></div>
+    </div>
+    <ol class="footnotes" start="2" style="counter-reset: fn 1"><li id="fn2">Lovable docs, “Debugging prompts”, read 29 Nov 2026: <a href="https://docs.lovable.dev/prompting/prompting-debugging" rel="noopener">docs.lovable.dev/prompting/prompting-debugging</a>. PatchLabs is independent and not affiliated with Lovable.</li></ol>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="land-h">
   <div class="wrap split top">
     <div>
       <p class="lab">How the fix lands</p>
@@ -92,7 +107,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
   </div>
 </section>
 
-<section class="sec" aria-labelledby="faq-h">
+<section class="sec band" aria-labelledby="faq-h">
   <div class="wrap split top">
     <div>
       <p class="lab">Questions</p>
@@ -104,6 +119,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
     </div>
     <div>
       <details class="acc"><summary>Isn’t Lovable’s own security scan enough?</summary><div class="acc-body"><p>Use it: it’s built in and catches common problems. It tells you a rule looks risky. We rebuild the database, test as an anonymous visitor, a signed-in stranger and the owner, and prove the fix before you apply it. They work well together. <a href="/compare">Comparisons</a>.</p></div></details>
+      <details class="acc"><summary>Lovable’s fix keeps breaking other things. Should I keep clicking Try to fix?</summary><div class="acc-body"><p>Lovable’s own guide suggests once or twice, then reverting to a working version. If a fix touched the database, check it didn’t switch row-level security off or add a policy with <code>using (true)</code>: those clear the error by letting everyone read the table. <a href="#decay-h">What we saw in our lab</a>.</p></div></details>
       <details class="acc"><summary>Do you need access to my Lovable account or Supabase project?</summary><div class="acc-body"><p>No. We only read the public GitHub repo. We never ask for your Supabase password or service-role key, and checks never connect to your live app or database.</p></div></details>
       <details class="acc"><summary>My repo is private. What can I do?</summary><div class="acc-body"><p>Private repos need our GitHub App, which is coming. If you’d rather not make the repo public, <a href="mailto:manraj@patchlabs.dev?subject=Private%20repo">email us</a> and we’ll tell you when it’s ready.</p></div></details>
       <details class="acc"><summary>Will the fix break my app?</summary><div class="acc-body"><p>Every fix must keep the owner reading their own rows, and the report includes a risk note about anything that could behave differently, such as a logged-out page that relied on the old rule. Read it before you apply.</p></div></details>
