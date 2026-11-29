@@ -286,3 +286,11 @@
 .fc-rules th[scope="row"] code { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 .fc-rules td .pill { margin-right: 6px; }
 .fc-page code, .fc-page pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* ---------- /tools/headers-check: inline next step after a real result ---------- */
+.hc-next { margin-top: 40px; padding: 32px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--card); box-shadow: var(--shadow); scroll-margin-top: calc(var(--header-h) + 24px); }
+.hc-next[hidden] { display: none; }
+.hc-next h2 { margin-top: 0; font-size: clamp(24px, 2.6vw, 30px); }
+.hc-next > p:not(.lab):not(.err) { color: var(--muted); max-width: 680px; }
+.hc-next .repo-form { margin-top: 18px; }
+@media (max-width: 560px) { .hc-next { padding: 22px 16px; } }
