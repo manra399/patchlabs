@@ -37,8 +37,9 @@ browser, since whether its data leaks then depends on RLS policies a page load c
 }
 ```
 
-A plain list of addresses (`"startUrls": ["https://myapp.lovable.app"]`) or a single `"url"` also works, which is
-what AI agents calling through MCP tend to send. Only check sites you own or have permission to test.
+Each entry must be an object with a `url` key. A plain list of strings (`["https://myapp.lovable.app"]`), which AI
+agents calling through MCP often send, is refused by Apify before the run starts with "do not contain valid URLs".
+Only check sites you own or have permission to test.
 
 ## Output
 
