@@ -37,7 +37,8 @@ browser, since whether its data leaks then depends on RLS policies a page load c
 }
 ```
 
-Only check sites you own or have permission to test.
+A plain list of addresses (`"startUrls": ["https://myapp.lovable.app"]`) or a single `"url"` also works, which is
+what AI agents calling through MCP tend to send. Only check sites you own or have permission to test.
 
 ## Output
 
@@ -46,6 +47,9 @@ One dataset item per site:
 ```json
 {
   "url": "https://myapp.lovable.app",
+  "ok": true,
+  "summary": "Grade F: 1 leaked secret key found in the page and 6 same-site scripts.",
+  "keys_scan_complete": true,
   "grade": "F",
   "headers_grade": "C",
   "headers_score": 65,
@@ -67,6 +71,12 @@ One dataset item per site:
 ```
 
 Secret values are never stored: only the type, the file, the first characters and the length.
+
+**Reading results (for agents and scripts).** Check `ok` before anything else: `ok: false` means the site was not
+checked at all (the `error` and `summary` fields say why), so it is not a pass. `keys_scan_complete: false` means one or
+more of the site's scripts could not be read, so "no leaked keys" is partial. `summary` is one sentence you can quote
+as-is. If no site in a run could be checked, the run ends as FAILED rather than SUCCEEDED, and the status message
+counts only sites that really loaded (for example "Done: 3 of 4 sites checked; 1 could not be checked").
 
 ## Call it as an API (Server Actor)
 

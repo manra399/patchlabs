@@ -3,7 +3,7 @@
   "name": "ai-app-security-check",
   "title": "AI-Built App Security Check (headers, TLS, leaked keys)",
   "description": "Grades any website's HTTPS, certificate, security headers and cookies, and finds secret keys (Supabase service_role, Stripe, OpenAI, AWS and more) shipped in its JavaScript. Made for apps built with Lovable, Bolt, Replit, Cursor and Supabase. Passive: one page load per site.",
-  "version": "0.2",
+  "version": "0.3",
   "buildTag": "latest",
   "input": "./input_schema.json",
   "dockerfile": "../Dockerfile",
@@ -17,8 +17,11 @@
           "transformation": {
             "fields": [
               "url",
+              "ok",
               "grade",
               "secrets_found",
+              "keys_scan_complete",
+              "summary",
               "headers_grade",
               "headers_score",
               "error",
@@ -32,12 +35,23 @@
                 "label": "Site",
                 "format": "link"
               },
+              "ok": {
+                "label": "Checked",
+                "format": "boolean"
+              },
               "grade": {
                 "label": "Grade"
               },
               "secrets_found": {
                 "label": "Leaked keys",
                 "format": "number"
+              },
+              "keys_scan_complete": {
+                "label": "Key scan complete",
+                "format": "boolean"
+              },
+              "summary": {
+                "label": "Summary"
               },
               "headers_grade": {
                 "label": "Headers grade"
@@ -50,7 +64,7 @@
                 "label": "Error"
               },
               "checked_at": {
-                "label": "Checked",
+                "label": "Checked at",
                 "format": "date"
               }
             }

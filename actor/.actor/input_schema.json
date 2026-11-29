@@ -6,9 +6,13 @@
     "startUrls": {
       "title": "Sites to check",
       "type": "array",
-      "description": "Home page addresses, one per line, for example https://myapp.lovable.app. Only check sites you own or have permission to test. Each site gets one plain http request, one https page load and its own scripts.",
+      "description": "Home page addresses, one per line, for example https://myapp.lovable.app. Through the API or MCP, send [{\"url\": \"https://myapp.lovable.app\"}] (a plain list of address strings also works). Only check sites you own or have permission to test. Each site gets one plain http request, one https page load and its own scripts. Read each result's ok and summary fields: ok=false means the site was not checked, and keys_scan_complete=false means some scripts could not be read.",
       "editor": "requestListSources",
-      "prefill": [{"url": "https://patchlabs.dev"}]
+      "prefill": [
+        {
+          "url": "https://patchlabs.dev"
+        }
+      ]
     },
     "maxConcurrency": {
       "title": "Sites at once",
@@ -19,5 +23,7 @@
       "maximum": 20
     }
   },
-  "required": ["startUrls"]
+  "required": [
+    "startUrls"
+  ]
 }

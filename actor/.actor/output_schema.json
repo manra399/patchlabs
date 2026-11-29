@@ -1,7 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "AI-Built App Security Check output",
-  "description": "One dataset item per site: grade A-F, headers grade and score, leaked secret keys (values masked), and findings with severity.",
+  "description": "One dataset item per site: ok (false = not checked, see error), a one-line summary, grade A-F, headers grade and score, leaked secret keys (values masked), keys_scan_complete, and findings with severity.",
   "type": "object",
   "properties": {
     "results": {
