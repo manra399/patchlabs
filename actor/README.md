@@ -2,7 +2,8 @@
 
 Check any website for the security mistakes AI app builders make most often: missing HTTPS and security headers,
 weak cookies, and **secret keys shipped in the JavaScript every visitor downloads** (Supabase `service_role`, Stripe,
-OpenAI, Anthropic, AWS, GitHub, SendGrid, Resend, Twilio, private keys).
+OpenAI, Anthropic, AWS, GitHub, SendGrid, Resend, Twilio, private keys, and Gemini API keys in code that calls Gemini
+from the browser).
 
 Made by [PatchLabs](https://patchlabs.dev) for apps built with **Lovable, Bolt, Replit, Cursor, v0 and Supabase**. It
 runs the same checks as the free PatchLabs [headers check](https://patchlabs.dev/tools/headers-check), across as many
@@ -13,6 +14,7 @@ sites as you like, with the output as a dataset you can export or call from an A
 | Check | What fails | Severity |
 |---|---|---|
 | Leaked secret keys | A secret key appears in the home page or any same-site script (values are masked in the output) | critical / high |
+| Gemini key in the browser | A Google API key sits in a file that calls the Gemini API directly (a Google key alone, as Firebase and Maps pages ship, is not flagged; nor is Firebase AI Logic) | critical |
 | HTTPS | `http://` doesn't redirect to `https://` | medium |
 | Certificate | Invalid, expired, or expiring within 21 days | high / medium |
 | HSTS | No `Strict-Transport-Security`, or max-age under 180 days | low |

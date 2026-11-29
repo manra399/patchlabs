@@ -110,10 +110,14 @@
         if (!value || overlaps(a, b) || (d[0] !== 'private_key' && placeholder(value))) continue;
         var pv = publicVar(text, a), sev = d[3];
         if (pv && sev !== 'critical' && d[0] !== 'google' && d[0] !== 'stripe_test') sev = 'critical';
-        var detail = pv ? pv + ' variables are copied into the JavaScript every visitor downloads, so this key is public.' :
+        // A Google key in code that calls the Gemini API directly is the Gemini bill, readable by anyone. Firebase AI Logic is not matched.
+        var gemini = d[0] === 'google' && /generativelanguage\.googleapis\.com|GoogleGenAI|GoogleGenerativeAI|@google\/genai|@google\/generative-ai/.test(text);
+        if (gemini) sev = 'critical';
+        var detail = gemini ? 'This code calls the Gemini API with this key. In a web or mobile app anyone can copy it and use Gemini on your bill; Google says never to put Gemini keys in client code. Make a new key, call Gemini from a server or edge function, and restrict the key to the Gemini API.' :
+          pv ? pv + ' variables are copied into the JavaScript every visitor downloads, so this key is public.' :
           d[0] === 'google' ? 'Google keys are often public on purpose (Firebase, Maps). It’s a leak if it can call Gemini or other paid APIs: restrict it to your domain and the APIs you use.' :
           d[0] === 'stripe_test' ? 'Test mode only, so no real money, but it still controls your test account. Keep it on the server.' : '';
-        add({ id: d[0], title: d[1] + (pv ? ' in a ' + pv + ' variable' : ''), severity: sev, finding: pv ? 'PL-010' : d[4], line: lineAt(text, a), masked: mask(value), detail: detail, rotate: d[5] }, a, b);
+        add({ id: d[0], title: (gemini ? 'Gemini API key' : d[1]) + (pv ? ' in a ' + pv + ' variable' : ''), severity: sev, finding: pv ? 'PL-010' : d[4], line: lineAt(text, a), masked: mask(value), detail: detail, rotate: d[5] }, a, b);
       }
     });
 

@@ -29,3 +29,10 @@ assert.equal(KC.scan('fetch(url, { headers: { Authorization: "Bearer " + token }
 const envOnly = KC.scan('{ "env": { "DB_PASSWORD": "Wq8' + 'zL2mPx91" }, "permissions": { "allow": [] } }').findings;
 assert.equal(envOnly[0].id, 'claude_env');
 console.log('key-check: all checks pass');
+
+// Gemini: a Google key alone stays medium (Firebase, Maps); in code that calls Gemini it is critical
+const gk = 'AIzaSy' + 'Rk2mQ9vX4tLp7wZ3nB8cY1dF6hJ0sGaE5';
+assert.equal(KC.scan('initializeApp({ apiKey: "' + gk + '" })').findings[0].severity, 'medium');
+const gm = KC.scan('const ai = new GoogleGenAI({ apiKey: "' + gk + '" });').findings[0];
+assert.equal(gm.severity, 'critical'); assert.equal(gm.title, 'Gemini API key');
+console.log('gemini ok');

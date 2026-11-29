@@ -43,6 +43,16 @@ SECRETS = [
 ]
 SUPABASE_URL = re.compile(r"https://([a-z0-9]{20})\.supabase\.co")
 
+# Google API keys (AIza...) are meant to ship in Firebase and Maps pages, so one on its own is not flagged. It is flagged
+# when the same file calls the Gemini API: then the key is what pays for Gemini, and anyone can copy it from the page.
+GOOGLE_KEY = re.compile(r"\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])")
+GEMINI_USE = re.compile(r"generativelanguage\.googleapis\.com|GoogleGenAI|GoogleGenerativeAI|@google/genai|"
+                        r"@google/generative-ai")  # not generateContent: Firebase AI Logic uses that name and is built for browsers
+GEMINI_LITERAL = re.compile(r"Google(?:GenAI|GenerativeAI)\(\s*(?:\{\s*[\"']?apiKey[\"']?\s*:\s*)?[\"']([A-Za-z0-9._-]{20,})[\"']")
+GEMINI_FIX = ("Anyone who loads the page can copy this key and call Gemini on your bill. Google's own rule: never put Gemini keys "
+              "in web or mobile code. Delete the key in Google AI Studio or Cloud Console (Credentials), make a new one, "
+              "and call Gemini from a server or edge function; restrict the new key to the Gemini API.")
+
 
 def jwt_role(token):
     try:
@@ -71,6 +81,11 @@ def scan_text(text, where):
         for m in rx.finditer(text):
             found.append({"id": fid, "severity": sev, "title": f"{name} in code every visitor downloads", "object": where,
                           "evidence": mask(m.group(0)), "fix": fix})
+    if GEMINI_USE.search(text):
+        keys = {m.group(0) for m in GOOGLE_KEY.finditer(text)} | {m.group(1) for m in GEMINI_LITERAL.finditer(text)}
+        for k in sorted(keys):
+            found.append({"id": "PL-009", "severity": "critical", "title": "Gemini API key in code every visitor downloads",
+                          "object": where, "evidence": mask(k), "fix": GEMINI_FIX})
     return found, {"supabase_projects": sorted(set(SUPABASE_URL.findall(text))), "supabase_anon_key": anon}
 
 

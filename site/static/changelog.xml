@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-11-26T23:40:00Z</updated>
+  <updated>2026-11-29T23:50:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Gemini keys in browser code are now flagged</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#nov-29"/>
+    <id>https://patchlabs.dev/changelog#nov-29</id>
+    <updated>2026-11-29T23:50:00Z</updated>
+    <summary>The key check and the Apify Actor report a critical Gemini API key when a Google key sits in code that calls the Gemini API directly, or a key is written into the Gemini SDK. A Google key with no Gemini call (Firebase, Maps) stays a softer note, and Firebase AI Logic is not flagged. Values are masked; we never try a key we find.</summary>
+  </entry>
   <entry>
     <title>Reports now say when a readable table looks public on purpose</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#nov-26"/>

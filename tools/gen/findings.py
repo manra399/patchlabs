@@ -706,7 +706,7 @@ git ls-files | grep -E "(^|/)\\.env($|\\.)" | grep -v example
 
 # 3. Did a key reach the built site? (after npm run build)
 grep -lE "sk-proj-|sk-ant-|sk_live_" dist/assets/*.js""", "check-pl-009.sh") +
-    """<p class="small muted"><code>AIza…</code> keys are Google API keys. In a Firebase web config that key is public by design and protected by your security rules; elsewhere (a Gemini or Maps server key) treat it as a secret.</p>""",
+    """<p class="small muted"><code>AIza…</code> keys are Google API keys. In a Firebase web config that key is public by design and protected by your security rules; elsewhere (a Gemini or Maps server key) treat it as a secret. A Google key in code that calls the Gemini API directly (<code>generativelanguage.googleapis.com</code>, or <code>new GoogleGenAI({ apiKey: '…' })</code>) is always a leak: Google’s Gemini docs say never to put keys in web or mobile code. Call Gemini from a server or edge function and restrict the key to the Gemini API.</p>""",
     fix="""<p>No code change makes a published key safe again. In this order:</p>
 <ol><li><strong>Rotate the key now</strong> at the provider: create a new one and revoke the old. Until you do, anyone who copied it can use it.</li>
 <li><strong>Move the call to a server</strong>, usually a Supabase Edge Function, and keep the new key in a server-side secret: <code>supabase secrets set OPENAI_API_KEY=…</code>.</li>

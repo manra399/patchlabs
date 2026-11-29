@@ -56,3 +56,31 @@ def test_dedupe_across_chunks(monkeypatch):
 def test_anthropic_key_not_double_counted_as_openai():
     found, _ = keys.scan_text("sk-ant-api03-" + "w" * 40, "p")
     assert [f["title"].split(" in code")[0] for f in found] == ["Anthropic API key"]
+
+
+def test_google_key_alone_is_not_flagged_but_with_gemini_it_is():
+    key = "AIzaSy" + "c" * 33
+    firebase = f'initializeApp({{apiKey:"{key}",authDomain:"x.firebaseapp.com"}})'
+    assert keys.scan_text(firebase, "p")[0] == []
+    gemini = f'const k="{key}";fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+k)'
+    found = keys.scan_text(gemini, "https://x.test/a.js")[0]
+    assert [f["title"] for f in found] == ["Gemini API key in code every visitor downloads"]
+    assert found[0]["severity"] == "critical" and key not in json.dumps(found)
+
+
+def test_gemini_sdk_literal_key_any_format():
+    found = keys.scan_text('const ai=new GoogleGenAI({apiKey:"AQ.Ab8RN6' + "k" * 30 + '"});', "p")[0]
+    assert len(found) == 1 and found[0]["evidence"]["starts_with"] == "AQ.Ab8RN…"
+    found = keys.scan_text('new GoogleGenerativeAI("AIzaSy' + "d" * 33 + '")', "p")[0]
+    assert len(found) == 1
+
+
+def test_gemini_env_placeholder_not_flagged():
+    assert keys.scan_text('new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY})', "p")[0] == []
+
+
+def test_firebase_ai_logic_not_flagged():
+    # Firebase AI Logic is Google's browser-side route (proxied, App Check); its config key is public by design
+    text = ('initializeApp({apiKey:"AIzaSy' + "e" * 33 + '"});const m=getGenerativeModel(getAI(app),{model:"gemini-2.5-flash"});'
+            'm.generateContent("hi");fetch("https://firebasevertexai.googleapis.com/v1beta/projects/p")')
+    assert keys.scan_text(text, "p")[0] == []
