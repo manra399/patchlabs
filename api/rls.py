@@ -62,6 +62,8 @@ HARMLESS_CALLS = {"coalesce", "lower", "upper", "trim", "now", "auth.uid", "auth
 VECTOR_TYPE = re.compile(r"^\s*(?:\"[^\"]+\"|[A-Za-z_][\w$]*)\s+(?:\w+\s*\.\s*)?(?:vector|halfvec|sparsevec)\b", re.I)
 REVOKE_FUNCTION = re.compile(rf"^revoke\s+(?:grant\s+option\s+for\s+)?(?:execute|all)(?:\s+privileges)?\s+on\s+function\s+({NAME})"
                              r".*?\bfrom\s+(.*)$", F)
+VECTOR_OP = re.compile(r"<=>|<#>|<->|<\+>|<~>|<%>")  # pgvector distance operators: the function runs a similarity search
+OWNER_COL = re.compile(r"^(?:created_by|owner|author|author_id|creator_id|uploaded_by|tenant)$", re.I)
 JOIN_GUARD = re.compile(r"\bselect\b|\bexists\b|invit|\brole\b|admin|owner", re.I)
 
 
@@ -199,6 +201,15 @@ def snippet(stmt):
     return s if len(s) <= 240 else s[:237] + "..."
 
 
+def fn_body(st):
+    """The function body: the first dollar-quoted block, or the first 'as' string literal; whole statement if neither."""
+    if (m := DOLLAR.search(st)) and (e := st.find(m.group(0), m.end())) > 0:
+        return st[m.end():e]
+    if (m := re.search(r"\bas\s*'((?:[^']|'')*)'", st, re.I)):
+        return m.group(1)
+    return st
+
+
 def is_true(expr):
     return expr is not None and re.sub(r"[\s()]", "", expr).lower() in ("true", "1=1", "'t'", "true::boolean")
 
@@ -219,8 +230,8 @@ def analyze(files):
                 continue
             if (m := CREATE_TABLE.match(st)):
                 schema, t = norm(m.group(1))
-                if schema != "public":
-                    continue
+                if schema != "public" or (t in tables and re.search(r"\bif\s+not\s+exists\b", st[:m.end()], re.I)):
+                    continue  # IF NOT EXISTS on an existing table is a no-op in Postgres
                 body, _ = balanced(st, m.end() - 1)
                 cols = [re.match(rf"\s*({IDENT})", p).group(1).strip('"').lower() for p in split_top(body or "")
                         if re.match(rf"\s*{IDENT}", p) and not re.match(r"\s*(constraint|primary|unique|foreign|check|exclude|like)\b", p, re.I)]
@@ -268,7 +279,8 @@ def analyze(files):
                                  "search_path": bool(re.search(r"\bset\s+search_path\b", outside, re.I)), "anon": False,
                                  "file": path, "line": line, "stmt": st, "schema": schema, "revoked": set(),
                                  "reads": {norm(b)[1] for b in FROM_REL.findall(st) if norm(b)[0] == "public"},
-                                 "scoped": bool(USER_SCOPED.search(st))}
+                                 "scoped": bool(USER_SCOPED.search(fn_body(st))),
+                                 "param_default": bool(USER_SCOPED.search(st[:m.end()] + (balanced(st, m.end() - 1)[0] or "")))}
             elif (m := REVOKE_FUNCTION.match(st)):
                 fn = norm(m.group(1))[1]
                 if fn in functions:
@@ -380,16 +392,21 @@ def analyze(files):
         if f["definer"] and (not f["search_path"] or f["anon"]):
             why = [w for w, on in (("no fixed search_path", not f["search_path"]), ("callable by anon", f["anon"])) if on]
             find("PL-006", "high" if f["anon"] else "medium", None, f["file"], f["line"], f["stmt"], f"Function {name}: " + " and ".join(why))
-    vector_tables = {n for n, t in tables.items() if t["vector"]}
+    def per_user(t):  # rows belong to someone: an owner/tenant column, or a policy that scopes rows to the caller
+        return (any(MEMBER_USER_COL.match(c) or TENANT_COL.match(c) or OWNER_COL.match(c) for c in t["columns"])
+                or any(USER_SCOPED.search(" ".join(e for e in (p["using"], p["check"]) if e)) for p in t["policies"].values()))
+    vector_tables = {n for n, t in tables.items() if t["vector"] and per_user(t)}  # shared knowledge bases are public on purpose
     for name, f in functions.items():
         hit = sorted(f["reads"] & vector_tables)
-        if not f["definer"] or not hit or f["scoped"]:
+        if not f["definer"] or not hit or f["scoped"] or not VECTOR_OP.search(fn_body(f["stmt"])):
             continue
         callers = sorted({"anon", "authenticated"} - f["revoked"])
         if not callers:
             continue  # only the service role can call it
-        detail = (f"Function {name} runs as its owner and searches {', '.join(hit)} (embeddings) without checking auth.uid(), "
-                  f"so {' and '.join(callers)} callers get other users' chunks; any filter the caller sends is the only scope")
+        how = ("uses auth.uid() only as a parameter default, which the caller can replace with another user's id"
+               if f["param_default"] else "never checks auth.uid()")
+        detail = (f"Function {name} runs as its owner and searches {', '.join(hit)} (embeddings) but {how}, "
+                  f"so {' and '.join(callers)} callers can get other users' chunks; what the caller sends is the only scope")
         find("PL-041", "critical" if "anon" in callers else "high", hit[0], f["file"], f["line"], f["stmt"], detail + ".")
     for name, v in views.items():
         if (v["invoker"] and not v["mat"]) or not v["roles"]:

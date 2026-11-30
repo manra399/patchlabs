@@ -266,7 +266,7 @@ def test_analyzer_rag_definer_search():
     _, f = rls.analyze([("m.sql", RAG)])
     hits = [x for x in f if x["id"] == "PL-041"]
     assert len(hits) == 1 and hits[0]["severity"] == "critical" and hits[0]["table"] == "documents"
-    assert "anon and authenticated" in hits[0]["detail"]
+    assert "anon and authenticated" in hits[0]["detail"] and "never checks auth.uid()" in hits[0]["detail"]
     # revoking anon leaves every signed-in user able to read every chunk
     _, f = rls.analyze([("m.sql", RAG + "revoke execute on function public.match_documents from public, anon;")])
     assert [x["severity"] for x in f if x["id"] == "PL-041"] == ["high"]
@@ -293,3 +293,34 @@ alter table chunks add column embedding vector(3);"""
     _, f = rls.analyze([("m.sql", "create table notes (id int, vectorish text); alter table notes enable row level security;"
                          "create function f() returns setof notes language sql security definer set search_path='' as $$ select * from public.notes $$;")])
     assert not [x for x in f if x["id"] == "PL-041"]
+
+
+def test_analyzer_rag_shared_knowledge_base_not_flagged():
+    sql = """create table public.kb (id uuid, content text, embedding extensions.vector(1536));
+alter table public.kb enable row level security;
+create policy "shared" on public.kb for select using (true);
+create function public.match_kb(q extensions.vector) returns setof public.kb language plpgsql security definer
+set search_path = public, extensions as $$ begin return query select * from public.kb order by embedding <=> q; end; $$;"""
+    _, f = rls.analyze([("m.sql", sql)])
+    assert not [x for x in f if x["id"] == "PL-041"]
+    # same table with an owner column is flagged
+    _, f = rls.analyze([("m.sql", sql.replace("content text,", "content text, created_by uuid,"))])
+    assert [x["id"] for x in f if x["id"] == "PL-041"] == ["PL-041"]
+
+
+def test_analyzer_rag_uid_only_as_parameter_default():
+    sql = RAG.replace("filter jsonb default '{}')", "filter jsonb default '{}', p_user uuid default auth.uid())")
+    _, f = rls.analyze([("m.sql", sql)])
+    hits = [x for x in f if x["id"] == "PL-041"]
+    assert len(hits) == 1 and "parameter default" in hits[0]["detail"]
+    _, f = rls.analyze([("m.sql", sql.replace("where d.metadata", "where d.user_id = (select auth.uid()) and d.metadata"))])
+    assert not [x for x in f if x["id"] == "PL-041"]
+
+
+def test_analyzer_create_if_not_exists_keeps_first_definition():
+    sql = """create table if not exists notes (id int, user_id uuid, embedding vector(3));
+alter table notes enable row level security;
+create policy "own" on notes for select using (auth.uid() = user_id);
+create table if not exists notes (id int, user_id uuid);"""
+    t, f = rls.analyze([("m.sql", sql)])
+    assert t[0]["rls_enabled"] and t[0]["policies"] == 1 and not [x for x in f if x["id"] in ("PL-008", "PL-003")]
