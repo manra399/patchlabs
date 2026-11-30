@@ -166,10 +166,11 @@
       <article class="cl-entry" id="nov-30" aria-labelledby="nov-30-h">
         <div class="cl-date"><time datetime="2026-11-30">30 Nov 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">
-          <h2 id="nov-30-h">A guide for moving an app off Rocket.new before it closes.</h2>
+          <h2 id="nov-30-h">Two guides: moving an app off Rocket.new, and AI document search that keeps users apart.</h2>
           <p>Rocket.new told users it closes on 31 December 2026. Rocket writes database changes to <code>supabase/migrations</code> but applies each one only when someone clicks Push, so the exported code and the live database can disagree.</p>
           <ul class="cl-items">
             <li><span class="tag new">New</span><div><h3>Move a Rocket app without leaking its data</h3><p><a href="/learn/rocket-new-shutdown-move-your-app">The guide</a> covers the export, a read-only SQL query that shows each table’s RLS state, policy count and whether the public key can read it (tested on Postgres 17 with Supabase’s roles), a one-line comparison with the migrations, keys to keep out of the new repo, and the Supabase OAuth grant to revoke afterwards.</p></div></li>
+            <li><span class="tag new">New</span><div><h3>AI document search that keeps users apart</h3><p><a href="/learn/supabase-pgvector-rag-leaks">The guide</a> covers five pgvector search setups that handed one user’s chunks to another user or a stranger in our lab (RLS off, a security definer search function, a using (true) policy, a filter sent by the browser, an Edge Function with the service_role key), a stranger planting instructions in another user’s answers, the owner-only fix proven on PostgREST, a read-only check query, and why HNSW search can return nothing after RLS goes on.</p></div></li>
           </ul>
         </div>
       </article>
