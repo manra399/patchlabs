@@ -83,6 +83,7 @@ TAGS = {
     "PL-037": (["CWE-359", "CWE-532"], "A04:2021"),   # personal data in request headers or AI prompts
     "PL-038": (["CWE-639", "CWE-863"], "A01:2021"),   # self-join into any team via the membership table
     "PL-039": (["CWE-256", "CWE-916"], "A02:2021"),   # passwords stored or looked up in plain text
+    "PL-041": (["CWE-639", "CWE-863"], "A01:2021"),   # AI document search function skips RLS (security definer)
     # live posture (LIVE.md): read from one public page load of a verified domain
     "PL-027": (["CWE-319"], "A02:2021"),              # site doesn't force HTTPS
     "PL-028": (["CWE-295"], "A02:2021"),              # certificate invalid, expired or expiring

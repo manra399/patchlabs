@@ -19,7 +19,8 @@ TITLES = {"PL-001": "Anyone with the public key can read personal data", "PL-002
           "PL-003": "Row level security is on but the table has no policies", "PL-004": "UPDATE policy without WITH CHECK",
           "PL-005": "Policy is always true", "PL-006": "SECURITY DEFINER function exposure", "PL-007": "Public storage bucket",
           "PL-008": "Row level security is not enabled",
-          "PL-014": "View skips row level security", "PL-038": "Any signed-in user can add themselves to any team"}
+          "PL-014": "View skips row level security", "PL-038": "Any signed-in user can add themselves to any team",
+          "PL-041": "AI document search skips row level security"}
 RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 PERSONAL = re.compile(r"email|phone|address|dob|birth|ssn|passport", re.I)
 IDENT = r'(?:"[^"]+"|[A-Za-z_][\w$]*)'
@@ -58,6 +59,9 @@ MEMBER_USER_COL = re.compile(r"^(?:user|profile|member|owner|uid|auth_user)_?id$
 CALL = re.compile(r"\b([A-Za-z_][\w$]*(?:\s*\.\s*[A-Za-z_][\w$]*)?)\s*\(")
 HARMLESS_CALLS = {"coalesce", "lower", "upper", "trim", "now", "auth.uid", "auth.jwt", "auth.role", "auth.email", "nullif", "cast",
                   "in", "and", "or", "not", "check", "using"}
+VECTOR_TYPE = re.compile(r"^\s*(?:\"[^\"]+\"|[A-Za-z_][\w$]*)\s+(?:\w+\s*\.\s*)?(?:vector|halfvec|sparsevec)\b", re.I)
+REVOKE_FUNCTION = re.compile(rf"^revoke\s+(?:grant\s+option\s+for\s+)?(?:execute|all)(?:\s+privileges)?\s+on\s+function\s+({NAME})"
+                             r".*?\bfrom\s+(.*)$", F)
 JOIN_GUARD = re.compile(r"\bselect\b|\bexists\b|invit|\brole\b|admin|owner", re.I)
 
 
@@ -220,7 +224,8 @@ def analyze(files):
                 body, _ = balanced(st, m.end() - 1)
                 cols = [re.match(rf"\s*({IDENT})", p).group(1).strip('"').lower() for p in split_top(body or "")
                         if re.match(rf"\s*{IDENT}", p) and not re.match(r"\s*(constraint|primary|unique|foreign|check|exclude|like)\b", p, re.I)]
-                tables[t] = {"name": t, "rls": False, "policies": {}, "columns": cols, "file": path, "line": line, "stmt": st}
+                vec = any(VECTOR_TYPE.match(p) for p in split_top(body or ""))
+                tables[t] = {"name": t, "rls": False, "policies": {}, "columns": cols, "vector": vec, "file": path, "line": line, "stmt": st}
             elif (m := ALTER_TABLE.match(st)):
                 schema, t = norm(m.group(1))
                 if schema != "public" or t not in tables:
@@ -233,6 +238,8 @@ def analyze(files):
                 for col in re.findall(rf"\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?({IDENT})", action, re.I):
                     if col.lower() not in ("constraint", "primary", "unique", "foreign", "check", "exclude"):
                         tables[t]["columns"].append(col.strip('"').lower())
+                if re.search(rf"\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?{IDENT}\s+(?:\w+\s*\.\s*)?(?:vector|halfvec|sparsevec)\b", action, re.I):
+                    tables[t]["vector"] = True
             elif (m := DROP_TABLE.match(st)):
                 for nm in TRAILING_DROP.sub("", st[m.end():].rstrip()).split(","):
                     if len(nm.strip()) <= MAX_NAME:
@@ -259,7 +266,14 @@ def analyze(files):
                 outside = outside_dollar(st)
                 functions[fn] = {"definer": bool(re.search(r"\bsecurity\s+definer\b", outside, re.I)),
                                  "search_path": bool(re.search(r"\bset\s+search_path\b", outside, re.I)), "anon": False,
-                                 "file": path, "line": line, "stmt": st, "schema": schema}
+                                 "file": path, "line": line, "stmt": st, "schema": schema, "revoked": set(),
+                                 "reads": {norm(b)[1] for b in FROM_REL.findall(st) if norm(b)[0] == "public"},
+                                 "scoped": bool(USER_SCOPED.search(st))}
+            elif (m := REVOKE_FUNCTION.match(st)):
+                fn = norm(m.group(1))[1]
+                if fn in functions:
+                    functions[fn]["revoked"] |= {r.strip().strip('"').lower() for r in
+                                                 re.sub(r"\b(cascade|restrict)\b", "", m.group(2), flags=re.I).split(",")}
             elif (m := GRANT_FUNCTION.match(st)):
                 to = {r.strip().strip('"').lower() for r in re.sub(r"\bwith\s+grant\s+option\b", "", m.group(3), flags=re.I).split(",")}
                 if not to & {"anon", "public"}:
@@ -335,8 +349,10 @@ def analyze(files):
         out_tables.append({"name": t["name"], "rls_enabled": t["rls"], "policies": len(t["policies"]), "personal_columns": personal,
                            "file": t["file"], "line": t["line"]})
         if not t["rls"]:
-            find("PL-008", "critical" if personal else "high", t["name"], t["file"], t["line"], t["stmt"],
-                 "Anyone with the public key can read and change every row through the Supabase API.")
+            find("PL-008", "critical" if personal or t["vector"] else "high", t["name"], t["file"], t["line"], t["stmt"],
+                 "Anyone with the public key can read and change every row through the Supabase API." +
+                 (" It stores embeddings for AI search: every user's text is readable, and anyone can add a chunk that your"
+                  " AI then reads as context." if t["vector"] else ""))
             continue
         if not t["policies"]:
             find("PL-003", "low", t["name"], t["file"], t["line"], t["stmt"], "Nobody can read or write it through the API; the app may be broken.")
@@ -364,6 +380,17 @@ def analyze(files):
         if f["definer"] and (not f["search_path"] or f["anon"]):
             why = [w for w, on in (("no fixed search_path", not f["search_path"]), ("callable by anon", f["anon"])) if on]
             find("PL-006", "high" if f["anon"] else "medium", None, f["file"], f["line"], f["stmt"], f"Function {name}: " + " and ".join(why))
+    vector_tables = {n for n, t in tables.items() if t["vector"]}
+    for name, f in functions.items():
+        hit = sorted(f["reads"] & vector_tables)
+        if not f["definer"] or not hit or f["scoped"]:
+            continue
+        callers = sorted({"anon", "authenticated"} - f["revoked"])
+        if not callers:
+            continue  # only the service role can call it
+        detail = (f"Function {name} runs as its owner and searches {', '.join(hit)} (embeddings) without checking auth.uid(), "
+                  f"so {' and '.join(callers)} callers get other users' chunks; any filter the caller sends is the only scope")
+        find("PL-041", "critical" if "anon" in callers else "high", hit[0], f["file"], f["line"], f["stmt"], detail + ".")
     for name, v in views.items():
         if (v["invoker"] and not v["mat"]) or not v["roles"]:
             continue

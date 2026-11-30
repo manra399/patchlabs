@@ -1841,6 +1841,70 @@ where schemaname = 'public'
     related=["PL-002", "PL-004", "PL-019"],
 ))
 
+# ------------------------------------------------------------------ PL-041
+F.append(dict(
+    id="PL-041", slug="pl-041", group="data", line="code", status="live",
+    title="AI document search skips row level security",
+    short="Your AI search function (match_documents) runs as its owner, so it returns every user's chunks to whoever calls it.",
+    desc="PL-041: a Supabase pgvector search function such as match_documents is marked SECURITY DEFINER and never checks auth.uid(), so any caller gets other users' document chunks. How to check, and the fix.",
+    sev="critical", sevlabel="critical (high if signed-in only)", who="Anyone with your public key, or any signed-in user",
+    found="the free RLS check (static, from 30 Nov 2026)",
+    proof="Lab-proven on the match_documents template, 30 Nov 2026; per app: file and line in the report",
+    what="""<p>AI document search (“chat with your files”, a support bot over your help centre, RAG) on Supabase stores text chunks and their embeddings in a table with a <code>vector</code> column, then calls a function such as <code>match_documents()</code> to find the closest chunks. The function is what your app calls with <code>supabase.rpc()</code>, so it is a public API endpoint.</p>
+<p>PL-041 means that function is <code>security definer</code>: it runs as the user who created it, which skips every row level security policy on the table. If its query does not filter by <code>auth.uid()</code> itself, it returns the closest chunks from every user. A <code>filter</code> argument (for example <code>metadata @&gt; filter</code>) does not help: the caller sends it and can send <code>{}</code>.</p>""",
+    why="""<p>The table is usually created first with row level security on and an owner-only policy. Then search returns nothing (often because the chunks were written by a background job with the service key and no owner, or because an HNSW index returns too few rows once a policy filters them). Asked to make the chatbot find documents again, an AI builder often adds <code>security definer</code> “so the function can read the table”. Search works, and the person testing only ever sees their own files, so nothing looks wrong.</p>""",
+    vuln=sql("""create policy "Owners read their chunks" on public.documents
+  for select to authenticated using ((select auth.uid()) = user_id);   -- skipped by the function below
+
+create or replace function public.match_documents(
+  query_embedding vector(1536), match_count int, filter jsonb default '{}')
+returns table (id bigint, content text, similarity float)
+language plpgsql security definer set search_path = '' as $$
+begin
+  return query select d.id, d.content, 1 - (d.embedding <=> query_embedding)
+  from public.documents d
+  where d.metadata @> filter                    -- the caller decides the scope
+  order by d.embedding <=> query_embedding limit match_count;
+end; $$;""", "supabase/migrations/…_match_documents.sql (vulnerable)"),
+    check=sql("""# the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check
+
+-- or in the SQL editor (read-only): tables with embeddings, and the functions that read them
+select c.relname as table_name, c.relrowsecurity as rls_on,
+       p.proname as function_name, p.prosecdef as runs_as_owner,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_call
+from pg_attribute a
+join pg_class c on c.oid = a.attrelid and c.relnamespace = 'public'::regnamespace
+join pg_type t on t.oid = a.atttypid and t.typname in ('vector', 'halfvec', 'sparsevec')
+left join pg_proc p on p.pronamespace = 'public'::regnamespace and p.prosrc ilike '%' || c.relname || '%'
+where a.attnum > 0;
+-- runs_as_owner = true on a search function is PL-041 unless its body checks auth.uid()""", "check-pl-041"),
+    fix="""<p>Let the table's policy do the scoping: make the function run as the caller, give each chunk an owner, and stop anonymous calls.</p>""" +
+    sql("""! language plpgsql security definer set search_path = '' as $$
++ language plpgsql security invoker set search_path = '' as $$
++ -- (re-run the full create or replace function with this line)
++ revoke execute on function public.match_documents(vector, int, jsonb) from public, anon;
++ grant execute on function public.match_documents(vector, int, jsonb) to authenticated;
++ create policy "Owners add their chunks" on public.documents
++   for insert to authenticated with check ((select auth.uid()) = user_id);""", "supabase/migrations/…_fix_match_documents.sql") +
+    """<p>If chunks are written by an Edge Function or a background job with the service key, set <code>user_id</code> from the verified token, not from the request body. If owner-only search returns too few rows on a large table with an HNSW index, add <code>set hnsw.iterative_scan = relaxed_order</code> to the function (pgvector 0.8+) instead of going back to <code>security definer</code>. The <a href="/learn/supabase-pgvector-rag-leaks">pgvector guide</a> covers the other ways this leaks (RLS off, <code>using (true)</code>, the service key in an Edge Function).</p>""",
+    proof_tr=tr("our Postgres 17 + pgvector 0.8.7 test · fake rows", [
+        "{STEP:BEFORE}  match_documents is security definer",
+        "~          alice   rpc  → alice's chunk + 2 of bob's   {LEAK}",
+        "~          {anon}    rpc  → 3 chunks, 2 users           {LEAK}",
+        "^          {anon}    GET /documents → []  (the table itself is guarded)",
+        "{STEP:FIX}     security invoker, revoke anon, owner insert policy",
+        "{STEP:PROVE}   alice   rpc filter {}        → own chunk only  {OK}",
+        "~          alice   rpc filter {bob}     → 0 rows          {DENIED}",
+        "~          {anon}    rpc                  → 401             {DENIED}",
+        "~          alice   insert as bob        → 403             {DENIED}",
+    ], '<span>Run on Postgres 17, pgvector 0.8.7, PostgREST 12.2.12 with Supabase default grants, 30 Nov 2026 · fake rows</span>'),
+    proof_note="""<p>The <a href="/tools/rls-check">free RLS check</a> finds tables with a <code>vector</code>, <code>halfvec</code> or <code>sparsevec</code> column (in <code>create table</code> or a later <code>add column</code>), then flags a <code>security definer</code> function that reads one of them and never mentions <code>auth.uid()</code>, <code>auth.jwt()</code> or a membership helper. Critical if anon can call it (Supabase grants that by default), high if execute was revoked from anon only, not flagged if only the service role can call it. It ran clean on Supabase's own chatgpt-your-files example, whose search function runs as the caller, and flagged the same repo once <code>security definer</code> was added. It reads SQL text and never connects to your database.</p>""",
+    intended="""<p>A search over content that is public on purpose (your public docs, a product catalogue) can run as its owner. That is fine when no row in the table belongs to a user. Say so in a migration comment, and keep user uploads in a separate table.</p>""",
+    sevwhy="""<p>Critical: the chunks are the text of users' files (contracts, health letters, support tickets), and one call with the public key returns them. High when execute was revoked from anon, because any account that can sign up still reads everyone's chunks.</p>""",
+    study=None, lint=None,
+    related=["PL-006", "PL-008", "PL-005"],
+))
+
 # ------------------------------------------------------------------ PL-039
 F.append(dict(
     id="PL-039", slug="pl-039", group="data", line="code", status="live",
@@ -2683,14 +2747,14 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
 LINTS = {"PL-001": "none (0024 skips SELECT)", "PL-002": "none (0024 skips SELECT)", "PL-003": "0008", "PL-004": "–",
          "PL-005": "0024 (writes only)", "PL-006": "0011, 0028, 0029", "PL-007": "0025", "PL-008": "0013, 0007",
          "PL-010": "–", "PL-011": "–", "PL-012": "0024 (only literal true)", "PL-013": "–", "PL-014": "0010, 0002, 0016",
-         "PL-015": "–", "PL-016": "–", "PL-019": "0015 (policies only)", "PL-038": "–"}
+         "PL-015": "–", "PL-016": "–", "PL-019": "0015 (policies only)", "PL-038": "–", "PL-041": "0011, 0028, 0029 (definer only, not the table)"}
 SEV_FILTER = {"critical": "critical", "high": "high", "high or medium": "high", "medium": "medium", "low": "low", "info": "info", "from advisory": "advisory"}
 
 

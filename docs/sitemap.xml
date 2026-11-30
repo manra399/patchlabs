@@ -70,6 +70,7 @@
   <url><loc>https://patchlabs.dev/findings/pl-038</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-039</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-040</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-041</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/for/bolt</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/for/cursor</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/for/lovable</loc><lastmod>2026-11-30</lastmod></url>
@@ -101,7 +102,6 @@
   <url><loc>https://patchlabs.dev/learn/railway-breach-ai-keys</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/rls-policies-explained</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/rocket-new-shutdown-move-your-app</loc><lastmod>2026-11-30</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/supabase-pgvector-rag-leaks</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/rotate-leaked-key-git-history</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/secure-lovable-supabase-app</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/secure-supabase-edge-functions</loc><lastmod>2026-11-30</lastmod></url>
@@ -110,6 +110,7 @@
   <url><loc>https://patchlabs.dev/learn/stripe-webhook-supabase-edge-function</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-mcp-patient-data</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-multi-tenant-rls</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-pgvector-rag-leaks</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-realtime-security</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-security-definer-functions</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-storage-policies</loc><lastmod>2026-11-30</lastmod></url>

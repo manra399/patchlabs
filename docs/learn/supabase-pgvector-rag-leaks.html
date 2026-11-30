@@ -309,7 +309,7 @@ Show me the migration and the diff before applying anything.</code></pre></div>
       <div class="f-cta l-cta">
         <p class="lab">Free check</p>
         <h2>Is your documents table open? Check the migrations.</h2>
-        <p>Paste a public GitHub repo into the free RLS check. It reads the SQL in <code>supabase/migrations</code> and flags tables with RLS off and rules that let strangers read or change rows, the first three setups above. For a private repo, run the SQL above in your dashboard, or ask for the full check, which rebuilds the database in a disposable lab and proves what a stranger and a second user can read.</p>
+        <p>Paste a public GitHub repo into the free RLS check. It reads the SQL in <code>supabase/migrations</code> and flags tables with RLS off and rules that let strangers read or change rows, and a <code>security definer</code> search function that reads a <code>vector</code> table without checking <code>auth.uid()</code> (<a href="/findings/pl-041">PL-041</a>): the first three setups above. For a private repo, run the SQL above in your dashboard, or ask for the full check, which rebuilds the database in a disposable lab and proves what a stranger and a second user can read.</p>
         <p><a class="btn primary" href="/tools/rls-check">Open the free RLS check</a></p>
         <div class="form-meta"><span>Free, no sign-up</span><span>Public repos only</span><span><a href="/tools/edge-function-check">Or check an Edge Function</a></span></div>
       </div>
