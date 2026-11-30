@@ -1,0 +1,165 @@
+<!--
+title: Rocket.new shuts down 31 Dec 2026: move your app safely | PatchLabs
+description: Rocket.new closes on 31 Dec 2026. Export your code, check that your Supabase database matches it, keep keys out of the repo, and revoke Rocket’s access.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Rocket.new shuts down on 31 December 2026. Move your app without leaking its data","description":"Rocket.new closes on 31 Dec 2026. Export your code, check that your Supabase database matches it, keep keys out of the repo, and revoke Rocket’s access.","datePublished":"2026-11-30","dateModified":"2026-11-30","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/rocket-new-shutdown-move-your-app"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Rocket.new shuts down on 31 December 2026. Move your app without leaking its data","item":"https://patchlabs.dev/learn/rocket-new-shutdown-move-your-app"}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app" aria-current="page">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Rocket shuts down: move your app</li></ol></nav>
+      <p class="lab">Launch and other stacks</p>
+      <h1>Rocket.new shuts down on 31 December 2026. Move your app without leaking its data</h1>
+      <p class="lede">Rocket.new, the Indian vibe-coding platform, told users it closes on 31 December 2026 and asked them to download their code and data before then. A move done in a hurry is when a database rule gets dropped or a key lands in a public repo. If your Rocket app uses Supabase, the database is in your own Supabase account and keeps running; the app around it is what you have to move. This guide covers the export, a ten-second check that your live database matches the code, and the access to remove when you are done.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 30 Nov 2026</span><span>5 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Rocket closes on 31 December 2026 (TechCrunch, 29 Nov). Reports of the user email say building stops on 5 December and hosted sites, custom domains included, go offline on the 31st.</li><li>Export now: the ZIP download works on every plan; GitHub push and code sync are in the toolbar (two-way sync needs Pro).</li><li>Rocket writes your database changes to <code>supabase/migrations/</code>, but each one is applied only when someone clicks “Push to Supabase”, and Rocket doesn’t retry a missed one. The live database and the exported code can differ. Run the read-only query below before you trust either.</li><li>Put the exported code in a private repo, keep <code>.env</code> and <code>env.json</code> out of git, and never ship the <code>service_role</code> key to the browser.</li><li>After the move, revoke Rocket’s access in Supabase: disconnecting inside Rocket doesn’t remove it.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#dates">What closes, and when</a></li><li><a href="#export">Export the code</a></li><li><a href="#database">Your Supabase database stays, but check it</a></li><li><a href="#keys">Keep keys out of the new repo</a></li><li><a href="#rehost">Re-host, then cut Rocket off</a></li><li><a href="#prompt">A prompt for your next builder</a></li><li><a href="#sources">Sources</a></li></ol></nav>
+      <p>This guide is for founders and agencies with an app on Rocket.new, especially one that stores user data in Supabase. Dates come from TechCrunch’s report of Rocket’s notice and from reports quoting the email; the export and Supabase steps come from Rocket’s own documentation, read on 30 November 2026. The SQL check was tested by us that day on Postgres 17 with Supabase’s <code>anon</code> and <code>authenticated</code> roles. We have no Rocket account and don’t name any Rocket app.</p>
+
+<h2 id="dates">What closes, and when</h2>
+<div class="table-wrap"><table class="table compact l-wrap">
+  <thead><tr><th scope="col">Date</th><th scope="col">What happens</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Now</th><td>Everything still works. Export first, before anything else on this page.</td></tr>
+    <tr><th scope="row">5 Dec 2026</th><td>Building stops, as reported from the user email; paid time after this date is refunded.<br><span class="muted">Not on Rocket’s docs site; treat as reported.</span></td></tr>
+    <tr><th scope="row">31 Dec 2026</th><td>The platform closes. Accounts, projects and data become unreachable, and sites hosted on Rocket, custom domains included, go offline.</td></tr>
+  </tbody>
+</table></div>
+<div class="callout note"><p><strong>What doesn’t close.</strong> Rocket connects Supabase through OAuth to an organisation and project you pick, so the database lives in your Supabase account, not Rocket’s. Check now that the project shows up when you sign in at supabase.com. If it doesn’t, it may sit in a teammate’s or agency’s organisation; ask them to add you or transfer it before the 31st.</p></div>
+
+<h2 id="export">Export the code</h2>
+<p>Rocket’s docs give three ways out. Do the ZIP even if you also push to GitHub; it’s the copy nobody can switch off.</p>
+<ol>
+  <li><strong>ZIP download (any plan).</strong> Open the project, go to Preview, open the three-dot menu, choose Code and click the download icon. Unzip it and keep the folder.</li>
+  <li><strong>GitHub push.</strong> Click the GitHub icon in the toolbar, then Push. Rocket creates the repository. Make sure it is private.</li>
+  <li><strong>Code sync (Pro and above).</strong> Two-way sync with pull requests works for Next.js TypeScript projects only; other stacks get the manual push.</li>
+</ol>
+<p>Then check the folder has what you need: <code>supabase/migrations/</code> (your database changes), <code>supabase/functions/</code> if the app uses Edge Functions, and the environment file. Rocket’s Vercel guide names <code>.env</code> and <code>env.json</code>. Flutter apps also need their store signing files if you publish to Google Play or the App Store; those come from your developer accounts, not from Rocket.</p>
+
+<h2 id="database">Your Supabase database stays, but check it</h2>
+<p>Every time a Rocket app creates or changes a table, Rocket writes a SQL script into <code>supabase/migrations/</code> and shows a “Push to Supabase” button. Rocket’s docs say it “does not automatically retry or reapply missed scripts”. So two things can be true at once: a script that turns on row-level security (RLS) sits in your exported code, and the live database never ran it. If you rebuild from the code you may get a different database; if you trust the code you may miss a table that is wide open today.</p>
+<p>Open your project at supabase.com, go to the SQL editor and run this. It only reads.</p>
+<div class="code"><div class="code-bar"><span class="name">Supabase SQL editor (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select c.relname as table_name,
+       c.relrowsecurity as rls_on,
+       (select count(*) from pg_policies p
+         where p.schemaname = 'public' and p.tablename = c.relname) as policies,
+       has_table_privilege('anon', c.oid, 'select') as anon_can_select
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind in ('r', 'p')
+order by c.relrowsecurity, c.relname;</code></pre></div>
+<p>How to read it, from our test database with one table of each kind:</p>
+<ul>
+  <li><strong><code>rls_on</code> false and <code>anon_can_select</code> true:</strong> anyone with your app’s public key can read every row, signed in or not. Fix this first, whatever the migrations say.</li>
+  <li><strong><code>rls_on</code> true, 0 policies:</strong> locked. Nobody but the server can read it, which is safe but may be why a feature broke after the move.</li>
+  <li><strong><code>rls_on</code> true, 1 or more policies:</strong> read the policies (Authentication, Policies in the dashboard). A rule like <code>using (true)</code> lets everyone in.</li>
+</ul>
+<p>Then compare with the code. From the exported folder, this lists the tables your migrations switch RLS on for:</p>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>grep -hoiE "alter table [a-z_.\"]+ enable row level security" supabase/migrations/*.sql | sort -u</code></pre></div>
+<p>A table that appears here but shows <code>rls_on</code> false in the dashboard is a script that was never pushed. Apply it through the SQL editor, or ask your next builder to, before the app goes live again. Our <a href="/learn/check-supabase-rls-every-table">RLS on every table</a> guide has the full fix.</p>
+
+<h2 id="keys">Keep keys out of the new repo</h2>
+<p>The export contains whatever keys the app uses. Two rules hold for every Supabase app:</p>
+<ul>
+  <li><strong>The anon (publishable) key is meant to be public.</strong> It ships in every page of a Supabase web app; RLS is what protects the data, which is why the check above matters. <a href="/learn/is-supabase-anon-key-safe">Why the anon key is safe only with RLS</a>.</li>
+  <li><strong>The <code>service_role</code> (secret) key ignores RLS.</strong> It must only ever live in server code or Edge Function secrets. If it is in <code>env.json</code>, a Flutter asset or any file the browser loads, treat it as leaked: rotate it in Supabase (Project Settings, API keys) and move it server-side.</li>
+</ul>
+<p>Before the first push of the new repo, add <code>.env</code>, <code>.env.*</code> and <code>env.json</code> to <code>.gitignore</code>, and set the values in your new host’s environment settings instead. If a key already went into a public repo, deleting the file isn’t enough: <a href="/learn/rotate-leaked-key-git-history">rotate it and clean the history</a>. No terminal? Paste your env files into the <a href="/tools/key-check">free key check</a>; it runs in your browser and tells you which keys are fine to ship and which are not.</p>
+
+<h2 id="rehost">Re-host, then cut Rocket off</h2>
+<ol>
+  <li><strong>Host the web app.</strong> Rocket’s own help has a “migrate to Vercel” guide. Any static or Next.js host works; set the Supabase URL and anon key as environment variables there.</li>
+  <li><strong>Move the domain.</strong> Point your custom domain’s DNS at the new host before 31 December, so users don’t hit a dead page.</li>
+  <li><strong>Update Supabase auth URLs.</strong> In Authentication, URL Configuration, set the Site URL and redirect URLs to the new domain, or sign-in emails and OAuth will send people back to Rocket’s address.</li>
+  <li><strong>Revoke Rocket’s access.</strong> Rocket’s docs say disconnecting in Rocket “does not remove the OAuth grant on Supabase”. Once the new host works, remove Rocket from the authorised OAuth apps in your Supabase organisation settings, and disconnect the GitHub app from your GitHub settings.</li>
+  <li><strong>Rotate anything Rocket held.</strong> Third-party keys you pasted into Rocket (Stripe, OpenAI, email) lived on a service that is winding down. Rotating them costs ten minutes.</li>
+</ol>
+
+<h2 id="prompt">A prompt for your next builder</h2>
+<p>Open the exported project in Lovable, Bolt, Cursor or Claude and paste this:</p>
+<div class="code"><div class="code-bar"><span class="name">prompt for Lovable, Bolt, Cursor or Claude</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>This app was exported from Rocket.new, which shuts down on 31 December 2026. It uses Supabase.
+1. List every table created in supabase/migrations and whether a migration enables row-level security and adds policies for it.
+2. Tell me which tables hold personal data (emails, names, phone numbers, addresses, payments) and who each policy lets read or change them.
+3. Find any Supabase service_role key or other secret key in files the browser or the mobile app loads, and move it to server-side environment variables or Edge Function secrets.
+4. Make sure .env, .env.* and env.json are in .gitignore.
+5. Don't change the database yet. Show me the list and the diff before applying anything.</code></pre></div>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://techcrunch.com/2026/11/29/rocket-an-indian-rival-to-lovable-and-replit-is-shutting-down/">TechCrunch: Rocket, an Indian rival to Lovable and Replit, is shutting down</a> (29 Nov 2026)</li>
+  <li><a href="https://docs.rocket.new/help/migrate-to-vercel/code-download">Rocket docs: download your code</a> and <a href="https://docs.rocket.new/build/connectors/github/code-sync">GitHub code sync</a> (read 30 Nov 2026)</li>
+  <li><a href="https://docs.rocket.new/build/connectors/supabase/overview">Rocket docs: Supabase connector</a> and <a href="https://docs.rocket.new/build/connectors/supabase/push-migration-scripts">pushing migration scripts</a> (read 30 Nov 2026)</li>
+  <li>The 5 December build cut-off and the hosted-site details are from reports quoting Rocket’s email to users (28–29 Nov 2026); they are not on Rocket’s docs site.</li>
+</ul>
+
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Moved the code to a public repo? Check its access rules.</h2>
+        <p>Paste the GitHub repo into the free RLS check. It reads the SQL in <code>supabase/migrations</code>, the folder Rocket writes to, and flags rules that let strangers read or change data. For a private repo, run the SQL above in your dashboard, or ask for the full check, which rebuilds the database in a disposable lab and proves what a stranger can read.</p>
+        <p><a class="btn primary" href="/tools/rls-check">Open the free RLS check</a></p>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Public repos only</span><span><a href="/tools/key-check">Or check your env files</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 30 Nov 2026. The test database is synthetic; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20rocket-new-shutdown-move-your-app">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/openai-gpt-4o-shutdown-january-2027" rel="prev"><span>Previous guide</span>GPT-4o and GPT-4.1 leave OpenAI’s API on 14 January 2027</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#dates">What closes, and when</a></li><li><a href="#export">Export the code</a></li><li><a href="#database">Your Supabase database stays, but check it</a></li><li><a href="#keys">Keep keys out of the new repo</a></li><li><a href="#rehost">Re-host, then cut Rocket off</a></li><li><a href="#prompt">A prompt for your next builder</a></li><li><a href="#sources">Sources</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>
