@@ -75,7 +75,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical (high if signed-in only)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone with your public key, or any signed-in user</dd></div>
-          <div><dt>Found by</dt><dd>the free RLS check (static, from 30 Nov 2026)</dd></div>
+          <div><dt>Found by</dt><dd>the free RLS check (static, from 30 Nov 2026) and patchlabs-cli 0.7.0 (from 1 Dec 2026)</dd></div>
           <div><dt>Lab proof</dt><dd>Lab-proven on the match_documents template, 30 Nov 2026; per app: file and line in the report</dd></div>
         </dl>
       </header>
@@ -112,6 +112,8 @@ end; $$;</code></pre>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-041</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check</span>
+<span class="c"># or on your own machine, private repos included (reads the files as text, sends nothing):</span>
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
 
 <span class="c">-- or in the SQL editor (read-only): tables with embeddings, and the functions that read them</span>
 select c.relname as table_name, c.relrowsecurity as rls_on,

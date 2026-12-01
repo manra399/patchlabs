@@ -138,6 +138,7 @@
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
+      <a href="#dec-1">1 Dec 2026</a>
       <a href="#nov-30">30 Nov 2026</a>
       <a href="#nov-29">29 Nov 2026</a>
       <a href="#nov-26">26 Nov 2026</a>
@@ -162,6 +163,16 @@
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-1" aria-labelledby="dec-1-h">
+        <div class="cl-date"><time datetime="2026-12-01">1 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-1-h">The open-source scanner now catches AI document search that skips RLS.</h2>
+          <ul class="cl-items">
+            <li><span class="tag new">New</span><div><h3>PL-041 in patchlabs-cli 0.7.0</h3><p>The rule the <a href="/tools/rls-check">free RLS check</a> got on 30 Nov now runs on your own machine, so private repos and apps that are not on GitHub can be checked too. <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> flags a <code>security definer</code> function that runs a pgvector similarity search over a per-user table without checking <code>auth.uid()</code> in its body, and marks a table with embeddings and RLS off as critical. It reads the files as text and sends nothing. Same results as the hosted rule on our test cases, and clean on Supabase’s chatgpt-your-files example. Run <code>uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .</code> in your project; <a href="/findings/pl-041">PL-041</a> has the fix.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="nov-30" aria-labelledby="nov-30-h">
         <div class="cl-date"><time datetime="2026-11-30">30 Nov 2026</time><span class="pill proven ver">shipped</span></div>

@@ -1848,7 +1848,7 @@ F.append(dict(
     short="Your AI search function (match_documents) runs as its owner, so it returns every user's chunks to whoever calls it.",
     desc="PL-041: a Supabase pgvector search function such as match_documents is marked SECURITY DEFINER and never checks auth.uid(), so any caller gets other users' document chunks. How to check, and the fix.",
     sev="critical", sevlabel="critical (high if signed-in only)", who="Anyone with your public key, or any signed-in user",
-    found="the free RLS check (static, from 30 Nov 2026)",
+    found="the free RLS check (static, from 30 Nov 2026) and patchlabs-cli 0.7.0 (from 1 Dec 2026)",
     proof="Lab-proven on the match_documents template, 30 Nov 2026; per app: file and line in the report",
     what="""<p>AI document search (“chat with your files”, a support bot over your help centre, RAG) on Supabase stores text chunks and their embeddings in a table with a <code>vector</code> column, then calls a function such as <code>match_documents()</code> to find the closest chunks. The function is what your app calls with <code>supabase.rpc()</code>, so it is a public API endpoint.</p>
 <p>PL-041 means that function is <code>security definer</code>: it runs as the user who created it, which skips every row level security policy on the table. If its query does not filter by <code>auth.uid()</code> itself, it returns the closest chunks from every user. A <code>filter</code> argument (for example <code>metadata @&gt; filter</code>) does not help: the caller sends it and can send <code>{}</code>.</p>""",
@@ -1867,6 +1867,8 @@ begin
   order by d.embedding <=> query_embedding limit match_count;
 end; $$;""", "supabase/migrations/…_match_documents.sql (vulnerable)"),
     check=sql("""# the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check
+# or on your own machine, private repos included (reads the files as text, sends nothing):
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
 
 -- or in the SQL editor (read-only): tables with embeddings, and the functions that read them
 select c.relname as table_name, c.relrowsecurity as rls_on,
