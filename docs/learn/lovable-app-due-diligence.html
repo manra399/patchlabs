@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lovable app due diligence: a read-only database check for buyers and investors | PatchLabs</title>
+<meta name="description" content="Buying, investing in or taking over a Lovable-built app? One read-only SQL query lists every table, policy, view, function and bucket strangers can get past. Lab-tested on Postgres 17 and 18.">
+<link rel="canonical" href="https://patchlabs.dev/learn/lovable-app-due-diligence">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PatchLabs">
+<meta property="og:title" content="Lovable app due diligence: a read-only database check for buyers and investors | PatchLabs">
+<meta property="og:description" content="Buying, investing in or taking over a Lovable-built app? One read-only SQL query lists every table, policy, view, function and bucket strangers can get past. Lab-tested on Postgres 17 and 18.">
+<meta property="og:url" content="https://patchlabs.dev/learn/lovable-app-due-diligence">
+<meta property="og:image" content="https://patchlabs.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lovable app due diligence: a read-only database check for buyers and investors | PatchLabs">
+<meta name="twitter:description" content="Buying, investing in or taking over a Lovable-built app? One read-only SQL query lists every table, policy, view, function and bucket strangers can get past. Lab-tested on Postgres 17 and 18.">
+<meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/atom+xml" href="/changelog.xml" title="PatchLabs changelog">
+<!-- GitHub Pages can't send frame-ancestors or X-Frame-Options, so pages refuse to show inside another site's frame (clickjacking on approve and settings). -->
+<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(e){}}</script>
+<script>(function(r){r.className=r.className.replace('no-js','js');try{var t=localStorage.getItem('pl_theme');if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght@0,9..144,500..600;1,9..144,480..520&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js"></script>
+<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Due diligence on a Lovable app: check the database before you buy, invest or take it over","description":"Buying, investing in or taking over a Lovable-built app? One read-only SQL query lists every table, policy, view, function and bucket strangers can get past. Lab-tested on Postgres 17 and 18.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/lovable-app-due-diligence"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Due diligence on a Lovable app: check the database before you buy, invest or take it over","item":"https://patchlabs.dev/learn/lovable-app-due-diligence"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="PatchLabs home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--brand)"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 16.4l2.5 2.5 4.4-5.2" stroke="var(--logo-check)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>PatchLabs</a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <details class="dd" data-mega>
+        <summary>Products <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dd-panel mega mega-products">
+          <div class="mega-main">
+            <p class="mega-h">Four product lines, one report</p>
+            <div class="mega-grid">
+              <a class="mega-item" href="/product/lab"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3M7.5 15h9"/></svg></span><span class="t"><b>Lab</b><span>Rebuilds your database from its migrations and reproduces each leak as anon, stranger and owner.</span></span></a>
+              <a class="mega-item" href="/product/code"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></span><span class="t"><b>Code</b><span>Reads the repo: keys in code and history, vulnerable dependencies, risky AI-written patterns.</span></span></a>
+              <a class="mega-item" href="/product/fix"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg></span><span class="t"><b>Fix</b><span>Writes the migration, proves it as three identities, then waits for your engineer to approve.</span></span></a>
+              <a class="mega-item" href="/product/watch"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><span class="t"><b>Watch</b><span>Scheduled re-checks, diffs, alerts, a public badge and signed receipts for every result.</span></span></a>
+              <a class="mega-item wide" href="/product/live-posture"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg></span><span class="t"><b>Live posture <span class="mega-tag">part of Watch</span></b><span>A daily grade for HTTPS, the certificate, security headers and cookies on the domain you verify. Never touches your database.</span></span></a>
+            </div>
+          </div>
+          <div class="mega-side">
+            <p class="mega-h">See it work</p>
+            <ul>
+              <li><a href="/demo">Try the demo <span>No sign-in</span></a></li>
+              <li><a href="/sample-report">Sample proof report</a></li>
+              <li><a href="/how-it-works">How it works</a></li>
+              <li><a href="/findings">Findings library</a></li>
+              <li><a href="/integrations">Integrations</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+      <details class="dd" data-mega>
+        <summary>Solutions <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dd-panel mega mega-solutions">
+          <div class="mega-main">
+            <p class="mega-h">Who it’s for</p>
+            <div class="mega-grid one">
+              <a class="mega-item" href="/solutions/founders"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><span class="t"><b>Founders</b><span>You built it with AI and real people are signing up.</span></span></a>
+              <a class="mega-item" href="/solutions/agencies"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/></svg></span><span class="t"><b>Agencies</b><span>Every client app you ship, watched after handover.</span></span></a>
+              <a class="mega-item" href="/solutions/engineers"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15.5 17.5l2 2 3.5-4"/></svg></span><span class="t"><b>Engineers who approve</b><span>The SQL, the proof and the receipt. Nothing ships without you.</span></span></a>
+            </div>
+          </div>
+          <div class="mega-side">
+            <p class="mega-h">Works with apps built on</p>
+            <ul>
+              <li><a href="/for/lovable">Lovable</a></li>
+              <li><a href="/for/supabase">Supabase</a></li>
+              <li><a href="/for/bolt">Bolt</a></li>
+              <li><a href="/for/replit">Replit</a></li>
+              <li><a href="/for/cursor">Cursor</a></li>
+            </ul>
+            <p class="mega-note">Compatibility, not partnerships.</p>
+          </div>
+        </div>
+      </details>
+      <details class="dd" data-mega>
+        <summary>Resources <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dd-panel mega mega-resources">
+          <div class="mega-main">
+            <p class="mega-h">Learn and look things up</p>
+            <div class="mega-grid">
+              <a class="mega-item small" href="/learn" aria-current="page"><span class="t"><b>Learn</b><span>In-depth guides to securing AI-built apps.</span></span></a>
+              <a class="mega-item small" href="/research/1-in-4"><span class="t"><b>Research</b><span>The 1-in-4 study and how we measured it.</span></span></a>
+              <a class="mega-item small" href="/findings"><span class="t"><b>Findings library</b><span>Every check by ID, with the fix.</span></span></a>
+              <a class="mega-item small" href="/docs"><span class="t"><b>Docs</b><span>Reports, API, webhooks, MCP and CI.</span></span></a>
+              <a class="mega-item small" href="/changelog"><span class="t"><b>Changelog</b><span>What shipped, dated.</span></span></a>
+              <a class="mega-item small" href="/tools"><span class="t"><b>Free tools</b><span>RLS check, headers check and leak-cost calculator.</span></span></a>
+              <a class="mega-item small" href="/status"><span class="t"><b>Status</b><span>API and worker health, live.</span></span></a>
+              <a class="mega-item small urgent" href="/leaking-now"><span class="t"><b>Leaking right now?</b><span>What to do in the next hour.</span></span></a>
+            </div>
+          </div>
+          <a class="mega-feature" href="/research/1-in-4">
+            <span class="lab red">Study</span>
+            <b>We rebuilt 318 public apps. About 1 in 4 exposed personal data.</b>
+            <span class="mega-bars" aria-hidden="true"><i style="--w:100%"></i><i class="r" style="--w:31%"></i><i class="r" style="--w:20%"></i></span>
+            <span class="link-arrow">Read the study</span>
+          </a>
+        </div>
+      </details>
+      <a href="/pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <div class="nav-right">
+      <a class="signin" href="/app/login">Sign in</a>
+      <a class="btn secondary small" href="/demo">Try the demo</a>
+      <a class="btn primary small" href="/#check">Check my app free</a>
+    </div>
+    <a class="menu-btn" href="#site-footer" aria-label="Open menu"><svg class="bars" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><svg class="x" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence" aria-current="page">Due diligence on a Lovable app</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Due diligence on a Lovable app</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Due diligence on a Lovable app: check the database before you buy, invest or take it over</h1>
+      <p class="lede">If you are buying a Lovable-built app, investing in the company behind one, or an agency taking over a client’s app, the question that matters most is whether its Supabase database lets strangers read customer data. You can answer it in under an hour without changing anything: one read-only SQL query lists every table, policy, view, function and storage bucket that a logged-out visitor or any signed-in user can get past. We seeded a database with the seven patterns we see most often in AI-built apps and ran the query on Postgres 17 and 18 on 1 December 2026. It flagged all of them, missed none, and flagged nothing on the properly locked table. Each flag was then confirmed by reading the data as a visitor.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 1 Dec 2026</span><span>8 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>About a quarter to a third of public Lovable apps with Supabase send records to visitors who aren’t logged in (<a href="/learn/lovable-apps-expose-data-study">our study and Handelsblatt’s, Nov 2026</a>). Assume the app in front of you might be one until a check says otherwise.</li><li>Ask the seller to run the audit query below in their Supabase SQL editor while you watch, and to paste the output into the data room. It only reads the database’s own settings; it never reads customer rows.</li><li>Critical lines (RLS off, a read policy that says <code>true</code>) mean customer data is readable today. In our lab a logged-out visitor read every profile and every order.</li><li>In our lab, every flag was fixed by one migration of ten statements, and the query then returned no rows. Fixing this is usually small. Not knowing about it is what costs you.</li><li>Also check: keys in the git history, whether the live database matches the migrations in the repo, and who owns the Supabase organisation, the repo and the domain.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#who">Who this is for</a></li><li><a href="#ask">What to ask the seller for</a></li><li><a href="#audit">Step 1: run the read-only audit query</a></li><li><a href="#read">Step 2: read the result</a></li><li><a href="#prove">Step 3: prove each flag with a logged-out read</a></li><li><a href="#repo">Step 4: the repo, the keys and the drift</a></li><li><a href="#ownership">Step 5: who owns what</a></li><li><a href="#fix">What fixing it costs</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+
+<h2 id="who">Who this is for</h2>
+<p>Three kinds of people ask us this question. Investors and acquirers, who are about to pay for a company whose product was built in Lovable (or Bolt, Cursor or Claude Code) on Supabase and want to know what they are inheriting. Agencies and freelancers, who are about to take over an app a founder built themselves and don’t want to own a leak they didn’t cause. And founders getting ready for a raise or a sale, who would rather find this themselves than have a buyer find it.</p>
+<p>This guide covers the database, because that is where AI-built apps leak most often and where a leak exposes the most people at once. It is not a full security review or legal advice. The query and results come from our own lab run on 1 December 2026, using a test database with fake users, set up with Supabase’s roles. They show the pattern, not any particular app.</p>
+
+<h2 id="ask">What to ask the seller for</h2>
+<ul>
+  <li><strong>A 30-minute screen share with the Supabase SQL editor open</strong>, or read access to the project if their plan allows it. You don’t need their passwords or their service key, and you shouldn’t accept them.</li>
+  <li><strong>Read access to the GitHub repo</strong>, including the <code>supabase/migrations</code> folder that Lovable writes database changes into.</li>
+  <li><strong>The live site’s URL and two test accounts</strong>, so you can repeat the two-account test from <a href="#prove">step 3</a> yourself.</li>
+  <li><strong>A list of what personal data the app stores</strong>: emails, phone numbers, addresses, payments, health or children’s data. That list decides how bad each finding is.</li>
+</ul>
+
+<h2 id="audit">Step 1: run the read-only audit query</h2>
+<p>The seller pastes this into the SQL editor and runs it. It only uses <code>SELECT</code> on the database’s own settings (the system catalog). It doesn’t read a single customer row and changes nothing. An empty result means none of these patterns were found.</p>
+<div class="code"><div class="code-bar"><span class="name">patchlabs-due-diligence.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- PatchLabs due-diligence audit for a Supabase (Lovable) database. Read-only: SELECTs on the catalog, changes nothing.
+-- Each row is one thing to ask the seller about. Empty result = none of these patterns found.
+with
+anon_tables as (
+  select c.oid, n.nspname, c.relname, c.relrowsecurity, c.relkind
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r','p','v','m')
+    and has_table_privilege('anon', c.oid, 'select')
+)
+select 'critical' as severity, 'RLS off, readable by anyone with the public key' as issue, nspname||'.'||relname as object
+  from anon_tables where relkind in ('r','p') and not relrowsecurity
+union all
+select case when p.polcmd in ('r','*') then 'critical' else 'high' end,
+       'Policy that is always true for '||coalesce(nullif(array_to_string(array(select rolname from pg_roles where oid = any(p.polroles)),','),''),'everyone')
+         ||' ('||case p.polcmd when 'r' then 'read' when 'a' then 'insert' when 'w' then 'update' when 'd' then 'delete' else 'all' end||')',
+       n.nspname||'.'||c.relname||' : '||p.polname
+  from pg_policy p join pg_class c on c.oid = p.polrelid join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname in ('public','storage')
+    and (pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true')
+    and (p.polroles = '{0}' or p.polroles &amp;&amp; array(select oid from pg_roles where rolname in ('anon','authenticated','public')))
+union all
+select 'high', 'Policy trusts user_metadata (users can edit it themselves)', n.nspname||'.'||c.relname||' : '||p.polname
+  from pg_policy p join pg_class c on c.oid = p.polrelid join pg_namespace n on n.oid = c.relnamespace
+  where coalesce(pg_get_expr(p.polqual, p.polrelid),'')||coalesce(pg_get_expr(p.polwithcheck, p.polrelid),'') ~* 'user_metadata'
+union all
+select 'high', 'View runs with its owner''s rights (no security_invoker), readable by anon', nspname||'.'||relname
+  from anon_tables a where relkind in ('v','m')
+    and not coalesce((select bool_or(o = 'security_invoker=true' or o = 'security_invoker=on') from pg_class c, unnest(c.reloptions) o where c.oid = a.oid), false)
+union all
+select 'high', 'SECURITY DEFINER function anyone can call through the API', n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')'
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef and p.prorettype &lt;&gt; 'trigger'::regtype
+    and has_function_privilege('anon', p.oid, 'execute')
+union all
+select 'medium', 'SECURITY DEFINER function without a pinned search_path', n.nspname||'.'||p.proname
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef
+    and not coalesce(array_to_string(p.proconfig, ',') ~ 'search_path=', false)
+union all
+select 'medium', 'Public storage bucket (anyone with a file URL can download)', 'storage.buckets : '||id
+  from storage.buckets where public
+order by 1, 2, 3;</code></pre></div>
+<p>This is what it printed on our seeded database, which had the seven patterns AI builders most often leave behind, plus one table locked down properly:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, Postgres 17.11 and 18.6, 1 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>critical | Policy that is always true for everyone (read) | public.orders : Enable read access for all users
+critical | RLS off, readable by anyone with the public key | public.profiles
+high     | Policy trusts user_metadata (users can edit it themselves) | public.projects : admins see all
+high     | SECURITY DEFINER function anyone can call through the API | public.get_user_email(uid uuid)
+high     | View runs with its owner's rights (no security_invoker), readable by anon | public.payment_summary
+medium   | Public storage bucket (anyone with a file URL can download) | storage.buckets : avatars
+medium   | Public storage bucket (anyone with a file URL can download) | storage.buckets : invoices
+medium   | SECURITY DEFINER function without a pinned search_path | public.get_user_email</code></pre></div>
+<p>The properly locked table, <code>notes</code> (RLS on, owner-only policy), didn’t appear. Postgres 17 and 18 gave the same output.</p>
+
+<h2 id="read">Step 2: read the result</h2>
+<div class="table-wrap"><table class="table">
+<thead><tr><th scope="col">Line</th><th scope="col">What it means</th><th scope="col">For the deal</th></tr></thead>
+<tbody>
+<tr><td><b>critical</b> RLS off, readable by anyone</td><td>Anyone with the public key, which ships in the app’s web pages, can read the whole table. <a href="/findings/pl-008">PL-008</a>.</td><td>Ask to fix before closing if the table holds personal data, and ask whether it has ever been open in production (it usually has). This may be a reportable breach.</td></tr>
+<tr><td><b>critical</b> Always-true read policy</td><td>RLS is on, but a policy such as Supabase’s own template “Enable read access for all users” lets everyone read every row. <a href="/findings/pl-005">PL-005</a>.</td><td>Same as above. Often added by an AI builder to make an error go away.</td></tr>
+<tr><td><b>high</b> Always-true insert, update or delete</td><td>Anyone can write, change or delete rows. <a href="/findings/pl-005">PL-005</a>.</td><td>Fix before closing. Ask how they would know if data had been changed.</td></tr>
+<tr><td><b>high</b> Policy trusts user_metadata</td><td>Users can edit their own <code>user_metadata</code>, so a rule like “role = admin” in it lets anyone make themselves an admin. <a href="/learn/user-metadata-vs-app-metadata">Why</a>.</td><td>Fix before closing. Check every admin feature, not just this table.</td></tr>
+<tr><td><b>high</b> View without security_invoker</td><td>The view reads its tables with its creator’s rights, so it skips their RLS. <a href="/learn/supabase-views-security-invoker">Views guide</a>.</td><td>Fix before closing if the view shows personal or payment data.</td></tr>
+<tr><td><b>high</b> SECURITY DEFINER function anyone can call</td><td>Callable with <code>rpc()</code> by a logged-out visitor, and runs with full rights. <a href="/findings/pl-006">PL-006</a>.</td><td>Read the function. If it returns user data or takes a user id as a parameter, treat it as critical.</td></tr>
+<tr><td><b>medium</b> No pinned search_path</td><td>A hardening gap in owner-rights functions. Supabase’s own Security Advisor flags it too.</td><td>Fix list, not a blocker.</td></tr>
+<tr><td><b>medium</b> Public storage bucket</td><td>Anyone with a file’s URL can download it, with no login. Fine for logos; not fine for invoices, IDs or medical files. <a href="/learn/supabase-storage-policies">Storage guide</a>.</td><td>Ask what is in each public bucket. A public <code>invoices</code> or <code>documents</code> bucket is critical.</td></tr>
+</tbody></table></div>
+<p>The query is a first pass. It doesn’t catch policies that are wrong but not literally <code>true</code>, for example one that checks the wrong column, or a filter the app adds in the browser instead of the database. That is what <a href="#prove">step 3</a> and a lab check are for.</p>
+
+<h2 id="prove">Step 3: prove each flag with a logged-out read</h2>
+<p>A flag in the catalog is a strong signal, not proof. Proof is reading the data as a stranger. In our lab, with the seller’s public key and no login:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 1 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>as a logged-out visitor:
+  profiles rows read: 2          (RLS off)
+  orders rows read: 2            (using (true))
+  payment_summary rows read: 1   (view without security_invoker)
+  get_user_email(bob): bob@example.com
+  notes rows read: 0             (locked properly, not flagged)
+as a signed-in stranger who set user_metadata.role = admin on their own account:
+  projects rows read: 1          (another user's private project)</code></pre></div>
+<p>Repeat this on the live app only with the seller’s written permission, using the two test accounts you asked for: sign in as account A, create something private, sign in as account B and try to read it. <a href="/learn/users-can-see-each-others-data">The two-account test</a> walks through it in the browser. Don’t test against real customers’ data.</p>
+
+<h2 id="repo">Step 4: the repo, the keys and the drift</h2>
+<ul>
+  <li><strong>Keys in the git history.</strong> Search the whole history, not just the current files, for <code>service_role</code>, <code>sk_live_</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code> and AI provider keys. A secret that was ever committed to a public repo must be treated as leaked and rotated. Our <a href="/learn/rotate-leaked-key-git-history">key rotation guide</a> has the commands. The service key in browser code is critical: it skips every RLS rule.</li>
+  <li><strong>Does the live database match the repo?</strong> AI builders and people fixing things in the dashboard change the live database directly, so <code>supabase/migrations</code> can describe a database that no longer exists. Run the audit query on the live project (step 1) and run the free <a href="/tools/rls-check">RLS check</a> on the repo. If they disagree, the repo isn’t the source of truth, and the next migration someone runs could undo a fix.</li>
+  <li><strong>Server code.</strong> List the Edge Functions and check that each one verifies the caller before using the service key. <a href="/learn/secure-supabase-edge-functions">Edge Functions guide</a>.</li>
+</ul>
+<p>The open-source <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> runs the repo side of this on your machine, so a private repo never has to leave the data room: <code>uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .</code></p>
+
+<h2 id="ownership">Step 5: who owns what</h2>
+<p>A clean database is no use if you can’t take control of it. Before closing, write down who holds each of these and how it moves to you:</p>
+<ul>
+  <li>The <strong>Supabase organisation</strong> that owns the project. Supabase can transfer a project between organisations; check its billing plan and who else is a member.</li>
+  <li>The <strong>Lovable workspace</strong> or other builder account the app is edited from, and whether the builder still has access to the Supabase project or GitHub repo after the handover.</li>
+  <li>The <strong>GitHub repo</strong>, the <strong>domain</strong> and DNS, the <strong>email sender</strong> (custom SMTP), and the <strong>Stripe</strong> account and its webhooks.</li>
+  <li>Every <strong>API key</strong> in the app’s secrets. Plan to rotate all of them on the day you take over.</li>
+</ul>
+
+<h2 id="fix">What fixing it costs</h2>
+<p>In our lab, all eight flags were cleared by one migration of ten statements. After it the query returned no rows, and a logged-out visitor read 0 profiles, 0 orders and 0 payment rows:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_due_diligence_fixes.sql (lab example)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alter table public.profiles enable row level security;
+create policy "own profile" on public.profiles
+  for select to authenticated using (id = (select auth.uid()));
+drop policy "Enable read access for all users" on public.orders;
+create policy "own orders" on public.orders
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy "admins see all" on public.projects;
+create policy "admins see all" on public.projects
+  for select to authenticated using ((auth.jwt()-&gt;'app_metadata'-&gt;&gt;'role') = 'admin');
+alter view public.payment_summary set (security_invoker = true);
+revoke execute on function public.get_user_email(uuid) from public, anon, authenticated;
+alter function public.get_user_email(uuid) set search_path = '';
+update storage.buckets set public = false;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix, 1 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>audit query: (no rows)
+anon reads after fix: profiles=0 orders=0 payment_summary=0</code></pre></div>
+<p>The lab made both buckets private. A bucket of logos or avatars can stay public on purpose; it will keep showing as a medium line, which is fine once you know what is in it.</p>
+<p>In a real app, each owner-only policy has to match how the app actually reads that table, and every screen needs testing as its owner afterwards. That is where most of the time goes. The database work is rarely the expensive part. What costs money is a leak found after closing, when the users affected and the notification duties are yours.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="/learn/lovable-apps-expose-data-study">PatchLabs: 24,664 Lovable sites sent data without a login (Crissy Field and Handelsblatt study, and our 318-app lab study, Nov 2026)</a></li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: row level security</a></li>
+  <li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase: Security Advisor lints (security definer views, mutable search_path)</a></li>
+  <li><a href="https://supabase.com/docs/guides/platform/project-transfer">Supabase: transferring a project to another organisation</a></li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createview.html">PostgreSQL: CREATE VIEW and security_invoker</a></li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY">PostgreSQL: writing SECURITY DEFINER functions safely</a></li>
+  <li>Lab script and full output: seeded database, audit query, visitor reads, fix and re-run, Postgres 17.11 and 18.6, 1 Dec 2026.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-006"><span class="n-big">PL-006</span><h3>SECURITY DEFINER function exposed</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your app for this, free.</h2>
+        <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-l-lovable-app-due-di">Public GitHub repo</label>
+            <input id="repo-l-lovable-app-due-di" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-l-lovable-app-due-di">Your email</label>
+            <input id="email-l-lovable-app-due-di" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>First app free, fixes included</span><span>Never touches your database</span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 1 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20lovable-app-due-dition-errors">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-pgvector-rag-leaks" rel="prev"><span>Previous guide</span>AI document search that keeps users apart</a><a class="next" href="/learn/is-my-lovable-app-secure" rel="next"><span>Next guide</span>Is my Lovable app secure? How to check in 10 minutes</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#who">Who this is for</a></li><li><a href="#ask">What to ask the seller for</a></li><li><a href="#audit">Step 1: run the read-only audit query</a></li><li><a href="#read">Step 2: read the result</a></li><li><a href="#prove">Step 3: prove each flag with a logged-out read</a></li><li><a href="#repo">Step 4: the repo, the keys and the drift</a></li><li><a href="#ownership">Step 5: who owns what</a></li><li><a href="#fix">What fixing it costs</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>
+
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <div class="foot-cta">
+      <div>
+        <p class="lab">Free check</p>
+        <p class="foot-cta-h">Can a stranger read your users table?</p>
+        <p class="foot-cta-p">Paste a public repo. Leaks, the fix and the proof on one page, usually within minutes.</p>
+      </div>
+      <div class="row">
+        <a class="btn primary" href="/#check">Check my app free <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn secondary" href="/demo">Try the demo</a>
+      </div>
+    </div>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--brand)"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 16.4l2.5 2.5 4.4-5.2" stroke="var(--logo-check)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>PatchLabs</a>
+        <p>Find the leak. Prove the fix. Independent app verification for apps built with AI: Lab, Code, Fix and Watch.</p>
+        <p class="small"><a href="mailto:manraj@patchlabs.dev">manraj@patchlabs.dev</a><br>London, UK · <a href="https://www.linkedin.com/company/patchlabsdev" rel="noopener" target="_blank">LinkedIn</a></p>
+        <a class="status" href="/status" data-status data-state="unknown"><span class="dot" aria-hidden="true"></span><span class="status-text">System status</span></a>
+      </div>
+      <nav class="foot-col" aria-labelledby="f-product"><h2 id="f-product">Products</h2><ul>
+        <li><a href="/product/lab">Lab</a></li>
+        <li><a href="/product/code">Code</a></li>
+        <li><a href="/product/fix">Fix</a></li>
+        <li><a href="/product/watch">Watch</a></li>
+        <li><a href="/product/live-posture">Live posture</a></li>
+        <li><a href="/demo">Try the demo</a></li>
+        <li><a href="/integrations">Integrations</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/how-it-works">How it works</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-solutions"><h2 id="f-solutions">Solutions</h2><ul>
+        <li><a href="/solutions/founders">Founders</a></li>
+        <li><a href="/solutions/agencies">Agencies</a></li>
+        <li><a href="/solutions/engineers">Engineers</a></li>
+        <li><a href="/for/lovable">Lovable apps</a></li>
+        <li><a href="/for/supabase">Supabase apps</a></li>
+        <li><a href="/for/bolt">Bolt apps</a></li>
+        <li><a href="/for/replit">Replit apps</a></li>
+        <li><a href="/for/cursor">Cursor projects</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-research"><h2 id="f-research">Resources</h2><ul>
+        <li><a href="/learn">Learn</a></li>
+        <li><a href="/research/1-in-4">The 1-in-4 study</a></li>
+        <li><a href="/research/methodology">Methodology</a></li>
+        <li><a href="/findings">Findings library</a></li>
+        <li><a href="/sample-report">Sample report</a></li>
+        <li><a href="/tools">Free tools</a></li>
+        <li><a href="/leaking-now">Leaking right now?</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-dev"><h2 id="f-dev">Developers</h2><ul>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/docs/api">REST API</a></li>
+        <li><a href="/docs/mcp">MCP server</a></li>
+        <li><a href="/docs/claude-plugin">Claude Code plugin</a></li>
+        <li><a href="/docs/github-action">GitHub Action</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/receipts">Signed receipts</a></li>
+        <li><a href="/tools/rls-check">Free RLS check</a></li>
+        <li><a href="/tools/headers-check">Free headers check</a></li>
+        <li><a href="/tools/key-check">Free key check</a></li>
+        <li><a href="/tools/firebase-rules-check">Free Firebase rules check</a></li>
+        <li><a href="/tools/edge-function-check">Free Edge Function check</a></li>
+        <li><a href="/tools/chat-render-check">Free AI chat check</a></li>
+        <li><a href="/tools/model-shutdown-check">Free model shutdown check</a></li>
+        <li><a href="/status">Status</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-compare"><h2 id="f-compare">Compare</h2><ul>
+        <li><a href="/compare">All comparisons</a></li>
+        <li><a href="/compare/supabase-security-advisor">Supabase Security Advisor</a></li>
+        <li><a href="/compare/lovable-security-scan">Lovable security scan</a></li>
+        <li><a href="/compare/aikido">Aikido</a></li>
+        <li><a href="/compare/manual-pentest">Manual pentest</a></li>
+        <li><a href="/compare/url-scanners">URL scanners</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-company"><h2 id="f-company">Company</h2><ul>
+        <li><a href="/about">About</a></li>
+        <li><a href="https://www.linkedin.com/company/patchlabsdev" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="mailto:manraj@patchlabs.dev">Email the founder</a></li>
+        <li><a href="/legal/terms">Terms</a></li>
+        <li><a href="/legal/privacy">Privacy</a></li>
+        <li><a href="/legal/acceptable-use">Acceptable use</a></li>
+        <li><a href="/legal/dpa">Data processing</a></li>
+        <li><a href="/legal/disclosure-policy">Disclosure policy</a></li>
+        <li><a href="/legal/cookies">Cookies (none)</a></li>
+      </ul></nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 PatchLabs</span>
+      <a href="/changelog.xml">Changelog feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/.well-known/security.txt">security.txt</a>
+      <span class="spacer"></span>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M3 13l1.1-1.1M11.9 4.1L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A5.7 5.7 0 0 1 6.2 2.5a5.7 5.7 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="t">Theme</span></button>
+    </div>
+    <p class="foot-note">Independent: not affiliated with Lovable, Supabase, Bolt, Replit, Cursor or GitHub. Names are used to describe compatibility only. No cookies, no third-party analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -167,9 +167,10 @@
       <article class="cl-entry" id="dec-1" aria-labelledby="dec-1-h">
         <div class="cl-date"><time datetime="2026-12-01">1 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">
-          <h2 id="dec-1-h">The open-source scanner now catches AI document search that skips RLS.</h2>
+          <h2 id="dec-1-h">The open-source scanner now catches AI document search that skips RLS, and a database check for anyone buying a Lovable app.</h2>
           <ul class="cl-items">
             <li><span class="tag new">New</span><div><h3>PL-041 in patchlabs-cli 0.7.0</h3><p>The rule the <a href="/tools/rls-check">free RLS check</a> got on 30 Nov now runs on your own machine, so private repos and apps that are not on GitHub can be checked too. <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> flags a <code>security definer</code> function that runs a pgvector similarity search over a per-user table without checking <code>auth.uid()</code> in its body, and marks a table with embeddings and RLS off as critical. It reads the files as text and sends nothing. Same results as the hosted rule on our test cases, and clean on Supabase’s chatgpt-your-files example. Run <code>uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .</code> in your project; <a href="/findings/pl-041">PL-041</a> has the fix.</p></div></li>
+            <li><span class="tag new">New</span><div><h3>Due diligence on a Lovable app</h3><p><a href="/learn/lovable-app-due-diligence">The guide</a> is for buyers, investors and agencies taking over an AI-built app. One read-only SQL query lists tables with RLS off, always-true policies, policies that trust <code>user_metadata</code>, views without <code>security_invoker</code>, owner-rights functions a visitor can call and public storage buckets. On a seeded database it flagged all seven patterns and not the locked table, on Postgres 17 and 18, and each flag was confirmed by a logged-out read.</p></div></li>
           </ul>
         </div>
       </article>

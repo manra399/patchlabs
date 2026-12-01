@@ -1,0 +1,247 @@
+<!--
+title: Lovable app due diligence: a read-only database check for buyers and investors | PatchLabs
+description: Buying, investing in or taking over a Lovable-built app? One read-only SQL query lists every table, policy, view, function and bucket strangers can get past. Lab-tested on Postgres 17 and 18.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Due diligence on a Lovable app: check the database before you buy, invest or take it over","description":"Buying, investing in or taking over a Lovable-built app? One read-only SQL query lists every table, policy, view, function and bucket strangers can get past. Lab-tested on Postgres 17 and 18.","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/lovable-app-due-diligence"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Due diligence on a Lovable app: check the database before you buy, invest or take it over","item":"https://patchlabs.dev/learn/lovable-app-due-diligence"}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence" aria-current="page">Due diligence on a Lovable app</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Due diligence on a Lovable app</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Due diligence on a Lovable app: check the database before you buy, invest or take it over</h1>
+      <p class="lede">If you are buying a Lovable-built app, investing in the company behind one, or an agency taking over a client’s app, the question that matters most is whether its Supabase database lets strangers read customer data. You can answer it in under an hour without changing anything: one read-only SQL query lists every table, policy, view, function and storage bucket that a logged-out visitor or any signed-in user can get past. We seeded a database with the seven patterns we see most often in AI-built apps and ran the query on Postgres 17 and 18 on 1 December 2026. It flagged all of them, missed none, and flagged nothing on the properly locked table. Each flag was then confirmed by reading the data as a visitor.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 1 Dec 2026</span><span>8 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>About a quarter to a third of public Lovable apps with Supabase send records to visitors who aren’t logged in (<a href="/learn/lovable-apps-expose-data-study">our study and Handelsblatt’s, Nov 2026</a>). Assume the app in front of you might be one until a check says otherwise.</li><li>Ask the seller to run the audit query below in their Supabase SQL editor while you watch, and to paste the output into the data room. It only reads the database’s own settings; it never reads customer rows.</li><li>Critical lines (RLS off, a read policy that says <code>true</code>) mean customer data is readable today. In our lab a logged-out visitor read every profile and every order.</li><li>In our lab, every flag was fixed by one migration of ten statements, and the query then returned no rows. Fixing this is usually small. Not knowing about it is what costs you.</li><li>Also check: keys in the git history, whether the live database matches the migrations in the repo, and who owns the Supabase organisation, the repo and the domain.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#who">Who this is for</a></li><li><a href="#ask">What to ask the seller for</a></li><li><a href="#audit">Step 1: run the read-only audit query</a></li><li><a href="#read">Step 2: read the result</a></li><li><a href="#prove">Step 3: prove each flag with a logged-out read</a></li><li><a href="#repo">Step 4: the repo, the keys and the drift</a></li><li><a href="#ownership">Step 5: who owns what</a></li><li><a href="#fix">What fixing it costs</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+
+<h2 id="who">Who this is for</h2>
+<p>Three kinds of people ask us this question. Investors and acquirers, who are about to pay for a company whose product was built in Lovable (or Bolt, Cursor or Claude Code) on Supabase and want to know what they are inheriting. Agencies and freelancers, who are about to take over an app a founder built themselves and don’t want to own a leak they didn’t cause. And founders getting ready for a raise or a sale, who would rather find this themselves than have a buyer find it.</p>
+<p>This guide covers the database, because that is where AI-built apps leak most often and where a leak exposes the most people at once. It is not a full security review or legal advice. The query and results come from our own lab run on 1 December 2026, using a test database with fake users, set up with Supabase’s roles. They show the pattern, not any particular app.</p>
+
+<h2 id="ask">What to ask the seller for</h2>
+<ul>
+  <li><strong>A 30-minute screen share with the Supabase SQL editor open</strong>, or read access to the project if their plan allows it. You don’t need their passwords or their service key, and you shouldn’t accept them.</li>
+  <li><strong>Read access to the GitHub repo</strong>, including the <code>supabase/migrations</code> folder that Lovable writes database changes into.</li>
+  <li><strong>The live site’s URL and two test accounts</strong>, so you can repeat the two-account test from <a href="#prove">step 3</a> yourself.</li>
+  <li><strong>A list of what personal data the app stores</strong>: emails, phone numbers, addresses, payments, health or children’s data. That list decides how bad each finding is.</li>
+</ul>
+
+<h2 id="audit">Step 1: run the read-only audit query</h2>
+<p>The seller pastes this into the SQL editor and runs it. It only uses <code>SELECT</code> on the database’s own settings (the system catalog). It doesn’t read a single customer row and changes nothing. An empty result means none of these patterns were found.</p>
+<div class="code"><div class="code-bar"><span class="name">patchlabs-due-diligence.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- PatchLabs due-diligence audit for a Supabase (Lovable) database. Read-only: SELECTs on the catalog, changes nothing.
+-- Each row is one thing to ask the seller about. Empty result = none of these patterns found.
+with
+anon_tables as (
+  select c.oid, n.nspname, c.relname, c.relrowsecurity, c.relkind
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public' and c.relkind in ('r','p','v','m')
+    and has_table_privilege('anon', c.oid, 'select')
+)
+select 'critical' as severity, 'RLS off, readable by anyone with the public key' as issue, nspname||'.'||relname as object
+  from anon_tables where relkind in ('r','p') and not relrowsecurity
+union all
+select case when p.polcmd in ('r','*') then 'critical' else 'high' end,
+       'Policy that is always true for '||coalesce(nullif(array_to_string(array(select rolname from pg_roles where oid = any(p.polroles)),','),''),'everyone')
+         ||' ('||case p.polcmd when 'r' then 'read' when 'a' then 'insert' when 'w' then 'update' when 'd' then 'delete' else 'all' end||')',
+       n.nspname||'.'||c.relname||' : '||p.polname
+  from pg_policy p join pg_class c on c.oid = p.polrelid join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname in ('public','storage')
+    and (pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true')
+    and (p.polroles = '{0}' or p.polroles &amp;&amp; array(select oid from pg_roles where rolname in ('anon','authenticated','public')))
+union all
+select 'high', 'Policy trusts user_metadata (users can edit it themselves)', n.nspname||'.'||c.relname||' : '||p.polname
+  from pg_policy p join pg_class c on c.oid = p.polrelid join pg_namespace n on n.oid = c.relnamespace
+  where coalesce(pg_get_expr(p.polqual, p.polrelid),'')||coalesce(pg_get_expr(p.polwithcheck, p.polrelid),'') ~* 'user_metadata'
+union all
+select 'high', 'View runs with its owner''s rights (no security_invoker), readable by anon', nspname||'.'||relname
+  from anon_tables a where relkind in ('v','m')
+    and not coalesce((select bool_or(o = 'security_invoker=true' or o = 'security_invoker=on') from pg_class c, unnest(c.reloptions) o where c.oid = a.oid), false)
+union all
+select 'high', 'SECURITY DEFINER function anyone can call through the API', n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||')'
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef and p.prorettype &lt;&gt; 'trigger'::regtype
+    and has_function_privilege('anon', p.oid, 'execute')
+union all
+select 'medium', 'SECURITY DEFINER function without a pinned search_path', n.nspname||'.'||p.proname
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef
+    and not coalesce(array_to_string(p.proconfig, ',') ~ 'search_path=', false)
+union all
+select 'medium', 'Public storage bucket (anyone with a file URL can download)', 'storage.buckets : '||id
+  from storage.buckets where public
+order by 1, 2, 3;</code></pre></div>
+<p>This is what it printed on our seeded database, which had the seven patterns AI builders most often leave behind, plus one table locked down properly:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, Postgres 17.11 and 18.6, 1 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>critical | Policy that is always true for everyone (read) | public.orders : Enable read access for all users
+critical | RLS off, readable by anyone with the public key | public.profiles
+high     | Policy trusts user_metadata (users can edit it themselves) | public.projects : admins see all
+high     | SECURITY DEFINER function anyone can call through the API | public.get_user_email(uid uuid)
+high     | View runs with its owner's rights (no security_invoker), readable by anon | public.payment_summary
+medium   | Public storage bucket (anyone with a file URL can download) | storage.buckets : avatars
+medium   | Public storage bucket (anyone with a file URL can download) | storage.buckets : invoices
+medium   | SECURITY DEFINER function without a pinned search_path | public.get_user_email</code></pre></div>
+<p>The properly locked table, <code>notes</code> (RLS on, owner-only policy), didn’t appear. Postgres 17 and 18 gave the same output.</p>
+
+<h2 id="read">Step 2: read the result</h2>
+<div class="table-wrap"><table class="table">
+<thead><tr><th scope="col">Line</th><th scope="col">What it means</th><th scope="col">For the deal</th></tr></thead>
+<tbody>
+<tr><td><b>critical</b> RLS off, readable by anyone</td><td>Anyone with the public key, which ships in the app’s web pages, can read the whole table. <a href="/findings/pl-008">PL-008</a>.</td><td>Ask to fix before closing if the table holds personal data, and ask whether it has ever been open in production (it usually has). This may be a reportable breach.</td></tr>
+<tr><td><b>critical</b> Always-true read policy</td><td>RLS is on, but a policy such as Supabase’s own template “Enable read access for all users” lets everyone read every row. <a href="/findings/pl-005">PL-005</a>.</td><td>Same as above. Often added by an AI builder to make an error go away.</td></tr>
+<tr><td><b>high</b> Always-true insert, update or delete</td><td>Anyone can write, change or delete rows. <a href="/findings/pl-005">PL-005</a>.</td><td>Fix before closing. Ask how they would know if data had been changed.</td></tr>
+<tr><td><b>high</b> Policy trusts user_metadata</td><td>Users can edit their own <code>user_metadata</code>, so a rule like “role = admin” in it lets anyone make themselves an admin. <a href="/learn/user-metadata-vs-app-metadata">Why</a>.</td><td>Fix before closing. Check every admin feature, not just this table.</td></tr>
+<tr><td><b>high</b> View without security_invoker</td><td>The view reads its tables with its creator’s rights, so it skips their RLS. <a href="/learn/supabase-views-security-invoker">Views guide</a>.</td><td>Fix before closing if the view shows personal or payment data.</td></tr>
+<tr><td><b>high</b> SECURITY DEFINER function anyone can call</td><td>Callable with <code>rpc()</code> by a logged-out visitor, and runs with full rights. <a href="/findings/pl-006">PL-006</a>.</td><td>Read the function. If it returns user data or takes a user id as a parameter, treat it as critical.</td></tr>
+<tr><td><b>medium</b> No pinned search_path</td><td>A hardening gap in owner-rights functions. Supabase’s own Security Advisor flags it too.</td><td>Fix list, not a blocker.</td></tr>
+<tr><td><b>medium</b> Public storage bucket</td><td>Anyone with a file’s URL can download it, with no login. Fine for logos; not fine for invoices, IDs or medical files. <a href="/learn/supabase-storage-policies">Storage guide</a>.</td><td>Ask what is in each public bucket. A public <code>invoices</code> or <code>documents</code> bucket is critical.</td></tr>
+</tbody></table></div>
+<p>The query is a first pass. It doesn’t catch policies that are wrong but not literally <code>true</code>, for example one that checks the wrong column, or a filter the app adds in the browser instead of the database. That is what <a href="#prove">step 3</a> and a lab check are for.</p>
+
+<h2 id="prove">Step 3: prove each flag with a logged-out read</h2>
+<p>A flag in the catalog is a strong signal, not proof. Proof is reading the data as a stranger. In our lab, with the seller’s public key and no login:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 1 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>as a logged-out visitor:
+  profiles rows read: 2          (RLS off)
+  orders rows read: 2            (using (true))
+  payment_summary rows read: 1   (view without security_invoker)
+  get_user_email(bob): bob@example.com
+  notes rows read: 0             (locked properly, not flagged)
+as a signed-in stranger who set user_metadata.role = admin on their own account:
+  projects rows read: 1          (another user's private project)</code></pre></div>
+<p>Repeat this on the live app only with the seller’s written permission, using the two test accounts you asked for: sign in as account A, create something private, sign in as account B and try to read it. <a href="/learn/users-can-see-each-others-data">The two-account test</a> walks through it in the browser. Don’t test against real customers’ data.</p>
+
+<h2 id="repo">Step 4: the repo, the keys and the drift</h2>
+<ul>
+  <li><strong>Keys in the git history.</strong> Search the whole history, not just the current files, for <code>service_role</code>, <code>sk_live_</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code> and AI provider keys. A secret that was ever committed to a public repo must be treated as leaked and rotated. Our <a href="/learn/rotate-leaked-key-git-history">key rotation guide</a> has the commands. The service key in browser code is critical: it skips every RLS rule.</li>
+  <li><strong>Does the live database match the repo?</strong> AI builders and people fixing things in the dashboard change the live database directly, so <code>supabase/migrations</code> can describe a database that no longer exists. Run the audit query on the live project (step 1) and run the free <a href="/tools/rls-check">RLS check</a> on the repo. If they disagree, the repo isn’t the source of truth, and the next migration someone runs could undo a fix.</li>
+  <li><strong>Server code.</strong> List the Edge Functions and check that each one verifies the caller before using the service key. <a href="/learn/secure-supabase-edge-functions">Edge Functions guide</a>.</li>
+</ul>
+<p>The open-source <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> runs the repo side of this on your machine, so a private repo never has to leave the data room: <code>uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .</code></p>
+
+<h2 id="ownership">Step 5: who owns what</h2>
+<p>A clean database is no use if you can’t take control of it. Before closing, write down who holds each of these and how it moves to you:</p>
+<ul>
+  <li>The <strong>Supabase organisation</strong> that owns the project. Supabase can transfer a project between organisations; check its billing plan and who else is a member.</li>
+  <li>The <strong>Lovable workspace</strong> or other builder account the app is edited from, and whether the builder still has access to the Supabase project or GitHub repo after the handover.</li>
+  <li>The <strong>GitHub repo</strong>, the <strong>domain</strong> and DNS, the <strong>email sender</strong> (custom SMTP), and the <strong>Stripe</strong> account and its webhooks.</li>
+  <li>Every <strong>API key</strong> in the app’s secrets. Plan to rotate all of them on the day you take over.</li>
+</ul>
+
+<h2 id="fix">What fixing it costs</h2>
+<p>In our lab, all eight flags were cleared by one migration of ten statements. After it the query returned no rows, and a logged-out visitor read 0 profiles, 0 orders and 0 payment rows:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_due_diligence_fixes.sql (lab example)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alter table public.profiles enable row level security;
+create policy "own profile" on public.profiles
+  for select to authenticated using (id = (select auth.uid()));
+drop policy "Enable read access for all users" on public.orders;
+create policy "own orders" on public.orders
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy "admins see all" on public.projects;
+create policy "admins see all" on public.projects
+  for select to authenticated using ((auth.jwt()-&gt;'app_metadata'-&gt;&gt;'role') = 'admin');
+alter view public.payment_summary set (security_invoker = true);
+revoke execute on function public.get_user_email(uuid) from public, anon, authenticated;
+alter function public.get_user_email(uuid) set search_path = '';
+update storage.buckets set public = false;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix, 1 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>audit query: (no rows)
+anon reads after fix: profiles=0 orders=0 payment_summary=0</code></pre></div>
+<p>The lab made both buckets private. A bucket of logos or avatars can stay public on purpose; it will keep showing as a medium line, which is fine once you know what is in it.</p>
+<p>In a real app, each owner-only policy has to match how the app actually reads that table, and every screen needs testing as its owner afterwards. That is where most of the time goes. The database work is rarely the expensive part. What costs money is a leak found after closing, when the users affected and the notification duties are yours.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="/learn/lovable-apps-expose-data-study">PatchLabs: 24,664 Lovable sites sent data without a login (Crissy Field and Handelsblatt study, and our 318-app lab study, Nov 2026)</a></li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: row level security</a></li>
+  <li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase: Security Advisor lints (security definer views, mutable search_path)</a></li>
+  <li><a href="https://supabase.com/docs/guides/platform/project-transfer">Supabase: transferring a project to another organisation</a></li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createview.html">PostgreSQL: CREATE VIEW and security_invoker</a></li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY">PostgreSQL: writing SECURITY DEFINER functions safely</a></li>
+  <li>Lab script and full output: seeded database, audit query, visitor reads, fix and re-run, Postgres 17.11 and 18.6, 1 Dec 2026.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-006"><span class="n-big">PL-006</span><h3>SECURITY DEFINER function exposed</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your app for this, free.</h2>
+        <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-l-lovable-app-due-di">Public GitHub repo</label>
+            <input id="repo-l-lovable-app-due-di" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-l-lovable-app-due-di">Your email</label>
+            <input id="email-l-lovable-app-due-di" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>First app free, fixes included</span><span>Never touches your database</span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 1 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20lovable-app-due-dition-errors">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-pgvector-rag-leaks" rel="prev"><span>Previous guide</span>AI document search that keeps users apart</a><a class="next" href="/learn/is-my-lovable-app-secure" rel="next"><span>Next guide</span>Is my Lovable app secure? How to check in 10 minutes</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#who">Who this is for</a></li><li><a href="#ask">What to ask the seller for</a></li><li><a href="#audit">Step 1: run the read-only audit query</a></li><li><a href="#read">Step 2: read the result</a></li><li><a href="#prove">Step 3: prove each flag with a logged-out read</a></li><li><a href="#repo">Step 4: the repo, the keys and the drift</a></li><li><a href="#ownership">Step 5: who owns what</a></li><li><a href="#fix">What fixing it costs</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

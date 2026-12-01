@@ -124,6 +124,7 @@ Key facts:
 - [How to find and fix vulnerable npm dependencies](https://patchlabs.dev/learn/npm-dependency-vulnerabilities)
 - [GPT-4o and GPT-4.1 leave OpenAI's API on 14 Jan 2027: find the model in your app and switch safely](https://patchlabs.dev/learn/openai-gpt-4o-shutdown-january-2027)
 - [Rocket.new shuts down 31 Dec 2026: export your app, check the Supabase database matches the code, revoke access](https://patchlabs.dev/learn/rocket-new-shutdown-move-your-app)
+- [Due diligence on a Lovable app: one read-only SQL query for buyers, investors and agencies taking over an app](https://patchlabs.dev/learn/lovable-app-due-diligence)
 
 ## Free tools
 
