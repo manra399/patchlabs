@@ -161,7 +161,22 @@ patchlabs headers https://your-app.com   # one page load, graded A to F</code></
     </ul>
 
     <h2>In CI</h2>
-    <p>Exit code 1 means a finding at or above <code>--fail-on</code> (default <code>high</code>). <code>--sarif results.sarif</code> writes SARIF 2.1.0, so GitHub code scanning shows each finding on the line it came from. The README has a ready-made GitHub Actions workflow.</p>
+    <p>Exit code 1 means a finding at or above <code>--fail-on</code> (default <code>high</code>). <code>--sarif results.sarif</code> writes SARIF 2.1.0, so GitHub code scanning shows each finding on the line it came from. </p>
+    <p>Or use the GitHub Action: one step, no account, no token. Findings appear as annotations on the lines a pull request changes, a table goes into the job summary, and the step fails at <code>fail-on</code> and above. Annotations carry the title, the fix and a link, never the evidence, because anyone who can read the repo can read its Actions runs.</p>
+    <div class="code"><div class="code-bar"><span class="name">.github/workflows/patchlabs.yml</span><button class="copy" type="button" data-copy="#cli-action">Copy</button></div>
+<pre id="cli-action"><code>name: patchlabs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: manra399/patchlabs-cli@v0
+        with:
+          fail-on: high   # critical, high, medium, low or none</code></pre></div>
+    <p>See it run on our <a href="https://github.com/manra399/patchlabs-demo-app/actions/workflows/patchlabs.yml">deliberately leaky demo app</a>: PL-001 and PL-004 land on the migration lines. Inputs, outputs and the SARIF upload for the Security tab are in the <a href="https://github.com/manra399/patchlabs-cli#github-action">README</a>.</p>
 
     <h2>What it doesn’t do</h2>
     <p>The CLI reads text, so it reports patterns, not proof. It can’t tell you who can actually read a table. The hosted <a href="/product/lab">Lab</a> does that: it rebuilds your database in a throwaway copy and queries it as an anonymous visitor, a signed-in stranger and the owner. Then <a href="/product/fix">Fix</a> writes the migration and re-tests it before your engineer approves. That part stays hosted, and it is free for your first app.</p>
