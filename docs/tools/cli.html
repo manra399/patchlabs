@@ -160,7 +160,7 @@ patchlabs headers https://your-app.com   # one page load, graded A to F</code></
       <li><strong>Live headers</strong> (<a href="/findings/pl-027">PL-027</a> to <a href="/findings/pl-036">PL-036</a>): HTTPS redirect, certificate, HSTS, CSP, framing, cookies, mixed content, version headers and referrer policy, from one ordinary page load.</li>
     </ul>
 
-    <h2>In CI</h2>
+    <h2 id="ci">In CI</h2>
     <p>Exit code 1 means a finding at or above <code>--fail-on</code> (default <code>high</code>). <code>--sarif results.sarif</code> writes SARIF 2.1.0, so GitHub code scanning shows each finding on the line it came from. </p>
     <p>Or use the GitHub Action: one step, no account, no token. Findings appear as annotations on the lines a pull request changes, a table goes into the job summary, and the step fails at <code>fail-on</code> and above. Annotations carry the title, the fix and a link, never the evidence, because anyone who can read the repo can read its Actions runs.</p>
     <div class="code"><div class="code-bar"><span class="name">.github/workflows/patchlabs.yml</span><button class="copy" type="button" data-copy="#cli-action">Copy</button></div>

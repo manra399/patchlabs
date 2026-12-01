@@ -46,6 +46,21 @@ The result comes to us, and nothing in the app changes unless we decide to apply
 Are you happy for us to go ahead?
 
 [your name]</pre></div>
+<div class="sec-head split mt-5" id="ci-free"><div><p class="lab">Not ready to send a repo?</p><h3>Put the free scanner in every client repo’s CI.</h3><p>One workflow file per client repo. No account, no token, and nothing leaves the runner. On every push and pull request it reads the migrations, writes the findings as annotations on the lines that changed and fails the build on a high or critical one. It reads text, so it flags patterns; the free check above is what proves who can actually read each table.</p></div><a class="link-arrow" href="/tools/cli#ci">How the CLI and Action work</a></div>
+<div class="code"><div class="code-bar"><span class="name">.github/workflows/patchlabs.yml</span><button class="copy" type="button" data-copy="#agency-action">Copy</button></div>
+<pre id="agency-action"><code>name: patchlabs
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: manra399/patchlabs-cli@v0
+        with:
+          fail-on: high   # critical, high, medium, low or none</code></pre></div>
+<p class="muted">Live on our <a href="https://github.com/manra399/patchlabs-demo-app/actions/workflows/patchlabs.yml">deliberately leaky demo app</a>: two findings land on the migration lines. Annotations carry the title and the fix, never the evidence, because anyone who can read the repo can read its Actions runs.</p>
   </div>
 </section>
 <section class="sec band" aria-labelledby="plan-h">
