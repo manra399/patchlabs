@@ -5,21 +5,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PatchLabs for Cursor projects: prove your migrations don't leak | PatchLabs</title>
-<meta name="description" content="Cursor writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.">
+<title>PatchLabs for Grok Build (formerly Cursor) projects: prove your Supabase migrations don't leak | PatchLabs</title>
+<meta name="description" content="Cursor, now the Grok Build desktop app, writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.">
 <link rel="canonical" href="https://patchlabs.dev/for/cursor">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PatchLabs for Cursor projects: prove your migrations don't leak | PatchLabs">
-<meta property="og:description" content="Cursor writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.">
+<meta property="og:title" content="PatchLabs for Grok Build (formerly Cursor) projects: prove your Supabase migrations don't leak | PatchLabs">
+<meta property="og:description" content="Cursor, now the Grok Build desktop app, writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.">
 <meta property="og:url" content="https://patchlabs.dev/for/cursor">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PatchLabs for Cursor projects: prove your migrations don't leak | PatchLabs">
-<meta name="twitter:description" content="Cursor writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.">
+<meta name="twitter:title" content="PatchLabs for Grok Build (formerly Cursor) projects: prove your Supabase migrations don't leak | PatchLabs">
+<meta name="twitter:description" content="Cursor, now the Grok Build desktop app, writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
@@ -134,9 +134,9 @@
 <section class="hero p-hero">
   <div class="wrap hero-grid">
     <div>
-      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Cursor projects</li></ol></nav>
-      <p class="lab">For Cursor projects</p>
-      <h1>Cursor writes your migrations. We prove they don’t leak.</h1>
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Grok Build and Cursor projects</li></ol></nav>
+      <p class="lab">For Grok Build (formerly Cursor) projects</p>
+      <h1>Grok Build writes your migrations. We prove they don’t leak.</h1>
       <p class="lede">Your code is already in git, and your schema is already in <code>supabase/migrations</code>. That’s exactly what we need: we rebuild the database, test who can read what, and hand back a migration your normal review process can take.</p>
       <form class="repo-form stacked" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
         <div class="in"><label class="sr-only" for="repo-cursor">Public GitHub repo</label><input id="repo-cursor" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app"></div>
@@ -145,7 +145,7 @@
       </form>
       <p class="err" role="alert" data-err></p>
       <div class="form-meta"><span>First app free, fixes included</span><span>Reads your public repo only</span><span><a href="/sample-report">See a sample report</a></span></div>
-      <p class="indep">Independent: PatchLabs is not affiliated with Cursor.</p>
+      <p class="indep">Independent: PatchLabs is not affiliated with Grok Build (formerly Cursor).</p>
     </div>
     <figure class="figure">
       <div class="code dark mb-0">
@@ -158,7 +158,7 @@
   }
 }</code></pre>
       </div>
-      <figcaption>Optional: add the PatchLabs MCP server so your agent can run the free RLS check and start a full check. <a href="/docs/mcp">Setup guide</a>.</figcaption>
+      <figcaption>Optional: add the PatchLabs MCP server so your agent can run the free RLS check and start a full check. This is Cursor’s project file; the Grok Build announcement doesn’t say it moves. <a href="/docs/mcp">Setup guide</a>.</figcaption>
     </figure>
   </div>
 </section>
@@ -182,7 +182,7 @@
       <p class="lab red">The common leak</p>
       <h2 id="pat-h">A policy that looks right and still leaks.</h2>
       <p class="lede">AI assistants are good at writing a policy that makes the feature work. The typical miss: a rule that lets the signed-in user through without checking the row is theirs, or an UPDATE policy with no <code>with check</code>. The lab catches the first by reading as a stranger; the free RLS check flags the second.</p>
-      <div class="callout note mt-3"><p><strong>No Cursor-specific numbers yet.</strong> Our study sampled public Lovable and Supabase repos, so we don’t publish figures for Cursor apps. The access rules work the same way on any Supabase database, which is what we test.</p></div>
+      <div class="callout note mt-3"><p><strong>No Grok Build or Cursor-specific numbers yet.</strong> Our study sampled public Lovable and Supabase repos, so we don’t publish figures for Grok Build or Cursor apps. The access rules work the same way on any Supabase database, which is what we test.</p></div>
     </div>
     <div>
       <div class="code mb-0">
@@ -206,10 +206,10 @@
     <div>
       <p class="lab">How the fix lands</p>
       <h2 id="land-h">From proven fix to your live app.</h2>
-      <p class="lede">Cursor is your editor, so the fix lands the way every migration in your project already does.</p>
+      <p class="lede">Grok Build (Cursor until 30 Nov 2026) is your editor, so the fix lands the way every migration in your project already does.</p>
       <div class="callout limit mt-3"><p>We never push to your repo or touch your database. Nothing changes until you, or your engineer, applies the migration. Automatic pull requests need our GitHub App, which is coming.</p></div>
     </div>
-    <ol class="steps"><li><h3>Pull it into your branch</h3><p>Download the migration, or commit it on GitHub in one click, then pull.</p></li><li><h3>Review it like any change</h3><p>The report shows the proof for each identity and a risk note. Ask Cursor to explain anything you’re unsure about.</p></li><li><h3>Ship it your usual way</h3><p><code>supabase db push</code>, your CI, or Supabase’s GitHub integration if you use it.</p></li><li><h3>Re-check after the merge</h3><p>From the dashboard, on a schedule, or from CI with an API key. <a href="/product/monitoring">Monitoring</a>.</p></li></ol>
+    <ol class="steps"><li><h3>Pull it into your branch</h3><p>Download the migration, or commit it on GitHub in one click, then pull.</p></li><li><h3>Review it like any change</h3><p>The report shows the proof for each identity and a risk note. Ask the editor’s agent to explain anything you’re unsure about.</p></li><li><h3>Ship it your usual way</h3><p><code>supabase db push</code>, your CI, or Supabase’s GitHub integration if you use it.</p></li><li><h3>Re-check after the merge</h3><p>From the dashboard, on a schedule, or from CI with an API key. <a href="/product/monitoring">Monitoring</a>.</p></li></ol>
   </div>
 </section>
 
@@ -217,17 +217,18 @@
   <div class="wrap split top">
     <div>
       <p class="lab">Questions</p>
-      <h2 id="faq-h">Cursor questions.</h2>
+      <h2 id="faq-h">Grok Build (formerly Cursor) questions.</h2>
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
       <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/replit">Replit apps</a></div>
       <h3 class="h4 mt-4">Guides</h3>
       <ul class="small"><li><a href="/learn/vibe-coding-security-risks">Security risks of vibe-coded apps, with data</a></li><li><a href="/learn/check-supabase-rls-every-table">Check RLS is on for every Supabase table</a></li><li><a href="/learn/is-supabase-anon-key-safe">Is it safe to expose the Supabase anon key?</a></li></ul>
     </div>
     <div>
+      <details class="acc"><summary>Cursor is now Grok Build. Does anything change for the check?</summary><div class="acc-body"><p>No. The check reads <code>supabase/migrations</code> in your GitHub repo, not your editor. <a href="https://grok.com/news/cursor-is-now-grok-build" rel="noopener">The 30 Nov 2026 announcement</a> says Cursor becomes the Grok Build desktop app with the core app unchanged, and that from 7 December you tag <code>@Build</code> instead of <code>@Cursor</code> on GitHub and Slack. It doesn’t mention MCP settings or rules files, so if the PatchLabs server stops appearing, check where your Grok Build version keeps MCP servers.</p></div></details>
       <details class="acc"><summary>Does the MCP server cost anything?</summary><div class="acc-body"><p>The free RLS check and starting a check work without an account. Listing and running checks for monitored apps needs your workspace API key. <a href="/docs/mcp">MCP docs</a>.</p></div></details>
-      <details class="acc"><summary>Will Cursor’s agent see my findings?</summary><div class="acc-body"><p>Only if you add the MCP server and ask it to check. Reports are otherwise shared by link.</p></div></details>
+      <details class="acc"><summary>Will the Grok Build agent see my findings?</summary><div class="acc-body"><p>Only if you add the MCP server and ask it to check. Reports are otherwise shared by link.</p></div></details>
       <details class="acc"><summary>Do you run my code?</summary><div class="acc-body"><p>No. The lab only applies the SQL in your migrations; nothing from your repo is executed.</p></div></details>
-      <details class="acc"><summary>Is PatchLabs part of Cursor?</summary><div class="acc-body"><p>No. PatchLabs is independent and not affiliated with Cursor or Anysphere.</p></div></details>
+      <details class="acc"><summary>Is PatchLabs part of Grok Build or Cursor?</summary><div class="acc-body"><p>No. PatchLabs is independent and not affiliated with Grok Build, Cursor, Anysphere or SpaceX.</p></div></details>
     </div>
   </div>
 </section>
@@ -284,7 +285,7 @@
         <li><a href="/for/supabase">Supabase apps</a></li>
         <li><a href="/for/bolt">Bolt apps</a></li>
         <li><a href="/for/replit">Replit apps</a></li>
-        <li><a href="/for/cursor">Cursor projects</a></li>
+        <li><a href="/for/cursor">Grok Build (Cursor) projects</a></li>
       </ul></nav>
       <nav class="foot-col" aria-labelledby="f-research"><h2 id="f-research">Resources</h2><ul>
         <li><a href="/learn">Learn</a></li>
@@ -342,7 +343,7 @@
       <span class="spacer"></span>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M3 13l1.1-1.1M11.9 4.1L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A5.7 5.7 0 0 1 6.2 2.5a5.7 5.7 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="t">Theme</span></button>
     </div>
-    <p class="foot-note">Independent: not affiliated with Lovable, Supabase, Bolt, Replit, Cursor or GitHub. Names are used to describe compatibility only. No cookies, no third-party analytics.</p>
+    <p class="foot-note">Independent: not affiliated with Lovable, Supabase, Bolt, Replit, Cursor, Grok Build or GitHub. Names are used to describe compatibility only. No cookies, no third-party analytics.</p>
   </div>
 </footer>
 

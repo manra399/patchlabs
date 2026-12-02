@@ -177,10 +177,10 @@ supabase db push</code></pre>
          ("Is PatchLabs part of Replit?", "No. PatchLabs is independent and not affiliated with Replit.")]),
 
   "cursor": dict(
-    name="Cursor", crumb="Cursor projects", nav="", title="PatchLabs for Cursor projects: prove your migrations don't leak",
-    desc="Cursor writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.",
-    lab="For Cursor projects",
-    h1="Cursor writes your migrations. We prove they don’t leak.",
+    name="Grok Build (formerly Cursor)", crumb="Grok Build and Cursor projects", nav="", title="PatchLabs for Grok Build (formerly Cursor) projects: prove your Supabase migrations don't leak",
+    desc="Cursor, now the Grok Build desktop app, writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.",
+    lab="For Grok Build (formerly Cursor) projects",
+    h1="Grok Build writes your migrations. We prove they don’t leak.",
     lede="Your code is already in git, and your schema is already in <code>supabase/migrations</code>. That’s exactly what we need: we rebuild the database, test who can read what, and hand back a migration your normal review process can take.",
     art="""<div class="code dark mb-0">
         <div class="code-bar"><span class="name">.cursor/mcp.json</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -192,7 +192,7 @@ supabase db push</code></pre>
   }
 }</code></pre>
       </div>""",
-    artcap="Optional: add the PatchLabs MCP server so your agent can run the free RLS check and start a full check. <a href=\"/docs/mcp\">Setup guide</a>.",
+    artcap="Optional: add the PatchLabs MCP server so your agent can run the free RLS check and start a full check. This is Cursor’s project file; the Grok Build announcement doesn’t say it moves. <a href=\"/docs/mcp\">Setup guide</a>.",
     works=["Your project uses Supabase with migrations in <code>supabase/migrations</code>", "The repo is public on GitHub (private repos come with our GitHub App)", "Access control uses RLS with Supabase Auth"],
     notyet=["Backends without Supabase migrations, such as an ORM on another database", "Checking a pull request before it merges (needs our GitHub App)", "API routes and server code"],
     pattern_h="A policy that looks right and still leaks.",
@@ -206,19 +206,20 @@ supabase db push</code></pre>
 <span class="add">  on public.notes for update to authenticated</span>
 <span class="add">  using (auth.uid() = user_id)</span>
 <span class="add">  with check (auth.uid() = user_id);</span>''',
-    study=NO_STUDY.format(name="Cursor"),
-    lands_intro="Cursor is your editor, so the fix lands the way every migration in your project already does.",
+    study=NO_STUDY.format(name="Grok Build or Cursor"),
+    lands_intro="Grok Build (Cursor until 30 Nov 2026) is your editor, so the fix lands the way every migration in your project already does.",
     lands=[("Pull it into your branch", "Download the migration, or commit it on GitHub in one click, then pull."),
-           ("Review it like any change", "The report shows the proof for each identity and a risk note. Ask Cursor to explain anything you’re unsure about."),
+           ("Review it like any change", "The report shows the proof for each identity and a risk note. Ask the editor’s agent to explain anything you’re unsure about."),
            ("Ship it your usual way", "<code>supabase db push</code>, your CI, or Supabase’s GitHub integration if you use it."),
            ("Re-check after the merge", "From the dashboard, on a schedule, or from CI with an API key. <a href=\"/product/monitoring\">Monitoring</a>.")],
-    faq=[("Does the MCP server cost anything?", "The free RLS check and starting a check work without an account. Listing and running checks for monitored apps needs your workspace API key. <a href=\"/docs/mcp\">MCP docs</a>."),
-         ("Will Cursor’s agent see my findings?", "Only if you add the MCP server and ask it to check. Reports are otherwise shared by link."),
+    faq=[("Cursor is now Grok Build. Does anything change for the check?", "No. The check reads <code>supabase/migrations</code> in your GitHub repo, not your editor. <a href=\"https://grok.com/news/cursor-is-now-grok-build\" rel=\"noopener\">The 30 Nov 2026 announcement</a> says Cursor becomes the Grok Build desktop app with the core app unchanged, and that from 7 December you tag <code>@Build</code> instead of <code>@Cursor</code> on GitHub and Slack. It doesn’t mention MCP settings or rules files, so if the PatchLabs server stops appearing, check where your Grok Build version keeps MCP servers."),
+         ("Does the MCP server cost anything?", "The free RLS check and starting a check work without an account. Listing and running checks for monitored apps needs your workspace API key. <a href=\"/docs/mcp\">MCP docs</a>."),
+         ("Will the Grok Build agent see my findings?", "Only if you add the MCP server and ask it to check. Reports are otherwise shared by link."),
          ("Do you run my code?", "No. The lab only applies the SQL in your migrations; nothing from your repo is executed."),
-         ("Is PatchLabs part of Cursor?", "No. PatchLabs is independent and not affiliated with Cursor or Anysphere.")]),
+         ("Is PatchLabs part of Grok Build or Cursor?", "No. PatchLabs is independent and not affiliated with Grok Build, Cursor, Anysphere or SpaceX.")]),
 }
 
-OTHERS = [("lovable", "Lovable"), ("supabase", "Supabase"), ("bolt", "Bolt"), ("replit", "Replit"), ("cursor", "Cursor")]
+OTHERS = [("lovable", "Lovable"), ("supabase", "Supabase"), ("bolt", "Bolt"), ("replit", "Replit"), ("cursor", "Grok Build (Cursor)")]
 
 
 GUIDES = {

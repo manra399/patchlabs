@@ -37,3 +37,5 @@ On 10 Nov 2026 every generator reproduced the committed pages byte for byte.
   The script asserts the published medians ($0.46, 3.5 minutes) and the 37 flagged tables, so a different log fails loudly.
   Without the log, edit `site/pages/research/1-in-4.html` and `report_tpl.html` together.
 - Generated pages use shared components only; per-family CSS lives in `site/static/assets/pages/` (see `site/DESIGN.md`).
+- **Builder pages: `for/lovable.html` is hand-edited** (the "debugging decay" section and FAQ, 29 Nov 2026) and not in `builders.py`.
+  Running `builders.py` drops them; restore `lovable.html` from git after running it, or port the section into `PAGES["lovable"]` first.
