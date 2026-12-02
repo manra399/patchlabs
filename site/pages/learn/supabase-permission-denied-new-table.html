@@ -1,0 +1,231 @@
+<!--
+title: “Permission denied for table” (42501) on a new Supabase table: the safe fix | PatchLabs
+description: Since 30 Oct 2026 new Supabase tables get no grants, so apps fail with 42501 permission denied. Three quick fixes made data public in our lab. Read-only check and the safe fix.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lovable app broke on a new table? “Permission denied” (42501) and the fix that keeps it private","description":"Since 30 Oct 2026 new Supabase tables get no grants, so apps fail with 42501 permission denied. Three quick fixes made data public in our lab. Read-only check and the safe fix.","datePublished":"2026-12-02","dateModified":"2026-12-02","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-permission-denied-new-table"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Lovable app broke on a new table? “Permission denied” (42501) and the fix that keeps it private","item":"https://patchlabs.dev/learn/supabase-permission-denied-new-table"}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table" aria-current="page">“Permission denied” on a new table</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">“Permission denied” on a new table</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Lovable app broke on a new table? “Permission denied” (42501) and the fix that keeps it private</h1>
+      <p class="lede">Since 30 October 2026, a table you or your AI builder adds to an existing Supabase project is invisible to the app until someone grants access. The app calls it and gets <code>42501 permission denied for table</code>. Three quick fixes make the error go away. In our lab, all three made the data readable by anyone. Here is what happens, a read-only check, and the fix that works without opening anything.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 2 Dec 2026</span><span>7 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>From 30 Oct 2026, new tables in <code>public</code> get no grants for <code>anon</code> or <code>authenticated</code> on existing Supabase projects (<a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">Supabase changelog</a>). Old tables keep working.</li><li>Granting to <code>anon</code> on a table with RLS off, as the error hint suggests, let a logged-out visitor read every row in our lab.</li><li><code>grant all on all tables in schema public</code> also opened a table that had been locked on purpose, and let a visitor delete every row.</li><li>Putting the old default back reopens every table you create later.</li><li>The fix: RLS on, a grant for only what the screen needs, and a policy. Read-only check below.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What changed on 30 October</a></li><li><a href="#symptoms">Is this your error?</a></li><li><a href="#quick">The three quick fixes, tested</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix that keeps the data private</a></li><li><a href="#agent">Stop your AI builder doing it again</a></li><li><a href="#other">Other reasons the connection breaks</a></li><li><a href="#sources">Sources and lab</a></li></ol></nav>
+
+<h2 id="what">What changed on 30 October</h2>
+<p>Supabase used to grant <code>select</code>, <code>insert</code>, <code>update</code> and <code>delete</code> on every new table in the <code>public</code> schema to the <code>anon</code> and <code>authenticated</code> roles, the roles your app uses through <code>supabase-js</code>. Any table appeared in the app the moment it was created, protected or not.</p>
+<p>That changed in steps: optional from 28 April, the default for new projects from 30 May, and applied to all existing projects on 30 October 2026. Now a new table needs an explicit <code>grant</code> before the app can see it. Supabase says existing tables “keep their current grants and stay reachable”, so only tables created after the switch are affected. Their reason is the one this site is built around: agents and AI builders create tables without a human reviewing them, and the old default exposed tables nobody had protected.</p>
+<p>So if your Lovable, Bolt or Grok Build app was fine until you added a feature last week, and that feature’s screen now fails, this is the likely cause.</p>
+
+<h2 id="symptoms">Is this your error?</h2>
+<p>In the browser console or the network tab you’ll see a response like this one from our lab (PostgREST 12.2.12, the server behind Supabase’s Data API):</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 2 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon POST /leads: {"code":"42501","details":null,"hint":null,"message":"permission denied for table leads"} [HTTP 401]
+anon GET  /leads: {"code":"42501","details":null,"hint":null,"message":"permission denied for table leads"} [HTTP 401]
+old table still works, anon GET /profiles: [] [HTTP 200]</code></pre></div>
+<p>A signed-in user gets the same message with HTTP 403. On Supabase’s hosted Data API the response also carries a hint naming the missing grant, for example <code>GRANT SELECT ON public.your_table TO anon;</code> (Supabase’s example). The open-source PostgREST version we ran returns <code>"hint": null</code>, so your exact text may differ.</p>
+<p>Not this error? A <em>new row violates row-level security policy</em> message is a different problem with its own guide: <a href="/learn/lovable-contact-form-rls-error">form submit RLS error</a>. Empty results with no error usually mean RLS is on with no policy that matches the user.</p>
+
+<h2 id="quick">The three quick fixes, tested</h2>
+<p>We rebuilt the situation on Postgres 17.11 and 18.6 with real PostgREST in front: an old <code>profiles</code> table (RLS on, owner-only), an <code>admin_notes</code> table the owner had locked so only the server could read it, then the post-30-October default, then a new contact-form table <code>leads</code> created with plain SQL, which is how AI builders usually write it (RLS isn’t turned on unless the SQL says so). Each fix was applied to a fresh copy. Results were the same on both Postgres versions.</p>
+
+<h3>Fix A: do what the hint says, on a table with RLS off</h3>
+<div class="code"><div class="code-bar"><span class="name">quick fix A (don’t)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>grant select, insert on public.leads to anon;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon POST /leads:  [HTTP 201]
+anon GET  /leads: [{"name":"Carol","email":"carol@example.com","message":"call me on 07700 900123"},
+                   {"name":"Dan","email":"dan@example.com","message":"hi"}] [HTTP 200]</code></pre></div>
+<p>The form works, and every message anyone ever sent can now be read by anyone with your public key, which ships in your site’s JavaScript. The hint is right about the missing grant. It can’t know your table has no RLS, and the grant alone gives a logged-out visitor every row.</p>
+
+<h3>Fix B: grant everything on every table</h3>
+<div class="code"><div class="code-bar"><span class="name">quick fix B (don’t)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>grant all on all tables in schema public to anon, authenticated;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon GET /leads: [{"email":"carol@example.com"}] [HTTP 200]
+anon GET /admin_notes (table nobody asked about): [{"note":"refund for bob@example.com, card ending 4242"}] [HTTP 200]
+anon DELETE /leads:  [HTTP 204]
+rows left in leads: 0</code></pre></div>
+<p>This is the one to look out for in a chat with an AI builder, because it fixes every 42501 at once. It also undid a lock someone had put on <code>admin_notes</code> on purpose, and it gave a logged-out visitor <code>delete</code>: one request emptied the table. The <code>profiles</code> table stayed safe only because it had RLS on and an owner-only policy.</p>
+
+<h3>Fix C: put the old default back</h3>
+<div class="code"><div class="code-bar"><span class="name">quick fix C (don’t)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alter default privileges in schema public grant all on tables to anon, authenticated;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>a table made a week later, anon GET /invoices: [{"customer_email":"erin@example.com","amount":1200}] [HTTP 200]</code></pre></div>
+<p>This doesn’t touch the broken table at all. It switches Supabase’s protection off for the future, so the next table the AI builder creates without RLS is public from its first second, exactly the case the 30 October change was made to stop.</p>
+
+<h2 id="check">Check your project (read-only)</h2>
+<p>Paste this into the Supabase SQL editor. It only reads the database’s own settings, not a single customer row, and changes nothing.</p>
+<div class="code"><div class="code-bar"><span class="name">patchlabs-grants-check.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- Read-only. Run in the Supabase SQL editor.
+-- 1. Which public tables can a logged-out visitor (anon) reach, and is RLS on?
+select c.relname as table_name,
+       c.relrowsecurity as rls_on,
+       has_any_column_privilege('anon', c.oid, 'select') as anon_can_select,
+       case
+         when not (has_table_privilege('anon', c.oid, 'delete') or has_any_column_privilege('anon', c.oid, 'select,insert,update')) then 'not reachable by anon'
+         when has_any_column_privilege('anon', c.oid, 'select') and not c.relrowsecurity then 'OPEN: anyone can read every row'
+         when not c.relrowsecurity then 'OPEN: anyone can write'
+         else 'RLS on: check its policies'
+       end as verdict
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind in ('r','p')
+order by (case when c.relrowsecurity then 1 else 0 end), table_name;
+-- 2. Will tables you create from now on be exposed to anon automatically?
+select coalesce(string_agg(distinct x.privilege_type, ', '), 'none (the post-30-Oct default)') as anon_gets_on_new_tables
+from pg_default_acl d join pg_namespace n on n.oid = d.defaclnamespace,
+     lateral aclexplode(d.defaclacl) x
+where n.nspname = 'public' and d.defaclobjtype = 'r' and x.grantee = 'anon'::regrole;</code></pre></div>
+<p>What the lab printed after fix B, then after fix C:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, Postgres 17.11 and 18.6</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- after fix B
+admin_notes | f | t | OPEN: anyone can read every row
+leads       | f | t | OPEN: anyone can read every row
+profiles    | t | t | RLS on: check its policies
+none (the post-30-Oct default)
+-- after fix C
+invoices    | f | t | OPEN: anyone can read every row
+...
+DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE</code></pre></div>
+<p>Any <strong>OPEN</strong> row needs fixing now. An <strong>RLS on</strong> row is only as safe as its policies; a policy of <code>using (true)</code> for anon still means every row (see <a href="/learn/rls-policies-explained">RLS policies explained</a>). If the second query prints anything other than “none”, someone has put the old default back.</p>
+
+<h2 id="fix">The fix that keeps the data private</h2>
+<p>Supabase’s own advice is to treat three steps as one: grant, enable RLS, add policies. For a contact form, where visitors send a message and nobody should read messages back through the app, that is:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_leads_access.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- Contact form table: visitors may send a message, nobody can read them back through the API.
+alter table public.leads enable row level security;
+revoke all on public.leads from anon, authenticated;
+grant insert (name, email, message) on public.leads to anon, authenticated;
+create policy "anyone can send the form" on public.leads
+  for insert to anon, authenticated
+  with check (length(coalesce(message,'')) &lt; 5000);
+-- Read them in the Supabase dashboard, or from a server/Edge Function with the service role key.
+grant select, insert, update, delete on public.leads to service_role;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon POST /leads (form works):  [HTTP 201]
+anon GET  /leads: {"code":"42501", ... "permission denied for table leads"} [HTTP 401]
+signed-in stranger GET /leads: {"code":"42501", ... } [HTTP 403]
+anon POST with return=representation (insert().select() in supabase-js): {"code":"42501", ...} [HTTP 401]</code></pre></div>
+<p>The last line matters. If the form’s code does <code>.insert(...).select()</code>, the app asks to read the row back, which needs a <code>select</code> grant. Remove <code>.select()</code> from the form’s insert rather than granting <code>select</code> to anon.</p>
+<p>For a table each user owns (notes, orders, projects), grant to <code>authenticated</code> only and add an owner policy:</p>
+<div class="code"><div class="code-bar"><span class="name">owner-only table</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alter table public.notes enable row level security;
+grant select, insert, update, delete on public.notes to authenticated;
+create policy "own notes" on public.notes for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));</code></pre></div>
+<p>Grant to <code>anon</code> only when logged-out visitors really need that table, and then only with RLS on. If you already ran fix B or C, undo them: revoke what anon doesn’t need table by table, and run <code>alter default privileges in schema public revoke all on tables from anon, authenticated;</code>.</p>
+
+<h2 id="agent">Stop your AI builder doing it again</h2>
+<p>Paste something like this into your project’s instructions (Lovable’s Knowledge, a <code>CLAUDE.md</code>, or your rules file):</p>
+<div class="code"><div class="code-bar"><span class="name">project instructions</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Every new table in public: in the same migration, enable row level security, grant only the
+privileges each role needs on that one table, and add policies. Never run "grant ... on all tables",
+never change default privileges, never grant to anon on a table without RLS. If you see error 42501,
+add the grant for that table only and tell me which role and privilege you added.</code></pre></div>
+<p>Supabase also publishes an agent skill that includes the grant step. Either way, look at the migration before you accept it: a line with <code>on all tables</code> or <code>alter default privileges</code> is the one to question.</p>
+
+<h2 id="other">Other reasons the connection breaks</h2>
+<ul>
+  <li><strong>Project paused.</strong> Free-plan projects can be paused after a period of inactivity; every request fails until you restore it in the dashboard. Nothing to grant.</li>
+  <li><strong>Keys changed.</strong> If the project’s API keys were rotated, or the legacy keys were turned off after moving to the new publishable and secret keys, the app’s old key stops working. Update the key in the app’s settings. Never paste the service role or secret key into the frontend to make it work: that key skips RLS entirely (see <a href="/learn/is-supabase-anon-key-safe">is the anon key safe?</a>).</li>
+  <li><strong>Sign-up fails.</strong> “Database error saving new user” is a profile trigger problem: <a href="/learn/lovable-authentication-errors">sign-up errors and the safe fix</a>.</li>
+  <li><strong>Uploads fail.</strong> Storage has its own policies and size limits: <a href="/learn/lovable-supabase-storage-errors">storage errors and the quota</a>.</li>
+</ul>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">Supabase: Breaking change, tables not exposed to the Data and GraphQL API automatically (published 28 Apr 2026; existing projects from 30 Oct 2026)</a>, read 2 Dec 2026: dates, the 42501 response and hint, the grant + RLS + policy advice.</li>
+  <li><a href="https://supabase.com/docs/guides/api/securing-your-api">Supabase: securing your API</a></li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html">PostgreSQL: ALTER DEFAULT PRIVILEGES</a></li>
+  <li><a href="/learn/lovable-apps-expose-data-study">PatchLabs: the Lovable data study, and why the 30 October change doesn’t fix tables that already existed</a></li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor and as a signed-in stranger, 2 Dec 2026. Synthetic data only.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your app for this, free.</h2>
+        <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-l-supabase-permissio">Public GitHub repo</label>
+            <input id="repo-l-supabase-permissio" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-l-supabase-permissio">Your email</label>
+            <input id="email-l-supabase-permissio" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>First app free, fixes included</span><span>Never touches your database</span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 2 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-permission-denied-new-table">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-app-due-diligence" rel="prev"><span>Previous guide</span>Due diligence on a Lovable app</a><a class="next" href="/learn/is-my-lovable-app-secure" rel="next"><span>Next guide</span>Is my Lovable app secure? How to check in 10 minutes</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what">What changed on 30 October</a></li><li><a href="#symptoms">Is this your error?</a></li><li><a href="#quick">The three quick fixes, tested</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix that keeps the data private</a></li><li><a href="#agent">Stop your AI builder doing it again</a></li><li><a href="#other">Other reasons the connection breaks</a></li><li><a href="#sources">Sources and lab</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>
