@@ -1,0 +1,183 @@
+<!--
+title: PatchLabs vs Vercel Security Review and Deep Scans | PatchLabs
+description: Vercel Security Review now scans your whole repo with Deep Scans (1 Dec 2026). It reads source and never runs it. PatchLabs rebuilds your Supabase database from your migrations and proves each fix on that copy before an engineer approves it. When each is the better choice.
+layout: marketing
+head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
+-->
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li aria-current="page">Vercel Security Review</li></ol></nav>
+    <p class="lab">PatchLabs vs Vercel Security Review</p>
+    <h1>Vercel reads your code for any vulnerability. PatchLabs runs your database rules and proves the fix.</h1>
+    <p class="lede">Vercel Security Review (public beta since 2 Nov 2026) reviews every push to a connected GitHub repo, and since 1 Dec its Deep Scans review the whole default branch, commit history included, so a removed authorization check gets noticed. It reads source only and never runs your code. PatchLabs does one narrower job: it rebuilds your Supabase database from your migrations in a disposable lab, tries to read other people’s rows as a visitor, a signed-in stranger and the owner, writes the fix as a migration and proves it the same way before your engineer approves it.</p>
+    <div class="meta-line"><span>Last checked 2 Dec 2026</span><span>Sources at the end</span><span>Independent of Vercel</span></div>
+  </div>
+</section>
+
+<section class="sec tight" aria-label="Summary">
+  <div class="wrap">
+    <div class="verdict">
+      <div>
+        <p class="who">Choose Vercel Security Review when</p>
+        <h2>Your app deploys on Vercel and you want every kind of code flaw looked at on every push.</h2>
+        <ul class="ticks">
+          <li>You’re on a Vercel Pro or Enterprise team with the repo connected from GitHub</li>
+          <li>You want findings on pull requests as they’re opened, across your whole codebase, not only the database</li>
+          <li>You want a one-off review of code that’s already shipped, including changes hidden in commit history</li>
+          <li>You’re happy to pay per token, with a cost estimate before each Deep Scan</li>
+        </ul>
+      </div>
+      <div>
+        <p class="who">Choose PatchLabs when</p>
+        <h2>The question is who can read whose rows, and you want it answered by running the rules.</h2>
+        <ul class="ticks">
+          <li>Your app keeps user data in Supabase, and it was built with Lovable, Bolt, Cursor or Claude Code</li>
+          <li>Your app isn’t hosted on Vercel, or you’re not on a paid Vercel team</li>
+          <li>You want the leak shown with real reads on a copy, and the fix proven before you see it</li>
+          <li>You want a migration your engineer (or your client’s) approves, and your first app checked free</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cover-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Coverage</p>
+      <h2 id="cover-h">Reading code versus running the rules.</h2>
+      <p class="lede">Vercel looks at far more of your code than we do, and we say so plainly. A row-level security policy, though, is a rule Postgres runs. Reading <code>using (true)</code> or a missing <code>auth.uid()</code> check in a migration is a good guess; signing in as a stranger and getting someone else’s rows back is proof. That second part is all we do.</p>
+      <p class="muted small">Based on Vercel’s changelog, docs and launch post, read on 2 Dec 2026. Those pages don’t mention Supabase, row-level security or storage policies, so we mark them “not stated”, not “not covered”. We did not run Vercel’s scan.</p>
+    </div>
+    <div>
+      <div class="cover" role="table" aria-label="Coverage: Vercel Security Review and PatchLabs">
+        <div class="cover-row head" role="row"><span class="area" role="columnheader">Area</span><span role="columnheader">Vercel</span><span role="columnheader">PatchLabs</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Any code flaw<small>auth checks, injection, logic</small></span><span class="c full" role="cell">Covered</span><span class="c none" role="cell">Not covered</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Every push and pull request</span><span class="c full" role="cell">Diff Scan</span><span class="c full" role="cell">Free GitHub Action</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Whole repo, history included</span><span class="c full" role="cell">Deep Scan</span><span class="c some" role="cell">Keys in git history</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Supabase row access<small>visitor, stranger, owner</small></span><span class="c none" role="cell">Not stated</span><span class="c deep" role="cell">Proven in lab</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Storage bucket policies</span><span class="c none" role="cell">Not stated</span><span class="c full" role="cell">Covered</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Runs anything to confirm</span><span class="c none" role="cell">Source only</span><span class="c deep" role="cell">Rebuilt database</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Fix written for you</span><span class="c full" role="cell">Vercel Agent</span><span class="c full" role="cell">SQL migration</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Fix proven before you see it</span><span class="c some" role="cell">“Validates”, method not stated</span><span class="c deep" role="cell">Every fix</span></div>
+      </div>
+      <div class="cover-key" aria-hidden="true"><span><i class="full"></i>Covered</span><span><i class="deep"></i>Covered and proven in our lab</span><span><i class="some"></i>Partly</span><span><i></i>Not covered or not stated</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="table-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Side by side</p>
+      <h2 id="table-h">The details.</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table compare pair">
+        <caption class="sr-only">PatchLabs compared with Vercel Security Review</caption>
+        <thead><tr><th scope="col"></th><th scope="col" class="us">PatchLabs</th><th scope="col">Vercel Security Review</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What it is</th><td class="us">A lab that proves data-access fixes for AI-built apps before they ship</td><td>An AI code reviewer for security flaws, built into Vercel Agent</td></tr>
+          <tr><th scope="row">What it looks at</th><td class="us">Your migrations, rebuilt in a disposable Postgres, plus code and git history for leaked keys</td><td>Diff Scan: each push. Deep Scan: the whole default branch, split into partitions reviewed in parallel, reading commit history</td></tr>
+          <tr><th scope="row">Runs your code</th><td class="us">Runs your database rules on a copy with fake rows; never your live app</td><td>No<span class="cell-note">Deep Scans “analyze source only and never run your code”</span></td></tr>
+          <tr><th scope="row">Where your app must live</th><td class="us">Any GitHub repo with Supabase migrations; the free CLI also runs offline on private code</td><td>A Vercel project with a connected GitHub repo; repos that don’t deploy on Vercel are listed as coming later</td></tr>
+          <tr><th scope="row">The fix</th><td class="us">SQL migration with one-click commit on GitHub, approved by your engineer</td><td>“With your permission, Vercel Agent can also validate and push fixes”; findings copy as Markdown or JSON for your own agent</td></tr>
+          <tr><th scope="row">How fixes are checked</th><td class="us"><span class="yes">Three-identity proof on a rebuilt database, before you see the fix</span><span class="cell-note">Signed Ed25519 receipt</span></td><td>Says the agent validates fixes; how is not described on the pages we read</td></tr>
+          <tr><th scope="row">Where findings show</th><td class="us">A proof report per app, a pull request with the migration, Slack webhook on Agency</td><td>Comments on pull requests, a Vulnerabilities dashboard, the Vercel CLI; audit-log events on Enterprise</td></tr>
+          <tr><th scope="row">Free</th><td class="us">The full product on 1 app, plus the free RLS check, CLI and GitHub Action</td><td>Reviews were free until 10 Nov 2026</td></tr>
+          <tr><th scope="row">Paid</th><td class="us">Founding prices: Maker £15/month (3 apps), Agency £79/month (10 apps, +£8 each); standard £29 and £149</td><td>Pro or Enterprise team. Model tokens at the provider’s rate with no markup, plus $0.25 per million tokens; a Deep Scan shows a cost estimate first</td></tr>
+          <tr><th scope="row">Company</th><td class="us">Founder-run, London. You email the person who built it</td><td>Vercel, the hosting company behind Next.js</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted mt-2">Last checked 2 Dec 2026 against Vercel’s Deep Scans changelog and docs and the Security Review launch post. Prices are Vercel’s own and depend on your code size and model. <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">Report a correction</a>.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="proof-h">
+  <div class="wrap split top">
+    <figure class="figure">
+      <div class="window">
+        <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">lab run · manra399/patchlabs-demo-app</span></div>
+<pre class="transcript lines" aria-label="A real PatchLabs lab proof on our demo app">
+<span class="ln"><span class="step">[REBUILD]</span> 1 migration → lab Postgres  <span class="ok">OK</span></span>
+<span class="ln"><span class="step">[PROBE]</span>   <span class="k">anon</span> → 2 rows               <span class="leak">LEAK</span></span>
+<span class="ln"><span class="dim">          </span><span class="k">stranger</span> → 2 rows           <span class="leak">LEAK</span></span>
+<span class="ln"><span class="step">[FIX]</span>     smallest model writes migration</span>
+<span class="ln"><span class="step">[PROVE]</span>   <span class="k">anon</span>      → 0 rows       <span class="deny">DENIED</span></span>
+<span class="ln"><span class="dim">          </span><span class="k">stranger</span>  → 0 rows       <span class="deny">DENIED</span></span>
+<span class="ln"><span class="dim">          </span><span class="k">owner</span>     → 1 row        <span class="ok">OK</span></span>
+<span class="ln"><span class="step">[DONE]</span>    <span class="done">lab proof passed</span> <span class="dim">· 36 s</span></span>
+</pre>
+        <div class="window-foot"><span class="pill proven">proven</span><span>Real run, 9 Nov 2026 · demo app, fake data</span></div>
+      </div>
+    </figure>
+    <div>
+      <p class="lab green">Where we’re different</p>
+      <h2 id="proof-h">A policy can read as safe and still leak. Running it is the only way to know.</h2>
+      <p class="lede">Row-level security depends on things a code reader can’t see together in one file: grants left from an older migration, a view that skips the policy, a function that runs with the owner’s rights, the order the migrations ran in. We rebuild the database exactly as your migrations leave it and ask Postgres. A fix that closes the hole but locks the owner out of their own rows fails our proof and goes to a person.</p>
+      <ul class="ticks">
+        <li>No access to your database, cloud or Vercel account</li>
+        <li>A person approves every change: yours, or your client’s engineer</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="faq-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Questions</p>
+      <h2 id="faq-h">Asked about Vercel Security Review.</h2>
+    </div>
+    <div>
+      <details class="acc"><summary>Can I use both?</summary><div class="acc-body"><p>Yes, and on a Vercel-hosted Next.js and Supabase app it makes sense. Vercel reviews all of your code on every push. PatchLabs proves the database part by running it, and our free GitHub Action can sit in the same pull requests.</p></div></details>
+      <details class="acc"><summary>My Lovable app isn’t on Vercel. Does Security Review cover it?</summary><div class="acc-body"><p>Not today, from what Vercel publishes: Deep Scans need a Vercel project with a connected GitHub repository, and repos that don’t deploy on Vercel are listed as a next step. If you’ve synced your Lovable app to GitHub, PatchLabs can check that repo.</p></div></details>
+      <details class="acc"><summary>Does Vercel check Supabase row-level security?</summary><div class="acc-body"><p>Its pages don’t say either way. An AI reviewer may well flag an open policy in a migration file. What it can’t do, by its own description, is run the policy, because Deep Scans never run your code. That’s the gap we fill.</p></div></details>
+      <details class="acc"><summary>What doesn’t PatchLabs see?</summary><div class="acc-body"><p>Anything outside the database and keys: API route logic, injection in your app code, dependencies. And neither tool sees a policy someone changed by hand in the Supabase dashboard without a migration; our lab rebuilds what your migrations say.</p></div></details>
+      <details class="acc"><summary>Are you affiliated with Vercel?</summary><div class="acc-body"><p>No. We read their public pages on 2 Dec 2026 and did not run their scan. If anything here is wrong, <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">tell us</a> and we’ll fix it.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="src-h">
+  <div class="wrap narrow">
+    <p class="lab">Sources</p>
+    <h2 id="src-h" class="h-md">Where these facts come from.</h2>
+    <ul class="sources">
+      <li><span><a href="https://vercel.com/changelog/vercel-security-deep-scans" rel="noopener">Vercel changelog: Security Review now supports Deep Scans</a> · whole-branch partitions, commit history, source only, cost estimate</span><span class="when">1 Dec 2026, read 2 Dec</span></li>
+      <li><span><a href="https://vercel.com/docs/agent/security-review/deep-scans" rel="noopener">Vercel docs: Deep Scans</a> · Pro and Enterprise public beta, GitHub repo required, token rate</span><span class="when">read 2 Dec 2026</span></li>
+      <li><span><a href="https://vercel.com/blog/vercel-security-review" rel="noopener">Vercel blog: Vercel Security Review</a> · push scans, PR comments, fixes with permission, pricing, free until 10 Nov</span><span class="when">2 Nov 2026, read 2 Dec</span></li>
+      <li><span><a href="/pricing">PatchLabs pricing</a>, <a href="/tools/cli">CLI and GitHub Action</a> · our prices and free tools</span><span class="when">ours</span></li>
+    </ul>
+    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is independent and not affiliated with Vercel.</b> Product names are used only to identify them. Facts were checked on 2 Dec 2026 and may have changed since; we update these pages when we hear about a change.</p></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-cmpv">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-cmpv">See the proof for your own app. The first one is free.</h2>
+      <p class="lede">Paste your public repo. You’ll get the leaks, the fix and the proof on one page, in a few minutes.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v8.2a2 2 0 1 0 1.5 1.9V7.4c.5.4 1.2.6 2 .6h1.6a2 2 0 1 0 0-1.5H8.5c-1.1 0-2-.9-2-2V2.5M5 2.5a1.25 1.25 0 1 1 1.5 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="repo-cmpv">Public GitHub repo</label>
+          <input id="repo-cmpv" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+        </div>
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 4.5L8 8.75l5.5-4.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <label class="sr-only" for="email-cmpv">Your email</label>
+          <input id="email-cmpv" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        </div>
+        <button class="btn primary" type="submit">Check my app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/sample-report">See a sample proof report</a></span><span><a href="/compare">All comparisons</a></span><span>Prefer a person? <a href="mailto:manraj@patchlabs.dev">Email the founder</a></span></div>
+    </div>
+  </div>
+</section>
+</main>

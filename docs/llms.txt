@@ -142,6 +142,7 @@ Key facts:
 - [vs Lovable security scan](https://patchlabs.dev/compare/lovable-security-scan)
 - [vs Aikido](https://patchlabs.dev/compare/aikido)
 - [vs Keybrum](https://patchlabs.dev/compare/keybrum)
+- [vs Vercel Security Review and Deep Scans](https://patchlabs.dev/compare/vercel-security-review)
 - [vs a manual pentest](https://patchlabs.dev/compare/manual-pentest)
 
 ## Developers
