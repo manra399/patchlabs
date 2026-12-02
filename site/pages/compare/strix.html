@@ -1,0 +1,186 @@
+<!--
+title: PatchLabs vs Strix (AI pentest agents) | PatchLabs
+description: Strix is an open-source AI pentest agent that attacks a live app or a codebase and, on its Pro plan, writes and retests fixes. Its Supabase guide tests row-level security against your live project. PatchLabs rebuilds your Supabase database from your migrations and proves each fix on that copy. When each is the better choice.
+layout: marketing
+head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
+-->
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li aria-current="page">Strix</li></ol></nav>
+    <p class="lab">PatchLabs vs Strix</p>
+    <h1>Strix attacks your app like a hacker would. PatchLabs proves your database rules on a copy.</h1>
+    <p class="lede">Strix is an open-source AI pentest agent (Apache-2.0, about 78,700 GitHub stars on 2 Dec 2026). You point it at a live URL, a GitHub repo or a folder, and its agents run your code, look for any kind of vulnerability and confirm each one with a proof of concept. Its paid plan reviews pull requests, writes fixes and retests them. PatchLabs does one narrower job: it rebuilds your Supabase database from your migrations in a disposable lab, tries to read other people’s rows as a visitor, a signed-in stranger and the owner, writes the fix as a migration and proves it the same way before your engineer approves it. It never touches your live app.</p>
+    <div class="meta-line"><span>Last checked 2 Dec 2026</span><span>Sources at the end</span><span>Independent of Strix</span></div>
+  </div>
+</section>
+
+<section class="sec tight" aria-label="Summary">
+  <div class="wrap">
+    <div class="verdict">
+      <div>
+        <p class="who">Choose Strix when</p>
+        <h2>You have engineers who want a broad, hands-on pentest of the whole app, and the permission to run one.</h2>
+        <ul class="ticks">
+          <li>You want any web or API flaw found, not only data access: injection, auth logic, infrastructure</li>
+          <li>You’re comfortable running Docker and an LLM key yourself, or paying per developer for the cloud plan</li>
+          <li>You own the target and can let an agent send real attacks to it, ideally a staging copy</li>
+          <li>You want findings and fixes on every pull request across a whole engineering team</li>
+        </ul>
+      </div>
+      <div>
+        <p class="who">Choose PatchLabs when</p>
+        <h2>The question is who can read whose rows, and nothing should touch your live data while you find out.</h2>
+        <ul class="ticks">
+          <li>Your app keeps user data in Supabase, and it was built with Lovable, Bolt, Grok Build or Claude Code</li>
+          <li>You don’t want test accounts, attack traffic or test writes on your production project</li>
+          <li>You want the leak shown with real reads on a copy, and the fix proven before you see it</li>
+          <li>You’re an owner or an agency, not a security team, and want your first app checked free</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cover-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Coverage</p>
+      <h2 id="cover-h">Attacking the live app versus running the rules on a copy.</h2>
+      <p class="lede">Strix covers far more ground than we do, and it does know Supabase: its repo ships a Supabase testing guide for its agents covering row-level security, <code>SECURITY DEFINER</code> functions, storage buckets, leaked secret keys and Edge Functions. That guide tests against the live project’s API (<code>&lt;ref&gt;.supabase.co/rest/v1</code>) with two signed-in users, including writes such as <code>PATCH</code> and <code>DELETE</code> on another user’s row. On a real app those are real rows. We ask the same question on a database rebuilt from your migrations, filled with fake rows, on a network with no route out.</p>
+      <p class="muted small">Based on Strix’s site, pricing, docs, README and the Supabase skill file in its repo (last changed 29 Sep 2026), read on 2 Dec 2026. We did not run Strix. The skill file tells the agent what to try; what a given run tries depends on the model and the target.</p>
+    </div>
+    <div>
+      <div class="cover" role="table" aria-label="Coverage: Strix and PatchLabs">
+        <div class="cover-row head" role="row"><span class="area" role="columnheader">Area</span><span role="columnheader">Strix</span><span role="columnheader">PatchLabs</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Any web or API flaw<small>injection, auth logic, infra</small></span><span class="c full" role="cell">Covered</span><span class="c none" role="cell">Not covered</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Every pull request</span><span class="c full" role="cell">PR reviews (Pro)</span><span class="c full" role="cell">Free GitHub Action</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Supabase row access<small>visitor, stranger, owner</small></span><span class="c some" role="cell">Tested on your live project</span><span class="c deep" role="cell">Proven in lab</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Storage bucket policies</span><span class="c some" role="cell">In its Supabase guide</span><span class="c deep" role="cell">Real storage server, in lab</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Touches your live app</span><span class="c none" role="cell">Yes, if pointed at a URL</span><span class="c deep" role="cell">Never</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Proof for each finding</span><span class="c full" role="cell">Proof of concept</span><span class="c deep" role="cell">Real reads on a rebuilt copy</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Fix written for you</span><span class="c full" role="cell">One-click autofix (Pro)</span><span class="c full" role="cell">SQL migration</span></div>
+        <div class="cover-row" role="row"><span class="area" role="rowheader">Fix proven before you see it</span><span class="c some" role="cell">Retested after you fix</span><span class="c deep" role="cell">Every fix</span></div>
+      </div>
+      <div class="cover-key" aria-hidden="true"><span><i class="full"></i>Covered</span><span><i class="deep"></i>Covered and proven in our lab</span><span><i class="some"></i>Partly, or with a catch</span><span><i></i>Not covered</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="table-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Side by side</p>
+      <h2 id="table-h">The details.</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table compare pair">
+        <caption class="sr-only">PatchLabs compared with Strix</caption>
+        <thead><tr><th scope="col"></th><th scope="col" class="us">PatchLabs</th><th scope="col">Strix</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What it is</th><td class="us">A lab that proves data-access fixes for AI-built apps before they ship</td><td>Autonomous AI agents that “act like real hackers”: open-source tool plus a cloud platform</td></tr>
+          <tr><th scope="row">What it looks at</th><td class="us">Your migrations, rebuilt in a disposable Postgres with the real Supabase storage server, plus code and git history for leaked keys</td><td>A local folder, a GitHub repo or a live web app; APIs, web apps and, on Enterprise, internal infrastructure</td></tr>
+          <tr><th scope="row">Runs your code</th><td class="us">Runs your database rules on a copy with fake rows; never your live app</td><td>Yes<span class="cell-note">“they run your code dynamically” and send real requests to a URL you give it</span></td></tr>
+          <tr><th scope="row">What you need</th><td class="us">A GitHub repo with Supabase migrations; the free CLI also runs offline on private code</td><td>Open source: Docker running and your own LLM key (OpenAI, Anthropic, Google and others). Cloud: an account and connected repo</td></tr>
+          <tr><th scope="row">Permission</th><td class="us">You prove you own the repo with a one-line file; nothing is sent to your app</td><td>Its README: run it only against systems you own or have “explicit, written permission” to test</td></tr>
+          <tr><th scope="row">The fix</th><td class="us">SQL migration with one-click commit on GitHub, approved by your engineer</td><td>Pro: “writes the fix for each verified vulnerability, and retests it”; one-click autofix</td></tr>
+          <tr><th scope="row">How fixes are checked</th><td class="us"><span class="yes">Three-identity proof on a rebuilt database, before you see the fix</span><span class="cell-note">Signed Ed25519 receipt</span></td><td>Retested automatically; retests after you fix pentest findings are free</td></tr>
+          <tr><th scope="row">Free</th><td class="us">The full product on 1 app, plus the free RLS check, CLI and GitHub Action</td><td>The open-source tool (you pay your LLM provider); the cloud is free for public open-source repos; 7-day trial</td></tr>
+          <tr><th scope="row">Paid</th><td class="us">Founding prices: Maker £15/month (3 apps), Agency £79/month (10 apps, +£8 each); standard £29 and £149</td><td>Pro $29 per developer per month with 50 PR reviews each ($1 per extra); pentests $100 to $400 each, paid in credits; Enterprise custom</td></tr>
+          <tr><th scope="row">Company</th><td class="us">Founder-run, London. You email the person who built it</td><td>Strix (usestrix on GitHub), with security teams at companies such as Convex among its listed users</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted mt-2">Last checked 2 Dec 2026 against Strix’s homepage, pricing page, docs, README and Supabase skill file. Prices are Strix’s own. <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">Report a correction</a>.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="proof-h">
+  <div class="wrap split top">
+    <figure class="figure">
+      <div class="window">
+        <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">lab run · manra399/patchlabs-demo-app</span></div>
+<pre class="transcript lines" aria-label="A real PatchLabs lab proof on our demo app">
+<span class="ln"><span class="step">[REBUILD]</span> 1 migration → lab Postgres  <span class="ok">OK</span></span>
+<span class="ln"><span class="step">[PROBE]</span>   <span class="k">anon</span> → 2 rows               <span class="leak">LEAK</span></span>
+<span class="ln"><span class="dim">          </span><span class="k">stranger</span> → 2 rows           <span class="leak">LEAK</span></span>
+<span class="ln"><span class="step">[FIX]</span>     smallest model writes migration</span>
+<span class="ln"><span class="step">[PROVE]</span>   <span class="k">anon</span>      → 0 rows       <span class="deny">DENIED</span></span>
+<span class="ln"><span class="dim">          </span><span class="k">stranger</span>  → 0 rows       <span class="deny">DENIED</span></span>
+<span class="ln"><span class="dim">          </span><span class="k">owner</span>     → 1 row        <span class="ok">OK</span></span>
+<span class="ln"><span class="step">[DONE]</span>    <span class="done">lab proof passed</span> <span class="dim">· 36 s</span></span>
+</pre>
+        <div class="window-foot"><span class="pill proven">proven</span><span>Real run, 9 Nov 2026 · demo app, fake data</span></div>
+      </div>
+    </figure>
+    <div>
+      <p class="lab green">Where we’re different</p>
+      <h2 id="proof-h">A policy can read as safe and still leak. Running it is the only way to know.</h2>
+      <p class="lede">Row-level security depends on things a code reader can’t see together in one file: grants left from an older migration, a view that skips the policy, a function that runs with the owner’s rights, the order the migrations ran in. We rebuild the database exactly as your migrations leave it and ask Postgres. A fix that closes the hole but locks the owner out of their own rows fails our proof and goes to a person.</p>
+      <ul class="ticks">
+        <li>No access to your live database, cloud or hosting account</li>
+        <li>A person approves every change: yours, or your client’s engineer</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="faq-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Questions</p>
+      <h2 id="faq-h">Asked about Strix.</h2>
+    </div>
+    <div>
+      <details class="acc"><summary>Can I use both?</summary><div class="acc-body"><p>Yes. If you have engineers and a staging copy, Strix gives you a broad pentest of the whole app, and PatchLabs proves the Supabase part on a rebuilt copy and keeps checking it on every pull request through our free GitHub Action.</p></div></details>
+      <details class="acc"><summary>Does Strix check Supabase row-level security?</summary><div class="acc-body"><p>Its agents have a Supabase guide that covers it: compare what two users can read, probe other tenants’ rows, try writes on rows you don’t own, call <code>SECURITY DEFINER</code> functions with someone else’s id, and look for a leaked secret key. It runs those against the live project you point it at. PatchLabs answers the same question without touching that project.</p></div></details>
+      <details class="acc"><summary>Is it safe to point an AI pentest agent at my live Lovable app?</summary><div class="acc-body"><p>Only if you own it and accept that real requests, real test accounts and possibly real writes will hit your production data. Strix’s own README says to run it only with permission and within scope. A staging copy is the safer target. If all you want to know is whether strangers can read your users’ rows, you don’t need to attack anything: our lab rebuilds the database from your repo.</p></div></details>
+      <details class="acc"><summary>Isn’t Strix free?</summary><div class="acc-body"><p>The open-source tool is, but you pay your LLM provider for every run, and you run Docker and read the results yourself. The cloud plan is $29 per developer per month, with pentests from $100. Your first PatchLabs app is free, with the fix and the proof included.</p></div></details>
+      <details class="acc"><summary>What doesn’t PatchLabs see?</summary><div class="acc-body"><p>Anything outside the database and keys: API route logic, injection in your app code, your servers. Strix looks at all of that. And we don’t see a policy someone changed by hand in the Supabase dashboard without a migration; our lab rebuilds what your migrations say.</p></div></details>
+      <details class="acc"><summary>Are you affiliated with Strix?</summary><div class="acc-body"><p>No. We read their public pages and repo on 2 Dec 2026 and did not run their tool. If anything here is wrong, <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">tell us</a> and we’ll fix it.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="src-h">
+  <div class="wrap narrow">
+    <p class="lab">Sources</p>
+    <h2 id="src-h" class="h-md">Where these facts come from.</h2>
+    <ul class="sources">
+      <li><span><a href="https://strix.ai/" rel="noopener">Strix homepage</a> · agents that review pull requests, write fixes and retest; open source; listed users</span><span class="when">read 2 Dec 2026</span></li>
+      <li><span><a href="https://strix.ai/pricing" rel="noopener">Strix pricing</a> · Pro $29 per developer, 50 PR reviews, pentests $100 to $400, free retests, free for public repos</span><span class="when">read 2 Dec 2026</span></li>
+      <li><span><a href="https://docs.strix.ai/quickstart" rel="noopener">Strix docs: Quick Start</a> · targets (folder, repo, live URL), Docker and your own LLM key</span><span class="when">read 2 Dec 2026</span></li>
+      <li><span><a href="https://github.com/usestrix/strix" rel="noopener">github.com/usestrix/strix</a> · Apache-2.0, 78,746 stars, “Authorized use only” notice</span><span class="when">read 2 Dec 2026</span></li>
+      <li><span><a href="https://github.com/usestrix/strix/blob/main/strix/skills/technologies/supabase.md" rel="noopener">Strix Supabase skill</a> · RLS, RPC, storage and key tests against the live project API</span><span class="when">changed 29 Sep 2026, read 2 Dec</span></li>
+      <li><span><a href="/pricing">PatchLabs pricing</a>, <a href="/tools/cli">CLI and GitHub Action</a> · our prices and free tools</span><span class="when">ours</span></li>
+    </ul>
+    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is independent and not affiliated with Strix.</b> Product names are used only to identify them. Facts were checked on 2 Dec 2026 and may have changed since; we update these pages when we hear about a change.</p></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-cmps">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-cmps">See the proof for your own app. The first one is free.</h2>
+      <p class="lede">Paste your public repo. You’ll get the leaks, the fix and the proof on one page, in a few minutes.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v8.2a2 2 0 1 0 1.5 1.9V7.4c.5.4 1.2.6 2 .6h1.6a2 2 0 1 0 0-1.5H8.5c-1.1 0-2-.9-2-2V2.5M5 2.5a1.25 1.25 0 1 1 1.5 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="repo-cmps">Public GitHub repo</label>
+          <input id="repo-cmps" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+        </div>
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 4.5L8 8.75l5.5-4.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <label class="sr-only" for="email-cmps">Your email</label>
+          <input id="email-cmps" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        </div>
+        <button class="btn primary" type="submit">Check my app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/sample-report">See a sample proof report</a></span><span><a href="/compare">All comparisons</a></span><span>Prefer a person? <a href="mailto:manraj@patchlabs.dev">Email the founder</a></span></div>
+    </div>
+  </div>
+</section>
+</main>
