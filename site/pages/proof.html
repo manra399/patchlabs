@@ -36,13 +36,14 @@ head: <link rel="stylesheet" href="/assets/pages/D-trust.css">
         <table class="table stack-sm">
           <thead><tr><th scope="col">Status</th><th scope="col">Badge</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="pill proven">no known leaks</span></th><td><span class="badge-demo" aria-hidden="true"><span>PatchLabs</span><span class="g">no known leaks</span></span></td><td>The last finished check found no personal data that an anonymous visitor or a signed-in stranger could read, in the tables we could rebuild.</td></tr>
-            <tr><th scope="row"><span class="pill pending">fix in progress</span></th><td><span class="badge-demo" aria-hidden="true"><span>PatchLabs</span><span class="a">fix in progress</span></span></td><td>The last check found a leak and produced a fix for the owner. Details stay private until it’s fixed, so nothing here helps an attacker.</td></tr>
-            <tr><th scope="row"><span class="pill neutral">not checked yet</span></th><td><span class="badge-demo" aria-hidden="true"><span>PatchLabs</span><span class="n">not checked yet</span></span></td><td>The app is verified but its first check hasn’t finished.</td></tr>
-            <tr><th scope="row"><span class="pill neutral">private</span></th><td><span class="badge-demo" aria-hidden="true"><span>PatchLabs</span><span class="n">private</span></span></td><td>The owner hasn’t made this app’s status public, or the link is wrong.</td></tr>
+            <tr><th scope="row"><span class="pill proven">0 rows readable</span></th><td><span class="badge-demo" aria-hidden="true"><span>Stranger-tested</span><span class="g">0 rows readable · 2 Dec</span></span></td><td>A check in the last 14 days found no personal data that an anonymous visitor or a signed-in stranger could read, in the tables we could rebuild. The date is when it finished.</td></tr>
+            <tr><th scope="row"><span class="pill pending">re-checking</span></th><td><span class="badge-demo" aria-hidden="true"><span>Stranger-tested</span><span class="a">re-checking</span></span></td><td>A fresh result isn’t ready yet. A pass only counts for 14 days, so an older one, or one where something has changed, shows this until the next check. Only the owner gets the details.</td></tr>
+            <tr><th scope="row"><span class="pill neutral">not checked yet</span></th><td><span class="badge-demo" aria-hidden="true"><span>Stranger-tested</span><span class="n">not checked yet</span></span></td><td>The app is verified but its first check hasn’t finished.</td></tr>
+            <tr><th scope="row"><span class="pill neutral">private</span></th><td><span class="badge-demo" aria-hidden="true"><span>Stranger-tested</span><span class="n">private</span></span></td><td>The owner hasn’t made this app’s status public, or the link is wrong.</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="muted mt-3"><strong>The honesty rule.</strong> We re-check on the owner’s schedule (weekly on paid plans), and if something changes, the badge says “re-checking” and only the owner gets the details.</p>
       <div class="callout limit mt-3"><p><strong>A proof page is not a certification.</strong> It reports our last check of the database access rules in the app’s repo. It doesn’t cover the rest of the app, and it can’t see changes made directly in the live database. See <a href="/security#limits">our limits</a>.</p></div>
     </div>
   </section>
@@ -77,19 +78,21 @@ head: <link rel="stylesheet" href="/assets/pages/D-trust.css">
   };
   var daysAgo = function (iso) { var a = new Date(iso), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); var n = Math.round((b - a) / 86400000); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
   var STATES = {
-    no_known_leaks: { pill: '<span class="pill proven">no known leaks</span>', verdict: 'Our last check found no personal data that strangers could read.' },
-    fix_in_progress: { pill: '<span class="pill pending">fix in progress</span>', verdict: 'Our last check found a leak. The owner has a fix, and the details stay private until it’s applied.' },
+    no_known_leaks: { pill: '<span class="pill proven">0 rows readable</span>', verdict: 'Our last check found no personal data that an anonymous visitor or a signed-in stranger could read.' },
+    re_checking: { pill: '<span class="pill pending">re-checking</span>', verdict: 'A fresh result isn’t ready yet. We show a pass only for 14 days after the check that earned it, and the owner gets the details.' },
     not_checked_yet: { pill: '<span class="pill neutral">not checked yet</span>', verdict: 'This app is verified, and its first check hasn’t finished yet.' }
   };
 
   function renderRecord(a) {
     var st = STATES[a.status] || { pill: '<span class="pill neutral">' + esc(a.status) + '</span>', verdict: '' };
     var repo = esc(a.repo), badge = API + '/badge/' + encodeURIComponent(appId) + '.svg', page = SITE + '/proof?app=' + encodeURIComponent(appId);
-    var md = '[![PatchLabs status](' + 'https://api.patchlabs.dev/badge/' + appId + '.svg)](' + page + ')';
+    var img = 'https://api.patchlabs.dev/badge/' + appId + '.svg';
+    var md = '[![Stranger-tested by PatchLabs](' + img + ')](' + page + ')';
+    var foot = '<a href="' + page + '"><img src="' + img + '" alt="Stranger-tested by PatchLabs" height="20"></a>';
     document.title = a.repo + ' | PatchLabs proof';
     $('title').textContent = a.repo;
     $('lede').textContent = 'Public PatchLabs record, published by the owner of this repo.';
-    var checked = a.last_checked ? '<time datetime="' + esc(a.last_checked) + '">' + esc(fmtDate(a.last_checked)) + '</time> <span class="muted">(' + daysAgo(a.last_checked) + ')</span>' : '<span class="muted">no finished check yet</span>';
+    var checked = a.last_checked ? '<time datetime="' + esc(a.last_checked) + '">' + esc(fmtDate(a.last_checked)) + '</time> <span class="muted">(' + daysAgo(a.last_checked) + ')</span>' : '<span class="muted">' + (a.status === 're_checking' ? 'a fresh result is on its way' : 'no finished check yet') + '</span>';
     $('record').innerHTML =
       '<article class="proof-card">' +
         '<div class="pc-head"><p class="lab">Last PatchLabs check</p>' + st.pill + '</div>' +
@@ -102,7 +105,7 @@ head: <link rel="stylesheet" href="/assets/pages/D-trust.css">
             '<dt>Owner verified</dt><dd>Yes: the owner committed <code>patchlabs-verify.txt</code> to this repo</dd>' +
           '</dl>' +
         '</div>' +
-        '<div class="pc-foot"><img src="' + esc(badge) + '" alt="PatchLabs badge for ' + repo + '" height="20" onerror="this.remove()"><span>Live badge · cached up to 1 hour</span></div>' +
+        '<div class="pc-foot"><img src="' + esc(badge) + '" alt="Stranger-tested badge for ' + repo + '" height="20" onerror="this.remove()"><span>Live badge · cached up to 1 hour</span></div>' +
       '</article>' +
       '<div class="grid g2 top mt-4">' +
         '<div><h2 class="h4">What was checked</h2><ul class="ticks small">' +
@@ -117,7 +120,33 @@ head: <link rel="stylesheet" href="/assets/pages/D-trust.css">
           '<li class="x">A guarantee that the app is secure</li></ul></div>' +
       '</div>' +
       '<div class="callout note mt-3"><p><strong>Want stronger proof?</strong> Ask the owner for the check ID of a finished check and <a href="#verify">verify its signed receipt</a> below.</p></div>' +
-      '<details class="acc boxed mt-3"><summary>Embed this badge</summary><div class="acc-body"><div class="code"><div class="code-bar"><span class="name">README.md</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines">' + esc(md) + '</pre></div></div></details>';
+      '<details class="acc boxed mt-3"><summary>Embed this badge</summary><div class="acc-body"><div class="tabs" id="embed-tabs">' +
+        '<div role="tablist" aria-label="Where the badge goes">' +
+          '<button role="tab" type="button" id="t-readme" aria-controls="p-readme" aria-selected="true">README</button>' +
+          '<button role="tab" type="button" id="t-footer" aria-controls="p-footer" aria-selected="false" tabindex="-1">Website footer (HTML)</button>' +
+        '</div>' +
+        '<div class="tab-panel" id="p-readme" role="tabpanel" aria-labelledby="t-readme"><h3 class="tab-title h5">README (Markdown)</h3><div class="code mb-0"><div class="code-bar"><span class="name">README.md</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines">' + esc(md) + '</pre></div></div>' +
+        '<div class="tab-panel" id="p-footer" role="tabpanel" aria-labelledby="t-footer" hidden><h3 class="tab-title h5">Website footer (HTML)</h3><div class="code mb-0"><div class="code-bar"><span class="name">Footer HTML</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines">' + esc(foot) + '</pre></div>' +
+          '<p class="small muted mt-1 mb-0">Paste it into the footer of the live app. Visitors who click it land on this page.</p></div>' +
+      '</div></div></details>';
+    wireTabs($('embed-tabs'));
+  }
+
+  /* the record is drawn after site.js has wired the page's tabs, so these are wired here (same behaviour) */
+  function wireTabs(el) {
+    if (!el) return;
+    var btns = [].slice.call(el.querySelectorAll('[role="tab"]'));
+    var select = function (btn, focus) {
+      btns.forEach(function (b) { var on = b === btn; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; });
+      if (focus) btn.focus();
+    };
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { select(b); });
+      b.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : null;
+        if (j === null) return; e.preventDefault(); select(btns[(j + btns.length) % btns.length], true);
+      });
+    });
   }
 
   function state(title, body, cls) {

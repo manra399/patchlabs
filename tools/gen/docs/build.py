@@ -38,7 +38,7 @@ def svg_badge(label, message, color):
             f'<text x="{lw / 2:.1f}" y="14">{label}</text><text x="{lw + mw / 2:.1f}" y="14">{message}</text></g></svg>')
 
 
-BADGES = {"green": ("no known leaks · 9 Nov 2026", "#2ea44f"), "amber": ("fix in progress · 9 Nov 2026", "#dfb317"),
+BADGES = {"green": ("0 rows readable · 2 Dec", "#2ea44f"), "amber": ("re-checking", "#dfb317"),
           "grey": ("not checked yet", "#9f9f9f"), "private": ("private", "#9f9f9f")}
 
 
@@ -49,7 +49,7 @@ def parse(path):
     for line in head.strip().splitlines():
         k, v = line.split(":", 1)
         meta[k.strip()] = v.strip()
-    body = re.sub(r"\[\[BADGE (\w+)\]\]", lambda m: svg_badge("PatchLabs", *BADGES[m.group(1)]), body)
+    body = re.sub(r"\[\[BADGE (\w+)\]\]", lambda m: svg_badge("Stranger-tested", *BADGES[m.group(1)]), body)
     return meta, body
 
 

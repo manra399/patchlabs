@@ -376,7 +376,7 @@
         h += '<div class="callout note"><p><span class="spin" aria-hidden="true"></span><strong>A check is running.</strong> It usually takes 5 to 15 minutes; this page refreshes every 15 seconds. <a href="' + esc(PL.href('check', { id: a.open_check_id })) + '">Watch it live</a>.</p></div>';
       }
       if (PL.stale(a)) h += '<div class="callout stale stale-note"><p><strong>Last checked ' + PL.plural(a.freshness.days_since_check, 'day') + ' ago: this result is out of date.</strong> ' +
-        'Results older than ' + PL.plural(a.freshness.stale_after_days, 'day') + ' don’t count, so the public badge shows the age instead of a result.' + (PL.can(S.ws, 'run') ? ' Run a check to bring it up to date.' : '') + '</p></div>';
+        'Results older than ' + PL.plural(a.freshness.stale_after_days, 'day') + ' don’t count, so the public badge says “re-checking” instead of a result.' + (PL.can(S.ws, 'run') ? ' Run a check to bring it up to date.' : '') + '</p></div>';
       $('top').innerHTML = h;
       if ($('vpanel')) PL.wireVerify($('vpanel'), a.id, function () { PL.toast('Verified. The first check is queued.', 'ok'); load(); });
       if ($('run')) $('run').onclick = runNow;
@@ -675,20 +675,15 @@
     function badgeSrc(on) {
       if (!PL.demo) return API + '/badge/' + encodeURIComponent(S.app.id) + '.svg?v=' + Date.now();
       var st = PL.status(S.app).cls;   // the demo never calls the API: show the matching example badge
-      if (on && PL.stale(S.app)) {     // drawn here, like the API's grey "last checked N days ago" badge
-        var msg = 'last checked ' + S.app.freshness.days_since_check + ' days ago', w = 64 + msg.length * 6.2;
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(w) + '" height="20" role="img" aria-label="PatchLabs: ' + msg + '">' +
-          '<rect width="64" height="20" fill="#24292f"/><rect x="64" width="' + Math.round(w - 64) + '" height="20" fill="#9f9f9f"/>' +
-          '<g fill="#fff" font-family="Verdana,Geneva,sans-serif" font-size="11"><text x="8" y="14">PatchLabs</text><text x="71" y="14">' + msg + '</text></g></svg>');
-      }
+      if (on && PL.stale(S.app)) st = 'stale';   // like the API: an out-of-date pass reads "re-checking"
       return '/assets/pages/badge-example-' + (!on ? 'private' : st === 'neutral' ? 'grey' : st === 'proven' ? 'green' : 'amber') + '.svg';
     }
     function staleBadge() {
       var a = S.app;
       return PL.stale(a) ? '<div class="callout stale badge-stale"><p><strong>Stale: last checked ' + PL.plural(a.freshness.days_since_check, 'day') + ' ago.</strong> ' +
-        'Until the next check, the badge shows that age in grey instead of a result (stale after ' + PL.plural(a.freshness.stale_after_days, 'day') + (a.schedule === 'off' ? ' without a schedule' : ' on a ' + a.schedule + ' schedule') + ').</p></div>'
+        'Until the next check, the public badge says “re-checking” instead of a result (stale after ' + PL.plural(a.freshness.stale_after_days, 'day') + (a.schedule === 'off' ? ' without a schedule' : ' on a ' + a.schedule + ' schedule') + ').</p></div>'
         : a.freshness && a.freshness.days_since_check != null ? '<p class="small muted mb-0">Fresh: last checked ' + (a.freshness.days_since_check ? PL.plural(a.freshness.days_since_check, 'day') + ' ago' : 'today') +
-          '. It goes stale after ' + PL.plural(a.freshness.stale_after_days, 'day') + '.</p>' : '';
+          '. It goes stale after ' + PL.plural(a.freshness.stale_after_days, 'day') + '. The public badge shows a pass for 14 days, then says “re-checking” until the next clean check, and never says why.</p>' : '';
     }
     function renderSide() {
       var a = S.app, l = S.ws.limits;
@@ -699,8 +694,8 @@
           '<div class="badge-preview"><img id="badge-img" alt="Badge preview" src="' + esc(badgeSrc(a.badge_public)) + '"></div>' + staleBadge() + '</div>';
         return;
       }
-      var md = '[![PatchLabs status](' + PROD_API + '/badge/' + a.id + '.svg)](' + PROD_SITE + '/proof?app=' + a.id + ')';
-      var html = '<a href="' + PROD_SITE + '/proof?app=' + a.id + '"><img src="' + PROD_API + '/badge/' + a.id + '.svg" alt="PatchLabs status" height="20"></a>';
+      var md = '[![Stranger-tested by PatchLabs](' + PROD_API + '/badge/' + a.id + '.svg)](' + PROD_SITE + '/proof?app=' + a.id + ')';
+      var html = '<a href="' + PROD_SITE + '/proof?app=' + a.id + '"><img src="' + PROD_API + '/badge/' + a.id + '.svg" alt="Stranger-tested by PatchLabs" height="20"></a>';
       $('side').innerHTML =
         '<div class="panel"><h2>Re-check schedule</h2><p class="sec-sub">Scheduled re-checks don’t count towards your manual runs.</p>' +
           '<label class="sr-only" for="sched">Re-check schedule</label><select class="input" id="sched">' + ['weekly', 'monthly', 'off'].map(function (s) {
@@ -714,7 +709,7 @@
           '<div class="badge-preview"><img id="badge-img" alt="Badge preview" src="' + esc(badgeSrc(a.badge_public)) + '"></div>' + staleBadge() +
           '<p class="small muted" id="badge-note">' + badgeNote(a.badge_public) + '</p>' +
           '<div class="code snip"><div class="code-bar"><span class="name">Markdown (README)</span><button class="copy" type="button" data-copy="#snip-md">Copy</button></div><pre id="snip-md">' + esc(md) + '</pre></div>' +
-          '<div class="code snip"><div class="code-bar"><span class="name">HTML</span><button class="copy" type="button" data-copy="#snip-html">Copy</button></div><pre id="snip-html">' + esc(html) + '</pre></div></div>' +
+          '<div class="code snip"><div class="code-bar"><span class="name">Website footer (HTML)</span><button class="copy" type="button" data-copy="#snip-html">Copy</button></div><pre id="snip-html">' + esc(html) + '</pre></div></div>' +
         '<div class="panel danger-zone"><h2>Delete app</h2><p class="sec-sub">Removes the app and every check and report for it from PatchLabs. Your repo isn’t touched.</p><button class="btn danger" type="button" id="del">Delete app</button></div>';
 
       $('sched').addEventListener('change', async function () {

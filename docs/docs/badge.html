@@ -6,12 +6,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Badge | PatchLabs docs</title>
-<meta name="description" content="Add a dated PatchLabs badge to your README or site showing your app's latest check result. What each state means, how to embed it, and what becomes public.">
+<meta name="description" content="Add a dated Stranger-tested badge to your README or site footer showing your app's latest check result. What each state means, how to embed it, and what becomes public.">
 <link rel="canonical" href="https://patchlabs.dev/docs/badge">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
 <meta property="og:title" content="Badge | PatchLabs docs">
-<meta property="og:description" content="Add a dated PatchLabs badge to your README or site showing your app's latest check result. What each state means, how to embed it, and what becomes public.">
+<meta property="og:description" content="Add a dated Stranger-tested badge to your README or site footer showing your app's latest check result. What each state means, how to embed it, and what becomes public.">
 <meta property="og:url" content="https://patchlabs.dev/docs/badge">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Badge | PatchLabs docs">
-<meta name="twitter:description" content="Add a dated PatchLabs badge to your README or site showing your app's latest check result. What each state means, how to embed it, and what becomes public.">
+<meta name="twitter:description" content="Add a dated Stranger-tested badge to your README or site footer showing your app's latest check result. What each state means, how to embed it, and what becomes public.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
@@ -165,15 +165,16 @@
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/docs">Docs</a></li><li aria-current="page">Badge</li></ol></nav>
 <p class="lab">Badge</p>
 <h1>Badge</h1>
-<p class="lede">A small, dated badge for your README or website that shows the result of your app’s latest check. It is off until you turn it on, and it shows a status, not your report.</p>
+<p class="lede">A small, dated “Stranger-tested” badge for your README or your website’s footer that shows the result of your app’s latest check. It is off until you turn it on, and it shows a status, not your report.</p>
 <h2 id="states">What the badge can say</h2>
 <p>These are the real badges, drawn by the same code as the API:</p>
 <dl class="status-key">
-  <dt><svg xmlns="http://www.w3.org/2000/svg" width="261" height="20" role="img" aria-label="PatchLabs: no known leaks · 9 Nov 2026"><title>PatchLabs: no known leaks · 9 Nov 2026</title><linearGradient id="s190" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r190"><rect width="261" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r190)"><rect width="71" height="20" fill="#1c1917"/><rect x="71" width="190" height="20" fill="#2ea44f"/><rect width="261" height="20" fill="url(#s190)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="35.5" y="14">PatchLabs</text><text x="166.0" y="14">no known leaks · 9 Nov 2026</text></g></svg></dt><dd>The latest finished check found no leaks in the tables we test. The date is when it finished.</dd>
-  <dt><svg xmlns="http://www.w3.org/2000/svg" width="267" height="20" role="img" aria-label="PatchLabs: fix in progress · 9 Nov 2026"><title>PatchLabs: fix in progress · 9 Nov 2026</title><linearGradient id="s196" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r196"><rect width="267" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r196)"><rect width="71" height="20" fill="#1c1917"/><rect x="71" width="196" height="20" fill="#dfb317"/><rect width="267" height="20" fill="url(#s196)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="35.5" y="14">PatchLabs</text><text x="169.0" y="14">fix in progress · 9 Nov 2026</text></g></svg></dt><dd>The latest finished check found leaks. A fix is ready or being reviewed, and not yet confirmed by a clean re-check.</dd>
-  <dt><svg xmlns="http://www.w3.org/2000/svg" width="182" height="20" role="img" aria-label="PatchLabs: not checked yet"><title>PatchLabs: not checked yet</title><linearGradient id="s111" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r111"><rect width="182" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r111)"><rect width="71" height="20" fill="#1c1917"/><rect x="71" width="111" height="20" fill="#9f9f9f"/><rect width="182" height="20" fill="url(#s111)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="35.5" y="14">PatchLabs</text><text x="126.5" y="14">not checked yet</text></g></svg></dt><dd>The badge is public but no check has finished yet.</dd>
-  <dt><svg xmlns="http://www.w3.org/2000/svg" width="129" height="20" role="img" aria-label="PatchLabs: private"><title>PatchLabs: private</title><linearGradient id="s58" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r58"><rect width="129" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r58)"><rect width="71" height="20" fill="#1c1917"/><rect x="71" width="58" height="20" fill="#9f9f9f"/><rect width="129" height="20" fill="url(#s58)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="35.5" y="14">PatchLabs</text><text x="100.0" y="14">private</text></g></svg></dt><dd>The badge isn’t public, the app isn’t verified, or the ID is wrong. Nothing about the app is revealed.</dd>
+  <dt><svg xmlns="http://www.w3.org/2000/svg" width="274" height="20" role="img" aria-label="Stranger-tested: 0 rows readable · 2 Dec"><title>Stranger-tested: 0 rows readable · 2 Dec</title><linearGradient id="s163" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r163"><rect width="274" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r163)"><rect width="111" height="20" fill="#1c1917"/><rect x="111" width="163" height="20" fill="#2ea44f"/><rect width="274" height="20" fill="url(#s163)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="55.5" y="14">Stranger-tested</text><text x="192.5" y="14">0 rows readable · 2 Dec</text></g></svg></dt><dd>A check in the last 14 days found no personal data that an anonymous visitor or a signed-in stranger could read, in the tables we rebuilt. The date is when it finished.</dd>
+  <dt><svg xmlns="http://www.w3.org/2000/svg" width="195" height="20" role="img" aria-label="Stranger-tested: re-checking"><title>Stranger-tested: re-checking</title><linearGradient id="s84" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r84"><rect width="195" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r84)"><rect width="111" height="20" fill="#1c1917"/><rect x="111" width="84" height="20" fill="#dfb317"/><rect width="195" height="20" fill="url(#s84)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="55.5" y="14">Stranger-tested</text><text x="153.0" y="14">re-checking</text></g></svg></dt><dd>A fresh result isn’t ready. A pass only counts for 14 days, so an older one, or one where something has changed, shows this until the next clean check. The badge never says why; only the owner sees the details.</dd>
+  <dt><svg xmlns="http://www.w3.org/2000/svg" width="222" height="20" role="img" aria-label="Stranger-tested: not checked yet"><title>Stranger-tested: not checked yet</title><linearGradient id="s111" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r111"><rect width="222" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r111)"><rect width="111" height="20" fill="#1c1917"/><rect x="111" width="111" height="20" fill="#9f9f9f"/><rect width="222" height="20" fill="url(#s111)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="55.5" y="14">Stranger-tested</text><text x="166.5" y="14">not checked yet</text></g></svg></dt><dd>The badge is public but no check has finished yet.</dd>
+  <dt><svg xmlns="http://www.w3.org/2000/svg" width="169" height="20" role="img" aria-label="Stranger-tested: private"><title>Stranger-tested: private</title><linearGradient id="s58" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient><clipPath id="r58"><rect width="169" height="20" rx="3" fill="#fff"/></clipPath><g clip-path="url(#r58)"><rect width="111" height="20" fill="#1c1917"/><rect x="111" width="58" height="20" fill="#9f9f9f"/><rect width="169" height="20" fill="url(#s58)"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="55.5" y="14">Stranger-tested</text><text x="140.0" y="14">private</text></g></svg></dt><dd>The badge isn’t public, the app isn’t verified, or the ID is wrong. Nothing about the app is revealed.</dd>
 </dl>
+<p><strong>The honesty rule.</strong> We re-check on your schedule (weekly on paid plans), and if something changes, the badge says “re-checking” and only you get the details.</p>
 
 <h2 id="turn-on">Turn it on</h2>
 <p>On the app’s page in your dashboard, switch on <strong>Public badge</strong>. Or with the API:</p>
@@ -196,26 +197,26 @@
   <p class="nojs-note small muted mb-0">The builder needs JavaScript. The snippets below work as they are: replace APP_ID.</p>
   <div class="out" aria-live="polite"></div>
 </div>
-<div class="code"><div class="code-bar"><span class="name">README.md</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines"><code>[![PatchLabs status](https://api.patchlabs.dev/badge/APP_ID.svg)](https://patchlabs.dev/proof?app=APP_ID)</code></pre></div>
-<div class="code"><div class="code-bar"><span class="name">HTML</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines"><code>&lt;a href="https://patchlabs.dev/proof?app=APP_ID"&gt;&lt;img src="https://api.patchlabs.dev/badge/APP_ID.svg" alt="PatchLabs status" height="20"&gt;&lt;/a&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">README.md</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines"><code>[![Stranger-tested by PatchLabs](https://api.patchlabs.dev/badge/APP_ID.svg)](https://patchlabs.dev/proof?app=APP_ID)</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">Website footer (HTML)</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="wrap-lines"><code>&lt;a href="https://patchlabs.dev/proof?app=APP_ID"&gt;&lt;img src="https://api.patchlabs.dev/badge/APP_ID.svg" alt="Stranger-tested by PatchLabs" height="20"&gt;&lt;/a&gt;</code></pre></div>
 
 <h2 id="public">What becomes public</h2>
 <p>Turning the badge on publishes three things and nothing else:</p>
 <ul>
   <li>the repo name,</li>
-  <li>the status word (<code>no_known_leaks</code>, <code>fix_in_progress</code> or <code>not_checked_yet</code>),</li>
-  <li>the date of the latest finished check.</li>
+  <li>the status word (<code>no_known_leaks</code>, <code>re_checking</code> or <code>not_checked_yet</code>),</li>
+  <li>the date of the passing check (only for <code>no_known_leaks</code>).</li>
 </ul>
 <p>Table names, the report, the fix and your team stay private. The badge links to your app’s <a href="/proof">public proof page</a>, which shows the same status. The three fields are also available as JSON, for your own status page:</p>
 <div class="code"><div class="code-bar"><span class="name">GET /public/apps/{app_id}</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s https://api.patchlabs.dev/public/apps/$APP_ID
-<span class="c"># {"repo": "you/your-app", "status": "no_known_leaks", "last_checked": "2026-11-09T16:56:41+00:00"}</span>
+<span class="c"># {"repo": "you/your-app", "status": "no_known_leaks", "last_checked": "2026-12-02T16:56:41+00:00", …}</span>
 <span class="c"># 404 {"detail": "This app's status isn't public."} when the badge is off</span></code></pre></div>
 
 <h2 id="caching">Caching</h2>
 <p>The badge is served with <code>Cache-Control: public, max-age=3600</code>, so a new result can take up to an hour to appear. GitHub also caches README images through its own image proxy, which can add a little more.</p>
 
 <h2 id="what-it-means">What the badge means, and doesn’t</h2>
-<div class="callout limit"><p>“No known leaks” means our latest check, on the date shown, found no personal data readable by the wrong people in the tables we test. It isn’t a certificate or a guarantee about the whole app. Tables your team <a href="/docs/decisions#suppressions">marked as intended</a> still count today, so an app with only intended public tables shows “fix in progress”.</p></div>
+<div class="callout limit"><p>“0 rows readable” means our latest check, on the date shown, found no personal data readable by an anonymous visitor or a signed-in stranger in the tables we rebuilt. It isn’t a certificate or a guarantee about the whole app. Tables your team <a href="/docs/decisions#suppressions">marked as intended</a> still count today, so an app with only intended public tables shows “re-checking”.</p></div>
 <div class="docs-meta"><span>Updated 10 Nov 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20Badge">Tell the founder</a></span></div>
 <nav class="docs-pager" aria-label="Previous and next"><a href="/docs/monitoring" rel="prev"><span>Previous</span>Monitoring</a><a class="next" href="/docs/receipts" rel="next"><span>Next</span>Signed receipts</a></nav>
 </article>

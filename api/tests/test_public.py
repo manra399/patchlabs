@@ -16,28 +16,36 @@ def badge(client, aid):
 def test_badge_states(client):
     u = sign_in(client, "owner@example.com")
     a, cid = verified_app(client, u)
-    assert "PatchLabs: private" in badge(client, a["id"])
+    assert "Stranger-tested: private" in badge(client, a["id"])
     client.patch(f"/apps/{a['id']}", json={"badge_public": True}, headers=u.h)
     svg = badge(client, a["id"])
-    assert "not checked yet" in svg and "#9f9f9f" in svg
+    assert "Stranger-tested: not checked yet" in svg and "#9f9f9f" in svg
     claim(client)
     finish(client, cid, "done", ["profiles"])
+    # consent rule: a leak waiting for its fix never shows publicly, only a neutral "re-checking" with no date
     svg = badge(client, a["id"])
-    assert "fix in progress" in svg and "#dfb317" in svg
-    sql("UPDATE checks SET finished_at = '2026-11-03T10:00:00Z'")
-    assert "3 Nov 2026" in badge(client, a["id"])
+    assert "Stranger-tested: re-checking<" in svg and "#dfb317" in svg
+    assert not any(w in svg.lower() for w in ("leak", "fix", "progress", "profiles", "·"))
     r = client.post(f"/apps/{a['id']}/checks", headers=u.h)
     claim(client)
     finish(client, r.json()["check_id"], "no_leaks")
     svg = badge(client, a["id"])
-    assert "no known leaks" in svg and "#2ea44f" in svg
+    assert "Stranger-tested: 0 rows readable · " in svg and "#2ea44f" in svg
+    sql("UPDATE checks SET finished_at = finished_at - interval '3 days'")
+    d = sql("SELECT finished_at FROM checks WHERE id = %s", (r.json()["check_id"],))[0]["finished_at"]
+    assert f"0 rows readable · {d.day} {d:%b}<" in badge(client, a["id"])
     # a failed check doesn't change the badge
     r = client.post(f"/apps/{a['id']}/checks", headers=u.h)
     claim(client)
     finish(client, r.json()["check_id"], "failed")
-    assert "no known leaks" in badge(client, a["id"])
+    assert "0 rows readable" in badge(client, a["id"])
+    # needs_review hides the result too
+    r = client.post(f"/apps/{a['id']}/checks", headers=u.h)
+    claim(client)
+    finish(client, r.json()["check_id"], "needs_review", ["orders"], proof=False)
+    assert "re-checking" in badge(client, a["id"])
     client.patch(f"/apps/{a['id']}", json={"badge_public": False}, headers=u.h)
-    assert "private" in badge(client, a["id"])
+    assert "Stranger-tested: private" in badge(client, a["id"])
 
 
 def test_badge_unknown_app_is_private(client):
@@ -51,12 +59,18 @@ def test_public_app_status(client):
     assert client.get(f"/public/apps/{a['id']}").status_code == 404
     client.patch(f"/apps/{a['id']}", json={"badge_public": True}, headers=u.h)
     assert client.get(f"/public/apps/{a['id']}").json() == {"repo": "acme/shop", "status": "not_checked_yet", "last_checked": None,
-                                                            "stale": False, "days_since_check": None, "stale_after_days": 60, "live": None}
+                                                            "stale": False, "days_since_check": None, "stale_after_days": 14, "live": None}
     claim(client)
     finish(client, cid, "no_leaks")
     r = client.get(f"/public/apps/{a['id']}").json()
     assert set(r) == {"repo", "status", "last_checked", "stale", "days_since_check", "stale_after_days", "live"}
     assert r["status"] == "no_known_leaks" and r["last_checked"] and r["stale"] is False and r["days_since_check"] == 0
+    # a pending leak reads re_checking with no date, so the JSON can't hint at it either
+    rr = client.post(f"/apps/{a['id']}/checks", headers=u.h)
+    claim(client)
+    finish(client, rr.json()["check_id"], "done", ["profiles"])
+    assert client.get(f"/public/apps/{a['id']}").json() == {"repo": "acme/shop", "status": "re_checking", "last_checked": None,
+                                                            "stale": False, "days_since_check": None, "stale_after_days": 14, "live": None}
     assert client.get(f"/public/apps/{uuid.uuid4()}").status_code == 404
     assert client.get("/public/apps/xyz").status_code == 404
 

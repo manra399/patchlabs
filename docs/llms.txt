@@ -30,7 +30,7 @@ Key facts:
 - [PatchLabs Lab](https://patchlabs.dev/product/lab): rebuilds the database from migrations and tests who can read what
 - [PatchLabs Code](https://patchlabs.dev/product/code): keys, risky AI-written code and vulnerable dependencies in the repo
 - [PatchLabs Fix](https://patchlabs.dev/product/fix): lab-proven migrations your engineer approves
-- [PatchLabs Watch](https://patchlabs.dev/product/watch): scheduled re-checks, alerts, badge and signed receipts
+- [PatchLabs Watch](https://patchlabs.dev/product/watch): scheduled re-checks, alerts, a Stranger-tested badge for a README or site footer, and signed receipts
 - [Live posture](https://patchlabs.dev/product/live-posture): daily HTTPS, certificate, security header and cookie grade (A to F) for a verified domain, part of Watch
 - [Demo](https://patchlabs.dev/demo): the real app on a fake workspace, no sign-in
 - [Integrations](https://patchlabs.dev/integrations)

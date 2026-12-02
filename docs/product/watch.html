@@ -181,7 +181,7 @@ verify in browser</div></li></ol>
 </section>
 <section class="sec band" aria-labelledby="caps-h">
   <div class="wrap">
-<div class="sec-head split "><div><p class="lab">Capabilities</p><h2 id="caps-h">Monitoring, sharing and teams.</h2><p>All live today, on every plan. Plans differ only in apps, schedule and seats.</p></div><a class="link-arrow" href="/pricing">Plans and limits</a></div><div class="feats" data-reveal><div><span class="k"><span>Re-check</span><span class="live">live</span></span><h3>Scheduled re-checks</h3><p>Weekly or monthly, with a full Lab and Code run each time. <a href="/docs/monitoring">Monitoring</a>.</p></div><div><span class="k"><span>Diff</span><span class="live">live</span></span><h3>What changed since last time</h3><p>New leaks, fixed, still leaking, and tables your team marked as intended.</p></div><div><span class="k"><span>Alert</span><span class="live">live</span></span><h3>Email alerts</h3><p>To every member of the workspace, with “new leak” in the subject only when there is one.</p></div><div><span class="k"><span>Alert</span><span class="live">live</span></span><h3>Signed webhooks</h3><p>HMAC-SHA256 signed, Slack-compatible <code>text</code> field. <a href="/docs/webhooks">Webhooks</a>.</p></div><div><span class="k"><span>Share</span><span class="live">live</span></span><h3>Badge and proof page</h3><p>A dated badge for your README or site, linked to a public proof page. Off until you turn it on.</p></div><div><span class="k"><span>Live</span><span class="live">live</span></span><h3>Live posture</h3><p>A daily A-to-F grade for HTTPS, the certificate, security headers and cookies on the domain you verify. <a href="/product/live-posture">Live posture</a>.</p></div><div><span class="k"><span>Trust</span><span class="live">live</span></span><h3>Signed receipts</h3><p>Every finished check signed with Ed25519, verifiable by anyone. <a href="/docs/receipts">Receipts</a>.</p></div><div><span class="k"><span>Teams</span><span class="live">live</span></span><h3>Workspaces and roles</h3><p>Owners and members, invites, client labels for agencies. <a href="/docs/teams">Teams</a>.</p></div><div><span class="k"><span>Build</span><span class="live">live</span></span><h3>API keys and CI</h3><p>Start a re-check from your pipeline with a workspace key. <a href="/docs/api">REST API</a>.</p></div><div><span class="k"><span>Agents</span><span class="live">live</span></span><h3>MCP tools</h3><p><code>list_apps</code> and <code>run_check</code> for monitored apps, from your coding agent.</p></div></div>
+<div class="sec-head split "><div><p class="lab">Capabilities</p><h2 id="caps-h">Monitoring, sharing and teams.</h2><p>All live today, on every plan. Plans differ only in apps, schedule and seats.</p></div><a class="link-arrow" href="/pricing">Plans and limits</a></div><div class="feats" data-reveal><div><span class="k"><span>Re-check</span><span class="live">live</span></span><h3>Scheduled re-checks</h3><p>Weekly or monthly, with a full Lab and Code run each time. <a href="/docs/monitoring">Monitoring</a>.</p></div><div><span class="k"><span>Diff</span><span class="live">live</span></span><h3>What changed since last time</h3><p>New leaks, fixed, still leaking, and tables your team marked as intended.</p></div><div><span class="k"><span>Alert</span><span class="live">live</span></span><h3>Email alerts</h3><p>To every member of the workspace, with “new leak” in the subject only when there is one.</p></div><div><span class="k"><span>Alert</span><span class="live">live</span></span><h3>Signed webhooks</h3><p>HMAC-SHA256 signed, Slack-compatible <code>text</code> field. <a href="/docs/webhooks">Webhooks</a>.</p></div><div><span class="k"><span>Share</span><span class="live">live</span></span><h3>Stranger-tested badge</h3><p>A dated badge for your README or site footer, linked to a public proof page. Off until you turn it on.</p></div><div><span class="k"><span>Live</span><span class="live">live</span></span><h3>Live posture</h3><p>A daily A-to-F grade for HTTPS, the certificate, security headers and cookies on the domain you verify. <a href="/product/live-posture">Live posture</a>.</p></div><div><span class="k"><span>Trust</span><span class="live">live</span></span><h3>Signed receipts</h3><p>Every finished check signed with Ed25519, verifiable by anyone. <a href="/docs/receipts">Receipts</a>.</p></div><div><span class="k"><span>Teams</span><span class="live">live</span></span><h3>Workspaces and roles</h3><p>Owners and members, invites, client labels for agencies. <a href="/docs/teams">Teams</a>.</p></div><div><span class="k"><span>Build</span><span class="live">live</span></span><h3>API keys and CI</h3><p>Start a re-check from your pipeline with a workspace key. <a href="/docs/api">REST API</a>.</p></div><div><span class="k"><span>Agents</span><span class="live">live</span></span><h3>MCP tools</h3><p><code>list_apps</code> and <code>run_check</code> for monitored apps, from your coding agent.</p></div></div>
   </div>
 </section>
 <section class="sec" aria-labelledby="badge-h">
@@ -189,20 +189,35 @@ verify in browser</div></li></ol>
 <div class="split top">
       <div>
         <p class="lab">Badge &amp; proof page</p>
-        <h2 id="badge-h">A dated, public record of your last check.</h2>
-        <p class="lede">The badge shows the result of your last finished check and when it ran. It links to a proof page that says what was tested and what isn’t covered. It never hides a leak: it stays amber until a re-check comes back clean.</p>
+        <h2 id="badge-h">A stranger-tested badge for your README or site footer.</h2>
+        <p class="lede">When a check in the last 14 days found no personal data that an anonymous visitor or a signed-in stranger could read in the tables we rebuilt, the badge says “0 rows readable” and the date. It links to a proof page that says what was tested and what isn’t covered.</p>
+        <p><strong>The honesty rule.</strong> We re-check on your schedule (weekly on paid plans), and if something changes, the badge says “re-checking” and only you get the details.</p>
         <p class="small muted">A badge is not a certification. It reports our last check of the access rules and code in your repo.</p>
       </div>
       <div class="stack-ui">
         <div class="badges">
-          <figure><img src="/assets/pages/badge-example-green.svg" alt="PatchLabs: no known leaks · 9 Nov 2026" width="261" height="20" loading="lazy"><figcaption>no known leaks</figcaption></figure>
-          <figure><img src="/assets/pages/badge-example-amber.svg" alt="PatchLabs: fix in progress · 9 Nov 2026" width="267" height="20" loading="lazy"><figcaption>fix in progress</figcaption></figure>
-          <figure><img src="/assets/pages/badge-example-grey.svg" alt="PatchLabs: not checked yet" width="182" height="20" loading="lazy"><figcaption>not checked yet</figcaption></figure>
-          <figure><img src="/assets/pages/badge-example-private.svg" alt="PatchLabs: private" width="129" height="20" loading="lazy"><figcaption>private</figcaption></figure>
+          <figure><img src="/assets/pages/badge-example-green.svg" alt="Stranger-tested: 0 rows readable · 2 Dec" width="274" height="20" loading="lazy"><figcaption>0 rows readable</figcaption></figure>
+          <figure><img src="/assets/pages/badge-example-amber.svg" alt="Stranger-tested: re-checking" width="195" height="20" loading="lazy"><figcaption>re-checking</figcaption></figure>
+          <figure><img src="/assets/pages/badge-example-grey.svg" alt="Stranger-tested: not checked yet" width="222" height="20" loading="lazy"><figcaption>not checked yet</figcaption></figure>
+          <figure><img src="/assets/pages/badge-example-private.svg" alt="Stranger-tested: private" width="169" height="20" loading="lazy"><figcaption>private</figcaption></figure>
         </div>
-        <div class="code mb-0">
-          <div class="code-bar"><span class="name">README.md</span><button class="copy" type="button" data-copy>Copy</button></div>
-<pre class="wrap-lines"><code>[![PatchLabs status](https://api.patchlabs.dev/badge/&lt;app-id&gt;.svg)](https://patchlabs.dev/proof?app=&lt;app-id&gt;)</code></pre>
+        <div class="tabs">
+          <div role="tablist" aria-label="Where the badge goes">
+            <button role="tab" type="button" id="t-badge-md" aria-controls="p-badge-md" aria-selected="true">README</button>
+            <button role="tab" type="button" id="t-badge-html" aria-controls="p-badge-html" aria-selected="false">Website footer (HTML)</button>
+          </div>
+          <div class="tab-panel" id="p-badge-md" role="tabpanel" aria-labelledby="t-badge-md"><h3 class="tab-title h5">README (Markdown)</h3>
+            <div class="code mb-0">
+              <div class="code-bar"><span class="name">README.md</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>[![Stranger-tested by PatchLabs](https://api.patchlabs.dev/badge/&lt;app-id&gt;.svg)](https://patchlabs.dev/proof?app=&lt;app-id&gt;)</code></pre>
+            </div>
+          </div>
+          <div class="tab-panel" id="p-badge-html" role="tabpanel" aria-labelledby="t-badge-html"><h3 class="tab-title h5">Website footer (HTML)</h3>
+            <div class="code mb-0">
+              <div class="code-bar"><span class="name">Footer HTML</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>&lt;a href="https://patchlabs.dev/proof?app=&lt;app-id&gt;"&gt;&lt;img src="https://api.patchlabs.dev/badge/&lt;app-id&gt;.svg" alt="Stranger-tested by PatchLabs" height="20"&gt;&lt;/a&gt;</code></pre>
+            </div>
+          </div>
         </div>
         <p class="small"><a class="link-arrow" href="/docs/badge">Badge docs</a></p>
       </div>

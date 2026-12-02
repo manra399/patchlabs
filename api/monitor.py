@@ -323,21 +323,25 @@ def run_app_check(aid: str, user=Depends(current_user), c=Depends(db)):
 
 # ---- public ------------------------------------------------------------------------------------------------------
 
-def public_state(c, a):
-    """(state, last finished check time, freshness). A stale result is reported as 'stale', never as its old status."""
+# The public badge ("Stranger-tested") and proof page follow the consent rule: nothing public may hint that a leak exists.
+# A pass shows for 14 days after the clean check that earned it. A leak waiting for its fix, and a pass older than 14 days
+# with no newer finished check, both read "re-checking" with no date; only the owner sees why.
+PUBLIC_PASS_DAYS = 14
+
+
+def public_state(c, a, now=None):
+    """(state, finished_at of the passing check or None). States: no_known_leaks, re_checking, not_checked_yet."""
     r = c.execute("SELECT status, finished_at FROM checks WHERE app_id = %s AND status IN ('done', 'no_leaks', 'needs_review') "
                   "ORDER BY finished_at DESC LIMIT 1", (a["id"],)).fetchone()
-    fresh = freshness(a["schedule"], r["finished_at"] if r else None)
     if not r:
-        return "not_checked_yet", None, fresh
-    if fresh["stale"]:
-        return "stale", r["finished_at"], fresh
-    return ("no_known_leaks" if r["status"] == "no_leaks" else "fix_in_progress"), r["finished_at"], fresh
+        return "not_checked_yet", None
+    if r["status"] != "no_leaks" or (now or datetime.now(timezone.utc)) - r["finished_at"] > timedelta(days=PUBLIC_PASS_DAYS):
+        return "re_checking", None
+    return "no_known_leaks", r["finished_at"]
 
 
-BADGES = {"no_known_leaks": ("no known leaks", "#2ea44f"), "fix_in_progress": ("fix in progress", "#dfb317"),
-          "not_checked_yet": ("not checked yet", "#9f9f9f"), "private": ("private", "#9f9f9f"),
-          "stale": ("last checked {n} days ago", "#9f9f9f")}
+BADGES = {"no_known_leaks": ("0 rows readable", "#2ea44f"), "re_checking": ("re-checking", "#dfb317"),
+          "not_checked_yet": ("not checked yet", "#9f9f9f"), "private": ("private", "#9f9f9f")}
 
 
 def svg_badge(label, message, color):
@@ -363,14 +367,11 @@ def public_app(c, aid):
 @router.get("/badge/{aid}.svg")
 def badge(aid: str, c=Depends(db)):
     a = public_app(c, aid)
-    state, at, fresh = public_state(c, a) if a else ("private", None, None)
+    state, at = public_state(c, a) if a else ("private", None)
     message, color = BADGES[state]
-    if state == "stale":
-        n = fresh["days_since_check"]
-        message = message.format(n=n)  # stale means at least 14 days, so always "days"
-    elif at:
-        message += f" · {at.day} {at:%b %Y}"
-    return Response(svg_badge("PatchLabs", message, color), media_type="image/svg+xml",
+    if at:
+        message += f" · {at.day} {at:%b}"
+    return Response(svg_badge("Stranger-tested", message, color), media_type="image/svg+xml",
                     headers={"Cache-Control": "public, max-age=3600"})
 
 
@@ -379,8 +380,11 @@ def public_status(aid: str, c=Depends(db)):
     a = public_app(c, aid)
     if not a:
         raise HTTPException(404, "This app's status isn't public.")
-    state, at, fresh = public_state(c, a)
-    return {"repo": a["repo"], "status": state, "last_checked": at, **fresh, "live": posture.public_live(c, str(a["id"]))}
+    state, at = public_state(c, a)
+    days = max(0, (datetime.now(timezone.utc) - at).days) if at else None
+    # stale is always false now: an out-of-date pass reads re_checking. Kept so existing readers don't break.
+    return {"repo": a["repo"], "status": state, "last_checked": at, "stale": False, "days_since_check": days,
+            "stale_after_days": PUBLIC_PASS_DAYS, "live": posture.public_live(c, str(a["id"]))}
 
 
 @router.get("/stats")

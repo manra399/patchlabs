@@ -96,7 +96,7 @@ API keys, webhooks, badges and client labels are on every plan. Upgrades: reques
 
 - Free check (no account): https://patchlabs.dev/#check, report at /check?id=<id>.
 - Signed-in app (passwordless email link): dashboard of monitored apps, scheduled re-checks, diff since the last check, approve or reject findings, answer the report's business questions, team invites, API keys, webhooks (Slack-compatible), data export and account deletion. https://patchlabs.dev/app/
-- Public badge: https://api.patchlabs.dev/badge/<app id>.svg shows "no known leaks", "fix in progress", "not checked yet" or "private", with the last check date.
+- Public "Stranger-tested" badge for a README or website footer: https://api.patchlabs.dev/badge/<app id>.svg shows "0 rows readable · <date>" (a clean check in the last 14 days), "re-checking", "not checked yet" or "private". It never says why it is re-checking; only the owner gets details.
 - Public proof page: https://patchlabs.dev/proof?app=<app id> (only when the owner makes it public).
 - Free RLS check (static analysis, no sign-up): https://patchlabs.dev/tools/rls-check
 - Free security headers check (no sign-up, one public page load, result not stored, 10 an hour per network): https://patchlabs.dev/tools/headers-check

@@ -338,7 +338,7 @@ ep("GET", "/badge/{aid}/live.svg", "No auth", "The app’s Live posture badge: �
    f"curl -s {B}/badge/$APP_ID/live.svg -o live.svg")
 ep("GET", "/public/apps/{aid}", "No auth", "Repo, status, last-checked date and freshness, only when the badge is public. A stale result is reported as <code>stale</code>, never as its old status. <code>live</code> is the latest posture grade when the domain is verified, otherwise null.", None,
    f"curl -s {B}/public/apps/$APP_ID",
-   '200 OK\n{"repo": "you/your-app", "status": "no_known_leaks", "last_checked": "…",\n "stale": false, "days_since_check": 3, "stale_after_days": 60,\n "live": {"grade": "B", "checked_at": "…"}}\n# status: no_known_leaks | fix_in_progress | not_checked_yet | stale',
+   '200 OK\n{"repo": "you/your-app", "status": "no_known_leaks", "last_checked": "…",\n "stale": false, "days_since_check": 3, "stale_after_days": 14,\n "live": {"grade": "B", "checked_at": "…"}}\n# status: no_known_leaks | re_checking | not_checked_yet',
    [("404", "badge not public")])
 ep("GET", "/taxonomy/findings", "No auth", "The CWE and OWASP Top 10 (2021) tags for every finding ID, with their names.", None,
    f"curl -s {B}/taxonomy/findings",

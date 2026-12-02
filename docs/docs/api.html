@@ -797,9 +797,9 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 <p>Repo, status, last-checked date and freshness, only when the badge is public. A stale result is reported as <code>stale</code>, never as its old status. <code>live</code> is the latest posture grade when the domain is verified, otherwise null.</p>
 <div class="code"><div class="code-bar"><span class="name">Request</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s https://api.patchlabs.dev/public/apps/$APP_ID</code></pre></div>
 <div class="code"><div class="code-bar"><span class="name">Response · 200 OK</span></div><pre><code>{"repo": "you/your-app", "status": "no_known_leaks", "last_checked": "…",
- "stale": false, "days_since_check": 3, "stale_after_days": 60,
+ "stale": false, "days_since_check": 3, "stale_after_days": 14,
  "live": {"grade": "B", "checked_at": "…"}}
-<span class="c"># status: no_known_leaks | fix_in_progress | not_checked_yet | stale</span></code></pre></div>
+<span class="c"># status: no_known_leaks | re_checking | not_checked_yet</span></code></pre></div>
 <p class="codes"><span><b>404</b> badge not public</span></p>
 </div></section>
 <section class="ep" aria-labelledby="get-taxonomy-findings"><header><h3 id="get-taxonomy-findings"><span class="method get">GET</span> <code>/taxonomy/findings</code></h3><span class="auth">No auth</span></header><div class="body">

@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-02T23:45:00Z</updated>
+  <updated>2026-12-02T23:55:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>The badge is now "Stranger-tested", with a website footer snippet</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/product/watch#badge-h"/>
+    <id>https://patchlabs.dev/changelog#dec-2-stranger-tested-badge</id>
+    <updated>2026-12-02T23:55:00Z</updated>
+    <summary>The public badge now reads "Stranger-tested | 0 rows readable" with the date when a check in the last 14 days found no personal data readable by an anonymous visitor or a signed-in stranger. If something changes, or the pass is older than 14 days, it says "re-checking" and only the owner gets the details. Proof pages add a website footer (HTML) snippet next to the README one.</summary>
+  </entry>
   <entry>
     <title>PatchLabs vs Strix (AI pentest agents)</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/compare/strix"/>

@@ -176,8 +176,8 @@
       var id = $('[name=app_id]', form).value.trim().toLowerCase();
       if (!UUID.test(id)) { out.innerHTML = '<p class="err" role="alert">An app ID looks like 3f2b9c1e-…: copy it from the app’s page in your dashboard.</p>'; return; }
       var img = 'https://api.patchlabs.dev/badge/' + id + '.svg', page = 'https://patchlabs.dev/proof?app=' + id;
-      var md = '[![PatchLabs status](' + img + ')](' + page + ')';
-      var html = '<a href="' + page + '"><img src="' + img + '" alt="PatchLabs status" height="20"></a>';
+      var md = '[![Stranger-tested by PatchLabs](' + img + ')](' + page + ')';
+      var html = '<a href="' + page + '"><img src="' + img + '" alt="Stranger-tested by PatchLabs" height="20"></a>';
       var status = '';
       try {
         var s = await api('/public/apps/' + id, { auth: false });
@@ -187,7 +187,7 @@
       }
       out.innerHTML = '<div class="badge-preview"><img src="' + esc(API + '/badge/' + id + '.svg') + '" alt="PatchLabs badge preview">' + status + '</div>' +
         '<div class="code"><div class="code-bar"><span class="name">README.md (Markdown)</span><button class="copy" type="button" data-copy-text="' + esc(md) + '">Copy</button></div><pre class="wrap-lines"><code>' + esc(md) + '</code></pre></div>' +
-        '<div class="code"><div class="code-bar"><span class="name">HTML</span><button class="copy" type="button" data-copy-text="' + esc(html) + '">Copy</button></div><pre class="wrap-lines"><code>' + esc(html) + '</code></pre></div>';
+        '<div class="code"><div class="code-bar"><span class="name">Website footer (HTML)</span><button class="copy" type="button" data-copy-text="' + esc(html) + '">Copy</button></div><pre class="wrap-lines"><code>' + esc(html) + '</code></pre></div>';
     });
   });
 })();

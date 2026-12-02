@@ -420,13 +420,18 @@ date> after N days". In print CSS keep the chips as text.
 
 A result is stale when the last finished check is older than twice the app's schedule interval (weekly → 14 days, monthly →
 60) or 45 days when the schedule is off. Stale results never claim "no known leaks".
-- `GET /badge/{aid}.svg`: `PatchLabs | last checked N days ago` in grey (#9f9f9f) instead of the status and date.
-- `GET /public/apps/{aid}` → `{repo, status, last_checked, stale, days_since_check, stale_after_days}`; `status` is `stale`
-  (instead of `no_known_leaks`/`fix_in_progress`) when stale.
+- Public side (2 Dec 2026, "Stranger-tested" badge): nothing public may hint that a leak exists. A pass shows for 14 days
+  after the clean check that earned it; a leak waiting for its fix, needs_review, and a pass older than 14 days all read
+  `re_checking`, with no date. Only the owner sees why.
+- `GET /badge/{aid}.svg`: `Stranger-tested | 0 rows readable · 2 Dec` (green #2ea44f), `re-checking` (amber #dfb317),
+  `not checked yet` or `private` (grey #9f9f9f).
+- `GET /public/apps/{aid}` → `{repo, status, last_checked, stale, days_since_check, stale_after_days, live}`; `status` is
+  `no_known_leaks | re_checking | not_checked_yet`; `last_checked` and `days_since_check` are null unless it's a pass;
+  `stale` is always false and `stale_after_days` 14 (kept for older readers).
 - `GET /workspaces/{wid}/apps` and `GET /apps/{aid}` gain `freshness: {stale, days_since_check, stale_after_days}`.
 
-**UI contract (proof page `/verified?app=` and dashboard):** when `status` is `stale`, show a neutral grey state "Last checked
-N days ago: this result is out of date" (no green, no "no known leaks" wording, no tick icon). On the dashboard, show a grey
+**UI contract (proof page `/proof?app=` and dashboard):** the proof page shows `re_checking` as a neutral "re-checking" state
+(no green, no pass wording, no date, no hint of why). On the dashboard, show a grey
 "stale" pill next to the status when `freshness.stale`, with "Run now" as the suggested action (for roles with `run`).
 
 ## Live posture (10 Nov 2026)
