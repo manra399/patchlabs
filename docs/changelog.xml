@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-03T06:10:00Z</updated>
+  <updated>2026-12-03T11:30:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>PatchLabs vs Aikido, updated after its $370M raise</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/compare/aikido"/>
+    <id>https://patchlabs.dev/changelog#dec-3-compare-aikido</id>
+    <updated>2026-12-03T11:30:00Z</updated>
+    <summary>Aikido announced a $370M Series C at a $4B valuation on 3 Dec 2026; coverage says its agents write patches, test for regressions in a live environment and deploy fixes. The comparison concedes this and claims one difference: PatchLabs shows an anonymous visitor and a signed-in stranger reading rows on a rebuilt copy of the database, then the same reads refused after the fix, before the engineer approves it. Rechecked 3 Dec 2026.</summary>
+  </entry>
   <entry>
     <title>supabase-rls-labs: six reproducible Supabase labs, public on GitHub</title>
     <link rel="alternate" type="text/html" href="https://github.com/manra399/supabase-rls-labs"/>

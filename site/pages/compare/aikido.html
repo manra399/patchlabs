@@ -12,7 +12,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <p class="lab">PatchLabs vs Aikido</p>
     <h1>Aikido covers your whole stack. PatchLabs goes deep on who can read your users’ data.</h1>
     <p class="lede">Aikido is a broad security platform: code, cloud, pentesting and runtime protection, with a connector inside Lovable. PatchLabs does one job. It rebuilds your database from your migrations, finds the rows strangers can read, writes the fix and proves it before your engineer approves it.</p>
-    <div class="meta-line"><span>Last checked 10 Nov 2026 (pentest payment terms 24 Nov)</span><span>Sources at the end</span><span>Independent of Aikido</span></div>
+    <div class="meta-line"><span>Last checked 3 Dec 2026, the day of Aikido’s $370M raise</span><span>Sources at the end</span><span>Independent of Aikido</span></div>
   </div>
 </section>
 
@@ -39,6 +39,20 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
           <li>You want a free, focused check today, with published prices and our own cost per check</li>
         </ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="dec3-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Updated 3 Dec 2026</p>
+      <h2 id="dec3-h">Aikido now fixes, tests and ships. Here’s what that leaves.</h2>
+    </div>
+    <div>
+      <p>On 3 Dec 2026 Aikido announced a $370M Series C at a $4B valuation, led by PSG Equity. Coverage of the announcement says its agents write patches, “test for regressions in a live environment” and deploy fixes to production. Its homepage shows a Verify agent “running smoke test; verifying security fix” after a deploy to staging. Lovable is named among its customers. The new money is for enterprise cloud and endpoint security.</p>
+      <p>So we won’t claim that “we fix and test” makes us different. Aikido does both, across far more of your stack than we cover.</p>
+      <p>The one thing we claim is narrower. Before your engineer sees a fix, we show an anonymous visitor and a signed-in stranger reading rows they shouldn’t, on a copy of your database rebuilt from your migrations. Then we show the same reads refused after the fix, and the owner still reading their own row. None of the Aikido pages and coverage we read on 3 Dec describe that per-person database proof. We haven’t run Aikido ourselves, so if it does this, <a href="mailto:manraj@patchlabs.dev?subject=Aikido%20comparison%20correction">tell us</a> and we’ll correct this page.</p>
     </div>
   </div>
 </section>
@@ -84,17 +98,17 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
           <tr><th scope="row">Getting started</th><td class="us">Paste a public repo and prove it’s yours with a one-time file. No account for the first check</td><td>Sign up with a Git provider and connect repos read-only. Free tier, no card</td></tr>
           <tr><th scope="row">Inside Lovable</th><td class="us"><span class="no">No connector</span><span class="cell-note">Works on the repo; the fix arrives as a migration</span></td><td><span class="yes">Lovable connector</span><span class="cell-note">Start a pentest from the Security tab; findings with reproduction steps and one-click “Fix all”</span></td></tr>
           <tr><th scope="row">Fixes</th><td class="us">SQL migration with one-click commit on GitHub; automatic pull requests coming with our GitHub App</td><td>AI AutoFix pull requests (10 a month on the free tier), and “Fix all” in Lovable</td></tr>
-          <tr><th scope="row">How fixes are checked</th><td class="us"><span class="yes">Three-identity proof on a rebuilt database, before you see the fix</span></td><td><span class="part">Their homepage describes Detect, Fix, Deploy and Verify agents</span><span class="cell-note">Verify: a smoke test after a staging deploy</span></td></tr>
+          <tr><th scope="row">How fixes are checked</th><td class="us"><span class="yes">Three-identity proof on a rebuilt database, before you see the fix</span></td><td><span class="part">Regression tests and a smoke test after deploying the fix</span><span class="cell-note">Homepage: Verify agent “running smoke test” after a staging deploy. Coverage of the 3 Dec raise: agents test for regressions in a live environment, then deploy to production. No per-person read test of database rows described</span></td></tr>
           <tr><th scope="row">Touches your live app</th><td class="us"><span class="yes">Never tests it</span><span class="cell-note">Opt-in Live posture only loads your public home page, on a domain you verify</span></td><td>Pentests and DAST test the running app, by design</td></tr>
           <tr><th scope="row">Free tier</th><td class="us">1 app, monthly re-checks, 4 manual runs a month, every finding, every fix proven</td><td>Developer tier: 2 users, 10 repos, 10 AutoFixes a month, rescans every 3 days</td></tr>
-          <tr><th scope="row">Pentest pricing</th><td class="us">We don’t offer pentests</td><td>$100 per test for Lovable founders (launch pricing). Says a typical pentest is about $4,000 per app. You can start with “Skip payment” and see a results summary; “High/critical issues and the full report unlock only if you decide to pay”</td></tr>
+          <tr><th scope="row">Pentest pricing</th><td class="us">We don’t offer pentests</td><td>Lists a typical pentest at about $4,000 and “rightsized” AI pentests from $50; paid plans include credits for AI pentests (25 a month on Basic). On 10 Nov a $100 launch price for Lovable founders was shown. You can start with “Skip payment” and see a results summary; “High/critical issues and the full report unlock only if you decide to pay”</td></tr>
           <tr><th scope="row">Speed claim</th><td class="us"><b>Median 3.5 min</b> to a proven fix<span class="cell-note">Lab study, n=20, 9 Nov 2026</span></td><td>“Scan results in 32 seconds”</td></tr>
           <tr><th scope="row">Certifications</th><td class="us">None. We don’t claim any</td><td>SOC 2 Type II and ISO 27001:2022, listed in their site’s metadata</td></tr>
-          <tr><th scope="row">Company</th><td class="us">Founder-run, London. You email the person who built it</td><td>Established vendor with customer logos and testimonials on its site</td></tr>
+          <tr><th scope="row">Company</th><td class="us">Founder-run, London. You email the person who built it</td><td>Established vendor; $370M Series C at a $4B valuation (3 Dec 2026), 200,000+ teams by its own count</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="small muted mt-2">Last checked 10 Nov 2026 against Aikido’s public site and Lovable’s docs; pentest payment terms rechecked 24 Nov 2026. Aikido’s paid tiers are listed on its pricing page. <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">Report a correction</a>.</p>
+    <p class="small muted mt-2">Checked 10 Nov 2026 against Aikido’s public site and Lovable’s docs; pentest payment terms rechecked 24 Nov 2026; fix and verify wording, free tier and pentest pricing rechecked 3 Dec 2026. Aikido’s paid tiers are listed on its pricing page. <a href="mailto:manraj@patchlabs.dev?subject=Comparison%20correction">Report a correction</a>.</p>
   </div>
 </section>
 
@@ -135,6 +149,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
       <h2 id="faq-h">Asked about Aikido.</h2>
     </div>
     <div>
+      <details class="acc"><summary>Aikido just raised $370M and its agents fix and test. Why use PatchLabs?</summary><div class="acc-body"><p>If you want one platform for code, cloud, pentests and runtime, use Aikido. Use PatchLabs if your worry is a Supabase database showing one user’s data to another. We rebuild the database, show the leak as an anonymous visitor and a signed-in stranger, and show the same reads refused after the fix, before your engineer approves it. We never test your live app. The Aikido pages we read describe regression and smoke tests, not that per-person proof.</p></div></details>
       <details class="acc"><summary>Can I use both?</summary><div class="acc-body"><p>Yes, and if you need broad coverage you should. Aikido covers dependencies, code, cloud and live testing. PatchLabs adds a proven fix for the specific question of who can read your database rows, and re-checks it on a schedule.</p></div></details>
       <details class="acc"><summary>Is PatchLabs a cheaper Aikido?</summary><div class="acc-body"><p>No. We do much less. If you need dependency scanning, cloud checks or a pentest, we don’t replace Aikido. We go deeper on one risk that’s common in AI-built apps: in our study, 97 of 318 rebuilt apps let the wrong people read personal data (PatchLabs lab study, Nov 2026, re-checked 24 Nov 2026).</p></div></details>
       <details class="acc"><summary>Aikido is inside Lovable. Why isn’t PatchLabs?</summary><div class="acc-body"><p>We work from the code in GitHub, so we also cover apps exported from Lovable or built with Bolt, Replit and Cursor. We have no partnership with Lovable.</p></div></details>
@@ -148,13 +163,15 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <p class="lab">Sources</p>
     <h2 id="src-h" class="h-md">Where these facts come from.</h2>
     <ul class="sources">
-      <li><span><a href="https://www.aikido.dev" rel="noopener">Aikido homepage</a> · product areas, Detect/Fix/Deploy/Verify agents, “Scan results in 32 seconds”, sign-up flow</span><span class="when">checked 10 Nov 2026</span></li>
-      <li><span><a href="https://www.aikido.dev/pricing" rel="noopener">Aikido pricing</a> · Developer tier limits, pentest pricing including the Lovable launch price</span><span class="when">checked 10 Nov 2026</span></li>
+      <li><span><a href="https://www.aikido.dev" rel="noopener">Aikido homepage</a> · product areas, Detect/Fix/Deploy/Verify agents, “Scan results in 32 seconds”, sign-up flow</span><span class="when">checked 10 Nov 2026; agents rechecked 3 Dec 2026</span></li>
+      <li><span><a href="https://www.aikido.dev/pricing" rel="noopener">Aikido pricing</a> · Developer tier limits (2 users, 10 repos, 10 AI AutoFixes a month, rescans every 3 days), typical and rightsized pentest prices, credits on paid plans; the Lovable launch price was seen on 10 Nov</span><span class="when">checked 10 Nov and 3 Dec 2026</span></li>
       <li><span><a href="https://www.aikido.dev/pricing" rel="noopener">Aikido pricing FAQ</a> · “Do I need to pay upfront to start a pentest?”: start with “Skip payment”, see the results summary, high/critical issues and the full report unlock only if you pay</span><span class="when">checked 24 Nov 2026</span></li>
+      <li><span><a href="https://www.helpnetsecurity.com/2026/12/03/aikido-security-370-million-funding/" rel="noopener">Help Net Security, 3 Dec 2026</a> · $370M Series C at $4B led by PSG Equity; agents “test for regressions in a live environment” and deploy fixes to production; enterprise cloud and endpoint focus</span><span class="when">read 3 Dec 2026</span></li>
+      <li><span><a href="https://www.securityweek.com/aikido-securitys-valuation-climbs-to-4b-with-370m-funding-round/" rel="noopener">SecurityWeek, 3 Dec 2026</a> · same round; Lovable among named customers</span><span class="when">read 3 Dec 2026</span></li>
       <li><span><a href="https://docs.lovable.dev/features/security" rel="noopener">Lovable docs: Security</a> · the Aikido connector for agentic pentests</span><span class="when">checked 10 Nov 2026</span></li>
       <li><span><a href="/research/methodology">PatchLabs methodology</a> · 3.5-minute median check time (n=20, 9 Nov 2026)</span><span class="when">ours</span></li>
     </ul>
-    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is independent and not affiliated with Aikido Security.</b> Product names are used only to identify them. Facts were checked on 10 Nov 2026 (pentest payment terms on 24 Nov) and may have changed since; we update these pages when we hear about a change.</p></div>
+    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is independent and not affiliated with Aikido Security.</b> Product names are used only to identify them. Facts were checked on 10 Nov 2026, with updates on 24 Nov and 3 Dec 2026, and may have changed since; we update these pages when we hear about a change.</p></div>
   </div>
 </section>
 
