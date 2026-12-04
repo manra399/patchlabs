@@ -178,6 +178,13 @@ jobs:
           fail-on: high   # critical, high, medium, low or none</code></pre></div>
     <p>See it run on our <a href="https://github.com/manra399/patchlabs-demo-app/actions/workflows/patchlabs.yml">deliberately leaky demo app</a>: PL-001 and PL-004 land on the migration lines. Inputs, outputs and the SARIF upload for the Security tab are in the <a href="https://github.com/manra399/patchlabs-cli#github-action">README</a>.</p>
 
+    <h2 id="pgtap">Keep the fixes fixed: pgTAP tests</h2>
+    <p>An AI agent that rewrites your policies next week can quietly reopen a leak you closed today. <code>patchlabs pgtap</code> turns the RLS read into a test file for <code>supabase test db</code>: every table gets a test that row level security is on, and each finding gets a test that fails while it is open, passes once it is fixed, and fails again if a later migration reopens it.</p>
+    <div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy="#cli-pgtap">Copy</button></div>
+<pre id="cli-pgtap"><code>patchlabs pgtap . -o supabase/tests/database/patchlabs_rls.test.sql
+supabase test db</code></pre></div>
+    <p>Tests are written per table, not per policy name, so renaming a leaky policy doesn’t pass them. <code style="white-space:nowrap">--pin-policies</code> also fails when policies change outside your migrations. Findings that need two signed-in users to show are listed at the top of the file instead of tested. We run the generated file on Postgres 17 with pgTAP in CI: on our leaky fixture 8 of 12 tests fail, and after the fixes all 12 pass. <a href="https://github.com/manra399/patchlabs-cli#tests-you-keep-patchlabs-pgtap">Details in the README</a>.</p>
+
     <h2>What it doesn’t do</h2>
     <p>The CLI reads text, so it reports patterns, not proof. It can’t tell you who can actually read a table. The hosted <a href="/product/lab">Lab</a> does that: it rebuilds your database in a throwaway copy and queries it as an anonymous visitor, a signed-in stranger and the owner. Then <a href="/product/fix">Fix</a> writes the migration and re-tests it before your engineer approves. That part stays hosted, and it is free for your first app.</p>
   </div>

@@ -16,7 +16,7 @@ Free for one app: every finding, every fix written and proven, monthly re-checks
 
 ## Open-source CLI
 
-`patchlabs` is a free, open-source (Apache-2.0) command-line scanner: `patchlabs scan .` runs the static code, dependency and Supabase RLS checks locally; `patchlabs headers https://your-app.com` grades one public page. It outputs a table, JSON or SARIF for GitHub code scanning. Source: https://github.com/manra399/patchlabs-cli. The lab rebuild, Fix and Watch are hosted at patchlabs.dev.
+`patchlabs` is a free, open-source (Apache-2.0) command-line scanner: `patchlabs scan .` runs the static code, dependency and Supabase RLS checks locally; `patchlabs pgtap .` writes pgTAP tests for `supabase test db` that fail while an RLS finding is open and again if a later migration reopens it; `patchlabs headers https://your-app.com` grades one public page. It outputs a table, JSON or SARIF for GitHub code scanning. Source: https://github.com/manra399/patchlabs-cli. The lab rebuild, Fix and Watch are hosted at patchlabs.dev.
 
 ## How a check works
 
