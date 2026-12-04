@@ -146,6 +146,7 @@ Key facts:
 - [vs Keybrum](https://patchlabs.dev/compare/keybrum)
 - [vs Vercel Security Review and Deep Scans](https://patchlabs.dev/compare/vercel-security-review)
 - [vs Strix (AI pentest agents)](https://patchlabs.dev/compare/strix)
+- [vs AWS Continuum (code vulnerabilities, fix pull requests)](https://patchlabs.dev/compare/aws-continuum)
 - [vs a manual pentest](https://patchlabs.dev/compare/manual-pentest)
 
 ## Developers
