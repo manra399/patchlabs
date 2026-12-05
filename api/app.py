@@ -3,7 +3,7 @@ worker and serves the results. Accounts and workspaces live in accounts.py, moni
 signed receipts in receipts.py, the free RLS tool in rls.py, live posture and the free headers tool in posture.py
 and the MCP server in mcp_server.py.
 
-Public:  POST /checks, GET /checks/{id}, POST /checks/{id}/verify, GET /health; early access in interest.py
+Public:  POST /checks, GET /checks/{id}, POST /checks/{id}/verify, GET /health, GET /.well-known/openai-apps-challenge; early access in interest.py
 Worker:  POST /worker/claim, POST /worker/heartbeat, POST /worker/checks/{id}/result   (Bearer WORKER_TOKEN)
 Admin:   GET /admin/checks                                                          (Bearer ADMIN_TOKEN)
 """
@@ -11,6 +11,7 @@ import os, secrets, uuid
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
@@ -97,6 +98,15 @@ def health(c=Depends(db)):
     hb = c.execute("SELECT updated_at FROM kv WHERE key = 'worker_heartbeat'").fetchone()
     q = c.execute("SELECT count(*) AS n FROM checks WHERE status = 'queued'").fetchone()
     return {"ok": True, "db": "ok", "worker_last_seen": hb["updated_at"] if hb else None, "queued": q["n"]}
+
+
+@app.get("/.well-known/openai-apps-challenge")
+def openai_apps_challenge():
+    """OpenAI's app-directory domain check: serves the token set in OPENAI_APPS_CHALLENGE as plain text (404 while unset)."""
+    token = os.environ.get("OPENAI_APPS_CHALLENGE", "").strip()
+    if not token:
+        raise HTTPException(404, "not found")
+    return PlainTextResponse(token)
 
 
 @app.post("/checks", status_code=201)

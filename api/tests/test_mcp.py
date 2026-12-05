@@ -1,7 +1,7 @@
 """Remote MCP server: raw JSON-RPC 2.0 requests against POST /mcp."""
-import json
+import json, os
 
-from helpers import STATE, add_repo, claim, finish, outbox, sign_in, verified_app
+from helpers import ROOT, STATE, add_repo, claim, finish, outbox, sign_in, verified_app
 
 H = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 
@@ -23,7 +23,10 @@ def test_initialize_and_list(client):
     res = r["result"]
     assert res["protocolVersion"] == "2025-06-18" and res["capabilities"]["tools"] == {"listChanged": False}
     assert res["serverInfo"]["name"] == "patchlabs"
-    assert rpc(client, "initialize", {"protocolVersion": "1999-01-01"})["result"]["protocolVersion"] == "2025-06-18"
+    assert rpc(client, "initialize", {"protocolVersion": "1999-01-01"})["result"]["protocolVersion"] == "2025-11-25"
+    # initialize is legacy-only: a client asking for 2026-07-28 that way gets the newest handshake version
+    assert rpc(client, "initialize", {"protocolVersion": "2026-07-28"})["result"]["protocolVersion"] == "2025-11-25"
+    assert res["serverInfo"]["version"] == json.load(open(os.path.join(ROOT, "server.json")))["version"]
     assert rpc(client, "initialize", {"protocolVersion": "2025-03-26"})["result"]["protocolVersion"] == "2025-03-26"
     tools = rpc(client, "tools/list", mid="abc")
     assert tools["id"] == "abc"
@@ -144,3 +147,134 @@ def test_public_endpoint_has_only_open_tools(client):
     err = prpc("tools/call", {"name": "list_apps", "arguments": {}})
     assert err["error"]["code"] == -32602 and "Unknown tool" in err["error"]["message"]
     assert client.get("/mcp/public").status_code == 405
+
+
+MODERN = "2026-07-28"
+
+
+def mrpc(client, method, params=None, path="/mcp", headers=None, mid=1, meta=None):
+    """A 2026-07-28 request: _meta in the body, mirrored headers."""
+    p = {**(params or {}), "_meta": meta if meta is not None else {
+        "io.modelcontextprotocol/protocolVersion": MODERN, "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {"name": "t", "version": "1"}}}
+    h = {**H, "MCP-Protocol-Version": MODERN, "Mcp-Method": method}
+    if method == "tools/call":
+        h["Mcp-Name"] = p.get("name", "")
+    h = {k: v for k, v in {**h, **(headers or {})}.items() if v is not None}
+    return client.post(path, content=json.dumps({"jsonrpc": "2.0", "id": mid, "method": method, "params": p}), headers=h)
+
+
+def test_modern_protocol(client):
+    r = mrpc(client, "server/discover")
+    assert r.status_code == 200, r.text
+    res = r.json()["result"]
+    assert res["resultType"] == "complete" and res["supportedVersions"][0] == MODERN and "2025-11-25" in res["supportedVersions"]
+    assert res["capabilities"] == {"tools": {"listChanged": False}} and res["ttlMs"] > 0 and res["cacheScope"] == "public"
+    assert res["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "patchlabs"
+    tl = mrpc(client, "tools/list").json()["result"]
+    assert tl["resultType"] == "complete" and tl["cacheScope"] == "public" and len(tl["tools"]) == 7
+    assert [t["name"] for t in mrpc(client, "tools/list", path="/mcp/public").json()["result"]["tools"]] == list(
+        ("rls_check", "headers_check", "start_check", "get_check"))
+    add_repo("acme/shop")
+    STATE.migrations["acme/shop"] = {"001.sql": "create table people (id int, email text);"}
+    call_ = mrpc(client, "tools/call", {"name": "rls_check", "arguments": {"repo": "acme/shop"}}).json()["result"]
+    assert call_["resultType"] == "complete" and call_["isError"] is False and call_["structuredContent"]["findings"]
+    assert call_["_meta"]["io.modelcontextprotocol/serverInfo"]["version"]
+    # base64 sentinel in Mcp-Name is decoded before comparing
+    enc = mrpc(client, "tools/call", {"name": "rls_check", "arguments": {"repo": "acme/shop"}}, headers={"Mcp-Name": "=?base64?cmxzX2NoZWNr?="})
+    assert enc.status_code == 200 and enc.json()["result"]["isError"] is False
+    # errors the 2026-07-28 transport defines
+    bad = mrpc(client, "tools/list", meta={"io.modelcontextprotocol/protocolVersion": "2099-01-01", "io.modelcontextprotocol/clientCapabilities": {}},
+               headers={"MCP-Protocol-Version": "2099-01-01"})
+    assert bad.status_code == 400 and bad.json()["error"]["code"] == -32022
+    assert bad.json()["error"]["data"] == {"supported": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"], "requested": "2099-01-01"}
+    for hdrs in ({"MCP-Protocol-Version": None}, {"MCP-Protocol-Version": "2025-06-18"}, {"Mcp-Method": "tools/call"}, {"Mcp-Method": None}):
+        r = mrpc(client, "tools/list", headers=hdrs)
+        assert r.status_code == 400 and r.json()["error"]["code"] == -32020, hdrs
+    r = mrpc(client, "tools/call", {"name": "rls_check", "arguments": {"repo": "acme/shop"}}, headers={"Mcp-Name": "get_check"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32020
+    r = mrpc(client, "tools/call", {"name": "rls_check", "arguments": {"repo": "acme/shop"}}, headers={"Mcp-Name": None})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32020
+    r = mrpc(client, "tools/list", meta={"io.modelcontextprotocol/protocolVersion": MODERN})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32602
+    for m in ("ping", "resources/list", "initialize-ish"):
+        r = mrpc(client, m)
+        assert r.status_code == 404 and r.json()["error"]["code"] == -32601
+    # modern header without _meta in the body; unknown header version without _meta
+    r = client.post("/mcp", content=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}), headers={**H, "MCP-Protocol-Version": MODERN})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32602
+    r = client.post("/mcp", content=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}), headers={**H, "MCP-Protocol-Version": "2031-01-01"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32022
+    # legacy clients that send their negotiated version header keep working
+    r = client.post("/mcp", content=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}), headers={**H, "MCP-Protocol-Version": "2025-06-18"})
+    assert r.status_code == 200 and "resultType" not in r.json()["result"]
+    # no batches in 2026-07-28
+    body = [{"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": MODERN,
+                                                                                    "io.modelcontextprotocol/clientCapabilities": {}}}}]
+    assert client.post("/mcp", content=json.dumps(body), headers=H).json()[0]["error"]["code"] == -32600
+
+
+def _conforms(value, sch):
+    """Tiny checker for the outputSchema subset we use: type, required, properties, items, enum."""
+    t = sch.get("type")
+    if t:
+        names = t if isinstance(t, list) else [t]
+        kinds = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+        ok = any((n == "integer" and isinstance(value, int) and not isinstance(value, bool)) or
+                 (n in kinds and isinstance(value, kinds[n])) for n in names)
+        assert ok, (value, sch)
+    if "enum" in sch:
+        assert value in sch["enum"], (value, sch["enum"])
+    if isinstance(value, dict):
+        for k in sch.get("required", []):
+            assert k in value, (k, list(value))
+        for k, sub in sch.get("properties", {}).items():
+            if k in value:
+                _conforms(value[k], sub)
+    if isinstance(value, list) and "items" in sch:
+        for v in value:
+            _conforms(v, sch["items"])
+
+
+def test_tool_metadata_and_output_schemas(client, monkeypatch):
+    tools = {t["name"]: t for t in rpc(client, "tools/list")["result"]["tools"]}
+    for t in tools.values():
+        d = t["description"]
+        assert "Use when" in d and "Errors" in d and len(d) < 1500, t["name"]
+        assert t["outputSchema"]["type"] == "object"
+        for prop in t["inputSchema"]["properties"].values():
+            assert prop.get("description"), t["name"]
+    assert tools["get_check"]["annotations"]["readOnlyHint"] and tools["list_apps"]["annotations"]["readOnlyHint"]
+    assert tools["list_checks"]["annotations"]["readOnlyHint"] and not tools["run_check"]["annotations"]["readOnlyHint"]
+    import posture
+    page = {"status": 200, "headers": {"content-security-policy": "default-src 'self'"}, "cookies": [], "body": "", "tls": None}
+    monkeypatch.setattr(posture, "fetch", lambda url, verify=True: page)
+    add_repo("acme/shop")
+    STATE.migrations["acme/shop"] = {"001.sql": "create table people (id int, email text);"}
+    started = call(client, "start_check", {"repo": "acme/shop", "email": "dev@example.com"})
+    results = {"rls_check": call(client, "rls_check", {"repo": "acme/shop"}),
+               "headers_check": call(client, "headers_check", {"url": "shop.example.com"}),
+               "start_check": started,
+               "get_check": call(client, "get_check", {"check_id": started["structuredContent"]["id"]})}
+    u = sign_in(client, "owner@example.com")
+    a, cid = verified_app(client, u)
+    key = {"X-API-Key": client.post(f"/workspaces/{u.wid}/api-keys", json={"name": "mcp"}, headers=u.h).json()["key"]}
+    results["list_apps"] = call(client, "list_apps", headers=key)
+    results["list_checks"] = call(client, "list_checks", headers=key)
+    finish(client, claim(client)["id"], "done", tables=("people",))
+    results["get_check_done"] = call(client, "get_check", {"check_id": cid})
+    assert results["get_check_done"]["structuredContent"]["status"] == "done"
+    results["run_check"] = call(client, "run_check", {"app_id": a["id"]}, headers=key)
+    for name, res in results.items():
+        assert res["isError"] is False, (name, res)
+        _conforms(res["structuredContent"], tools[name.replace("_done", "")]["outputSchema"])
+
+
+def test_openai_apps_challenge(client, monkeypatch):
+    monkeypatch.delenv("OPENAI_APPS_CHALLENGE", raising=False)
+    assert client.get("/.well-known/openai-apps-challenge").status_code == 404
+    monkeypatch.setenv("OPENAI_APPS_CHALLENGE", "   ")
+    assert client.get("/.well-known/openai-apps-challenge").status_code == 404
+    monkeypatch.setenv("OPENAI_APPS_CHALLENGE", "tok_abc123\n")
+    r = client.get("/.well-known/openai-apps-challenge")
+    assert r.status_code == 200 and r.text == "tok_abc123" and r.headers["content-type"].startswith("text/plain")

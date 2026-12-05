@@ -1,7 +1,14 @@
 """Remote MCP server at POST /mcp: JSON-RPC 2.0 over Streamable HTTP, stateless, plain JSON responses.
 Tools: rls_check, headers_check, start_check, get_check (open); list_apps, list_checks, run_check (need an X-API-Key header).
-POST /mcp/public serves only the four open tools, for clients that connect without auth."""
-import json
+POST /mcp/public serves only the four open tools, for clients that connect without auth.
+
+Dual-era (spec "Versioning and Compatibility", 2026-07-28):
+- modern 2026-07-28: no handshake; every request carries _meta io.modelcontextprotocol/protocolVersion + clientCapabilities,
+  mirrored in the MCP-Protocol-Version / Mcp-Method / Mcp-Name headers. server/discover, tools/list, tools/call; every result
+  has resultType and _meta serverInfo; list results carry ttlMs/cacheScope. Errors use HTTP 400/404 as the transport requires.
+- legacy 2025-11-25 .. 2024-11-05: initialize handshake (answered statelessly), ping, tools/list, tools/call, JSON-RPC batches.
+Not implemented (so not advertised): resources, prompts, subscriptions/listen, tasks, MRTR input requests, logging."""
+import base64, binascii, json
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -13,8 +20,19 @@ import core, monitor, posture, rls
 from core import ORIGINS, ip_hash, pool
 
 router = APIRouter()
-PROTOCOLS = ("2025-06-18", "2025-11-25", "2025-03-26", "2024-11-05")
+MODERN = ("2026-07-28",)
+LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")  # newest first: initialize falls back to LEGACY[0]
+SUPPORTED = MODERN + LEGACY
+PROTOCOLS = LEGACY  # kept for older imports
+VERSION = "3.2.0"  # matches server.json and the GitHub release
+SERVER_INFO = {"name": "patchlabs", "title": "PatchLabs", "version": VERSION, "websiteUrl": "https://patchlabs.dev",
+               "icons": [{"src": "https://patchlabs.dev/assets/patchlabs-logo-400.png", "mimeType": "image/png", "sizes": ["400x400"]}]}
+M_VERSION, M_CAPS, M_SERVER = ("io.modelcontextprotocol/protocolVersion", "io.modelcontextprotocol/clientCapabilities",
+                               "io.modelcontextprotocol/serverInfo")
+LIST_TTL_MS = 3_600_000  # the tool list only changes on a deploy
 MAX_BODY, MAX_BATCH = 256 * 1024, 20
+# /mcp/public has no credentials to protect, so hosted AI clients that send their own Origin may call it.
+PUBLIC_ORIGINS = ("https://chatgpt.com", "https://chat.openai.com", "https://platform.openai.com", "https://claude.ai")
 INSTRUCTIONS = ("PatchLabs finds personal-data leaks in Supabase / Lovable apps. rls_check is a free static scan of a public repo's "
                 "migrations. headers_check grades a public site's HTTPS, certificate, security headers and cookies from one page load. "
                 "start_check asks for the full lab check (the owner proves they own the repo with a one-line file) and get_check reads it. list_apps, "
@@ -30,38 +48,128 @@ def schema(props, required):
     return {"type": "object", "properties": props, "required": required, "additionalProperties": False}
 
 
-REPO = {"type": "string", "description": "Public GitHub repo, e.g. owner/name or https://github.com/owner/name"}
+def out(props, required):
+    """outputSchema: the fields every successful result has; results may carry more (additionalProperties stays open)."""
+    return {"type": "object", "properties": props, "required": required}
+
+
+S, N, B, I, OBJ, ARR = ({"type": "string"}, {"type": ["string", "null"]}, {"type": "boolean"}, {"type": "integer"},
+                        {"type": "object"}, {"type": "array"})
+FINDINGS = {"type": "array", "items": {"type": "object", "properties": {"id": S, "title": S, "severity": S}, "required": ["id", "severity"]},
+            "description": "Each finding has an id (PL-...), title, severity and a fix"}
+STATUS = {"type": "string", "enum": ["awaiting_verification", "queued", "running", "done", "no_leaks", "needs_review", "failed"]}
+REPO = {"type": "string", "description": "Public GitHub repo as owner/name or https://github.com/owner/name, e.g. manra399/patchlabs-demo-app"}
+CHECK_ID = {"type": "string", "description": "The check id (a UUID) that {src} returned; it is also the id= value in the check link"}
+APP_ID = {"type": "string", "description": "Id (a UUID) of a monitored app in this API key's workspace, from list_apps"}
+KEY_ERRORS = "missing API key (send it in the X-API-Key header); invalid or revoked API key"
+
+GET_CHECK = (
+    "Read one PatchLabs check by its id. Read-only and safe to call repeatedly.\n"
+    "Returns status: awaiting_verification (with the patchlabs-verify.txt file name and one-time code the repo owner must commit "
+    "to the default branch; nothing runs until they do), queued, running, done (leaks found, tested fix ready), no_leaks, "
+    "needs_review (leaks found, a person is reviewing the fix) or failed. A finished check also returns summary (each finding "
+    "with severity, CWE/OWASP and days open), report_md (plain-English report) and fix_sql (the tested fix as a SQL migration), "
+    "plus the event timeline.\n"
+    "Use when: the user has a check id from {src} (or the id= value in their check link) and wants its status, report or fix. "
+    "Poll about once a minute while queued or running. Check ids are unguessable; never guess or enumerate ids to read other "
+    "people's checks.\n"
+    "Errors (isError true, with a sentence): an unknown or malformed id returns \"not found\".")
+
 TOOLS = [
-    {"name": "rls_check", "title": "Static RLS check", "annotations": {"title": "Static RLS check", **hints(True, True, True)}, "inputSchema": schema({"repo": REPO}, ["repo"]),
-     "description": "Free, no sign-up. Reads a public GitHub repo's supabase/migrations and lists row-level-security mistakes that could let strangers or other users read personal data (findings PL-001..PL-008 and PL-014, each with a fix). Static analysis only: it never connects to the live app or database. Suited to Supabase, Lovable and Bolt repos."},
+    {"name": "rls_check", "title": "Static RLS check", "annotations": {"title": "Static RLS check", **hints(True, True, True)},
+     "inputSchema": schema({"repo": REPO}, ["repo"]),
+     "outputSchema": out({"repo": S, "branch": N, "commit": N, "files_scanned": I, "truncated": B, "tables": ARR, "findings": FINDINGS,
+                          "limits": S, "note": S, "cached": B}, ["repo", "findings", "cached"]),
+     "description": (
+         "Free static scan of a public GitHub repo's Supabase migrations (supabase/migrations/*.sql on the default branch, up to 60 "
+         "files) for row-level-security mistakes that could let strangers or other signed-in users read personal data. No sign-up "
+         "or API key. Returns each table with its RLS state and policies, and findings PL-001..PL-008 and PL-014, each with "
+         "severity, file, line and a suggested fix. Static analysis only: it never connects to the live app or database, so a "
+         "finding is a likely leak, not a proven one (start_check proves it in a lab).\n"
+         "Use when: the user wants a quick free check of a Supabase, Lovable or Bolt repo that is public on GitHub. It cannot read "
+         "private repos. A repo with no supabase/migrations/*.sql files returns no findings and a note saying so.\n"
+         "Errors (isError true, with a sentence): repo not found or not public; GitHub not answering or rate limiting (retry in a "
+         "few minutes); more than 20 scans an hour from one network; migrations too large or unusual for the quick check. The "
+         "same commit is cached for 10 minutes (cached: true).")},
     {"name": "headers_check", "title": "Security headers check", "annotations": {"title": "Security headers check", **hints(True, True, True)},
-     "inputSchema": schema({"url": {"type": "string", "description": "A public site, e.g. https://app.example.com"}}, ["url"]),
-     "description": "Grade a public site's HTTPS, TLS certificate, security headers and cookie flags from one load of its home page "
-                    "(no sign-up). Returns findings PL-027..PL-036 and PL-040 (third-party scripts with no CSP limit on where they send data) with fixes."},
+     "inputSchema": schema({"url": {"type": "string", "description": "The site's public address, e.g. https://app.example.com or "
+                                                                     "patchlabs.dev (bare domains and http:// are checked over https)"}}, ["url"]),
+     "outputSchema": out({"url": S, "final_url": S, "grade": {"type": "string", "enum": ["A", "B", "C", "D", "F"]},
+                          "score": {"type": "integer", "minimum": 0, "maximum": 100}, "counts": OBJ, "findings": FINDINGS,
+                          "passed": ARR, "facts": OBJ, "checked_at": S}, ["url", "grade", "score", "findings", "passed"]),
+     "description": (
+         "Free check of a public website's HTTPS and browser-side security from one load of its home page: HTTPS redirect, TLS "
+         "certificate, HSTS, Content-Security-Policy, framing, X-Content-Type-Options, cookie Secure/HttpOnly flags, mixed "
+         "content, version-revealing server headers, Referrer-Policy, and third-party scripts no CSP stops from sending data "
+         "elsewhere. No sign-up. Returns a grade A-F, a score 0-100, findings PL-027..PL-036 and PL-040 (each with severity and a "
+         "fix), the checks that passed and the raw facts seen. It reads only what any browser sees: no login, crawling or "
+         "attack traffic.\n"
+         "Use when: the user gives a public site address and asks how secure its HTTPS, headers or cookies are. For database "
+         "leaks use rls_check instead.\n"
+         "Errors (isError true, with a sentence): invalid address; IP addresses, local or private names, or addresses with a "
+         "login or port; site unreachable over https; more than 10 checks an hour from one network.")},
     {"name": "start_check", "title": "Request a full leak check", "annotations": {"title": "Request a full leak check", **hints(False, False, True)},
-     "inputSchema": schema({"repo": REPO, "email": {"type": "string", "description": "Where the report goes"}}, ["repo", "email"]),
-     "description": "Request the full lab check: the database is rebuilt from the repo with fake rows, leaks are proven as each kind of user, and a tested fix is written. Creates a check and emails the report address; nothing runs until the repo owner proves ownership with a one-line file. Returns a check id and link. Only call when the user asks for the full check and gives their email."},
-    {"name": "get_check", "title": "Get a check", "annotations": {"title": "Get a check", **hints(True, True, False)}, "inputSchema": schema({"check_id": {"type": "string", "description": "The check id that start_check or run_check returned"}}, ["check_id"]),
-     "description": "Read one check by id. Read-only, safe to call again to poll. Returns status: awaiting_verification (includes the one-line "
-                    "file the repo owner must add, then nothing runs until they do), queued, running, done, no_leaks, needs_review or failed. "
-                    "When finished it also returns the summary (each finding with severity, CWE/OWASP and days open), the plain-English "
-                    "report (report_md) and the tested fix (fix_sql), plus the event timeline. Use after start_check or run_check; "
-                    "poll every minute or so while queued or running."},
-    {"name": "list_apps", "title": "List monitored apps", "annotations": {"title": "List monitored apps", **hints(True, True, False)}, "inputSchema": schema({}, []),
-     "description": "List the apps monitored in the API key's workspace, each with its id (pass it as app_id to run_check), its last finished check (id and status, for get_check) and any open_check_id. Needs X-API-Key."},
+     "inputSchema": schema({"repo": REPO, "email": {"type": "string", "description": "The user's own email address, where the "
+                                                                                     "verification code and report go. Ask for it; never invent one"}},
+                           ["repo", "email"]),
+     "outputSchema": out({"id": S, "status": STATUS, "repo": S, "link": S}, ["id", "status", "repo", "link"]),
+     "description": (
+         "Request the full PatchLabs lab check of a public GitHub repo: the database is rebuilt from the repo's migrations in a "
+         "disposable lab with fake rows, each kind of user (stranger, signed-in user, other user) tries to read personal data, "
+         "leaks are proven, and a fix is written and re-tested. It creates a check and emails a one-time code to the address "
+         "given. Nothing runs until the repo owner commits a file named patchlabs-verify.txt containing that code to the default "
+         "branch, so it cannot be used on someone else's repo. It never touches the live app or database. Returns id, status "
+         "(awaiting_verification), repo and link; read progress with get_check.\n"
+         "Use when: the user explicitly asks for the full check of a repo they own and gives their email. For a quick free scan "
+         "use rls_check.\n"
+         "Errors (isError true, with a sentence): invalid email; repo not found or not public; 3 checks already waiting or "
+         "running for that email; more than 10 requests a day from one network.")},
+    {"name": "get_check", "title": "Get a check", "annotations": {"title": "Get a check", **hints(True, True, False)},
+     "inputSchema": schema({"check_id": {**CHECK_ID, "description": CHECK_ID["description"].format(src="start_check or run_check")}}, ["check_id"]),
+     "outputSchema": out({"id": S, "repo": S, "branch": N, "status": STATUS, "created_at": N, "verified_at": N, "finished_at": N,
+                          "verify": OBJ, "summary": {"type": ["object", "null"]}, "report_md": N, "fix_sql": N, "error": S,
+                          "events": ARR}, ["id", "repo", "status", "events"]),
+     "description": GET_CHECK.format(src="start_check or run_check")},
+    {"name": "list_apps", "title": "List monitored apps", "annotations": {"title": "List monitored apps", **hints(True, True, False)},
+     "inputSchema": schema({}, []),
+     "outputSchema": out({"apps": {"type": "array", "items": {"type": "object", "properties": {"id": S, "repo": S}, "required": ["id"]}}}, ["apps"]),
+     "description": (
+         "List the apps PatchLabs monitors in the workspace that owns the API key, oldest first. Read-only. Each app has id (pass "
+         "it as app_id to run_check or list_checks), repo, branch, client_label, schedule, next_check_at, verified, last_check "
+         "(id, status, finished_at; pass the id to get_check), open_check_id (a check queued or running now), freshness and the "
+         "live-site check state.\n"
+         "Use when: the user asks what PatchLabs monitors for them, or you need an app_id. Needs the workspace API key "
+         "(pl_live_...) in the X-API-Key header of the MCP connection.\n"
+         f"Errors (isError true, with a sentence): {KEY_ERRORS}.")},
     {"name": "list_checks", "title": "List past checks", "annotations": {"title": "List past checks", **hints(True, True, False)},
-     "inputSchema": schema({"app_id": {"type": "string", "description": "Optional: only this app's checks (an id from list_apps)"},
-                            "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "How many, newest first (default 20)"}}, []),
-     "description": "List past and running checks for the API key's workspace, newest first, optionally for one app. Each has its id (pass it "
-                    "to get_check for the full report and fix), app_id, client_label, repo, status, trigger (schedule, api, manual), "
-                    "created/finished times and the tables found leaking. Use it to see an app's history or whether a leak came back. Needs X-API-Key."},
-    {"name": "run_check", "title": "Run a check on an app", "annotations": {"title": "Run a check on an app", **hints(False, False, True)}, "inputSchema": schema({"app_id": {"type": "string"}}, ["app_id"]),
-     "description": "Queue a new check for a monitored app now (counts toward the plan's monthly runs). Needs X-API-Key."},
+     "inputSchema": schema({"app_id": {**APP_ID, "description": "Optional: only this app's checks. " + APP_ID["description"]},
+                            "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "How many checks, newest first (1-100, default 20)"}}, []),
+     "outputSchema": out({"checks": {"type": "array", "items": {"type": "object", "properties": {"id": S, "app_id": S, "status": STATUS,
+                                                                                                "finished": B, "tables_leaking": ARR},
+                                                                 "required": ["id", "status"]}}}, ["checks"]),
+     "description": (
+         "List past and running checks for the API key's workspace, newest first, optionally for one app. Read-only. Each has id "
+         "(pass it to get_check for the full report and fix), app_id, client_label, repo, status, trigger (schedule, api, manual), "
+         "created/finished times and the tables found leaking.\n"
+         "Use when: the user asks about an app's check history or whether a leak came back. Needs the workspace API key in the "
+         "X-API-Key header.\n"
+         f"Errors (isError true, with a sentence): {KEY_ERRORS}; app_id not found or in another workspace; limit not an integer "
+         "from 1 to 100.")},
+    {"name": "run_check", "title": "Run a check on an app", "annotations": {"title": "Run a check on an app", **hints(False, False, True)},
+     "inputSchema": schema({"app_id": APP_ID}, ["app_id"]),
+     "outputSchema": out({"check_id": S, "status": STATUS, "url": S}, ["check_id", "status", "url"]),
+     "description": (
+         "Queue a new lab check for one monitored app now, outside its schedule. It counts toward the workspace plan's monthly "
+         "runs. It changes nothing in the app, repo or live database: the lab works on a rebuilt copy. Returns check_id, status "
+         "(queued) and url; poll get_check with the check_id for the result.\n"
+         "Use when: the user explicitly asks to re-check an app now, for example after merging a fix. Get app_id from list_apps. "
+         "Only one check per app runs at a time, so don't call it again while one is open.\n"
+         f"Errors (isError true, with a sentence): {KEY_ERRORS}; app not found; app in another workspace; app not verified yet; a "
+         "check already queued or running for this app; the plan's monthly runs used up.")},
 ]
 BY_NAME = {t["name"]: t for t in TOOLS}
 # /mcp/public: the four tools that need no key, for clients that only support no-auth servers (the Claude connector directory).
 PUBLIC = ("rls_check", "headers_check", "start_check", "get_check")
-RECOVER = (" If the id is lost, it is the id= value in the check link that start_check returned and emailed to the report address.")
 
 
 def _public(t):
@@ -69,8 +177,8 @@ def _public(t):
     if t["name"] != "get_check":
         return t
     t = json.loads(json.dumps(t))
-    t["inputSchema"]["properties"]["check_id"]["description"] = "The check id that start_check returned"
-    t["description"] = t["description"].replace("Use after start_check or run_check; ", "Use after start_check; ") + RECOVER
+    t["inputSchema"]["properties"]["check_id"]["description"] = CHECK_ID["description"].format(src="start_check")
+    t["description"] = GET_CHECK.format(src="start_check")
     return t
 
 
@@ -97,8 +205,8 @@ def call_tool(name, args, request, c):
     return monitor.v1_run(str(args["app_id"]), key, c)
 
 
-def error(mid, code, message):
-    return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
+def error(mid, code, message, data=None):
+    return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message, **({"data": data} if data is not None else {})}}
 
 
 def text_result(data, is_error=False):
@@ -108,39 +216,108 @@ def text_result(data, is_error=False):
     return {"content": [{"type": "text", "text": json.dumps(data)}], "structuredContent": data, "isError": False}
 
 
-def one(m, request, c, public=False):
+def unsupported(mid, asked):
+    return error(mid, -32022, "Unsupported protocol version", {"supported": list(SUPPORTED), "requested": asked})
+
+
+def header_value(raw):
+    """Mcp-Name may be sent as =?base64?...?= (spec 'Value Encoding'). Returns None when the encoding is broken."""
+    if raw.startswith("=?base64?") and raw.endswith("?=") and len(raw) >= 11:
+        try:
+            return base64.b64decode(raw[9:-2], validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            return None
+    return raw
+
+
+def call(mid, params, request, c, public):
+    """tools/call, the same in both eras. Returns (response, None) or (None, error response)."""
+    name, args = params.get("name"), params.get("arguments") or {}
+    if name not in BY_NAME or (public and name not in PUBLIC):
+        return None, error(mid, -32602, f"Unknown tool: {name}")
+    missing = [k for k in BY_NAME[name]["inputSchema"]["required"] if not isinstance(args, dict) or args.get(k) in (None, "")]
+    if missing:
+        return None, error(mid, -32602, "Missing arguments: " + ", ".join(missing))
+    try:
+        return text_result(call_tool(name, args, request, c)), None
+    except HTTPException as e:
+        return text_result(str(e.detail), True), None
+    except ValidationError as e:
+        return text_result("; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()), True), None
+
+
+def discover(public):
+    return {"supportedVersions": list(SUPPORTED), "capabilities": {"tools": {"listChanged": False}},
+            "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS, "ttlMs": LIST_TTL_MS, "cacheScope": "public"}
+
+
+def modern(m, version, request, c, public):
+    """One 2026-07-28 request (already known to carry a modern protocolVersion in _meta). Returns (response, http status)."""
+    mid, method, params = m.get("id"), m["method"], m["params"]
+    h = request.headers
+    if h.get("mcp-protocol-version") != version:
+        return error(mid, -32020, f"Header mismatch: MCP-Protocol-Version header {h.get('mcp-protocol-version')!r} does not match "
+                                  f"_meta {version!r}"), 400
+    if h.get("mcp-method") != method:
+        return error(mid, -32020, f"Header mismatch: Mcp-Method header {h.get('mcp-method')!r} does not match body value {method!r}"), 400
+    if method == "tools/call":
+        sent = h.get("mcp-name")
+        if sent is None or header_value(sent) != params.get("name"):
+            return error(mid, -32020, f"Header mismatch: Mcp-Name header {sent!r} does not match body value {params.get('name')!r}"), 400
+    if not isinstance(params["_meta"].get(M_CAPS), dict):
+        return error(mid, -32602, f"Missing _meta {M_CAPS}"), 400
+    if method == "server/discover":
+        res = discover(public)
+    elif method == "tools/list":
+        res = {"tools": PUBLIC_TOOLS if public else TOOLS, "ttlMs": LIST_TTL_MS, "cacheScope": "public"}
+    elif method == "tools/call":
+        res, err = call(mid, params, request, c, public)
+        if err:
+            return err, 200
+    else:
+        return error(mid, -32601, f"Method not found: {method}"), 404
+    return {"jsonrpc": "2.0", "id": mid, "result": {"resultType": "complete", **res, "_meta": {M_SERVER: SERVER_INFO}}}, 200
+
+
+def one(m, request, c, public=False, batched=False):
+    """One JSON-RPC message. Returns (response or None for a notification, http status)."""
     if not isinstance(m, dict) or m.get("jsonrpc") != "2.0" or not isinstance(m.get("method"), str):
-        return error(m.get("id") if isinstance(m, dict) else None, -32600, "Invalid Request")
+        return error(m.get("id") if isinstance(m, dict) else None, -32600, "Invalid Request"), 200
     mid, method, params = m.get("id"), m["method"], m.get("params") or {}
     if "id" not in m:  # notifications get no response
-        return None
+        return None, 202
     if not isinstance(params, dict):
-        return error(mid, -32602, "params must be an object")
+        return error(mid, -32602, "params must be an object"), 200
+    meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+    version, header = meta.get(M_VERSION), request.headers.get("mcp-protocol-version")
+    if method != "initialize" and version not in (None, *LEGACY):  # a modern request (per-request _meta)
+        if version not in MODERN:
+            return unsupported(mid, version), 400
+        if batched:
+            return error(mid, -32600, "Protocol 2026-07-28 does not allow batches: send one request per POST"), 200
+        return modern({**m, "params": params}, version, request, c, public)
+    if method != "initialize" and version is None and header and header not in LEGACY:
+        if header in MODERN:  # modern header but the body lacks the required _meta
+            return error(mid, -32602, f"Missing _meta {M_VERSION} (required by protocol {header})"), 400
+        return unsupported(mid, header), 400
+    # legacy: handshake versions, answered statelessly
     if method == "initialize":
         asked = params.get("protocolVersion")
-        res = {"protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0], "capabilities": {"tools": {"listChanged": False}},
-               "serverInfo": {"name": "patchlabs", "title": "PatchLabs", "version": "2.1.0"},
-               "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS}
+        res = {"protocolVersion": asked if asked in LEGACY else LEGACY[0], "capabilities": {"tools": {"listChanged": False}},
+               "serverInfo": SERVER_INFO, "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS}
     elif method == "ping":
         res = {}
+    elif method == "server/discover":  # harmless to answer for probes that skip _meta
+        res = discover(public)
     elif method == "tools/list":
         res = {"tools": PUBLIC_TOOLS if public else TOOLS}
     elif method == "tools/call":
-        name, args = params.get("name"), params.get("arguments") or {}
-        if name not in BY_NAME or (public and name not in PUBLIC):
-            return error(mid, -32602, f"Unknown tool: {name}")
-        missing = [k for k in BY_NAME[name]["inputSchema"]["required"] if not isinstance(args, dict) or args.get(k) in (None, "")]
-        if missing:
-            return error(mid, -32602, "Missing arguments: " + ", ".join(missing))
-        try:
-            res = text_result(call_tool(name, args, request, c))
-        except HTTPException as e:
-            res = text_result(str(e.detail), True)
-        except ValidationError as e:
-            res = text_result("; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()), True)
+        res, err = call(mid, params, request, c, public)
+        if err:
+            return err, 200
     else:
-        return error(mid, -32601, f"Method not found: {method}")
-    return {"jsonrpc": "2.0", "id": mid, "result": res}
+        return error(mid, -32601, f"Method not found: {method}"), 200
+    return {"jsonrpc": "2.0", "id": mid, "result": res}, 200
 
 
 def handle(raw, request, public=False):
@@ -154,10 +331,11 @@ def handle(raw, request, public=False):
         return JSONResponse(error(None, -32600, f"Batches are limited to {MAX_BATCH} requests"))
     with pool.connection() as c:
         if isinstance(msg, list):
-            out = [r for r in (one(m, request, c, public) for m in msg) if r is not None]
+            out_ = [r for r, _ in (one(m, request, c, public, batched=True) for m in msg) if r is not None]
+            status = 200
         else:
-            out = one(msg, request, c, public)
-    return JSONResponse(out) if out else Response(status_code=202)
+            out_, status = one(msg, request, c, public)
+    return JSONResponse(out_, status_code=status) if out_ else Response(status_code=202)
 
 
 def refuse(status, message):
@@ -176,7 +354,7 @@ async def mcp_public(request: Request):
 
 async def serve(request, public):
     origin = request.headers.get("origin")
-    if origin and origin not in ORIGINS:  # browsers on other sites can't drive the server (DNS rebinding / CSRF)
+    if origin and origin not in ORIGINS and not (public and origin in PUBLIC_ORIGINS):  # DNS rebinding / CSRF from other sites
         return refuse(403, "Origin not allowed")
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return refuse(415, "Send JSON-RPC with Content-Type: application/json")
