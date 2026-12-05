@@ -1,0 +1,103 @@
+title: Supabase storage bucket public by mistake: who can see the files, and how to make it private
+description: Anyone with a file's URL can download from a public bucket; a broad read policy also lets them list every file. Lab-tested on the real Storage server, with the switch to private and signed URLs.
+h1: My Supabase storage bucket is public by mistake. Who can see the files?
+navtitle: Bucket public by mistake
+topic: supabase
+order: 69
+short: Anyone with a file’s URL can download it; a broad read policy also lets them list every file. How to switch to private and use signed URLs.
+lede: Anyone who has or can guess a file’s URL can download it, with no sign-in, because Storage skips its access checks for public buckets. If the bucket also has a broad read policy on <code>storage.objects</code>, anyone with your public key can list every file name too, so make the bucket private, drop that policy, add a per-user read policy and serve files with signed URLs.
+tldr: On the real Supabase Storage server, a logged-out visitor downloaded another user’s file from a public bucket by its URL. With no read policy, listing returned nothing. || With the common “Public Access” policy (<code>for select using (bucket_id = 'docs')</code>), the visitor listed every user’s folder and file name, then downloaded them. || After switching to private, the old public URL returned “Bucket not found”, the owner read his file through a per-user policy, and another user couldn’t read it or sign a URL for it. || Supabase’s docs warn that files already cached in browsers can stay reachable after the switch.
+findings: PL-007, PL-015
+cta: rls
+checked: 2026-12-05
+---
+<h2 id="who">Who can see files in a public bucket</h2>
+<p>Supabase’s bucket guide says that when a bucket is public, anyone with a file’s public URL can download it, and Storage skips access controls when it serves the file. The URL looks like <code>https://&lt;project&gt;.supabase.co/storage/v1/object/public/&lt;bucket&gt;/&lt;path&gt;</code>. Uploads, listing, overwrites and deletes still go through your policies.</p>
+<p>So the risk depends on two things: can someone get the URL, and can they list the bucket? URLs leak through shared links, emails, browser history, and your own app if it shows them. File paths built from a user id and a predictable name are easy to guess once one is known.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<p>We ran Supabase’s own Storage server with a public bucket <code>docs</code> holding two users’ files in folders named after their ids.</p>
+[[CODE lab output, 5 Dec 2026 (supabase/storage-api 1.98.5, Postgres 17.11)]]
+-- 1. public bucket, no storage policies
+anon GET bob's file by its public URL: 200 Bob Example, passport 123456789 (fake test data)
+anon lists the bucket root: 0 []
+anon lists bob's folder:    0 []
+-- 2. public bucket + "Public Access": for select using (bucket_id = 'docs')   (no role)
+anon lists the bucket root: 2 ['11111111-…', '22222222-…']
+anon lists bob's folder:    1 ['passport.txt']
+anon then downloads it by public URL: 200 Bob Example, passport 123456789 (fake test data)
+[[/CODE]]
+<p>Without a read policy, a visitor needs the exact path. With the broad policy, which AI builders often add to make images load, the visitor gets a directory of everyone’s files. Supabase’s docs say a public bucket needs no SELECT policy for downloads by URL, and its Security Advisor flags this combination as “Public Bucket Allows Listing”.</p>
+
+<h2 id="check">Check your project (read-only)</h2>
+[[CODE storage-check.sql (read-only)]]
+-- Which buckets are public?
+select id, public from storage.buckets order by id;
+-- Which policies let people read or list files?
+select policyname, cmd, roles, qual
+from pg_policies
+where schemaname = 'storage' and tablename = 'objects'
+order by policyname;
+[[/CODE]]
+<p>A public bucket holding ID scans, invoices, payslips or anything a user uploaded privately needs to change. A SELECT or ALL policy whose condition is only <code>bucket_id = '…'</code> (or <code>true</code>), for <code>{public}</code>, <code>anon</code> or <code>authenticated</code>, lets those roles list that bucket.</p>
+
+<h2 id="fix">Make it private</h2>
+<p>Switch the bucket in <strong>Storage → bucket → Edit bucket</strong>, or in a migration:</p>
+[[CODE supabase/migrations/…_docs_bucket_private.sql]]
+update storage.buckets set public = false where id = 'docs';
+drop policy if exists "Public Access" on storage.objects;
+create policy "read own files" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'docs' and (storage.foldername(name))[1] = (select auth.uid()::text));
+[[/CODE]]
+<p>Then change the app. <code>getPublicUrl()</code> links stop working, so show files with a short-lived signed URL, created as the signed-in user:</p>
+[[CODE app code]]
+const { data, error } = await supabase.storage
+  .from('docs')
+  .createSignedUrl(`${user.id}/passport.pdf`, 60)   // seconds
+// use data.signedUrl in the <a> or <img>
+[[/CODE]]
+<p>Uploads need their own INSERT policy with the same folder check; overwriting with <code>upsert</code> also needs SELECT and UPDATE. The per-user policies are in <a href="/learn/supabase-storage-policies">storage bucket policies</a>, and upload errors in <a href="/learn/lovable-supabase-storage-errors">storage errors and the quota</a>.</p>
+
+<h2 id="verify">How to check it worked</h2>
+[[CODE lab output after the switch]]
+anon GET the old public URL:                 400 {"statusCode":"404","error":"Bucket not found"}
+bob GET his own file (no policy yet):        400 {"statusCode":"404","error":"not_found","message":"Object not found"}
+-- after the per-user read policy
+bob GET his own file:                        200 Bob Example, passport 123456789 (fake test data)
+alice GET bob's file:                        400 {"statusCode":"404","error":"not_found"}
+alice lists bob's folder:                    0 []
+alice asks for a signed URL to bob's file:   {"statusCode":"404","error":"not_found"}
+anyone opens bob's 60 s signed URL (no key): 200 Bob Example, passport …
+a 1 s signed URL, 3 s later:                 400 {"error":"InvalidJWT","message":"\"exp\" claim timestamp check failed"}
+[[/CODE]]
+<p>Open one of your old public URLs in a private window: it should fail. Then sign in as two users and check each sees only their own files. A signed URL works for anyone who has it until it expires, so keep the expiry short.</p>
+
+<h2 id="after">If sensitive files were public</h2>
+<p>Switching to private stops new downloads through Supabase. It can’t recall copies. Supabase’s troubleshooting page notes that a CDN purge doesn’t clear browser caches, so a file someone already loaded may stay in their browser. Work out what was exposed and for how long; <a href="/learn/first-hour-after-a-leak">the first hour after a leak</a> has the order. In the UK, if the files were personal data, you may need to report it to the ICO within 72 hours of becoming aware.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+[[CODE Prompt for your AI builder]]
+My Supabase storage bucket "docs" is public but holds private user files. Make it private (update storage.buckets set public = false), drop any storage.objects policy that allows select on the whole bucket, and add per-user policies for the authenticated role where the first folder of the path is the user's id ((storage.foldername(name))[1] = (select auth.uid()::text)) for select, insert, update and delete. Replace every getPublicUrl call for this bucket with createSignedUrl with a 60-second expiry. Don't make any other bucket public. Show me the SQL and code changes before you apply them.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Who can see files in a public Supabase storage bucket?</h3>
+<p>Anyone who has the file's URL, without signing in, because Storage skips access checks for public buckets. If a broad read policy also covers the bucket, anyone with your public key can list every file name.</p>
+<h3>Can people list all files in a public Supabase bucket?</h3>
+<p>Not by default. Listing needs a SELECT policy on storage.objects. In our lab a visitor listed nothing until we added a policy matching the whole bucket, then saw every user's folder and file.</p>
+<h3>What happens to public URLs when I make a bucket private?</h3>
+<p>They stop working. In our lab the old public URL returned "Bucket not found". Your app must switch to signed URLs or authenticated downloads. Files already cached in someone's browser can stay there.</p>
+<h3>Are signed URLs safe?</h3>
+<p>A signed URL works for anyone who has it until it expires, with no sign-in. Create it only for the signed-in owner, keep the expiry short, and don't store it. In our lab a one-second URL was refused three seconds later.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/storage/buckets/fundamentals">Supabase: Storage buckets</a>, read 5 Dec 2026: public buckets skip access control for downloads; a whole-bucket SELECT policy allows listing.</li>
+  <li><a href="https://supabase.com/docs/guides/storage/security/access-control">Supabase: Storage access control</a>: which policies each operation needs.</li>
+  <li><a href="https://supabase.com/docs/guides/storage/serving/downloads">Supabase: Serving assets</a>: public URL format and signed URLs.</li>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors?lint=0025_public_bucket_allows_listing">Supabase: lint 0025 public_bucket_allows_listing</a>.</li>
+  <li><a href="https://supabase.com/docs/guides/troubleshooting/storage-private-bucket-files-still-accessible-after-remove-access-or-logout">Supabase: Private bucket files still accessible after you remove access</a> (updated 4 Nov 2026): purges don’t clear browser caches.</li>
+  <li><a href="https://ico.org.uk/for-organisations/report-a-breach/">ICO: report a breach</a> (72 hours).</li>
+  <li>Lab: supabase/storage-api 1.98.5 (file backend) on Postgres 17.11, real HTTP requests as a logged-out visitor and two signed-in users, 5 Dec 2026. Synthetic files only.</li>
+</ul>

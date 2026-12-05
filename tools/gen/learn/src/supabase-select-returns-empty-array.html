@@ -1,0 +1,100 @@
+title: Supabase select returns an empty array with no error: why, and the safe fix
+description: An empty [] with no error usually means RLS is on and no policy lets this user read. The two AI fixes that expose every row, the fix we tested, and how to check.
+h1: Supabase returns an empty array with no error. Why, and what’s the safe fix?
+navtitle: Empty array, no error
+topic: supabase
+order: 60
+short: An empty [] with no error usually means RLS is on and no policy lets this user read the rows. The safe fix, tested.
+lede: Your rows exist, but row level security (RLS) is on and no policy lets this user read them, so Supabase returns <code>[]</code> instead of an error. Either the table has no select policy, or the request carries no signed-in user, so a policy written for signed-in users never matches.
+tldr: Supabase’s own troubleshooting page gives the same two causes: RLS on with no policy, or a user who doesn’t meet the policy. || In our lab a signed-in owner got <code>[]</code> with HTTP 200, and an insert failed with 42501 “new row violates row-level security policy”. || The two quick fixes AI builders suggest, turning RLS off or adding <code>using (true)</code>, each let a logged-out visitor read every row. || The fix: a select policy that matches the owner, plus a check that the request really carries the user’s token.
+findings: PL-003, PL-005, PL-008
+cta: rls
+checked: 2026-12-05
+---
+<h2 id="why">Why Postgres returns [] instead of an error</h2>
+<p>RLS works like a hidden <code>where</code> clause on every query. When no policy lets the current user see a row, Postgres doesn’t raise an error. It filters the row out. If it filters out every row, the API answers with an empty list and HTTP 200. That is by design: an error would tell a stranger the rows exist.</p>
+<p>Supabase’s troubleshooting page (updated 4 Nov 2026) lists the causes: RLS is enabled and there is no policy, or the user doesn’t meet the policy. A filter that matches nothing gives the same result, so rule that out first.</p>
+<p>Writes behave differently. An insert that no policy allows fails loudly. That is often how people notice: reads are empty and inserts fail.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<p>We built a <code>notes</code> table with two users’ rows, turned RLS on and wrote no policy. Then we called it through real PostgREST, the server behind Supabase’s Data API.</p>
+[[CODE lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)]]
+alice GET /notes:  [] [HTTP 200]
+alice POST /notes: {"code":"42501","message":"new row violates row-level security policy for table \"notes\""} [HTTP 403]
+rows really in the table (SQL editor / postgres): 2
+[[/CODE]]
+<p>The SQL editor shows both rows because it runs as <code>postgres</code>, which skips RLS. That is why a query can “work in Supabase” and fail in the app. More on that in <a href="/learn/supabase-auth-uid-null-rls-not-working">why auth.uid() is null</a>.</p>
+
+<h2 id="session">Is a user signed in when the query runs?</h2>
+<p>The second cause is a request with no user. If the app queries before sign-in finishes, or a server route builds its client without the user’s session, the request runs as <code>anon</code>. A policy written <code>to authenticated</code> never matches, so the result is empty. Supabase’s troubleshooting page suggests this test function. Add it in the SQL editor, call it from the same place in your code as the failing query, then drop it.</p>
+[[CODE test-session.sql (from Supabase's troubleshooting page)]]
+create function test_authorization_header() returns json
+  language sql as $$ select auth.jwt(); $$;
+-- In the app: const { data } = await supabase.rpc('test_authorization_header')
+-- When you're done:
+drop function test_authorization_header;
+[[/CODE]]
+[[CODE lab output]]
+as the app with only the anon key: {"exp": 1796489573, "role": "anon"}
+as signed-in alice:                {"exp": 1796489573, "sub": "11111111-…", "role": "authenticated"}
+[[/CODE]]
+<p>If it says <code>anon</code> where you expected a user, fix the session, not the policy.</p>
+
+<h2 id="quick">The two quick fixes, tested</h2>
+<p>Ask an AI builder to “make the data show up” and you will often get one of these. We applied each to a fresh copy and called the API with only the public key, as a logged-out visitor.</p>
+[[CODE quick fix A (don't)]]
+alter table public.notes disable row level security;
+[[/CODE]]
+[[CODE quick fix B (don't)]]
+create policy "Enable read access for all users" on public.notes
+  for select using (true);
+[[/CODE]]
+[[CODE lab output, after each one]]
+anon GET /notes: [{"body":"alice: dentist 3pm"}, {"body":"bob: call the bank"}] [HTTP 200]
+[[/CODE]]
+<p>Both make the screen work. Both hand every user’s notes to anyone with your public key, which ships in your site’s JavaScript. Fix A also lets a visitor write and delete rows if the table has the usual grants.</p>
+
+<h2 id="fix">The fix: a policy that matches the owner</h2>
+[[CODE supabase/migrations/…_notes_policies.sql]]
+alter table public.notes enable row level security;
+create policy "read own notes" on public.notes
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+create policy "add own notes" on public.notes
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+[[/CODE]]
+<p>If the table was created after 30 October 2026, it may also need a grant, or you will see error 42501 “permission denied” instead of an empty list. See <a href="/learn/supabase-permission-denied-new-table">“permission denied” on a new table</a>.</p>
+
+<h2 id="verify">How to check it worked</h2>
+[[CODE lab output after the fix]]
+alice GET: [{"body":"alice: dentist 3pm"}] [HTTP 200]
+bob GET:   [{"body":"bob: call the bank"}] [HTTP 200]
+anon GET (no session: looks the same as 'no rows'): [] [HTTP 200]
+alice POST: [{"id":4,"user_id":"11111111-…","body":"new"}] [HTTP 201]
+[[/CODE]]
+<p>Do the same with two real accounts in your app: each should see only its own rows, and a signed-out browser should see none. The <a href="/learn/users-can-see-each-others-data">two-account test</a> walks through it. To find every table with RLS on and no policy, run the query in <a href="/learn/check-supabase-rls-every-table">RLS on every table</a>.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for one fix and to see the change before it is applied.</p>
+[[CODE Prompt for your AI builder]]
+My Supabase query on the notes table returns an empty array with no error. Row level security is on. Do not disable RLS and do not add a policy with using (true). First check whether the request carries a signed-in user (auth.uid() is not null at the time of the query). Then add a select policy for the authenticated role that matches the row owner: using ((select auth.uid()) = user_id), and an insert policy with the same with check. Write it as a new migration. Show me the exact SQL before you apply it, and don't change anything else.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why does my Supabase query work in the SQL editor but return [] in the app?</h3>
+<p>The SQL editor runs as the postgres role, which skips row level security, so it sees every row. The app runs as anon or authenticated, so your policies apply. If no policy matches that user, the app gets an empty array.</p>
+<h3>Why don't I get an error when RLS blocks a select?</h3>
+<p>Postgres treats RLS as a filter, not a permission check, for reads. Rows the user may not see are left out, so the API returns an empty list with HTTP 200. Inserts and updates that break a policy do return an error.</p>
+<h3>Is it safe to turn off RLS to fix an empty result?</h3>
+<p>No. In our lab, turning RLS off let a logged-out visitor read every row with only the public key. Add a policy that matches the owner instead.</p>
+<h3>Why does .single() give an error instead of an empty array?</h3>
+<p>.single() expects exactly one row. When RLS filters the row out, there are zero rows, so the client reports an error instead of returning an empty list. The cause is the same: no policy lets this user read the row.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/troubleshooting/why-is-my-select-returning-an-empty-data-array-and-i-have-data-in-the-table-xvOPgx">Supabase: Why is my select returning an empty data array and I have data in the table?</a> (updated 4 Nov 2026, read 5 Dec 2026): the two causes and the test function.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a>, read 5 Dec 2026.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/roles">Supabase: Postgres roles</a>: dashboard queries run as postgres.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor and two signed-in users, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>

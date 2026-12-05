@@ -16,7 +16,8 @@ Meta keys (one per line, `key: value`):
                "firebase" for the free in-browser Firebase rules check (/tools/firebase-rules-check),
                "edge" for the free in-browser Edge Function check (/tools/edge-function-check),
                "chat" for the free in-browser AI chat rendering check (/tools/chat-render-check),
-               "models" for the free in-browser OpenAI model shutdown check (/tools/model-shutdown-check)
+               "models" for the free in-browser OpenAI model shutdown check (/tools/model-shutdown-check),
+               "rls" for the free migrations RLS check as a GET form (/tools/rls-check?repo=…)
   checked      optional ISO date the guide's facts were last checked, when newer than UPDATED (e.g. 2026-11-11)
 Body: <h2 id="…"> sections (they become the table of contents), <h3> allowed. Use the site's .code / .callout / .table
 components. Code blocks: [[CODE name]] … [[/CODE]] is escaped and wrapped for you.
@@ -234,6 +235,21 @@ def page(g, guides, ft):
         <p>Paste the files that call OpenAI, your <code>.env</code> or a config file into the free model shutdown check. It runs in your browser: no request is sent and nothing is stored. It lists every model and API feature on OpenAI’s shutdown list with the date, the days left, OpenAI’s named replacement and a prompt for your AI builder.</p>
         <p><a class="btn primary" href="/tools/model-shutdown-check">Open the free model shutdown check</a></p>
         <div class="form-meta"><span>Free, no sign-up</span><span>Nothing leaves your browser</span><span><a href="/tools/model-shutdown-check?sample">See a sample result</a></span></div>
+      </div>"""
+    elif g.get("cta") == "rls":
+        extra_css = ""
+        cta = f"""<div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-{g["slug"][:18]}">Public GitHub repo</label>
+            <input id="rls-{g["slug"][:18]}" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
       </div>"""
     elif g.get("cta") == "headers":
         extra_css = '<link rel="stylesheet" href="/assets/pages/B-findings.css">'

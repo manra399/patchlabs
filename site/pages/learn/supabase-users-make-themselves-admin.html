@@ -1,0 +1,178 @@
+<!--
+title: Can users make themselves admin in a Supabase app? Check the role column | PatchLabs
+description: If profiles has a role column and users may update their own profile, they can set role = 'admin'. Lab-tested in one request, the column-grant fix, and a read-only check.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Can a user make themselves admin in my Supabase app?","description":"If profiles has a role column and users may update their own profile, they can set role = 'admin'. Lab-tested in one request, the column-grant fix, and a read-only check.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-users-make-themselves-admin"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Can a user make themselves admin in my Supabase app?","item":"https://patchlabs.dev/learn/supabase-users-make-themselves-admin"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can a user change their own role in Supabase?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the role is a column in a table they may update, such as profiles with an owner-only update policy. Row level security checks the row, not the column. In our lab a normal user set his role to admin with one request."}},{"@type":"Question","name":"How do I stop users updating one column in Supabase?","acceptedAnswer":{"@type":"Answer","text":"Revoke update on the table from authenticated and grant update only on the columns users may edit, for example grant update (full_name) on public.profiles to authenticated. In our lab changing role then failed with 42501."}},{"@type":"Question","name":"Where should I store user roles in Supabase?","acceptedAnswer":{"@type":"Answer","text":"In a table users can't write, such as user_roles with no insert or update policy for authenticated, or in app_metadata, which only the server can set. Supabase's docs recommend RLS with a dedicated roles table. Never in user_metadata."}},{"@type":"Question","name":"Does WITH CHECK stop users making themselves admin?","acceptedAnswer":{"@type":"Answer","text":"Not if it only checks ownership. In our lab the policy had with check (auth.uid() = id), and the row was still Bob's after he set role to admin, so the update passed."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin" aria-current="page">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Users making themselves admin</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Can a user make themselves admin in my Supabase app?</h1>
+      <p class="lede">Yes, if your <code>profiles</code> table holds the role and users may update their own profile row. RLS only checks that the row is theirs, not which column changes, so one request can set <code>role = 'admin'</code>; the fix is to let users write only the columns they own, or keep roles in a table they can’t write.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In our lab a normal user sent one PATCH setting his own <code>role</code> to <code>admin</code>, then read an admin-only payouts table.</li><li>A brand-new user did the same at sign-up, by inserting his profile with <code>role: 'admin'</code>.</li><li>Column grants (<code>grant update (full_name)</code>) stopped both with 42501 and kept profile editing working.</li><li>Supabase’s docs recommend a dedicated roles table; and never use <code>user_metadata</code> for roles, because users can edit it.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why an owner-only policy doesn’t protect the role</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#fix">The fix: users write only the columns they own</a></li><li><a href="#other">Two other ways users promote themselves</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="why">Why an owner-only policy doesn’t protect the role</h2>
+<p>A common AI-built setup: a <code>profiles</code> table with <code>id</code>, <code>full_name</code> and <code>role</code>, and a policy “users can update their own profile”. Admin screens and other policies then check <code>profiles.role = 'admin'</code>.</p>
+<p>The update policy asks one question: is this row yours? It doesn’t ask which columns you change. Supabase’s column-level security page makes the same point: an owner policy “gives the post owner full access to update the row, including all of the columns”. Your app may never show a role field, but anyone signed in can call the API directly with their own token.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<div class="code"><div class="code-bar"><span class="name">lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- profiles(id, full_name, role default 'user'); policies: read own, create own, update own (using + with check)</span>
+<span class="c">-- payouts: readable only when profiles.role = 'admin'</span>
+bob GET /payouts:                        [] [HTTP 200]
+bob PATCH his own profile role=admin:    [{"id":"22222222-…","full_name":"Bob","role":"admin"}] [HTTP 200]
+bob GET /payouts:                        [{"id":1,"customer":"Carol","iban":"GB00TEST00000000000000"}] [HTTP 200]
+stranger creates his profile with role=admin: [{"id":"99999999-…","full_name":"Sam","role":"admin"}] [HTTP 201]
+stranger GET /payouts:                   [{"id":1,"customer":"Carol", … }] [HTTP 200]</code></pre></div>
+<p>In the browser this is one line: <code>supabase.from('profiles').update({ role: 'admin' }).eq('id', user.id)</code>. The <code>with check</code> on the policy didn’t help, because the row still belonged to Bob after the change.</p>
+
+<h2 id="fix">The fix: users write only the columns they own</h2>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_profiles_column_grants.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>revoke insert, update on public.profiles from anon, authenticated;
+grant insert (id, full_name) on public.profiles to authenticated;
+grant update (full_name) on public.profiles to authenticated;
+<span class="c">-- role keeps its default ('user'). Change it from the dashboard, a server</span>
+<span class="c">-- function using the secret key, or an admin-only function.</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>bob PATCH role=admin:     {"code":"42501","message":"permission denied for table profiles"} [HTTP 403]
+bob PATCH full_name:      [{"id":"22222222-…","full_name":"Robert","role":"user"}] [HTTP 200]
+stranger creates profile with role=admin: {"code":"42501", … } [HTTP 403]
+stranger creates profile without role:    [{"id":"99999999-…","full_name":"Sam","role":"user"}] [HTTP 201]
+stranger GET /payouts:    [] [HTTP 200]
+alice (admin) GET /payouts: [{"id":1,"customer":"Carol", … }] [HTTP 200]</code></pre></div>
+<p>Add each new editable column to the grant when you add it to the form. If your profile row is created by a trigger on <code>auth.users</code> (the usual Supabase pattern), drop the insert grant for <code>authenticated</code> altogether.</p>
+<p>The cleaner long-term design, and the one Supabase’s docs recommend, is a separate <code>user_roles</code> table with no insert or update policy for <code>authenticated</code>, read by policies through a small <code>security definer</code> helper. See <a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a> for that pattern, and <a href="/learn/supabase-infinite-recursion-policy">infinite recursion in a policy</a> for the helper.</p>
+
+<h2 id="other">Two other ways users promote themselves</h2>
+<ul>
+  <li><strong><code>user_metadata</code>.</strong> Any signed-in user can change it with <code>supabase.auth.updateUser({ data: { role: 'admin' } })</code>. Supabase’s Security Advisor flags policies that read it (“RLS references user metadata”, ERROR).</li>
+  <li><strong>Admin checks only in the browser.</strong> Hiding the admin menu doesn’t stop the API. The rule has to be in a policy or a server function (finding <a href="/findings/pl-020">PL-020</a>).</li>
+</ul>
+
+<h2 id="verify">How to check it worked</h2>
+<p>Read-only: which columns can signed-in users write on <code>profiles</code>?</p>
+<div class="code"><div class="code-bar"><span class="name">profiles-write-columns.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select table_name, privilege_type,
+       string_agg(column_name, ', ' order by column_name) as columns
+from information_schema.column_privileges
+where table_schema = 'public' and table_name = 'profiles'
+  and grantee = 'authenticated' and privilege_type in ('INSERT', 'UPDATE')
+group by 1, 2;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>profiles | INSERT | full_name, id
+profiles | UPDATE | full_name</code></pre></div>
+<p>If <code>role</code> (or <code>is_admin</code>, <code>plan</code>, <code>credits</code>, <code>verified</code>) appears, users can set it. Then test for real: sign in as a normal user and, in the browser console, run the update above. It must fail.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>In my Supabase app, users can update their own row in public.profiles, and that table has a role column that other policies trust. Stop users changing role (and any other column like is_admin, plan or credits). Write a migration that revokes insert and update on public.profiles from anon and authenticated, then grants insert (id, full_name) and update (full_name) to authenticated, adding only the columns the profile form really edits. Role changes must only happen server-side. Don't use user_metadata for roles. Show me the SQL before you apply it, and list any app code that writes role.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Can a user change their own role in Supabase?</h3>
+<p>Yes, if the role is a column in a table they may update, such as profiles with an owner-only update policy. Row level security checks the row, not the column. In our lab a normal user set his role to admin with one request.</p>
+<h3>How do I stop users updating one column in Supabase?</h3>
+<p>Revoke update on the table from authenticated and grant update only on the columns users may edit, for example grant update (full_name) on public.profiles to authenticated. In our lab changing role then failed with 42501.</p>
+<h3>Where should I store user roles in Supabase?</h3>
+<p>In a table users can't write, such as user_roles with no insert or update policy for authenticated, or in app_metadata, which only the server can set. Supabase's docs recommend RLS with a dedicated roles table. Never in user_metadata.</p>
+<h3>Does WITH CHECK stop users making themselves admin?</h3>
+<p>Not if it only checks ownership. In our lab the policy had with check (auth.uid() = id), and the row was still Bob's after he set role to admin, so the update passed.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: Column Level Security</a>, read 5 Dec 2026: an owner policy allows updating every column; revoke and grant per column; dedicated roles table recommended.</li>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors?lint=0015_rls_references_user_metadata">Supabase: lint 0015 rls_references_user_metadata</a>: users can set user_metadata with updateUser.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as an admin, a normal user and a new user, 5 Dec 2026. Synthetic data and test IBAN only. Same results on both versions.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-013"><span class="n-big">PL-013 · coming</span><h3>Users can make themselves admin</h3></a><a class="card link" href="/findings/pl-004"><span class="n-big">PL-004</span><h3>UPDATE policy missing WITH CHECK</h3></a><a class="card link" href="/findings/pl-019"><span class="n-big">PL-019</span><h3>Access decided by user_metadata, which users can edit</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-users-mak">Public GitHub repo</label>
+            <input id="rls-supabase-users-mak" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-users-make-themselves-admin">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-hide-column-from-users" rel="prev"><span>Previous guide</span>Can Supabase RLS hide a column, like email on a public profile?</a><a class="next" href="/learn/supabase-auth-uid-null-rls-not-working" rel="next"><span>Next guide</span>Why is auth.uid() null, and why does my Supabase RLS seem not to work?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#why">Why an owner-only policy doesn’t protect the role</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#fix">The fix: users write only the columns they own</a></li><li><a href="#other">Two other ways users promote themselves</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

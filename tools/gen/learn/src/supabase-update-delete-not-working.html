@@ -1,0 +1,107 @@
+title: Supabase update or delete does nothing, no error: the RLS reason and the safe fix
+description: An update or delete that changes nothing and returns no error means no RLS policy matched. Why a SELECT policy is also needed, the AI fix that lets strangers edit rows, and the tested fix.
+h1: Supabase update or delete does nothing and shows no error. Why?
+navtitle: Update or delete does nothing
+topic: supabase
+order: 61
+short: An update that changes 0 rows with no error means no RLS policy matched. Why it also needs a SELECT policy, and the tested fix.
+lede: Row level security (RLS) found no row this user may change, so Postgres changed nothing and reported success. An update needs an UPDATE policy and, because it has to find the row first, a SELECT policy too; a delete needs a DELETE policy.
+tldr: In our lab an update with no UPDATE policy, and an update with no SELECT policy, both returned success and changed nothing. || An upsert with no UPDATE policy fails with 42501 “(USING expression)”. || The usual AI fix, <code>for update using (true)</code> with no role, let a signed-in stranger rewrite every row; with the read policy builders add next to it, a logged-out visitor deleted the whole table. || The fix: owner-only SELECT, UPDATE (with <code>using</code> and <code>with check</code>) and DELETE policies, then check the returned row count.
+findings: PL-004, PL-005, PL-012
+cta: rls
+checked: 2026-12-05
+---
+<h2 id="why">Why it fails silently</h2>
+<p>RLS adds a hidden condition to every update and delete. Rows that don’t pass it are skipped, as if they didn’t match your filter. Skipping every row is not an error, so the API answers 200 or 204 and the client sees no error.</p>
+<p>Supabase’s RLS guide adds a rule people miss: “To perform an <code>UPDATE</code> operation, a corresponding <code>SELECT</code> policy is required.” When the update has a filter, such as <code>.eq('id', 1)</code>, Postgres must read the row to find it, and reading needs a SELECT policy.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<p>A <code>todos</code> table, RLS on, with owner-only SELECT and INSERT policies but no UPDATE or DELETE policy. Alice tried to tick off her own todo through real PostgREST.</p>
+[[CODE lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)]]
+alice PATCH own todo done=true:   [] [HTTP 200]
+alice PATCH, return=minimal:      [HTTP 204]
+alice DELETE own todo:            [] [HTTP 200]
+server view: 1:alice task:false | 2:bob task:false
+alice upsert own todo (on_conflict=id):
+  {"code":"42501","message":"new row violates row-level security policy (USING expression) for table \"todos\""} [HTTP 403]
+-- then: an UPDATE policy, but the SELECT policy removed
+alice PATCH own todo, return=minimal: [HTTP 204]
+server view: 1:alice task:false | 2:bob task:false
+[[/CODE]]
+<p>Every write “succeeded” and nothing changed. The empty <code>[]</code> is the clue: with <code>.select()</code> after the update, you get back the rows that changed, and there were none.</p>
+
+<h2 id="quick">The quick fix that lets strangers edit rows</h2>
+<p>AI builders often fix this by adding policies named like the ones below. With no <code>to</code> clause, a policy applies to every role, logged-out visitors included.</p>
+[[CODE quick fix (don't)]]
+create policy "Enable update for all users" on public.todos for update using (true);
+create policy "Enable delete for all users" on public.todos for delete using (true);
+[[/CODE]]
+[[CODE lab output]]
+stranger PATCH bob's todo (select policy still owner-only): [] [HTTP 200]
+stranger PATCH with no filter: [HTTP 204]
+server view: 1:hacked:true | 2:hacked:false
+-- with the "Enable read access for all users" policy builders usually add alongside:
+stranger PATCH bob's todo: [{"id":2,"user_id":"22222222-…","title":"hacked"}] [HTTP 200]
+anon DELETE every todo: [HTTP 204]
+server view: (empty)
+[[/CODE]]
+<p>The owner-only SELECT policy stopped a filtered update, but an update with no filter at all still rewrote every row. Our lab ran plain PostgREST, with nothing that refuses an update or delete without a <code>where</code> clause, so test this on your own project before you rely on a filter. Once a read-all policy sat next to it, a logged-out visitor emptied the table in one request.</p>
+
+<h2 id="fix">The fix: owner-only policies for each command</h2>
+[[CODE supabase/migrations/…_todos_policies.sql]]
+alter table public.todos enable row level security;
+create policy "read own" on public.todos
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "update own" on public.todos
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+create policy "delete own" on public.todos
+  for delete to authenticated using ((select auth.uid()) = user_id);
+-- An upsert also needs an insert policy:
+create policy "add own" on public.todos
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+[[/CODE]]
+<p><code>using</code> decides which rows the user may change. <code>with check</code> decides what the row may look like afterwards. Without <code>with check</code>, the <code>using</code> rule is reused, which is fine here, but write it out so nobody drops it later.</p>
+
+<h2 id="verify">How to check it worked</h2>
+[[CODE lab output after the fix]]
+alice PATCH own todo:                [{"id":1,…,"done":true}] [HTTP 200]
+stranger PATCH alice's todo:         [] [HTTP 200]
+alice moves her todo to bob:         {"code":"42501","message":"new row violates row-level security policy for table \"todos\""} [HTTP 403]
+alice upsert own todo:               [{"id":1,…,"title":"alice task v2"}] [HTTP 200]
+alice DELETE bob's todo:             [] [HTTP 200]
+anon DELETE every todo:              [] [HTTP 200]
+server view: 1:alice task v2:true | 2:bob task:false
+[[/CODE]]
+<p>In your app, add <code>.select()</code> to updates and deletes and treat an empty result as a failure:</p>
+[[CODE app code]]
+const { data, error } = await supabase.from('todos').update({ done: true }).eq('id', id).select()
+if (error) throw error
+if (data.length === 0) throw new Error('Nothing was updated: check the row exists and the RLS policies')
+[[/CODE]]
+<p>Then try it with a second account: changing someone else’s row must return an empty list.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<p>Paste this into Lovable, Bolt, Replit or Cursor. It asks for one fix and to see the change first.</p>
+[[CODE Prompt for your AI builder]]
+Updates and deletes on my todos table change nothing and return no error. Row level security is on. Do not add any policy with using (true) or with check (true), and do not disable RLS. Add owner-only policies for the authenticated role: select using ((select auth.uid()) = user_id); update with both using and with check ((select auth.uid()) = user_id); delete using the same; and an insert policy if the app upserts. Add .select() to the update and delete calls and show an error when no rows come back. Write it as a new migration and show me the exact SQL before you apply it.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why does Supabase update return success but nothing changes?</h3>
+<p>Row level security skipped every row, so zero rows were updated, and Postgres doesn't treat that as an error. Usually the table has no UPDATE policy for this user, or no SELECT policy, which an update with a filter also needs.</p>
+<h3>Does a Supabase update need a SELECT policy?</h3>
+<p>Yes. Supabase's RLS guide says an UPDATE needs a corresponding SELECT policy. In our lab an update with an UPDATE policy but no SELECT policy changed nothing and returned HTTP 204.</p>
+<h3>Why does my upsert fail with "new row violates row-level security policy (USING expression)"?</h3>
+<p>An upsert that hits an existing row becomes an update, so it needs an UPDATE policy as well as INSERT and SELECT. In our lab an upsert with only SELECT and INSERT policies failed with that exact message.</p>
+<h3>Is "Enable update for all users" safe?</h3>
+<p>No, for any table where rows belong to someone. With no role named it applies to everyone. In our lab a signed-in stranger rewrote every row, and with a public read policy next to it a logged-out visitor deleted the whole table.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a>, read 5 Dec 2026: “To perform an UPDATE operation, a corresponding SELECT policy is required.”</li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createpolicy.html">PostgreSQL: CREATE POLICY</a>, on which policies apply to each command.</li>
+  <li><a href="https://github.com/PostgREST/postgrest/discussions/1844">PostgREST discussion #1844</a>: a failed update under RLS returns an empty body.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor, two owners and a signed-in stranger, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>

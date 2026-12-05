@@ -1,0 +1,197 @@
+<!--
+title: "Infinite recursion detected in policy" in Supabase: why, and the fix that keeps data private | PatchLabs
+description: Error 42P17 means an RLS policy reads the table it protects. Three AI fixes tested (two expose every profile), and the security definer fix from Supabase's docs.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"“Infinite recursion detected in policy for relation” in Supabase: what it means and the safe fix","description":"Error 42P17 means an RLS policy reads the table it protects. Three AI fixes tested (two expose every profile), and the security definer fix from Supabase's docs.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-infinite-recursion-policy"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"“Infinite recursion detected in policy for relation” in Supabase: what it means and the safe fix","item":"https://patchlabs.dev/learn/supabase-infinite-recursion-policy"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does \"infinite recursion detected in policy for relation\" mean?","acceptedAnswer":{"@type":"Answer","text":"A row level security policy queries the table it protects, or a table whose policy queries back, so checking the policy would never end. Postgres stops the query with error 42P17. Supabase's troubleshooting page describes both shapes."}},{"@type":"Question","name":"Is it safe to disable RLS to stop the recursion error?","acceptedAnswer":{"@type":"Answer","text":"No. In our lab, turning RLS off on profiles let a logged-out visitor read every email and role with only the public key. Replacing the admin check with using (true) did the same."}},{"@type":"Question","name":"Why does a security definer function fix infinite recursion?","acceptedAnswer":{"@type":"Answer","text":"It runs as its owner. On Supabase the owner is postgres, which has bypassrls, so the lookup inside the function doesn't run the policy again. Supabase's docs say a function owned by a role without bypassrls stays recursive."}},{"@type":"Question","name":"Where should the security definer function go?","acceptedAnswer":{"@type":"Answer","text":"In a schema the Data API doesn't expose, such as private, with search_path set to an empty string and execute granted only to the roles that need it. Supabase's docs say never to create one in an exposed schema."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy" aria-current="page">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">“Infinite recursion” in a policy</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>“Infinite recursion detected in policy for relation” in Supabase: what it means and the safe fix</h1>
+      <p class="lede">Your row level security (RLS) policy reads the same table it protects, or a table whose policy reads back, so Postgres would check policies forever and stops with error 42P17. The fix is to move the lookup into a small <code>security definer</code> function in a schema the API doesn’t expose, as Supabase’s docs show.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>The usual trigger is an “admins can read all profiles” policy that looks up the caller’s role in <code>profiles</code> itself.</li><li>In our lab every signed-in request failed with HTTP 500, admin included; logged-out requests got <code>[]</code> because no policy applied to them.</li><li>Two common AI fixes, turning RLS off and <code>using (true)</code>, let a logged-out visitor read every email and role. A third, a helper in <code>public</code> that takes any user id, let a visitor look up anyone’s role.</li><li>The fix: <code>private.is_admin()</code> with no arguments, <code>set search_path = ''</code> and execute granted only to <code>authenticated</code>.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why the policy loops</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#quick">Three quick fixes, tested</a></li><li><a href="#fix">The fix from Supabase’s docs</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="why">Why the policy loops</h2>
+<p>To decide whether you may read a row in <code>profiles</code>, Postgres runs the table’s policies. If one of them runs <code>select … from profiles</code>, that inner query needs the same policies, which run the same query again. Postgres spots the loop and stops. Supabase’s troubleshooting page says it happens when a policy queries the same table, or another table whose policies lead back to the first.</p>
+<p>The classic case in AI-built apps is an admin check:</p>
+<div class="code"><div class="code-bar"><span class="name">the policy that loops</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create policy "admins read all profiles" on public.profiles
+  for select to authenticated
+  using (exists (select 1 from public.profiles p
+                 where p.id = (select auth.uid()) and p.role = 'admin'));</code></pre></div>
+<p>Team apps hit the two-table version: <code>lists</code> checks <code>list_members</code>, and <code>list_members</code> checks <code>lists</code>. Supabase’s RLS guide uses that example.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<div class="code"><div class="code-bar"><span class="name">lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>bob GET /profiles:           {"code":"42P17","message":"infinite recursion detected in policy for relation \"profiles\""} [HTTP 500]
+alice (admin) GET /profiles: {"code":"42P17", … } [HTTP 500]
+anon GET /profiles (no policy applies to anon): [] [HTTP 200]</code></pre></div>
+<p>Every signed-in user is locked out, so the whole app looks broken. Logged-out requests don’t fail, because no policy is written for <code>anon</code>.</p>
+
+<h2 id="quick">Three quick fixes, tested</h2>
+<p>We applied each to a fresh copy and called the API.</p>
+<div class="code"><div class="code-bar"><span class="name">quick fix A (don't): turn RLS off</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alter table public.profiles disable row level security;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">quick fix B (don't): swap the admin check for "true"</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create policy "Enable read access for all users" on public.profiles for select using (true);</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output, after A or B</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon GET /profiles: [{"email":"alice@example.com","role":"admin"},
+                     {"email":"bob@example.com","role":"user"},
+                     {"email":"stranger@example.com","role":"user"}] [HTTP 200]</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">quick fix C (don't): a definer helper in public that takes any user id</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create function public.get_user_role(uid uuid) returns text
+  language sql security definer stable
+  as $$ select role from profiles where id = uid $$;
+create policy "admins read all profiles" on public.profiles
+  for select to authenticated using (public.get_user_role((select auth.uid())) = 'admin');</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>bob GET /profiles:           [{"full_name":"Bob"}] [HTTP 200]
+alice (admin) GET /profiles: three rows [HTTP 200]
+anon POST /rpc/get_user_role for alice's id: "admin" [HTTP 200]</code></pre></div>
+<p>Fix C stops the loop, but the helper sits in <code>public</code>, so the API exposes it at <code>/rest/v1/rpc/get_user_role</code>. Anyone can ask for any user’s role, and Supabase’s Security Advisor would flag it twice: no fixed search path, and callable by anon. A helper that returned emails would leak emails the same way.</p>
+
+<h2 id="fix">The fix from Supabase’s docs</h2>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_profiles_admin_policy.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create schema if not exists private;  -- keep it out of "Exposed schemas" in API settings
+create function private.is_admin()
+returns boolean
+language sql
+security definer
+set search_path = ''
+stable
+as $$
+  select exists (select 1 from public.profiles
+                 where id = (select auth.uid()) and role = 'admin')
+$$;
+revoke execute on function private.is_admin() from public;
+grant usage on schema private to authenticated;
+grant execute on function private.is_admin() to authenticated;
+
+drop policy if exists "admins read all profiles" on public.profiles;
+create policy "admins read all profiles" on public.profiles
+  for select to authenticated using ((select private.is_admin()));</code></pre></div>
+<p>Why it works: the function runs as its owner. On Supabase that is <code>postgres</code>, which has <code>bypassrls</code>, so the lookup inside doesn’t trigger the policy again. It takes no arguments, so it can only answer about the caller. Supabase warns never to create a <code>security definer</code> function in an exposed schema, which is why it lives in <code>private</code>.</p>
+<p>Keep the owner policy too (<code>using ((select auth.uid()) = id)</code>) so ordinary users still read their own profile. And make sure users can’t set their own <code>role</code>: see <a href="/learn/supabase-users-make-themselves-admin">can a user make themselves admin?</a></p>
+
+<h2 id="verify">How to check it worked</h2>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alice (admin) GET /profiles: [{"full_name":"Alice Admin"},{"full_name":"Bob"},{"full_name":"Sam"}] [HTTP 200]
+bob GET /profiles:           [{"full_name":"Bob"}] [HTTP 200]
+anon GET /profiles:          [] [HTTP 200]
+anon POST /rpc/is_admin:     {"code":"PGRST202","message":"Could not find the function public.is_admin without parameters in the schema cache"} [HTTP 404]</code></pre></div>
+<p>In your app, sign in as an admin and as an ordinary user and compare. Then run Supabase’s Security Advisor: it should not list <code>is_admin</code> under “Function Search Path Mutable” or “Public Can Execute SECURITY DEFINER Function”.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>My Supabase app fails with "infinite recursion detected in policy for relation profiles" (42P17). Do not disable RLS and do not replace any policy with using (true). Create a schema called private (not exposed to the API) and a function private.is_admin() with no arguments, language sql, security definer, set search_path = '', stable, that returns whether public.profiles has a row with id = (select auth.uid()) and role = 'admin'. Revoke execute from public, grant usage on schema private and execute on the function to authenticated only. Rewrite the admin policy to use ((select private.is_admin())) and keep the owner-only policy. Write it as a new migration and show me the SQL before you apply it.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>What does "infinite recursion detected in policy for relation" mean?</h3>
+<p>A row level security policy queries the table it protects, or a table whose policy queries back, so checking the policy would never end. Postgres stops the query with error 42P17. Supabase's troubleshooting page describes both shapes.</p>
+<h3>Is it safe to disable RLS to stop the recursion error?</h3>
+<p>No. In our lab, turning RLS off on profiles let a logged-out visitor read every email and role with only the public key. Replacing the admin check with using (true) did the same.</p>
+<h3>Why does a security definer function fix infinite recursion?</h3>
+<p>It runs as its owner. On Supabase the owner is postgres, which has bypassrls, so the lookup inside the function doesn't run the policy again. Supabase's docs say a function owned by a role without bypassrls stays recursive.</p>
+<h3>Where should the security definer function go?</h3>
+<p>In a schema the Data API doesn't expose, such as private, with search_path set to an empty string and execute granted only to the roles that need it. Supabase's docs say never to create one in an exposed schema.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/troubleshooting/storage-error-database-schema-is-incompatible-when-uploading-files-988baa">Supabase: Infinite recursion detected in policy for relation “table_name”</a> (updated 4 Nov 2026, read 5 Dec 2026).</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#avoid-recursive-policies">Supabase: Row Level Security, “Avoid recursive policies” and “Use security definer functions”</a>, read 5 Dec 2026: the private schema pattern, search_path, postgres owns with bypassrls.</li>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors">Supabase: Security Advisor checks</a> 0011 and 0028.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor, an admin, a user and a signed-in stranger, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-006"><span class="n-big">PL-006</span><h3>SECURITY DEFINER function exposed</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-infinite-">Public GitHub repo</label>
+            <input id="rls-supabase-infinite-" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-infinite-recursion-policy">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-update-delete-not-working" rel="prev"><span>Previous guide</span>Supabase update or delete does nothing and shows no error. Why?</a><a class="next" href="/learn/supabase-function-search-path-mutable" rel="next"><span>Next guide</span>Supabase “Function Search Path Mutable” warning: is it dangerous, and how do I fix it?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#why">Why the policy loops</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#quick">Three quick fixes, tested</a></li><li><a href="#fix">The fix from Supabase’s docs</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

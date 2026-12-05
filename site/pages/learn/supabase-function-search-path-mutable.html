@@ -1,0 +1,193 @@
+<!--
+title: Supabase "Function Search Path Mutable" warning: is it dangerous, and the fix | PatchLabs
+description: The warning means a database function has no fixed search_path. When it matters (SECURITY DEFINER, anyone with SQL access), a tested exploit, and why search_path = '' needs qualified names.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase “Function Search Path Mutable” warning: is it dangerous, and how do I fix it?","description":"The warning means a database function has no fixed search_path. When it matters (SECURITY DEFINER, anyone with SQL access), a tested exploit, and why search_path = '' needs qualified names.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-function-search-path-mutable"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase “Function Search Path Mutable” warning: is it dangerous, and how do I fix it?","item":"https://patchlabs.dev/learn/supabase-function-search-path-mutable"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is \"Function Search Path Mutable\" a critical security issue?","acceptedAnswer":{"@type":"Answer","text":"Not on its own. Supabase rates it WARN. Through the Data API nobody can change the search path. It becomes a real risk for SECURITY DEFINER functions when someone other than the owner can run SQL, as our lab showed with a temporary table."}},{"@type":"Question","name":"How do I fix Function Search Path Mutable in Supabase?","acceptedAnswer":{"@type":"Answer","text":"Recreate the function with set search_path = '' and put a schema in front of every name in its body, such as public.profiles and extensions.uuid_generate_v4(). Supabase's lint 0011 recommends the empty path."}},{"@type":"Question","name":"Is setting search_path = '' enough?","acceptedAnswer":{"@type":"Answer","text":"No. In our lab an unqualified table name in a function with an empty search path still resolved to a temporary table created by another login. Qualified names closed it. The linter stops warning as soon as the path is pinned, so check the names yourself."}},{"@type":"Question","name":"Why did my function break after setting search_path?","acceptedAnswer":{"@type":"Answer","text":"Names in the body are no longer found without a schema. Tables need public. in front and extension functions need extensions. in front. Built-in functions like now() keep working."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable" aria-current="page">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">“Function Search Path Mutable”</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Supabase “Function Search Path Mutable” warning: is it dangerous, and how do I fix it?</h1>
+      <p class="lede">It means a database function doesn’t pin its <code>search_path</code>, so table and function names inside it are looked up wherever the caller’s session points. Through your app’s API that can’t be changed, so on its own it isn’t a leak; it becomes one for <code>SECURITY DEFINER</code> functions when anyone else can run SQL. The fix is <code>set search_path = ''</code> plus a schema in front of every name.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>The warning is Supabase’s lint 0011, level WARN. It flags any function in an exposed schema without a fixed search_path, including harmless ones.</li><li>In our lab a SQL login with no table grants made a <code>security definer</code> admin check return true for a normal user, by creating a temporary table with the same name.</li><li>Setting <code>search_path = ''</code> alone did not stop it: an unqualified name still found the temporary table. Writing <code>public.user_roles</code> did.</li><li>Pinning the path breaks unqualified extension calls such as <code>uuid_generate_v4()</code>; write <code>extensions.uuid_generate_v4()</code>.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What the warning means</a></li><li><a href="#api">Can someone exploit it through my app?</a></li><li><a href="#lab">The exploit we tested</a></li><li><a href="#fix">The fix</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="what">What the warning means</h2>
+<p>Postgres finds an unqualified name like <code>user_roles</code> by walking the <code>search_path</code>, a list of schemas. A function without its own <code>search_path</code> uses the caller’s. Supabase’s lint 0011 (“Function Search Path Mutable”, level WARN) flags every such function in an exposed schema and recommends <code>search_path = ''</code>, which forces every name in the body to be fully qualified.</p>
+<p>For an ordinary function this is hygiene. It runs with the caller’s rights, so a trick gets the caller nothing they couldn’t do anyway. For a <code>SECURITY DEFINER</code> function, which runs with its owner’s rights (often <code>postgres</code>, which skips RLS), a name that resolves to the wrong object runs with those rights.</p>
+
+<h2 id="api">Can someone exploit it through my app?</h2>
+<p>Not through the Data API alone. A browser can call your function at <code>/rest/v1/rpc/…</code>, but it can’t run SQL or change the session’s search path. In our lab the admin check answered correctly to every API call.</p>
+<p>It matters when someone or something can run SQL against the database without being the owner: a teammate with their own login, an analytics or BI connection, a read-only role for an AI agent, or a reporting tool. That is more common than it was, as AI agents get database connections.</p>
+
+<h2 id="lab">The exploit we tested</h2>
+<p>A <code>security definer</code> function, the way AI builders often write it, with no search path and an unqualified table name:</p>
+<div class="code"><div class="code-bar"><span class="name">vulnerable function</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create function public.is_admin() returns boolean
+  language sql security definer stable as $$
+  select exists (select 1 from user_roles where user_id = auth.uid() and role = 'admin')
+$$;</code></pre></div>
+<p>Then a separate login, <code>analyst</code>, with no grants on any table. Postgres lets every role create temporary tables by default, and the temporary schema is searched before the others for tables.</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- through the API</span>
+bob POST /rpc/is_admin:   false [HTTP 200]
+alice POST /rpc/is_admin: true  [HTTP 200]
+<span class="c">-- as the analyst login</span>
+analyst reads public.user_roles directly: ERROR:  permission denied for table user_roles
+analyst: create temp table user_roles … ('bob','admin'); call is_admin() as bob: t
+<span class="c">-- after "alter function public.is_admin() set search_path = ''", name still unqualified</span>
+bob POST /rpc/is_admin: {"code":"42P01","message":"relation \"user_roles\" does not exist"} [HTTP 404]
+analyst: same temp table trick: t
+<span class="c">-- after search_path = '' and public.user_roles in the body</span>
+bob POST /rpc/is_admin:   false [HTTP 200]
+alice POST /rpc/is_admin: true  [HTTP 200]
+analyst: same temp table trick: f</code></pre></div>
+<p>Two lessons. An admin check built this way can be fooled by anyone with a SQL login. And <code>search_path = ''</code> is only half the fix: it made the app’s own call fail and still let the temporary table win, because Postgres searches the temporary schema first unless it is listed. Supabase’s guidance says both halves: pin the path and schema-qualify every name. Supabase’s own linter stopped flagging the function as soon as the path was pinned, so a clean Security Advisor doesn’t prove the names are qualified.</p>
+
+<h2 id="fix">The fix</h2>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_pin_search_path.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select exists (select 1 from public.user_roles
+                 where user_id = (select auth.uid()) and role = 'admin')
+$$;</code></pre></div>
+<p>Qualify everything in the body: <code>public.</code> for your tables, <code>auth.uid()</code>, and <code>extensions.</code> for extension functions. Built-in functions such as <code>now()</code> and <code>gen_random_uuid()</code> live in <code>pg_catalog</code>, which is always searched.</p>
+<p>What breaks if you forget, from the lab:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create new_invite_code() with search_path '' calling uuid_generate_v4() unqualified:
+  ERROR:  function uuid_generate_v4() does not exist
+after writing extensions.uuid_generate_v4(): works</code></pre></div>
+<p>A <code>language sql</code> function fails when you create it. A <code>plpgsql</code> function fails the first time it runs, so test each function after the change. If a definer function doesn’t need to be called from the browser, also revoke execute from <code>anon</code> and <code>authenticated</code>, or move it to a schema the API doesn’t expose (see <a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a>).</p>
+
+<h2 id="verify">How to check it worked</h2>
+<p>This read-only query lists functions in <code>public</code> with no pinned path, definer functions first:</p>
+<div class="code"><div class="code-bar"><span class="name">functions-without-search-path.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select p.oid::regprocedure as function,
+       p.prosecdef as security_definer,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_call
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and p.prokind in ('f','p')
+  and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c
+                  where c like 'search_path=%')
+order by p.prosecdef desc, 1;</code></pre></div>
+<p>Empty means the warning is gone. Then read each definer function’s body for unqualified names, because the linter won’t. Run the Security Advisor again and call each function from the app once.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Supabase's Security Advisor shows "Function Search Path Mutable" for some of my functions. For each function it lists, write a migration that recreates it with set search_path = '' and with every table, view and function in its body schema-qualified (public.…, auth.uid(), extensions.… for extension functions). Don't change what any function does. List each function and show me the exact SQL before you apply it. For any SECURITY DEFINER function, also tell me which roles can execute it.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is "Function Search Path Mutable" a critical security issue?</h3>
+<p>Not on its own. Supabase rates it WARN. Through the Data API nobody can change the search path. It becomes a real risk for SECURITY DEFINER functions when someone other than the owner can run SQL, as our lab showed with a temporary table.</p>
+<h3>How do I fix Function Search Path Mutable in Supabase?</h3>
+<p>Recreate the function with set search_path = '' and put a schema in front of every name in its body, such as public.profiles and extensions.uuid_generate_v4(). Supabase's lint 0011 recommends the empty path.</p>
+<h3>Is setting search_path = '' enough?</h3>
+<p>No. In our lab an unqualified table name in a function with an empty search path still resolved to a temporary table created by another login. Qualified names closed it. The linter stops warning as soon as the path is pinned, so check the names yourself.</p>
+<h3>Why did my function break after setting search_path?</h3>
+<p>Names in the body are no longer found without a schema. Tables need public. in front and extension functions need extensions. in front. Built-in functions like now() keep working.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors?lint=0011_function_search_path_mutable">Supabase: lint 0011 function_search_path_mutable</a>, read 5 Dec 2026: level WARN, recommends search_path = ''.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#use-security-definer-functions">Supabase: Use security definer functions</a>: set search_path = '' and schema-qualify the names.</li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY">PostgreSQL: Writing SECURITY DEFINER functions safely</a>, on the temporary schema being searched first.</li>
+  <li><a href="https://github.com/supabase/splinter">supabase/splinter</a> (the linter behind the Security Advisor), lint 0011 at commit cc529aa (17 Nov 2026), run against the lab database.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12, a Supabase role shim and a second SQL login with no table grants, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-006"><span class="n-big">PL-006</span><h3>SECURITY DEFINER function exposed</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-function-">Public GitHub repo</label>
+            <input id="rls-supabase-function-" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-function-search-path-mutable">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-infinite-recursion-policy" rel="prev"><span>Previous guide</span>“Infinite recursion detected in policy for relation” in Supabase: what it means and the safe fix</a><a class="next" href="/learn/supabase-security-advisor-warnings" rel="next"><span>Next guide</span>Supabase Security Advisor warnings explained: which ones mean your data is exposed?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what">What the warning means</a></li><li><a href="#api">Can someone exploit it through my app?</a></li><li><a href="#lab">The exploit we tested</a></li><li><a href="#fix">The fix</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

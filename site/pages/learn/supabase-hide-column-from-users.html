@@ -1,0 +1,184 @@
+<!--
+title: Can Supabase RLS hide a column? Keep emails private on a public profiles table | PatchLabs
+description: No: RLS hides whole rows, so a public read policy hands out every column. Two tested fixes (a private table, or column grants and why select * then fails) and how to check.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Can Supabase RLS hide a column, like email on a public profile?","description":"No: RLS hides whole rows, so a public read policy hands out every column. Two tested fixes (a private table, or column grants and why select * then fails) and how to check.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-hide-column-from-users"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Can Supabase RLS hide a column, like email on a public profile?","item":"https://patchlabs.dev/learn/supabase-hide-column-from-users"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Supabase RLS hide specific columns?","acceptedAnswer":{"@type":"Answer","text":"No. Row level security filters rows. Every column of a row the user may see is returned if the query asks for it. Use a separate owner-only table for private columns, or Postgres column grants."}},{"@type":"Question","name":"Why does select * fail after I restrict columns in Supabase?","acceptedAnswer":{"@type":"Answer","text":"With column grants, a role can only select the columns granted to it, and * asks for all of them. In our lab select=* returned 42501 permission denied. List the allowed columns, or move private columns to their own table instead."}},{"@type":"Question","name":"If my app doesn't show the email, is it safe?","acceptedAnswer":{"@type":"Answer","text":"No. Anyone with your public key can query the table directly and ask for every column. In our lab a logged-out visitor read every email and phone number that the page never displayed."}},{"@type":"Question","name":"Should I use a view to hide columns?","acceptedAnswer":{"@type":"Answer","text":"It can work, but a normal view runs as its owner and skips row level security, and the Security Advisor flags it as a Security Definer View. A separate owner-only table is simpler to get right."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users" aria-current="page">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Hide a column from other users</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Can Supabase RLS hide a column, like email on a public profile?</h1>
+      <p class="lede">No. Row level security decides which rows a user sees, and every column of a visible row comes with it, so a public profiles table also publishes its email and phone columns. Move the private columns to their own owner-only table, or use column grants, which Postgres enforces but Supabase calls an advanced feature.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In our lab a “Public profiles are viewable by everyone” policy returned every email and phone number to a logged-out visitor.</li><li>Option B, which Supabase’s docs point to: keep public columns in <code>profiles</code> and move email and phone to an owner-only table. Visitors saw names; each user saw only their own email.</li><li>Option A, column grants, blocked the email for visitors, but <code>select=*</code> then failed with 42501, and the owner couldn’t read their own email either.</li><li>Hiding a column in the app’s JavaScript hides nothing: the API still returns it.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why the email comes with the row</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#split">Option B (recommended): a separate owner-only table</a></li><li><a href="#grants">Option A: column grants</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="why">Why the email comes with the row</h2>
+<p>A policy is a yes or no per row. If a directory page needs every profile, the read policy says yes to every row, and the API returns whatever columns the query asks for. Supabase’s column-level security page says it plainly: RLS gives control over rows, not over which columns users can access within them.</p>
+<p>Leaving a column out of your app’s query doesn’t help. Anyone with your public key can ask for <code>select=*</code> themselves.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<div class="code"><div class="code-bar"><span class="name">lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- profiles(id, display_name, avatar_url, email, phone)</span>
+<span class="c">-- policy: for select to anon, authenticated using (true)</span>
+anon GET /profiles?select=*:
+[{"id":"11111111-…","display_name":"Alice","avatar_url":"a.png","email":"alice@example.com","phone":"07700 900111"},
+ {"id":"22222222-…","display_name":"Bob","avatar_url":"b.png","email":"bob@example.com","phone":"07700 900222"}] [HTTP 200]</code></pre></div>
+
+<h2 id="split">Option B (recommended): a separate owner-only table</h2>
+<p>Supabase’s docs recommend RLS together with dedicated tables over column privileges for most apps. Keep what everyone may see in <code>profiles</code>, and move the rest:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_profile_private.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create table public.profile_private (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  email text,
+  phone text
+);
+alter table public.profile_private enable row level security;
+insert into public.profile_private (user_id, email, phone)
+  select id, email, phone from public.profiles;
+alter table public.profiles drop column email, drop column phone;
+
+create policy "read own private profile" on public.profile_private
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "update own private profile" on public.profile_private
+  for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+<span class="c">-- Tables created after 30 Oct 2026 also need: grant select, update on public.profile_private to authenticated;</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after option B</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon GET /profiles?select=*: [{"id":"11111111-…","display_name":"Alice","avatar_url":"a.png"}, {"id":"22222222-…",…}] [HTTP 200]
+anon GET /profile_private:   [] [HTTP 200]
+bob GET /profile_private:    [{"email":"bob@example.com"}] [HTTP 200]
+alice GET /profile_private:  [{"email":"alice@example.com"}] [HTTP 200]</code></pre></div>
+<p>Drop the old columns only after the app reads from the new table. If you keep email in sync with sign-up, write it from the profile trigger, not from the browser.</p>
+
+<h2 id="grants">Option A: column grants</h2>
+<div class="code"><div class="code-bar"><span class="name">column grants</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>revoke select on public.profiles from anon, authenticated;
+grant select (id, display_name, avatar_url) on public.profiles to anon, authenticated;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after option A</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>anon GET select=*:                           {"code":"42501","message":"permission denied for table profiles"} [HTTP 401]
+anon GET select=id,display_name,avatar_url:  [{"id":"11111111-…","display_name":"Alice","avatar_url":"a.png"}, …] [HTTP 200]
+anon GET select=email:                       {"code":"42501", … } [HTTP 401]
+alice GET her own email:                     {"code":"42501", … } [HTTP 403]</code></pre></div>
+<p>It works, with two costs Supabase’s page warns about. Restricted roles can’t use <code>*</code>, so every <code>.select('*')</code> on that table breaks, and so can a <code>.select()</code> after an insert or update, until you list the columns. And the grant is per role, not per user, so the owner loses their own email too. Supabase calls column privileges an advanced feature it doesn’t recommend for most users. Option B avoids both.</p>
+<p>A third route is a view that exposes only the public columns. A plain view runs as its owner and skips RLS (Security Advisor: “Security Definer View”), so if you take it, make sure the view selects only columns you would publish.</p>
+
+<h2 id="verify">How to check it worked</h2>
+<p>Ask the API for everything, as a visitor, with only your public key, from a terminal:</p>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*" \
+  -H "apikey: YOUR_PUBLISHABLE_OR_ANON_KEY"</code></pre></div>
+<p>No email or phone may appear. Then sign in as two users and check each sees only their own private row. To list every exposed table with personal-looking columns, the <a href="/learn/lovable-app-due-diligence">read-only audit query</a> covers it.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>My public.profiles table is readable by everyone (for the directory page), so its email and phone columns are public too. Create public.profile_private (user_id uuid primary key references public.profiles(id) on delete cascade, email text, phone text) with RLS on and owner-only select and update policies for the authenticated role using ((select auth.uid()) = user_id). Copy the data across, update the app to read email and phone from profile_private, and only then drop those columns from profiles. Don't add any using (true) policy to profile_private. Write it as migrations and show me the SQL and the code changes before you apply them.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Can Supabase RLS hide specific columns?</h3>
+<p>No. Row level security filters rows. Every column of a row the user may see is returned if the query asks for it. Use a separate owner-only table for private columns, or Postgres column grants.</p>
+<h3>Why does select * fail after I restrict columns in Supabase?</h3>
+<p>With column grants, a role can only select the columns granted to it, and * asks for all of them. In our lab select=* returned 42501 permission denied. List the allowed columns, or move private columns to their own table instead.</p>
+<h3>If my app doesn't show the email, is it safe?</h3>
+<p>No. Anyone with your public key can query the table directly and ask for every column. In our lab a logged-out visitor read every email and phone number that the page never displayed.</p>
+<h3>Should I use a view to hide columns?</h3>
+<p>It can work, but a normal view runs as its owner and skips row level security, and the Security Advisor flags it as a Security Definer View. A separate owner-only table is simpler to get right.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: Column Level Security</a>, read 5 Dec 2026: RLS doesn’t control columns; column privileges are advanced and not recommended for most users; no wildcard for restricted roles.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#views-and-rls">Supabase: Views and RLS</a>.</li>
+  <li><a href="https://www.postgresql.org/docs/current/ddl-priv.html">PostgreSQL: Privileges</a>.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor and two signed-in users, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-hide-colu">Public GitHub repo</label>
+            <input id="rls-supabase-hide-colu" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-hide-column-from-users">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/is-using-true-safe-supabase" rel="prev"><span>Previous guide</span>Is using (true) safe in a Supabase RLS policy?</a><a class="next" href="/learn/supabase-users-make-themselves-admin" rel="next"><span>Next guide</span>Can a user make themselves admin in my Supabase app?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#why">Why the email comes with the row</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#split">Option B (recommended): a separate owner-only table</a></li><li><a href="#grants">Option A: column grants</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

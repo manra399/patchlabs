@@ -82,6 +82,16 @@ Each ID has a page at https://patchlabs.dev/findings/pl-0NN with vulnerable exam
 - Pre-launch security checklist for vibe-coded apps: https://patchlabs.dev/learn/vibe-coded-app-security-checklist
 - Firebase security rules basics: lock down Firestore and Storage: https://patchlabs.dev/learn/firebase-security-rules-basics
 - How to find and fix vulnerable npm dependencies: https://patchlabs.dev/learn/npm-dependency-vulnerabilities
+- Supabase select returns an empty array with no error (RLS on with no matching policy, or no user session): https://patchlabs.dev/learn/supabase-select-returns-empty-array
+- Supabase update or delete does nothing with no error (UPDATE also needs a SELECT policy; upsert needs UPDATE): https://patchlabs.dev/learn/supabase-update-delete-not-working
+- "Infinite recursion detected in policy" (42P17) and the private.is_admin() security definer fix: https://patchlabs.dev/learn/supabase-infinite-recursion-policy
+- "Function Search Path Mutable": when it matters, a tested temp-table exploit, search_path = '' plus qualified names: https://patchlabs.dev/learn/supabase-function-search-path-mutable
+- Supabase Security Advisor warnings mapped to what a logged-out visitor could do in the lab: https://patchlabs.dev/learn/supabase-security-advisor-warnings
+- Is using (true) safe in a Supabase policy (public data and insert-only forms yes; per-user tables no): https://patchlabs.dev/learn/is-using-true-safe-supabase
+- Can Supabase RLS hide a column (no: private owner-only table, or column grants): https://patchlabs.dev/learn/supabase-hide-column-from-users
+- Users making themselves admin through an owner-only profiles update policy, and the column-grant fix: https://patchlabs.dev/learn/supabase-users-make-themselves-admin
+- Why auth.uid() is null and RLS seems not to work (SQL editor and service_role skip RLS): https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working
+- Supabase storage bucket public by mistake: who can download and list files, switching to private, signed URLs: https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake
 Hub: https://patchlabs.dev/learn
 
 ## Plans (limits enforced by the API)
@@ -133,7 +143,7 @@ Founder: Manraj Singh Dhillon, technical founder, London, UK. Email: manraj@patc
 
 Product: / , /how-it-works, /product/lab, /product/code, /product/fix, /product/watch, /product/live-posture, /demo, /integrations, /solutions/founders, /solutions/agencies, /solutions/engineers, /for/lovable, /for/supabase, /for/bolt, /for/replit, /for/cursor, /leaking-now, /sample-report, /pricing
 Research: /research/1-in-4, /research/methodology, /findings, /findings/pl-001 to /findings/pl-036
-Learn: /learn, /learn/secure-lovable-supabase-app, /learn/rls-policies-explained, /learn/supabase-views-security-invoker, /learn/supabase-storage-policies, /learn/supabase-realtime-security, /learn/user-metadata-vs-app-metadata, /learn/secure-supabase-edge-functions, /learn/stripe-webhook-supabase-edge-function, /learn/rotate-leaked-key-git-history, /learn/first-hour-after-a-leak, /learn/vibe-coded-app-security-checklist, /learn/firebase-security-rules-basics, /learn/npm-dependency-vulnerabilities
+Learn: /learn, /learn/secure-lovable-supabase-app, /learn/rls-policies-explained, /learn/supabase-views-security-invoker, /learn/supabase-storage-policies, /learn/supabase-realtime-security, /learn/user-metadata-vs-app-metadata, /learn/secure-supabase-edge-functions, /learn/stripe-webhook-supabase-edge-function, /learn/rotate-leaked-key-git-history, /learn/first-hour-after-a-leak, /learn/vibe-coded-app-security-checklist, /learn/firebase-security-rules-basics, /learn/npm-dependency-vulnerabilities, /learn/supabase-select-returns-empty-array, /learn/supabase-update-delete-not-working, /learn/supabase-infinite-recursion-policy, /learn/supabase-function-search-path-mutable, /learn/supabase-security-advisor-warnings, /learn/is-using-true-safe-supabase, /learn/supabase-hide-column-from-users, /learn/supabase-users-make-themselves-admin, /learn/supabase-auth-uid-null-rls-not-working, /learn/supabase-storage-bucket-public-by-mistake
 Tools: /tools, /tools/rls-check, /tools/headers-check, /tools/leak-cost
 Compare: /compare, /compare/supabase-security-advisor, /compare/lovable-security-scan, /compare/aikido, /compare/strix, /compare/aws-continuum, /compare/rescue-agencies, /compare/manual-pentest
 Developers: /docs, /docs/findings, /docs/reading-a-report, /docs/api, /docs/mcp, /docs/claude-plugin, /docs/receipts, /docs/glossary

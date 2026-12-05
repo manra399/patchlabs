@@ -1,0 +1,107 @@
+title: Is using (true) safe in a Supabase RLS policy? When it is, and when it leaks
+description: using (true) lets every row through for every role the policy names. Safe for a product list or a contact form; a leak on profiles, bookings and orders. Lab-tested, with the check and the fix.
+h1: Is using (true) safe in a Supabase RLS policy?
+navtitle: Is using (true) safe?
+topic: supabase
+order: 65
+short: Safe for public data and insert-only forms; a leak on anything that belongs to a user. Lab-tested, with the check and the fix.
+lede: Only for data you would happily publish, such as a product list, or as an insert-only rule on a contact form. Anywhere rows belong to someone it is a leak, because <code>true</code> approves every row for every role the policy applies to, and “authenticated” includes any stranger who signs up.
+tldr: <code>using (true)</code> with no <code>to</code> clause applies to everyone, logged-out visitors included. In our lab a visitor read every email and phone number in <code>profiles</code>. || <code>to authenticated using (true)</code> kept visitors out, but a stranger who had just signed up read every booking, clinic notes included. || <code>for update using (true)</code> let a visitor change another user’s email. || Fine uses we tested: a public product list, and a contact form with an insert-only <code>with check (true)</code> and no read access.
+findings: PL-005, PL-001, PL-002
+cta: rls
+checked: 2026-12-05
+---
+<h2 id="what">What true means in a policy</h2>
+<p>A policy’s <code>using</code> expression is asked once per row: may this user see (or change) this row? <code>true</code> answers yes for every row. The <code>to</code> clause says which roles the policy is for. Leave it out and the policy is for <code>public</code>, meaning every role, including <code>anon</code>, the logged-out visitor. Supabase’s RLS guide says a policy that reads <code>to anon using (true)</code> grants every unauthenticated visitor read access, and to use it only for data meant to be public.</p>
+<p>AI builders write these policies because they make permission errors go away. They often name them “Enable read access for all users”, which is accurate.</p>
+
+<h2 id="lab">Four tables, tested</h2>
+<p>We called each through real PostgREST with only the public key, then as a stranger who had signed up and owned nothing.</p>
+[[CODE lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)]]
+-- 1. products: for select to anon, authenticated using (true)       (meant to be public)
+anon GET /products: [{"id":1,"name":"Mug","price":800}] [HTTP 200]
+-- 2. profiles: for select using (true)   (no "to")
+anon GET /profiles: [{"email":"alice@example.com","phone":"07700 900111"},
+                     {"email":"bob@example.com","phone":"07700 900222"}] [HTTP 200]
+-- 3. bookings: for select to authenticated using (true)
+anon GET /bookings: [] [HTTP 200]
+stranger who just signed up GET /bookings: [{"clinic":"physio","notes":"knee, 2nd visit"},
+                                            {"clinic":"dental","notes":"root canal"}] [HTTP 200]
+-- 4. messages: for insert to anon, authenticated with check (true), insert-only grant
+anon POST /messages: [HTTP 201]
+anon GET /messages:  {"code":"42501","message":"permission denied for table messages"} [HTTP 401]
+-- 5. profiles: for update using (true), next to the public read policy
+anon PATCH alice's email: [{"id":"11111111-…","email":"attacker@example.com"}] [HTTP 200]
+[[/CODE]]
+<p>Rows 1 and 4 are fine. Rows 2, 3 and 5 are leaks. Row 3 is the one people miss: “signed in” sounds private, but unless you turned off “Allow new users to sign up”, anyone can create an account in seconds. Supabase’s docs add that anonymous sign-ins, if you enable them, also use the <code>authenticated</code> role.</p>
+
+<h2 id="when">When it is fine, and when it is not</h2>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Policy</th><th scope="col">Fine for</th><th scope="col">A leak on</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>for select using (true)</code></td><td>Products, blog posts, opening hours, public listings</td><td>Profiles with emails or phones, orders, bookings, messages, anything with a <code>user_id</code></td></tr>
+<tr><th scope="row"><code>for select to authenticated using (true)</code></td><td>Content every member may see, in an app where you approve who signs up</td><td>Anything per-user, in an app anyone can join</td></tr>
+<tr><th scope="row"><code>for insert with check (true)</code></td><td>Contact forms and waitlists, with no read policy for visitors</td><td>Tables where the inserted row decides access (roles, team members, orders)</td></tr>
+<tr><th scope="row"><code>for update</code> or <code>for delete using (true)</code></td><td>Almost never</td><td>Everything: anyone it applies to can change or wipe every row</td></tr>
+</tbody></table></div>
+<p>Supabase’s Security Advisor flags always-true INSERT, UPDATE and DELETE policies as “RLS Policy Always True”. Its code skips SELECT on purpose, so rows 2 and 3 above get no warning. See <a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a>.</p>
+
+<h2 id="check">Check your project (read-only)</h2>
+[[CODE always-true-policies.sql (read-only)]]
+select tablename, policyname, cmd, roles,
+       coalesce(qual, '-') as using_expr, coalesce(with_check, '-') as with_check
+from pg_policies
+where schemaname = 'public' and (qual = 'true' or with_check = 'true')
+order by tablename, cmd;
+[[/CODE]]
+[[CODE lab output]]
+messages | Anyone can send a message                 | INSERT | {anon,authenticated} | -    | true
+products | Products are public                       | SELECT | {anon,authenticated} | true | -
+profiles | Public profiles are viewable by everyone. | SELECT | {public}             | true | -
+[[/CODE]]
+<p>For every row, ask: should a stranger see, add or change every row of this table? <code>{public}</code> in <code>roles</code> means the policy has no <code>to</code> clause.</p>
+
+<h2 id="fix">The fix</h2>
+[[CODE supabase/migrations/…_replace_always_true.sql]]
+-- Rows that belong to a user: owner only
+drop policy "Signed-in users can read bookings" on public.bookings;
+create policy "read own bookings" on public.bookings
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+-- Writes: never true
+drop policy if exists "Enable update for all users" on public.profiles;
+create policy "update own profile" on public.profiles
+  for update to authenticated
+  using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+-- Keep true only where the data is public, and name the roles
+-- create policy "Products are public" on public.products for select to anon, authenticated using (true);
+[[/CODE]]
+[[CODE lab output after the fix]]
+stranger GET /bookings: [] [HTTP 200]
+alice GET /bookings:    [{"clinic":"physio"}] [HTTP 200]
+[[/CODE]]
+<p>If a public profile page needs a name and an avatar but not the email, keep the read policy and move the private columns: see <a href="/learn/supabase-hide-column-from-users">can RLS hide a column?</a></p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+[[CODE Prompt for your AI builder]]
+List every Supabase RLS policy in my project whose using or with check is true. For each one, tell me the table, the command and the roles. Keep true only for tables that are meant to be public (like products) and for insert-only contact forms with no read access. Replace every other one with an owner condition ((select auth.uid()) = user_id, or = id for profiles), always with a to clause naming the role. Never use true on update or delete. Write it as one new migration and show me the SQL before you apply it.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is using (true) safe in Supabase?</h3>
+<p>Only on data meant to be public, or as an insert-only rule on a form nobody reads back through the API. On tables where rows belong to users it exposes every row. In our lab it let a logged-out visitor read every email and phone number in a profiles table.</p>
+<h3>Is "to authenticated using (true)" safe?</h3>
+<p>Not in an app anyone can sign up to. It lets every signed-in user read every row. In our lab a stranger who had just signed up read every booking. Anonymous users, if enabled, also use the authenticated role.</p>
+<h3>What happens if a policy has no "to" clause?</h3>
+<p>It applies to the public role, which means every role, including anon, the logged-out visitor. Supabase's RLS guide says to always name the role with to.</p>
+<h3>Does Supabase warn about using (true)?</h3>
+<p>For INSERT, UPDATE and DELETE policies, yes: the Security Advisor shows "RLS Policy Always True". For SELECT policies, no. The linter's code excludes them on purpose because public reads are often deliberate.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a>, read 5 Dec 2026: to anon using (true) grants every visitor read access; always name the role.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/auth-anonymous">Supabase: Anonymous sign-ins</a>: anonymous users use the authenticated role.</li>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors?lint=0024_permissive_rls_policy">Supabase: lint 0024</a> and <a href="https://github.com/supabase/splinter/blob/cc529aa/lints/0024_rls_policy_always_true.sql">its code at cc529aa</a> (17 Nov 2026), which excludes SELECT.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor, an owner and a signed-in stranger, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>

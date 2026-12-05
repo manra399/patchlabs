@@ -126,6 +126,16 @@ Key facts:
 - [Rocket.new shuts down 31 Dec 2026: export your app, check the Supabase database matches the code, revoke access](https://patchlabs.dev/learn/rocket-new-shutdown-move-your-app)
 - [Due diligence on a Lovable app: one read-only SQL query for buyers, investors and agencies taking over an app](https://patchlabs.dev/learn/lovable-app-due-diligence)
 - ["Permission denied for table" (42501) on a new Supabase table since 30 Oct 2026: three quick fixes tested, read-only check, safe fix](https://patchlabs.dev/learn/supabase-permission-denied-new-table)
+- [Supabase select returns an empty array with no error: RLS on with no matching policy, or no user session; the two AI fixes that expose every row](https://patchlabs.dev/learn/supabase-select-returns-empty-array)
+- [Supabase update or delete does nothing and returns no error: UPDATE also needs a SELECT policy; upsert needs UPDATE; the "for all users" fix tested](https://patchlabs.dev/learn/supabase-update-delete-not-working)
+- ["Infinite recursion detected in policy for relation" (42P17): three AI fixes tested and the private.is_admin() security definer fix](https://patchlabs.dev/learn/supabase-infinite-recursion-policy)
+- [Supabase "Function Search Path Mutable" warning: when it matters, a tested temp-table exploit, why search_path = '' needs qualified names](https://patchlabs.dev/learn/supabase-function-search-path-mutable)
+- [Supabase Security Advisor warnings explained: which ones let a logged-out visitor read data (lab-tested), and the leak it doesn't flag](https://patchlabs.dev/learn/supabase-security-advisor-warnings)
+- [Is using (true) safe in a Supabase RLS policy? Safe for public data and insert-only forms; a leak on per-user tables; "to authenticated" includes strangers](https://patchlabs.dev/learn/is-using-true-safe-supabase)
+- [Can Supabase RLS hide a column? No: an owner-only private table, or column grants (select * then fails)](https://patchlabs.dev/learn/supabase-hide-column-from-users)
+- [Can a user make themselves admin in a Supabase app? An owner update policy allows role = 'admin'; the column-grant fix](https://patchlabs.dev/learn/supabase-users-make-themselves-admin)
+- [Why auth.uid() is null and RLS seems not to work: the SQL editor and service_role skip RLS; test as a user with set local role](https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working)
+- [Supabase storage bucket public by mistake: who can download and list files, switching to private, signed URLs](https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake)
 
 ## Free tools
 

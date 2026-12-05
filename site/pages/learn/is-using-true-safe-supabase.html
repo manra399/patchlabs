@@ -1,0 +1,194 @@
+<!--
+title: Is using (true) safe in a Supabase RLS policy? When it is, and when it leaks | PatchLabs
+description: using (true) lets every row through for every role the policy names. Safe for a product list or a contact form; a leak on profiles, bookings and orders. Lab-tested, with the check and the fix.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Is using (true) safe in a Supabase RLS policy?","description":"using (true) lets every row through for every role the policy names. Safe for a product list or a contact form; a leak on profiles, bookings and orders. Lab-tested, with the check and the fix.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/is-using-true-safe-supabase"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Is using (true) safe in a Supabase RLS policy?","item":"https://patchlabs.dev/learn/is-using-true-safe-supabase"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is using (true) safe in Supabase?","acceptedAnswer":{"@type":"Answer","text":"Only on data meant to be public, or as an insert-only rule on a form nobody reads back through the API. On tables where rows belong to users it exposes every row. In our lab it let a logged-out visitor read every email and phone number in a profiles table."}},{"@type":"Question","name":"Is \"to authenticated using (true)\" safe?","acceptedAnswer":{"@type":"Answer","text":"Not in an app anyone can sign up to. It lets every signed-in user read every row. In our lab a stranger who had just signed up read every booking. Anonymous users, if enabled, also use the authenticated role."}},{"@type":"Question","name":"What happens if a policy has no \"to\" clause?","acceptedAnswer":{"@type":"Answer","text":"It applies to the public role, which means every role, including anon, the logged-out visitor. Supabase's RLS guide says to always name the role with to."}},{"@type":"Question","name":"Does Supabase warn about using (true)?","acceptedAnswer":{"@type":"Answer","text":"For INSERT, UPDATE and DELETE policies, yes: the Security Advisor shows \"RLS Policy Always True\". For SELECT policies, no. The linter's code excludes them on purpose because public reads are often deliberate."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase" aria-current="page">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Is using (true) safe?</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Is using (true) safe in a Supabase RLS policy?</h1>
+      <p class="lede">Only for data you would happily publish, such as a product list, or as an insert-only rule on a contact form. Anywhere rows belong to someone it is a leak, because <code>true</code> approves every row for every role the policy applies to, and “authenticated” includes any stranger who signs up.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li><code>using (true)</code> with no <code>to</code> clause applies to everyone, logged-out visitors included. In our lab a visitor read every email and phone number in <code>profiles</code>.</li><li><code>to authenticated using (true)</code> kept visitors out, but a stranger who had just signed up read every booking, clinic notes included.</li><li><code>for update using (true)</code> let a visitor change another user’s email.</li><li>Fine uses we tested: a public product list, and a contact form with an insert-only <code>with check (true)</code> and no read access.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What true means in a policy</a></li><li><a href="#lab">Four tables, tested</a></li><li><a href="#when">When it is fine, and when it is not</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="what">What true means in a policy</h2>
+<p>A policy’s <code>using</code> expression is asked once per row: may this user see (or change) this row? <code>true</code> answers yes for every row. The <code>to</code> clause says which roles the policy is for. Leave it out and the policy is for <code>public</code>, meaning every role, including <code>anon</code>, the logged-out visitor. Supabase’s RLS guide says a policy that reads <code>to anon using (true)</code> grants every unauthenticated visitor read access, and to use it only for data meant to be public.</p>
+<p>AI builders write these policies because they make permission errors go away. They often name them “Enable read access for all users”, which is accurate.</p>
+
+<h2 id="lab">Four tables, tested</h2>
+<p>We called each through real PostgREST with only the public key, then as a stranger who had signed up and owned nothing.</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- 1. products: for select to anon, authenticated using (true)       (meant to be public)</span>
+anon GET /products: [{"id":1,"name":"Mug","price":800}] [HTTP 200]
+<span class="c">-- 2. profiles: for select using (true)   (no "to")</span>
+anon GET /profiles: [{"email":"alice@example.com","phone":"07700 900111"},
+                     {"email":"bob@example.com","phone":"07700 900222"}] [HTTP 200]
+<span class="c">-- 3. bookings: for select to authenticated using (true)</span>
+anon GET /bookings: [] [HTTP 200]
+stranger who just signed up GET /bookings: [{"clinic":"physio","notes":"knee, 2nd visit"},
+                                            {"clinic":"dental","notes":"root canal"}] [HTTP 200]
+<span class="c">-- 4. messages: for insert to anon, authenticated with check (true), insert-only grant</span>
+anon POST /messages: [HTTP 201]
+anon GET /messages:  {"code":"42501","message":"permission denied for table messages"} [HTTP 401]
+<span class="c">-- 5. profiles: for update using (true), next to the public read policy</span>
+anon PATCH alice's email: [{"id":"11111111-…","email":"attacker@example.com"}] [HTTP 200]</code></pre></div>
+<p>Rows 1 and 4 are fine. Rows 2, 3 and 5 are leaks. Row 3 is the one people miss: “signed in” sounds private, but unless you turned off “Allow new users to sign up”, anyone can create an account in seconds. Supabase’s docs add that anonymous sign-ins, if you enable them, also use the <code>authenticated</code> role.</p>
+
+<h2 id="when">When it is fine, and when it is not</h2>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Policy</th><th scope="col">Fine for</th><th scope="col">A leak on</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>for select using (true)</code></td><td>Products, blog posts, opening hours, public listings</td><td>Profiles with emails or phones, orders, bookings, messages, anything with a <code>user_id</code></td></tr>
+<tr><th scope="row"><code>for select to authenticated using (true)</code></td><td>Content every member may see, in an app where you approve who signs up</td><td>Anything per-user, in an app anyone can join</td></tr>
+<tr><th scope="row"><code>for insert with check (true)</code></td><td>Contact forms and waitlists, with no read policy for visitors</td><td>Tables where the inserted row decides access (roles, team members, orders)</td></tr>
+<tr><th scope="row"><code>for update</code> or <code>for delete using (true)</code></td><td>Almost never</td><td>Everything: anyone it applies to can change or wipe every row</td></tr>
+</tbody></table></div>
+<p>Supabase’s Security Advisor flags always-true INSERT, UPDATE and DELETE policies as “RLS Policy Always True”. Its code skips SELECT on purpose, so rows 2 and 3 above get no warning. See <a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a>.</p>
+
+<h2 id="check">Check your project (read-only)</h2>
+<div class="code"><div class="code-bar"><span class="name">always-true-policies.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select tablename, policyname, cmd, roles,
+       coalesce(qual, '-') as using_expr, coalesce(with_check, '-') as with_check
+from pg_policies
+where schemaname = 'public' and (qual = 'true' or with_check = 'true')
+order by tablename, cmd;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>messages | Anyone can send a message                 | INSERT | {anon,authenticated} | -    | true
+products | Products are public                       | SELECT | {anon,authenticated} | true | -
+profiles | Public profiles are viewable by everyone. | SELECT | {public}             | true | -</code></pre></div>
+<p>For every row, ask: should a stranger see, add or change every row of this table? <code>{public}</code> in <code>roles</code> means the policy has no <code>to</code> clause.</p>
+
+<h2 id="fix">The fix</h2>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_replace_always_true.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- Rows that belong to a user: owner only</span>
+drop policy "Signed-in users can read bookings" on public.bookings;
+create policy "read own bookings" on public.bookings
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+<span class="c">-- Writes: never true</span>
+drop policy if exists "Enable update for all users" on public.profiles;
+create policy "update own profile" on public.profiles
+  for update to authenticated
+  using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+<span class="c">-- Keep true only where the data is public, and name the roles</span>
+<span class="c">-- create policy "Products are public" on public.products for select to anon, authenticated using (true);</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>stranger GET /bookings: [] [HTTP 200]
+alice GET /bookings:    [{"clinic":"physio"}] [HTTP 200]</code></pre></div>
+<p>If a public profile page needs a name and an avatar but not the email, keep the read policy and move the private columns: see <a href="/learn/supabase-hide-column-from-users">can RLS hide a column?</a></p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>List every Supabase RLS policy in my project whose using or with check is true. For each one, tell me the table, the command and the roles. Keep true only for tables that are meant to be public (like products) and for insert-only contact forms with no read access. Replace every other one with an owner condition ((select auth.uid()) = user_id, or = id for profiles), always with a to clause naming the role. Never use true on update or delete. Write it as one new migration and show me the SQL before you apply it.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is using (true) safe in Supabase?</h3>
+<p>Only on data meant to be public, or as an insert-only rule on a form nobody reads back through the API. On tables where rows belong to users it exposes every row. In our lab it let a logged-out visitor read every email and phone number in a profiles table.</p>
+<h3>Is "to authenticated using (true)" safe?</h3>
+<p>Not in an app anyone can sign up to. It lets every signed-in user read every row. In our lab a stranger who had just signed up read every booking. Anonymous users, if enabled, also use the authenticated role.</p>
+<h3>What happens if a policy has no "to" clause?</h3>
+<p>It applies to the public role, which means every role, including anon, the logged-out visitor. Supabase's RLS guide says to always name the role with to.</p>
+<h3>Does Supabase warn about using (true)?</h3>
+<p>For INSERT, UPDATE and DELETE policies, yes: the Security Advisor shows "RLS Policy Always True". For SELECT policies, no. The linter's code excludes them on purpose because public reads are often deliberate.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a>, read 5 Dec 2026: to anon using (true) grants every visitor read access; always name the role.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/auth-anonymous">Supabase: Anonymous sign-ins</a>: anonymous users use the authenticated role.</li>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors?lint=0024_permissive_rls_policy">Supabase: lint 0024</a> and <a href="https://github.com/supabase/splinter/blob/cc529aa/lints/0024_rls_policy_always_true.sql">its code at cc529aa</a> (17 Nov 2026), which excludes SELECT.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor, an owner and a signed-in stranger, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-is-using-true-safe">Public GitHub repo</label>
+            <input id="rls-is-using-true-safe" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20is-using-true-safe-supabase">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-security-advisor-warnings" rel="prev"><span>Previous guide</span>Supabase Security Advisor warnings explained: which ones mean your data is exposed?</a><a class="next" href="/learn/supabase-hide-column-from-users" rel="next"><span>Next guide</span>Can Supabase RLS hide a column, like email on a public profile?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what">What true means in a policy</a></li><li><a href="#lab">Four tables, tested</a></li><li><a href="#when">When it is fine, and when it is not</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

@@ -1,0 +1,189 @@
+<!--
+title: Supabase Security Advisor warnings: which ones mean your data is exposed now | PatchLabs
+description: What "RLS Disabled in Public", "Security Definer View", "RLS Policy Always True" and the other Security Advisor warnings mean, which ones leak data today (lab-tested), and the fix for each.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase Security Advisor warnings explained: which ones mean your data is exposed?","description":"What \"RLS Disabled in Public\", \"Security Definer View\", \"RLS Policy Always True\" and the other Security Advisor warnings mean, which ones leak data today (lab-tested), and the fix for each.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-security-advisor-warnings"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase Security Advisor warnings explained: which ones mean your data is exposed?","item":"https://patchlabs.dev/learn/supabase-security-advisor-warnings"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which Supabase Security Advisor warnings are the most serious?","acceptedAnswer":{"@type":"Answer","text":"The ERROR ones that touch exposed tables: RLS Disabled in Public, Sensitive Columns Exposed, Policy Exists RLS Disabled and Security Definer View, plus Public Can Execute SECURITY DEFINER Function. In our lab each let a logged-out visitor read or change data with only the public key."}},{"@type":"Question","name":"Is \"RLS Enabled No Policy\" a security problem?","acceptedAnswer":{"@type":"Answer","text":"No. It is level INFO and means nobody can read or write the table through the API. In our lab a visitor got an empty list. Add a policy only if the app needs the table."}},{"@type":"Question","name":"If the Security Advisor shows no errors, is my Supabase app secure?","acceptedAnswer":{"@type":"Answer","text":"Not necessarily. The always-true check skips SELECT policies on purpose, so a public read policy on a table of emails gets no warning, and no lint can tell whether one signed-in user can read another's rows. Test as a visitor and as a second user."}},{"@type":"Question","name":"What does \"Security Definer View\" mean in Supabase?","acceptedAnswer":{"@type":"Answer","text":"A view in an exposed schema runs with its creator's rights, so it ignores the row level security on the tables it reads. In our lab a logged-out visitor read every order through the view. Set security_invoker = true on the view."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings" aria-current="page">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Security Advisor warnings explained</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Supabase Security Advisor warnings explained: which ones mean your data is exposed?</h1>
+      <p class="lede">Fix “RLS Disabled in Public”, “Sensitive Columns Exposed”, “Policy Exists RLS Disabled”, “Security Definer View” and “Public Can Execute SECURITY DEFINER Function” first: in our lab each one let a logged-out visitor read or change data. “RLS Enabled No Policy” is the opposite, a locked table, and “Function Search Path Mutable” is hardening; one leak, a public read policy of <code>using (true)</code>, gets no warning at all.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>5 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>We built a database with each condition, ran Supabase’s own linter (splinter, the code behind the Security Advisor) and then called the API with only the public key.</li><li>Six warnings matched a real read or write by a logged-out visitor.</li><li>A <code>select … using (true)</code> policy on a table of emails and phone numbers was read in full, and the linter said nothing: its “always true” check skips SELECT on purpose.</li><li>A clean Security Advisor is a good start, not proof. Test as a visitor and as a second user.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#where">Where the warnings come from</a></li><li><a href="#table">The warnings, and what a stranger could do in our lab</a></li><li><a href="#lab">Lab output</a></li><li><a href="#gap">The leak the Advisor doesn’t flag</a></li><li><a href="#order">What to fix first</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="where">Where the warnings come from</h2>
+<p>The Security Advisor in the Supabase dashboard runs a set of SQL checks called lints. They are open source as <a href="https://github.com/supabase/splinter">supabase/splinter</a>. Each has a number, a title and a level: ERROR, WARN or INFO. We ran the security lints from splinter’s main branch (commit cc529aa, 17 Nov 2026) on a lab database, so the titles below are the exact text you see.</p>
+
+<h2 id="table">The warnings, and what a stranger could do in our lab</h2>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Warning (lint, level)</th><th scope="col">What it means</th><th scope="col">Lab: logged-out visitor with the public key</th><th scope="col">Fix</th></tr></thead>
+<tbody>
+<tr><th scope="row">RLS Disabled in Public (0013, ERROR)</th><td>A table the API exposes has row level security off</td><td>Read every row, including a password column, and deleted every row</td><td><code>alter table … enable row level security;</code> then add policies</td></tr>
+<tr><th scope="row">Sensitive Columns Exposed (0023, ERROR)</th><td>As above, and a column name looks sensitive (password, token, passport…)</td><td>Same table: <code>{"email":"carol@…","password":"hunter2"}</code></td><td>Enable RLS; move secrets out of exposed tables</td></tr>
+<tr><th scope="row">Policy Exists RLS Disabled (0007, ERROR in the linter code)</th><td>You wrote policies but never turned RLS on, so they do nothing</td><td>Read the invoice the policy was meant to protect</td><td>Enable RLS on that table</td></tr>
+<tr><th scope="row">Security Definer View (0010, ERROR)</th><td>A view runs as its owner and skips the policies on the tables under it</td><td>Read both users’ orders and addresses through the view, though the table was owner-only</td><td><code>alter view … set (security_invoker = true);</code> (<a href="/learn/supabase-views-security-invoker">guide</a>)</td></tr>
+<tr><th scope="row">Public Can Execute SECURITY DEFINER Function (0028, WARN)</th><td>Anyone can call a function that runs with its owner’s rights</td><td>Called <code>/rpc/get_email</code> with another user’s id and got their email</td><td>Revoke execute, or move it out of <code>public</code> (<a href="/learn/supabase-security-definer-functions">guide</a>)</td></tr>
+<tr><th scope="row">Signed-In Users Can Execute SECURITY DEFINER Function (0029, WARN)</th><td>The same, for any signed-up user</td><td>Not called as a signed-in user here. Supabase’s docs say revoking from <code>anon</code> alone leaves it callable by every signed-up user</td><td>Revoke from <code>anon</code> and <code>authenticated</code></td></tr>
+<tr><th scope="row">RLS Policy Always True (0024, WARN)</th><td>An INSERT, UPDATE or DELETE policy is <code>true</code></td><td>Rewrote another user’s comment</td><td>Owner condition (<a href="/learn/is-using-true-safe-supabase">is using (true) safe?</a>)</td></tr>
+<tr><th scope="row">RLS references user metadata (0015, ERROR)</th><td>A policy trusts <code>user_metadata</code>, which users can edit themselves</td><td>Not tested over the API here; Supabase’s docs show the one-line bypass</td><td>Use <code>app_metadata</code> or a roles table (<a href="/learn/user-metadata-vs-app-metadata">guide</a>)</td></tr>
+<tr><th scope="row">Function Search Path Mutable (0011, WARN)</th><td>A function doesn’t pin its search path</td><td>Nothing through the API</td><td><code>set search_path = ''</code> and qualified names (<a href="/learn/supabase-function-search-path-mutable">guide</a>)</td></tr>
+<tr><th scope="row">RLS Enabled No Policy (0008, INFO)</th><td>RLS is on and nothing is allowed</td><td><code>[]</code>: locked, not leaking</td><td>Add a policy only if the app needs the table (<a href="/learn/supabase-select-returns-empty-array">empty array guide</a>)</td></tr>
+<tr><th scope="row"><em>No warning</em></th><td>A SELECT policy of <code>using (true)</code></td><td>Read every email and phone number</td><td>Owner condition, or split public and private columns (<a href="/learn/supabase-hide-column-from-users">guide</a>)</td></tr>
+</tbody></table></div>
+<p>Supabase’s docs page lists 0007 as INFO, but the linter code we ran reports it as ERROR. Either way, treat it as urgent: in our lab the policy protected nothing.</p>
+
+<h2 id="lab">Lab output</h2>
+<div class="code"><div class="code-bar"><span class="name">splinter (cc529aa) on the lab database, 5 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Policy Exists RLS Disabled | ERROR | Table `public.invoices` has RLS policies but RLS is not enabled on the table.
+RLS Disabled in Public     | ERROR | Table `public.customers` is public, but RLS has not been enabled.
+RLS Disabled in Public     | ERROR | Table `public.invoices` is public, but RLS has not been enabled.
+RLS references user metadata | ERROR | Table `public.reports` has a row level security policy `admins` that references Supabase Auth `user_metadata`.
+Security Definer View      | ERROR | View `public.order_summary` is defined with the SECURITY DEFINER property
+Sensitive Columns Exposed  | ERROR | Table `public.customers` is exposed via API without RLS and contains potentially sensitive column(s): password.
+Function Search Path Mutable | WARN | Function `public.get_email` has a role mutable search_path
+Public Can Execute SECURITY DEFINER Function | WARN | Function `public.get_email(uid uuid)` can be executed by the `anon` role …
+RLS Policy Always True     | WARN | Table `public.comments` has an RLS policy `Enable update for all users` for `UPDATE` …
+Signed-In Users Can Execute SECURITY DEFINER Function | WARN | Function `public.get_email(uid uuid)` can be executed by the `authenticated` role …
+RLS Enabled No Policy      | INFO | Table `public.audit_log` has RLS enabled, but no policies exist</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">then, as a logged-out visitor (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>0013 customers: anon GET:    [{"email":"carol@example.com","password":"hunter2"}] [HTTP 200]
+0013 customers: anon DELETE: [HTTP 204]
+0007 invoices: anon GET:     [{"amount":1200}] [HTTP 200]
+0008 audit_log: anon GET:    [] [HTTP 200]
+0010 order_summary view:     [{"id":1,"item":"desk","address":"1 High St"},{"id":2,"item":"lamp","address":"2 Low Rd"}] [HTTP 200]
+0024 comments: anon PATCH:   [{"id":1,…,"body":"defaced"}] [HTTP 200]
+(not flagged) members, select using (true): [{"email":"dan@example.com","phone":"07700 900456"}] [HTTP 200]
+0028 get_email: anon rpc with alice's id: "alice@example.com" [HTTP 200]</code></pre></div>
+
+<h2 id="gap">The leak the Advisor doesn’t flag</h2>
+<p>Supabase’s docs page for 0024 shows a SELECT example, but the linter’s code says SELECT policies with <code>using (true)</code> “are intentionally excluded”, because public read access is often deliberate. That’s fair for a product list. It is also exactly how a profiles or bookings table ends up readable by anyone, as in our <code>members</code> table. This read-only query lists every always-true policy, reads included:</p>
+<div class="code"><div class="code-bar"><span class="name">always-true-policies.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select tablename, policyname, cmd, roles, qual as using_expr, with_check
+from pg_policies
+where schemaname = 'public' and (qual = 'true' or with_check = 'true')
+order by tablename, cmd;</code></pre></div>
+<p>For each SELECT row, ask whether a stranger should see every row of that table. If not, see <a href="/learn/is-using-true-safe-supabase">is using (true) safe?</a></p>
+
+<h2 id="order">What to fix first</h2>
+<ol>
+  <li>Every ERROR in the table above, plus 0028 and 0029. They are reachable with the key in your site’s JavaScript.</li>
+  <li>Always-true SELECT policies on tables with personal data (the query above).</li>
+  <li>0024 write policies.</li>
+  <li>0011, then the rest.</li>
+</ol>
+<p>After each fix, test as a logged-out visitor and as a second signed-in user, not in the SQL editor, which skips RLS. The <a href="/learn/users-can-see-each-others-data">two-account test</a> shows how.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Here is my Supabase Security Advisor output: [paste it]. Fix the ERROR items and any "SECURITY DEFINER Function" warnings one at a time, as separate migrations. Never fix a warning by disabling RLS or by adding a policy with using (true). For tables with RLS off, enable it and add owner-only policies (auth.uid() = user_id). For views, set security_invoker = true. For SECURITY DEFINER functions, revoke execute from anon and authenticated unless the app calls them, and set search_path = ''. Also list any SELECT policy using (true) on a table with personal data. Show me each migration before you apply it.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Which Supabase Security Advisor warnings are the most serious?</h3>
+<p>The ERROR ones that touch exposed tables: RLS Disabled in Public, Sensitive Columns Exposed, Policy Exists RLS Disabled and Security Definer View, plus Public Can Execute SECURITY DEFINER Function. In our lab each let a logged-out visitor read or change data with only the public key.</p>
+<h3>Is "RLS Enabled No Policy" a security problem?</h3>
+<p>No. It is level INFO and means nobody can read or write the table through the API. In our lab a visitor got an empty list. Add a policy only if the app needs the table.</p>
+<h3>If the Security Advisor shows no errors, is my Supabase app secure?</h3>
+<p>Not necessarily. The always-true check skips SELECT policies on purpose, so a public read policy on a table of emails gets no warning, and no lint can tell whether one signed-in user can read another's rows. Test as a visitor and as a second user.</p>
+<h3>What does "Security Definer View" mean in Supabase?</h3>
+<p>A view in an exposed schema runs with its creator's rights, so it ignores the row level security on the tables it reads. In our lab a logged-out visitor read every order through the view. Set security_invoker = true on the view.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors">Supabase: Advisors (every lint with level, rationale and fix)</a>, read 5 Dec 2026.</li>
+  <li><a href="https://github.com/supabase/splinter/tree/cc529aa/lints">supabase/splinter lints at commit cc529aa</a> (17 Nov 2026): titles, levels, and the 0024 note excluding SELECT.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a>, read 5 Dec 2026.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim; splinter’s security lints installed as views and queried; then real HTTP requests with only the public key, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-014"><span class="n-big">PL-014 · coming</span><h3>View skips row level security</h3></a><a class="card link" href="/findings/pl-006"><span class="n-big">PL-006</span><h3>SECURITY DEFINER function exposed</h3></a><a class="card link" href="/findings/pl-019"><span class="n-big">PL-019</span><h3>Access decided by user_metadata, which users can edit</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-security-">Public GitHub repo</label>
+            <input id="rls-supabase-security-" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-security-advisor-warnings">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-function-search-path-mutable" rel="prev"><span>Previous guide</span>Supabase “Function Search Path Mutable” warning: is it dangerous, and how do I fix it?</a><a class="next" href="/learn/is-using-true-safe-supabase" rel="next"><span>Next guide</span>Is using (true) safe in a Supabase RLS policy?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#where">Where the warnings come from</a></li><li><a href="#table">The warnings, and what a stranger could do in our lab</a></li><li><a href="#lab">Lab output</a></li><li><a href="#gap">The leak the Advisor doesn’t flag</a></li><li><a href="#order">What to fix first</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

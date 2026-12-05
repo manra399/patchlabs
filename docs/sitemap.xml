@@ -95,6 +95,7 @@
   <url><loc>https://patchlabs.dev/learn/first-hour-after-a-leak</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-my-lovable-app-secure</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-supabase-anon-key-safe</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/is-using-true-safe-supabase</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-app-due-diligence</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-apps-expose-data-study</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-authentication-errors</loc><lastmod>2026-12-05</lastmod></url>
@@ -113,13 +114,22 @@
   <url><loc>https://patchlabs.dev/learn/security-headers-ai-built-apps</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/staff-vibe-coded-apps-client-data</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/stripe-webhook-supabase-edge-function</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-function-search-path-mutable</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-hide-column-from-users</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-infinite-recursion-policy</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-mcp-patient-data</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-multi-tenant-rls</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-permission-denied-new-table</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-pgvector-rag-leaks</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-realtime-security</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-security-advisor-warnings</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-security-definer-functions</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-select-returns-empty-array</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-storage-policies</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-update-delete-not-working</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-users-make-themselves-admin</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-views-security-invoker</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/third-party-script-compromise-optimizely</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/user-metadata-vs-app-metadata</loc><lastmod>2026-12-05</lastmod></url>

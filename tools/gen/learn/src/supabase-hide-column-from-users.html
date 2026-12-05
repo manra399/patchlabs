@@ -1,0 +1,98 @@
+title: Can Supabase RLS hide a column? Keep emails private on a public profiles table
+description: No: RLS hides whole rows, so a public read policy hands out every column. Two tested fixes (a private table, or column grants and why select * then fails) and how to check.
+h1: Can Supabase RLS hide a column, like email on a public profile?
+navtitle: Hide a column from other users
+topic: supabase
+order: 66
+short: RLS hides rows, not columns. Two tested ways to keep emails and phone numbers private on a public profiles table.
+lede: No. Row level security decides which rows a user sees, and every column of a visible row comes with it, so a public profiles table also publishes its email and phone columns. Move the private columns to their own owner-only table, or use column grants, which Postgres enforces but Supabase calls an advanced feature.
+tldr: In our lab a “Public profiles are viewable by everyone” policy returned every email and phone number to a logged-out visitor. || Option B, which Supabase’s docs point to: keep public columns in <code>profiles</code> and move email and phone to an owner-only table. Visitors saw names; each user saw only their own email. || Option A, column grants, blocked the email for visitors, but <code>select=*</code> then failed with 42501, and the owner couldn’t read their own email either. || Hiding a column in the app’s JavaScript hides nothing: the API still returns it.
+findings: PL-001, PL-005
+cta: rls
+checked: 2026-12-05
+---
+<h2 id="why">Why the email comes with the row</h2>
+<p>A policy is a yes or no per row. If a directory page needs every profile, the read policy says yes to every row, and the API returns whatever columns the query asks for. Supabase’s column-level security page says it plainly: RLS gives control over rows, not over which columns users can access within them.</p>
+<p>Leaving a column out of your app’s query doesn’t help. Anyone with your public key can ask for <code>select=*</code> themselves.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+[[CODE lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)]]
+-- profiles(id, display_name, avatar_url, email, phone)
+-- policy: for select to anon, authenticated using (true)
+anon GET /profiles?select=*:
+[{"id":"11111111-…","display_name":"Alice","avatar_url":"a.png","email":"alice@example.com","phone":"07700 900111"},
+ {"id":"22222222-…","display_name":"Bob","avatar_url":"b.png","email":"bob@example.com","phone":"07700 900222"}] [HTTP 200]
+[[/CODE]]
+
+<h2 id="split">Option B (recommended): a separate owner-only table</h2>
+<p>Supabase’s docs recommend RLS together with dedicated tables over column privileges for most apps. Keep what everyone may see in <code>profiles</code>, and move the rest:</p>
+[[CODE supabase/migrations/…_profile_private.sql]]
+create table public.profile_private (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  email text,
+  phone text
+);
+alter table public.profile_private enable row level security;
+insert into public.profile_private (user_id, email, phone)
+  select id, email, phone from public.profiles;
+alter table public.profiles drop column email, drop column phone;
+
+create policy "read own private profile" on public.profile_private
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "update own private profile" on public.profile_private
+  for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- Tables created after 30 Oct 2026 also need: grant select, update on public.profile_private to authenticated;
+[[/CODE]]
+[[CODE lab output after option B]]
+anon GET /profiles?select=*: [{"id":"11111111-…","display_name":"Alice","avatar_url":"a.png"}, {"id":"22222222-…",…}] [HTTP 200]
+anon GET /profile_private:   [] [HTTP 200]
+bob GET /profile_private:    [{"email":"bob@example.com"}] [HTTP 200]
+alice GET /profile_private:  [{"email":"alice@example.com"}] [HTTP 200]
+[[/CODE]]
+<p>Drop the old columns only after the app reads from the new table. If you keep email in sync with sign-up, write it from the profile trigger, not from the browser.</p>
+
+<h2 id="grants">Option A: column grants</h2>
+[[CODE column grants]]
+revoke select on public.profiles from anon, authenticated;
+grant select (id, display_name, avatar_url) on public.profiles to anon, authenticated;
+[[/CODE]]
+[[CODE lab output after option A]]
+anon GET select=*:                           {"code":"42501","message":"permission denied for table profiles"} [HTTP 401]
+anon GET select=id,display_name,avatar_url:  [{"id":"11111111-…","display_name":"Alice","avatar_url":"a.png"}, …] [HTTP 200]
+anon GET select=email:                       {"code":"42501", … } [HTTP 401]
+alice GET her own email:                     {"code":"42501", … } [HTTP 403]
+[[/CODE]]
+<p>It works, with two costs Supabase’s page warns about. Restricted roles can’t use <code>*</code>, so every <code>.select('*')</code> on that table breaks, and so can a <code>.select()</code> after an insert or update, until you list the columns. And the grant is per role, not per user, so the owner loses their own email too. Supabase calls column privileges an advanced feature it doesn’t recommend for most users. Option B avoids both.</p>
+<p>A third route is a view that exposes only the public columns. A plain view runs as its owner and skips RLS (Security Advisor: “Security Definer View”), so if you take it, make sure the view selects only columns you would publish.</p>
+
+<h2 id="verify">How to check it worked</h2>
+<p>Ask the API for everything, as a visitor, with only your public key, from a terminal:</p>
+[[CODE terminal]]
+curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*" \
+  -H "apikey: YOUR_PUBLISHABLE_OR_ANON_KEY"
+[[/CODE]]
+<p>No email or phone may appear. Then sign in as two users and check each sees only their own private row. To list every exposed table with personal-looking columns, the <a href="/learn/lovable-app-due-diligence">read-only audit query</a> covers it.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+[[CODE Prompt for your AI builder]]
+My public.profiles table is readable by everyone (for the directory page), so its email and phone columns are public too. Create public.profile_private (user_id uuid primary key references public.profiles(id) on delete cascade, email text, phone text) with RLS on and owner-only select and update policies for the authenticated role using ((select auth.uid()) = user_id). Copy the data across, update the app to read email and phone from profile_private, and only then drop those columns from profiles. Don't add any using (true) policy to profile_private. Write it as migrations and show me the SQL and the code changes before you apply them.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Can Supabase RLS hide specific columns?</h3>
+<p>No. Row level security filters rows. Every column of a row the user may see is returned if the query asks for it. Use a separate owner-only table for private columns, or Postgres column grants.</p>
+<h3>Why does select * fail after I restrict columns in Supabase?</h3>
+<p>With column grants, a role can only select the columns granted to it, and * asks for all of them. In our lab select=* returned 42501 permission denied. List the allowed columns, or move private columns to their own table instead.</p>
+<h3>If my app doesn't show the email, is it safe?</h3>
+<p>No. Anyone with your public key can query the table directly and ask for every column. In our lab a logged-out visitor read every email and phone number that the page never displayed.</p>
+<h3>Should I use a view to hide columns?</h3>
+<p>It can work, but a normal view runs as its owner and skips row level security, and the Security Advisor flags it as a Security Definer View. A separate owner-only table is simpler to get right.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: Column Level Security</a>, read 5 Dec 2026: RLS doesn’t control columns; column privileges are advanced and not recommended for most users; no wildcard for restricted roles.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#views-and-rls">Supabase: Views and RLS</a>.</li>
+  <li><a href="https://www.postgresql.org/docs/current/ddl-priv.html">PostgreSQL: Privileges</a>.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor and two signed-in users, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>

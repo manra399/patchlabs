@@ -1,0 +1,106 @@
+title: Supabase "Function Search Path Mutable" warning: is it dangerous, and the fix
+description: The warning means a database function has no fixed search_path. When it matters (SECURITY DEFINER, anyone with SQL access), a tested exploit, and why search_path = '' needs qualified names.
+h1: Supabase “Function Search Path Mutable” warning: is it dangerous, and how do I fix it?
+navtitle: “Function Search Path Mutable”
+topic: supabase
+order: 63
+short: What the Security Advisor warning means, when it is a real risk, a tested exploit, and the two-part fix.
+lede: It means a database function doesn’t pin its <code>search_path</code>, so table and function names inside it are looked up wherever the caller’s session points. Through your app’s API that can’t be changed, so on its own it isn’t a leak; it becomes one for <code>SECURITY DEFINER</code> functions when anyone else can run SQL. The fix is <code>set search_path = ''</code> plus a schema in front of every name.
+tldr: The warning is Supabase’s lint 0011, level WARN. It flags any function in an exposed schema without a fixed search_path, including harmless ones. || In our lab a SQL login with no table grants made a <code>security definer</code> admin check return true for a normal user, by creating a temporary table with the same name. || Setting <code>search_path = ''</code> alone did not stop it: an unqualified name still found the temporary table. Writing <code>public.user_roles</code> did. || Pinning the path breaks unqualified extension calls such as <code>uuid_generate_v4()</code>; write <code>extensions.uuid_generate_v4()</code>.
+findings: PL-006
+cta: rls
+checked: 2026-12-05
+---
+<h2 id="what">What the warning means</h2>
+<p>Postgres finds an unqualified name like <code>user_roles</code> by walking the <code>search_path</code>, a list of schemas. A function without its own <code>search_path</code> uses the caller’s. Supabase’s lint 0011 (“Function Search Path Mutable”, level WARN) flags every such function in an exposed schema and recommends <code>search_path = ''</code>, which forces every name in the body to be fully qualified.</p>
+<p>For an ordinary function this is hygiene. It runs with the caller’s rights, so a trick gets the caller nothing they couldn’t do anyway. For a <code>SECURITY DEFINER</code> function, which runs with its owner’s rights (often <code>postgres</code>, which skips RLS), a name that resolves to the wrong object runs with those rights.</p>
+
+<h2 id="api">Can someone exploit it through my app?</h2>
+<p>Not through the Data API alone. A browser can call your function at <code>/rest/v1/rpc/…</code>, but it can’t run SQL or change the session’s search path. In our lab the admin check answered correctly to every API call.</p>
+<p>It matters when someone or something can run SQL against the database without being the owner: a teammate with their own login, an analytics or BI connection, a read-only role for an AI agent, or a reporting tool. That is more common than it was, as AI agents get database connections.</p>
+
+<h2 id="lab">The exploit we tested</h2>
+<p>A <code>security definer</code> function, the way AI builders often write it, with no search path and an unqualified table name:</p>
+[[CODE vulnerable function]]
+create function public.is_admin() returns boolean
+  language sql security definer stable as $$
+  select exists (select 1 from user_roles where user_id = auth.uid() and role = 'admin')
+$$;
+[[/CODE]]
+<p>Then a separate login, <code>analyst</code>, with no grants on any table. Postgres lets every role create temporary tables by default, and the temporary schema is searched before the others for tables.</p>
+[[CODE lab output, 5 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)]]
+-- through the API
+bob POST /rpc/is_admin:   false [HTTP 200]
+alice POST /rpc/is_admin: true  [HTTP 200]
+-- as the analyst login
+analyst reads public.user_roles directly: ERROR:  permission denied for table user_roles
+analyst: create temp table user_roles … ('bob','admin'); call is_admin() as bob: t
+-- after "alter function public.is_admin() set search_path = ''", name still unqualified
+bob POST /rpc/is_admin: {"code":"42P01","message":"relation \"user_roles\" does not exist"} [HTTP 404]
+analyst: same temp table trick: t
+-- after search_path = '' and public.user_roles in the body
+bob POST /rpc/is_admin:   false [HTTP 200]
+alice POST /rpc/is_admin: true  [HTTP 200]
+analyst: same temp table trick: f
+[[/CODE]]
+<p>Two lessons. An admin check built this way can be fooled by anyone with a SQL login. And <code>search_path = ''</code> is only half the fix: it made the app’s own call fail and still let the temporary table win, because Postgres searches the temporary schema first unless it is listed. Supabase’s guidance says both halves: pin the path and schema-qualify every name. Supabase’s own linter stopped flagging the function as soon as the path was pinned, so a clean Security Advisor doesn’t prove the names are qualified.</p>
+
+<h2 id="fix">The fix</h2>
+[[CODE supabase/migrations/…_pin_search_path.sql]]
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select exists (select 1 from public.user_roles
+                 where user_id = (select auth.uid()) and role = 'admin')
+$$;
+[[/CODE]]
+<p>Qualify everything in the body: <code>public.</code> for your tables, <code>auth.uid()</code>, and <code>extensions.</code> for extension functions. Built-in functions such as <code>now()</code> and <code>gen_random_uuid()</code> live in <code>pg_catalog</code>, which is always searched.</p>
+<p>What breaks if you forget, from the lab:</p>
+[[CODE lab output]]
+create new_invite_code() with search_path '' calling uuid_generate_v4() unqualified:
+  ERROR:  function uuid_generate_v4() does not exist
+after writing extensions.uuid_generate_v4(): works
+[[/CODE]]
+<p>A <code>language sql</code> function fails when you create it. A <code>plpgsql</code> function fails the first time it runs, so test each function after the change. If a definer function doesn’t need to be called from the browser, also revoke execute from <code>anon</code> and <code>authenticated</code>, or move it to a schema the API doesn’t expose (see <a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a>).</p>
+
+<h2 id="verify">How to check it worked</h2>
+<p>This read-only query lists functions in <code>public</code> with no pinned path, definer functions first:</p>
+[[CODE functions-without-search-path.sql (read-only)]]
+select p.oid::regprocedure as function,
+       p.prosecdef as security_definer,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_call
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and p.prokind in ('f','p')
+  and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c
+                  where c like 'search_path=%')
+order by p.prosecdef desc, 1;
+[[/CODE]]
+<p>Empty means the warning is gone. Then read each definer function’s body for unqualified names, because the linter won’t. Run the Security Advisor again and call each function from the app once.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+[[CODE Prompt for your AI builder]]
+Supabase's Security Advisor shows "Function Search Path Mutable" for some of my functions. For each function it lists, write a migration that recreates it with set search_path = '' and with every table, view and function in its body schema-qualified (public.…, auth.uid(), extensions.… for extension functions). Don't change what any function does. List each function and show me the exact SQL before you apply it. For any SECURITY DEFINER function, also tell me which roles can execute it.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is "Function Search Path Mutable" a critical security issue?</h3>
+<p>Not on its own. Supabase rates it WARN. Through the Data API nobody can change the search path. It becomes a real risk for SECURITY DEFINER functions when someone other than the owner can run SQL, as our lab showed with a temporary table.</p>
+<h3>How do I fix Function Search Path Mutable in Supabase?</h3>
+<p>Recreate the function with set search_path = '' and put a schema in front of every name in its body, such as public.profiles and extensions.uuid_generate_v4(). Supabase's lint 0011 recommends the empty path.</p>
+<h3>Is setting search_path = '' enough?</h3>
+<p>No. In our lab an unqualified table name in a function with an empty search path still resolved to a temporary table created by another login. Qualified names closed it. The linter stops warning as soon as the path is pinned, so check the names yourself.</p>
+<h3>Why did my function break after setting search_path?</h3>
+<p>Names in the body are no longer found without a schema. Tables need public. in front and extension functions need extensions. in front. Built-in functions like now() keep working.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/observability/advisors?lint=0011_function_search_path_mutable">Supabase: lint 0011 function_search_path_mutable</a>, read 5 Dec 2026: level WARN, recommends search_path = ''.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#use-security-definer-functions">Supabase: Use security definer functions</a>: set search_path = '' and schema-qualify the names.</li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY">PostgreSQL: Writing SECURITY DEFINER functions safely</a>, on the temporary schema being searched first.</li>
+  <li><a href="https://github.com/supabase/splinter">supabase/splinter</a> (the linter behind the Security Advisor), lint 0011 at commit cc529aa (17 Nov 2026), run against the lab database.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12, a Supabase role shim and a second SQL login with no table grants, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+</ul>
