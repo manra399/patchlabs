@@ -1,0 +1,55 @@
+<!--
+title: Support | PatchLabs
+description: How to get help with PatchLabs: checks, reports and fixes, the MCP server in ChatGPT, Claude and other AI assistants, your data, and security reports.
+layout: marketing
+nav: support
+head: <link rel="stylesheet" href="/assets/pages/D-trust.css">
+-->
+<main id="main">
+  <div class="wrap wide docs legal">
+    <nav class="docs-nav" aria-label="Help">
+      <details open><summary>Help pages</summary>
+      <h2>Help</h2>
+      <ul>
+        <li><a href="/support" aria-current="page">Support</a></li>
+        <li><a href="/docs/faq">FAQ</a></li>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/docs/mcp">MCP server</a></li>
+      </ul>
+      <h2>Trust</h2>
+      <ul><li><a href="/status">Status</a></li><li><a href="/security">Security</a></li><li><a href="/legal/terms">Terms</a></li><li><a href="/legal/privacy">Privacy</a></li></ul>
+      </details>
+    </nav>
+    <article class="docs-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Support</li></ol></nav>
+      <h1>Support</h1>
+      <p class="lede">Questions about a check, a report, a fix, or PatchLabs in your AI assistant: email the founder and you get a reply from a person.</p>
+
+      <h2 id="contact">Contact</h2>
+      <p>Email <a href="mailto:manraj@patchlabs.dev?subject=Support">manraj@patchlabs.dev</a>. Include the repo or site you checked and, if you have one, the check link or check id. Never send passwords, API keys or database credentials: we never need them.</p>
+
+      <h2 id="ai-assistants">PatchLabs in ChatGPT, Claude and other AI assistants</h2>
+      <p>The PatchLabs MCP server lets an AI assistant run four tools for you: a static row-level-security check of a public GitHub repo&rsquo;s Supabase migrations (<code>rls_check</code>), a check of a public site&rsquo;s HTTPS, certificate, security headers and cookies (<code>headers_check</code>), and requesting and reading the full lab check (<code>start_check</code>, <code>get_check</code>). The server address is <code>https://api.patchlabs.dev/mcp/public</code>; it needs no account or key. Setup for each assistant is in the <a href="/docs/mcp">MCP docs</a>.</p>
+      <ul>
+        <li><strong>&ldquo;couldn&rsquo;t find that repo&rdquo;</strong>: the tools read public GitHub repos only. Check the owner/name and that the repo is public.</li>
+        <li><strong>No findings and a note about migrations</strong>: the repo has no <code>supabase/migrations/*.sql</code> files, so there is nothing to read. The <a href="/docs/faq#platforms">FAQ</a> shows how to export them.</li>
+        <li><strong>&ldquo;checks this hour from your network&rdquo;</strong>: each network can run 20 RLS checks and 10 headers checks an hour. Try again later.</li>
+        <li><strong>A full check stays at awaiting_verification</strong>: nothing runs until the repo owner commits <code>patchlabs-verify.txt</code> with the code from the email. This stops anyone from checking a repo they don&rsquo;t own. See <a href="/docs/verification">proving repo ownership</a>.</li>
+        <li><strong>&ldquo;not found&rdquo; from get_check</strong>: the check id is wrong or incomplete. It is the <code>id=</code> value in the check link we emailed.</li>
+      </ul>
+      <p>PatchLabs only reads public code and public pages. It has no tool that changes a live app or database, and the assistant only sees the tool inputs you give it and the results we return.</p>
+
+      <h2 id="checks">Checks, reports and fixes</h2>
+      <ul>
+        <li>Your check page updates by itself and we email you when it finishes. If a check failed or seems stuck, reply to that email or write to us with the check link. Current API and worker health is on the <a href="/status">status page</a>.</li>
+        <li>To understand a report or apply a fix, start with <a href="/docs/reading-a-report">reading a report</a> and <a href="/docs/applying-a-fix">applying a fix</a>.</li>
+      </ul>
+
+      <h2 id="data">Your data</h2>
+      <p>Export or delete your account in Settings, or email us and we will do it for you. What we keep and for how long is in the <a href="/legal/privacy">privacy policy</a>; the rules for using PatchLabs are in the <a href="/legal/terms">terms</a>.</p>
+
+      <h2 id="security">Found a security issue in PatchLabs?</h2>
+      <p>Email <a href="mailto:manraj@patchlabs.dev?subject=Security">manraj@patchlabs.dev</a> with the subject &ldquo;Security&rdquo;. See the <a href="/legal/disclosure-policy">disclosure policy</a>.</p>
+    </article>
+  </div>
+</main>

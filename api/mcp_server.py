@@ -33,7 +33,7 @@ LIST_TTL_MS = 3_600_000  # the tool list only changes on a deploy
 MAX_BODY, MAX_BATCH = 256 * 1024, 20
 # /mcp/public has no credentials to protect, so hosted AI clients that send their own Origin may call it.
 PUBLIC_ORIGINS = ("https://chatgpt.com", "https://chat.openai.com", "https://platform.openai.com", "https://claude.ai")
-INSTRUCTIONS = ("PatchLabs finds personal-data leaks in Supabase / Lovable apps. rls_check is a free static scan of a public repo's "
+INSTRUCTIONS = ("PatchLabs finds personal-data leaks in Supabase / Lovable apps. rls_check is a static scan (no sign-up) of a public repo's "
                 "migrations. headers_check grades a public site's HTTPS, certificate, security headers and cookies from one page load. "
                 "start_check asks for the full lab check (the owner proves they own the repo with a one-line file) and get_check reads it. list_apps, "
                 "list_checks and run_check work on a workspace's monitored apps and need the workspace API key in the X-API-Key header.")
@@ -81,12 +81,12 @@ TOOLS = [
      "outputSchema": out({"repo": S, "branch": N, "commit": N, "files_scanned": I, "truncated": B, "tables": ARR, "findings": FINDINGS,
                           "limits": S, "note": S, "cached": B}, ["repo", "findings", "cached"]),
      "description": (
-         "Free static scan of a public GitHub repo's Supabase migrations (supabase/migrations/*.sql on the default branch, up to 60 "
+         "Static scan of a public GitHub repo's Supabase migrations (supabase/migrations/*.sql on the default branch, up to 60 "
          "files) for row-level-security mistakes that could let strangers or other signed-in users read personal data. No sign-up "
          "or API key. Returns each table with its RLS state and policies, and findings PL-001..PL-008 and PL-014, each with "
          "severity, file, line and a suggested fix. Static analysis only: it never connects to the live app or database, so a "
          "finding is a likely leak, not a proven one (start_check proves it in a lab).\n"
-         "Use when: the user wants a quick free check of a Supabase, Lovable or Bolt repo that is public on GitHub. It cannot read "
+         "Use when: the user wants a quick check of a Supabase, Lovable or Bolt repo that is public on GitHub. It cannot read "
          "private repos. A repo with no supabase/migrations/*.sql files returns no findings and a note saying so.\n"
          "Errors (isError true, with a sentence): repo not found or not public; GitHub not answering or rate limiting (retry in a "
          "few minutes); more than 20 scans an hour from one network; migrations too large or unusual for the quick check. The "
@@ -98,7 +98,7 @@ TOOLS = [
                           "score": {"type": "integer", "minimum": 0, "maximum": 100}, "counts": OBJ, "findings": FINDINGS,
                           "passed": ARR, "facts": OBJ, "checked_at": S}, ["url", "grade", "score", "findings", "passed"]),
      "description": (
-         "Free check of a public website's HTTPS and browser-side security from one load of its home page: HTTPS redirect, TLS "
+         "Check of a public website's HTTPS and browser-side security from one load of its home page: HTTPS redirect, TLS "
          "certificate, HSTS, Content-Security-Policy, framing, X-Content-Type-Options, cookie Secure/HttpOnly flags, mixed "
          "content, version-revealing server headers, Referrer-Policy, and third-party scripts no CSP stops from sending data "
          "elsewhere. No sign-up. Returns a grade A-F, a score 0-100, findings PL-027..PL-036 and PL-040 (each with severity and a "
@@ -120,7 +120,7 @@ TOOLS = [
          "given. Nothing runs until the repo owner commits a file named patchlabs-verify.txt containing that code to the default "
          "branch, so it cannot be used on someone else's repo. It never touches the live app or database. Returns id, status "
          "(awaiting_verification), repo and link; read progress with get_check.\n"
-         "Use when: the user explicitly asks for the full check of a repo they own and gives their email. For a quick free scan "
+         "Use when: the user explicitly asks for the full check of a repo they own and gives their email. For a quick static scan "
          "use rls_check.\n"
          "Errors (isError true, with a sentence): invalid email; repo not found or not public; 3 checks already waiting or "
          "running for that email; more than 10 requests a day from one network.")},
