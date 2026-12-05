@@ -1,0 +1,160 @@
+<!--
+title: Launch handover report for agency client apps | PatchLabs
+description: For agencies shipping Lovable, Bolt and Supabase apps to clients: a one-page handover report with a READY or NOT READY verdict, who can read each table as a visitor, a stranger and the owner, the signed receipt and the Stranger-tested badge. A real example from our demo app.
+layout: marketing
+nav: sol_agencies
+head: <link rel="stylesheet" href="/assets/pages/platform.css">
+-->
+<style>
+.ho-sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:28px;max-width:860px;margin:0 auto}
+.ho-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+.ho-top h3{margin:0 0 4px;font-size:1.25rem}
+.ho-top p{margin:0;color:var(--muted);font-size:.9rem}
+.ho-verdict{display:flex;gap:10px;flex-wrap:wrap}
+.ho-v{border-radius:10px;padding:10px 14px;min-width:150px;border:1px solid var(--line)}
+.ho-v .k{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ho-v b{font-size:1.15rem;font-family:var(--mono)}
+.ho-v.bad b{color:var(--red)} .ho-v.good b{color:var(--green)}
+.ho-v.good{border-color:color-mix(in srgb,var(--green) 45%,var(--line))} .ho-v.bad{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.ho-table{width:100%;border-collapse:collapse;font-size:.92rem;margin:6px 0 18px}
+.ho-table th,.ho-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ho-table thead th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.ho-table code{font-size:.85rem}
+.ho-ok{color:var(--green);font-weight:600}.ho-leak{color:var(--red);font-weight:600}.ho-na{color:var(--muted)}
+.ho-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:6px}
+.ho-box{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:.9rem}
+.ho-box h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ho-box p{margin:0}
+.ho-mono{font-family:var(--mono);font-size:.8rem;word-break:break-all}
+.ho-foot{margin-top:16px;font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+.ho-wrapscroll{overflow-x:auto}
+.page-hero .meta-line{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:var(--muted)}
+@media (max-width:600px){.ho-sheet{padding:18px}.ho-table th,.ho-table td{padding:8px 6px}}
+@media print{.site-header,.site-footer,.no-print{display:none!important}.ho-sheet{box-shadow:none;border:0}}
+</style>
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/solutions/agencies">Agencies</a></li><li aria-current="page">Handover report</li></ol></nav>
+    <p class="lab">For agencies</p>
+    <h1>Hand your client one page that says the app is ready, and proves it.</h1>
+    <p class="lede">When you ship a Lovable, Bolt or Supabase app to a client, the question they can’t check for themselves is “can a stranger read my customers’ data?” The handover report answers it on one page: a READY or NOT READY verdict, what a logged-out visitor, a signed-in stranger and the owner can read in each table, the fix if one was needed, and a signed receipt anyone can verify.</p>
+    <div class="meta-line"><span>Example below is a real run on our demo app (fake data)</span><span>Included in every plan, free for 1 app</span></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="sheet-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">The page your client gets</p>
+      <h2 id="sheet-h">An example handover report.</h2>
+      <p>Built from our <a href="/sample-report">sample proof report</a> on <code>manra399/patchlabs-demo-app</code>, run on 9 Nov 2026. Same facts, written for the person who paid for the app rather than the engineer who built it.</p>
+    </div>
+
+    <article class="ho-sheet" aria-label="Example handover report">
+      <div class="ho-top">
+        <div>
+          <h3>Booking app · launch handover</h3>
+          <p>Repo <code>manra399/patchlabs-demo-app</code> · checked 9 Nov 2026, 16:57 UTC · prepared by your agency with PatchLabs</p>
+        </div>
+        <div class="ho-verdict">
+          <div class="ho-v bad"><span class="k">Before the fix</span><b>NOT READY</b></div>
+          <div class="ho-v good"><span class="k">After the fix</span><b>READY</b></div>
+        </div>
+      </div>
+
+      <p><strong>In plain words:</strong> before the fix, anyone holding the app’s public key could read every customer’s name, email and phone number. One small database change fixed it. We then checked it as three different people on a rebuilt copy of the database: visitors and strangers now see nothing, and each customer still sees their own profile.</p>
+
+      <div class="ho-wrapscroll">
+      <table class="ho-table">
+        <caption class="sr-only">Who can read each table, before and after the fix</caption>
+        <thead><tr><th scope="col">Table</th><th scope="col">Logged-out visitor</th><th scope="col">Signed-in stranger</th><th scope="col">The owner</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>profiles</code> before</th><td class="ho-leak">2 of 2 rows</td><td class="ho-leak">2 of 2 rows</td><td class="ho-na">not tested before</td></tr>
+          <tr><th scope="row"><code>profiles</code> after</th><td class="ho-ok">0 rows</td><td class="ho-ok">0 rows</td><td class="ho-ok">1 row, their own</td></tr>
+          <tr><th scope="row"><code>bookings</code></th><td colspan="3" class="ho-ok">No leak found</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="ho-grid">
+        <div class="ho-box"><h4>The fix</h4><p>One new migration, two statements: the public read rule replaced by “each user reads their own profile”. Approved by the engineer before it shipped.</p></div>
+        <div class="ho-box"><h4>Exposed keys</h4><p>0, in the code and its full git history.</p></div>
+        <div class="ho-box"><h4>Signed receipt</h4><p class="ho-mono">fix sha256 b88f6829…afb071</p><p class="small muted">Ed25519. Anyone can check nothing changed after it was issued.</p></div>
+        <div class="ho-box"><h4>Badge for the client’s site</h4><p><img src="/assets/pages/badge-example-green.svg" alt="Example badge: Stranger-tested, 0 rows readable, 2 Dec" width="274" height="20" loading="lazy" style="max-width:100%;height:auto"></p><p class="small muted">Re-checked on your plan’s schedule; it never shows a leak publicly.</p></div>
+      </div>
+
+      <div class="ho-foot"><span>What this covers: who can read rows in the tables your migrations create.</span><span>What it doesn’t: the live app, payments, other services.</span><span>Full engineer’s report: <a href="/sample-report">patchlabs.dev/sample-report</a></span></div>
+    </article>
+    <p class="no-print" style="text-align:center;margin-top:18px"><button class="btn secondary small" type="button" onclick="window.print()">Print or save this example as PDF</button></p>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="rules-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">How the verdict is decided</p>
+      <h2 id="rules-h">READY means proven, not “we didn’t find anything”.</h2>
+      <p class="lede">The verdict comes from the lab, not from us or from you, so you can put your name next to it.</p>
+    </div>
+    <div>
+      <ul class="ticks">
+        <li><strong>READY</strong>: no table in the rebuilt database lets a logged-out visitor or a signed-in stranger read someone else’s rows, and the owner can still read their own.</li>
+        <li><strong>NOT READY</strong>: at least one table leaks. The report shows which, to whom, and the fix; once it’s merged the check runs again and the verdict updates.</li>
+        <li><strong>Reviewing</strong>: if no fix passes all three checks, a person reviews it and the report says so. It is never called READY by default.</li>
+        <li>No test runs against the client’s live app or its customers’ data. We only read the repo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="use-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">How agencies use it</p>
+      <h2 id="use-h">Three moments it earns its place.</h2>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>At launch</h3><p>Attach the page to your handover email or contract. The client sees a clear verdict and a receipt, not a promise.</p></div>
+      <div class="card"><h3>In the proposal</h3><p>Show the example above when you pitch: “every app we ship goes out with this.” It answers the security question before it’s asked.</p></div>
+      <div class="card"><h3>After handover</h3><p>The client keeps building with AI tools. Weekly re-checks on the Agency plan mean you hear first if something opens up again.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="faq-h">
+  <div class="wrap split top">
+    <div><p class="lab">Questions</p><h2 id="faq-h">About the handover report.</h2></div>
+    <div>
+      <details class="acc"><summary>What does it cost?</summary><div class="acc-body"><p>It comes with every check. The first app is free. The Agency plan is £79 a month at the founding price for 10 client apps (+£8 each after), with client labels and team seats. See <a href="/pricing">pricing</a>.</p></div></details>
+      <details class="acc"><summary>Can I put my agency’s name on it?</summary><div class="acc-body"><p>Client labels are in the Agency plan today, so each report carries the client’s name. Your own logo on the page isn’t built yet; <a href="mailto:manraj@patchlabs.dev?subject=Handover%20report%20branding">tell us</a> if you need it and we’ll say when.</p></div></details>
+      <details class="acc"><summary>Does the client need an account?</summary><div class="acc-body"><p>No. The report and the receipt are public by link, like a shared document. Only you need to prove you own the repo, with a one-line file.</p></div></details>
+      <details class="acc"><summary>What if the repo is private?</summary><div class="acc-body"><p>Today the check reads public repos. For a private client repo, <a href="mailto:manraj@patchlabs.dev?subject=Private%20repo%20handover">email the founder</a>.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-ho">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-ho">Run it on the client app you’re about to hand over.</h2>
+      <p class="lede">Paste the public repo. You’ll get the verdict, the fix and the proof in a few minutes. The first app is free.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <label class="sr-only" for="repo-ho">Public GitHub repo</label>
+          <input id="repo-ho" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/client-app">
+        </div>
+        <div class="in">
+          <label class="sr-only" for="email-ho">Your email</label>
+          <input id="email-ho" name="email" type="email" required autocomplete="email" placeholder="you@agency.com">
+        </div>
+        <button class="btn primary" type="submit">Check the app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/solutions/agencies">Agency plan</a></span><span><a href="/sample-report">Full sample report</a></span><span>Prefer a person? <a href="mailto:manraj@patchlabs.dev">Email the founder</a></span></div>
+    </div>
+  </div>
+</section>
+</main>
