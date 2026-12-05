@@ -6,12 +6,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP server | PatchLabs docs</title>
-<meta name="description" content="Use PatchLabs from Claude Code, Cursor, VS Code or Windsurf through its remote MCP server at api.patchlabs.dev/mcp. Tools, install snippets and API keys.">
+<meta name="description" content="Free remote MCP server for Supabase and Lovable security checks: Supabase RLS and security-header checks with no account or API key. Install snippets for Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code and Windsurf.">
 <link rel="canonical" href="https://patchlabs.dev/docs/mcp">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
 <meta property="og:title" content="MCP server | PatchLabs docs">
-<meta property="og:description" content="Use PatchLabs from Claude Code, Cursor, VS Code or Windsurf through its remote MCP server at api.patchlabs.dev/mcp. Tools, install snippets and API keys.">
+<meta property="og:description" content="Free remote MCP server for Supabase and Lovable security checks: Supabase RLS and security-header checks with no account or API key. Install snippets for Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code and Windsurf.">
 <meta property="og:url" content="https://patchlabs.dev/docs/mcp">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MCP server | PatchLabs docs">
-<meta name="twitter:description" content="Use PatchLabs from Claude Code, Cursor, VS Code or Windsurf through its remote MCP server at api.patchlabs.dev/mcp. Tools, install snippets and API keys.">
+<meta name="twitter:description" content="Free remote MCP server for Supabase and Lovable security checks: Supabase RLS and security-header checks with no account or API key. Install snippets for Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code and Windsurf.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><script src="/assets/pages/E-docs.js" defer></script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://patchlabs.dev/docs"},{"@type":"ListItem","position":3,"name":"MCP server","item":"https://patchlabs.dev/docs/mcp"}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><script src="/assets/pages/E-docs.js" defer></script><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://patchlabs.dev/docs"},{"@type":"ListItem","position":3,"name":"MCP server","item":"https://patchlabs.dev/docs/mcp"}]},{"@type":"SoftwareApplication","@id":"https://patchlabs.dev/docs/mcp#app","name":"PatchLabs MCP server","alternateName":"dev.patchlabs/patchlabs","applicationCategory":"SecurityApplication","applicationSubCategory":"Remote MCP server","operatingSystem":"Any MCP client (remote, Streamable HTTP)","url":"https://patchlabs.dev/docs/mcp","installUrl":"https://api.patchlabs.dev/mcp/public","isAccessibleForFree":true,"publisher":{"@id":"https://patchlabs.dev/#org"},"description":"Free remote MCP server that checks apps built with Lovable, Supabase, Bolt or Replit for personal-data leaks: a static Supabase row-level-security check of a public repo's migrations, a security-headers check of a live site, and a full lab check that writes a tested fix. No account or API key needed.","featureList":["rls_check: static Supabase RLS check of a public GitHub repo's migrations","headers_check: HTTPS, TLS certificate, security headers and cookie flags of a public site","start_check and get_check: request and read the full lab check with a tested fix","list_apps, list_checks and run_check with a workspace API key"],"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP","description":"Open tools free, no account"},"sameAs":["https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs/patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the PatchLabs MCP server free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The open tools (rls_check, headers_check, start_check and get_check) need no account, no API key and no OAuth. The full lab check is free for one app. Only list_apps, list_checks and run_check need a workspace API key."}},{"@type":"Question","name":"Which URL do I use?","acceptedAnswer":{"@type":"Answer","text":"https://api.patchlabs.dev/mcp/public for any client that connects without sign-in, such as a custom connector in Claude or ChatGPT; it serves the four open tools. https://api.patchlabs.dev/mcp serves all seven tools and takes an optional X-API-Key header."}},{"@type":"Question","name":"Can it check my Supabase row level security?","acceptedAnswer":{"@type":"Answer","text":"Yes, from your migrations. rls_check reads supabase/migrations in a public GitHub repo and lists tables with RLS off, policies that let anyone or any signed-in user read every row, always-true policies, exposed SECURITY DEFINER functions, public buckets and views that skip RLS, each with the SQL to fix it. It never connects to your live database, so changes made only in the Supabase dashboard are not seen; Supabase's own MCP server and Security Advisor read the live project."}},{"@type":"Question","name":"Does it touch my live app or database?","acceptedAnswer":{"@type":"Answer","text":"No. rls_check reads public code. headers_check loads your public home page once, like any visitor. The full lab check rebuilds the database from your migrations in a disposable copy with fake rows, and only after the repo owner commits a one-line verification file."}},{"@type":"Question","name":"Does it work with private repos?","acceptedAnswer":{"@type":"Answer","text":"Not yet. The open tools read public GitHub repos only; private repos need a GitHub App, which is coming. The open-source patchlabs CLI runs the same static checks locally on any repo."}},{"@type":"Question","name":"Which clients does it work with?","acceptedAnswer":{"@type":"Answer","text":"Any MCP client that supports remote servers over Streamable HTTP: Claude (web, desktop and mobile custom connectors), Claude Code, ChatGPT custom MCP servers, Codex, Cursor, VS Code, Windsurf and others."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -165,9 +165,11 @@
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/docs">Docs</a></li><li aria-current="page">MCP server</li></ol></nav>
 <p class="lab">MCP</p>
 <h1>MCP server</h1>
-<p class="lede">Ask your coding agent to check an app for leaks. PatchLabs runs a remote MCP server, so Claude Code, Cursor, VS Code, Windsurf and other MCP clients can run the free RLS check, start full checks and re-check monitored apps.</p>
-<div class="code"><div class="code-bar"><span class="name">Server URL</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp</code></pre></div>
-<p class="small">Listed in <a href="https://github.com/punkpeye/awesome-remote-mcp-servers">awesome-remote-mcp-servers</a> and on <a href="https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs">Glama</a>, which tests the server every hour and publishes its uptime and a tool-quality score.</p>
+<p class="lede">Ask your AI assistant or coding agent to check an app for leaks. PatchLabs runs a remote MCP server, so Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code, Windsurf and other MCP clients can run the free RLS check and headers check, start full checks and re-check monitored apps.</p>
+<div class="callout note" id="answer"><p><strong>In short:</strong> PatchLabs is a free remote MCP server for security checks of apps built with Lovable, Supabase, Bolt or Replit. Add <code>https://api.patchlabs.dev/mcp/public</code> to any MCP client: no account, no API key, no OAuth. <code>rls_check</code> reads a public GitHub repo’s <code>supabase/migrations</code> and lists row-level-security mistakes with the SQL to fix each one; <code>headers_check</code> grades a live site’s HTTPS, certificate, security headers and cookies. It is listed in the official MCP registry as <code>dev.patchlabs/patchlabs</code>. How it compares with other security MCP servers: <a href="/compare/security-mcp-servers">security MCP servers compared</a>.</p></div>
+<div class="code"><div class="code-bar"><span class="name">Server URL, no sign-in (4 open tools)</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp/public</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">Server URL, optional API key (all 7 tools)</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp</code></pre></div>
+<p class="small">Listed in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs/patchlabs">official MCP registry</a>, in <a href="https://github.com/punkpeye/awesome-remote-mcp-servers">awesome-remote-mcp-servers</a> and on <a href="https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs">Glama</a>, which tests the server every hour and publishes its uptime and a tool-quality score.</p>
 
 <h2 id="tools">Tools</h2>
 <div class="table-wrap"><table class="table compact">
@@ -178,20 +180,44 @@
     <tr><th scope="row"><code>start_check</code></th><td><code>repo</code>, <code>email</code></td><td>Requests the full lab check. Returns a check ID and link; the owner still proves ownership by committing the verification file.</td><td>Creates a check, no key</td></tr>
     <tr><th scope="row"><code>get_check</code></th><td><code>check_id</code></td><td>Status of a check; once finished, the findings, plain-English report and tested fix. Safe to poll.</td><td>Read-only, no key</td></tr>
     <tr><th scope="row"><code>list_apps</code></th><td>none</td><td>The apps monitored in the key’s workspace, with their latest check.</td><td>Read-only, key</td></tr>
+    <tr><th scope="row"><code>list_checks</code></th><td><code>app_id</code> (optional), <code>limit</code></td><td>Past and running checks in the key’s workspace, newest first, each with the id to pass to <code>get_check</code>.</td><td>Read-only, key</td></tr>
     <tr><th scope="row"><code>run_check</code></th><td><code>app_id</code></td><td>Queues a check for a monitored app now. Uses one of the plan’s monthly runs.</td><td>Creates a check, key</td></tr>
   </tbody>
 </table></div>
-<p class="muted">Every tool carries MCP annotations: the four read-only tools set <code>readOnlyHint</code>, so clients can run them without asking each time; <code>start_check</code> and <code>run_check</code> create a check and are marked not read-only. No tool deletes or changes anything in your app, repo or database (<code>destructiveHint: false</code>).</p>
+<p class="muted">Every tool carries MCP annotations: the five read-only tools set <code>readOnlyHint</code>, so clients can run them without asking each time; <code>start_check</code> and <code>run_check</code> create a check and are marked not read-only. No tool deletes or changes anything in your app, repo or database (<code>destructiveHint: false</code>).</p>
 
 <h2 id="install">Install</h2>
-<p>The first four tools work with no key. For a client that connects without any sign-in, such as a custom connector in Claude, use <code>https://api.patchlabs.dev/mcp/public</code>: it serves only those four tools.  To use <code>list_apps</code> and <code>run_check</code>, add a workspace <a href="/docs/api#api-keys">API key</a> as the <code>X-API-Key</code> header, as shown in each snippet.</p>
+<p>The first four tools work with no key. For a client that connects without any sign-in, such as a custom connector in Claude, use <code>https://api.patchlabs.dev/mcp/public</code>: it serves only those four tools.  To use <code>list_apps</code>, <code>list_checks</code> and <code>run_check</code>, add a workspace <a href="/docs/api#api-keys">API key</a> as the <code>X-API-Key</code> header, as shown in each snippet.</p>
 <div class="tabs">
   <div role="tablist" aria-label="MCP client">
-    <button role="tab" id="t-claude" aria-controls="p-claude" aria-selected="true">Claude Code</button>
+    <button role="tab" id="t-claudeai" aria-controls="p-claudeai" aria-selected="true">Claude</button>
+    <button role="tab" id="t-chatgpt" aria-controls="p-chatgpt" aria-selected="false">ChatGPT</button>
+    <button role="tab" id="t-claude" aria-controls="p-claude" aria-selected="false">Claude Code</button>
+    <button role="tab" id="t-codex" aria-controls="p-codex" aria-selected="false">Codex</button>
     <button role="tab" id="t-cursor" aria-controls="p-cursor" aria-selected="false">Cursor</button>
     <button role="tab" id="t-vscode" aria-controls="p-vscode" aria-selected="false">VS Code</button>
     <button role="tab" id="t-windsurf" aria-controls="p-windsurf" aria-selected="false">Windsurf</button>
     <button role="tab" id="t-other" aria-controls="p-other" aria-selected="false">Other clients</button>
+  </div>
+  <div class="tab-panel" id="p-claudeai" role="tabpanel" aria-labelledby="t-claudeai">
+    <h3 class="tab-title" id="claude" data-notoc>Claude (web, desktop and mobile)</h3>
+    <ol>
+      <li>Open <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.</li>
+      <li>Name it <code>PatchLabs</code> and paste the URL below. Leave the OAuth fields empty: the server needs no sign-in.</li>
+      <li>In a chat, turn the connector on from the tools menu and ask: “Run a PatchLabs RLS check on github.com/you/your-app.”</li>
+    </ol>
+    <div class="code"><div class="code-bar"><span class="name">Remote MCP server URL</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp/public</code></pre></div>
+    <p class="small muted">On Team and Enterprise plans an owner may need to add the connector for the organisation first.</p>
+  </div>
+  <div class="tab-panel" id="p-chatgpt" role="tabpanel" aria-labelledby="t-chatgpt">
+    <h3 class="tab-title" id="chatgpt" data-notoc>ChatGPT</h3>
+    <ol>
+      <li>Go to <b>chatgpt.com/plugins</b>, select <b>+</b>, then <b>Add custom MCP server</b>. (Older accounts show this under <b>Settings → Apps</b> with developer mode turned on.)</li>
+      <li>Name it <code>PatchLabs</code>, paste the URL below as the connection, and choose no authentication.</li>
+      <li>Review the warning, create it, and check that the four tools appear: <code>rls_check</code>, <code>headers_check</code>, <code>start_check</code>, <code>get_check</code>.</li>
+    </ol>
+    <div class="code"><div class="code-bar"><span class="name">MCP server URL</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp/public</code></pre></div>
+    <p class="small muted">Account and workspace policies decide whether you can add custom MCP servers; on a Business or Enterprise workspace an admin may need to allow it.</p>
   </div>
   <div class="tab-panel" id="p-claude" role="tabpanel" aria-labelledby="t-claude">
     <h3 class="tab-title" id="claude-code" data-notoc>Claude Code</h3>
@@ -201,6 +227,15 @@
   --header "X-API-Key: pl_live_…"</code></pre></div>
     <p class="small muted">Run <code>claude mcp list</code> to confirm it connected.</p>
     <p>Or install the <a href="/docs/claude-plugin">PatchLabs plugin</a>: it adds this server plus a skill that explains findings in plain English and drafts the fix migration for you to approve.</p>
+  </div>
+  <div class="tab-panel" id="p-codex" role="tabpanel" aria-labelledby="t-codex">
+    <h3 class="tab-title" id="codex" data-notoc>Codex</h3>
+    <div class="code"><div class="code-bar"><span class="name">Terminal</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>codex mcp add patchlabs --url https://api.patchlabs.dev/mcp</code></pre></div>
+    <p>Or add it to <code>~/.codex/config.toml</code> (or <code>.codex/config.toml</code> in a trusted project). Leave out <code>http_headers</code> if you only need the open tools:</p>
+    <div class="code"><div class="code-bar"><span class="name">config.toml</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>[mcp_servers.patchlabs]
+url = "https://api.patchlabs.dev/mcp"
+http_headers = { "X-API-Key" = "pl_live_…" }</code></pre></div>
+    <p class="small muted">Run <code>codex mcp list</code> to confirm it was added.</p>
   </div>
   <div class="tab-panel" id="p-cursor" role="tabpanel" aria-labelledby="t-cursor">
     <h3 class="tab-title" id="cursor" data-notoc>Cursor</h3>
@@ -253,11 +288,20 @@
 <h2 id="prompts">Things to ask</h2>
 <ul>
   <li>“Run a PatchLabs RLS check on github.com/you/your-app and explain each finding in plain English.”</li>
+  <li>“Check the security headers of https://your-app.com with PatchLabs and tell me what to fix first.”</li>
   <li>“Start a full PatchLabs check of you/your-app and send the report to me@company.com.”</li>
   <li>“List my PatchLabs apps and re-run the check on the one that’s leaking.”</li>
   <li>“Get PatchLabs check 7c1e… and show me the fix migration.”</li>
 </ul>
 <div class="callout note"><p><strong>Your agent can’t skip verification.</strong> <code>start_check</code> creates the check, but it only runs after someone commits <code>patchlabs-verify.txt</code> to the repo. And when your agent shows you a fix, apply it as written: the proof covers the exact file.</p></div>
+
+<h2 id="faq">Questions</h2>
+<details class="acc"><summary>Is the PatchLabs MCP server free?</summary><div class="acc-body"><p>Yes. The open tools (rls_check, headers_check, start_check and get_check) need no account, no API key and no OAuth. The full lab check is free for one app. Only list_apps, list_checks and run_check need a workspace API key.</p></div></details>
+<details class="acc"><summary>Which URL do I use?</summary><div class="acc-body"><p><code>https://api.patchlabs.dev/mcp/public</code> for any client that connects without sign-in, such as a custom connector in Claude or ChatGPT; it serves the four open tools. <code>https://api.patchlabs.dev/mcp</code> serves all seven tools and takes an optional X-API-Key header.</p></div></details>
+<details class="acc"><summary>Can it check my Supabase row level security?</summary><div class="acc-body"><p>Yes, from your migrations. rls_check reads supabase/migrations in a public GitHub repo and lists tables with RLS off, policies that let anyone or any signed-in user read every row, always-true policies, exposed SECURITY DEFINER functions, public buckets and views that skip RLS, each with the SQL to fix it. It never connects to your live database, so changes made only in the Supabase dashboard are not seen; Supabase's own MCP server and Security Advisor read the live project.</p></div></details>
+<details class="acc"><summary>Does it touch my live app or database?</summary><div class="acc-body"><p>No. rls_check reads public code. headers_check loads your public home page once, like any visitor. The full lab check rebuilds the database from your migrations in a disposable copy with fake rows, and only after the repo owner commits a one-line verification file.</p></div></details>
+<details class="acc"><summary>Does it work with private repos?</summary><div class="acc-body"><p>Not yet. The open tools read public GitHub repos only; private repos need a GitHub App, which is coming. The open-source patchlabs CLI runs the same static checks locally on any repo.</p></div></details>
+<details class="acc"><summary>Which clients does it work with?</summary><div class="acc-body"><p>Any MCP client that supports remote servers over Streamable HTTP: Claude (web, desktop and mobile custom connectors), Claude Code, ChatGPT custom MCP servers, Codex, Cursor, VS Code, Windsurf and others.</p></div></details>
 
 <h2 id="protocol">Protocol details</h2>
 <dl class="defs">
@@ -283,12 +327,12 @@ curl -s https://api.patchlabs.dev/mcp -H 'Content-Type: application/json' \
   <div class="out" aria-live="polite"></div>
 </div>
 <p>The same limits apply as for the API: the RLS check allows 20 requests an hour per network, and <code>run_check</code> uses the workspace’s monthly runs. See <a href="/docs/api#rate-limits">rate limits</a>.</p>
-<div class="docs-meta"><span>Updated 10 Nov 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20MCP%20server">Tell the founder</a></span></div>
+<div class="docs-meta"><span>Updated 5 Dec 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20MCP%20server">Tell the founder</a></span></div>
 <nav class="docs-pager" aria-label="Previous and next"><a href="/docs/github-action" rel="prev"><span>Previous</span>GitHub Action</a><a class="next" href="/docs/claude-plugin" rel="next"><span>Next</span>Claude Code plugin</a></nav>
 </article>
 <aside class="toc" aria-label="On this page">
 <h2>On this page</h2>
-<ul><li><a href="#tools">Tools</a></li><li><a href="#install">Install</a></li><li><a href="#prompts">Things to ask</a></li><li><a href="#protocol">Protocol details</a></li></ul>
+<ul><li><a href="#tools">Tools</a></li><li><a href="#install">Install</a></li><li><a href="#prompts">Things to ask</a></li><li><a href="#faq">Questions</a></li><li><a href="#protocol">Protocol details</a></li></ul>
 </aside>
 </div>
 </main>

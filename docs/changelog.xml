@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-05T16:15:00Z</updated>
+  <updated>2026-12-05T18:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>MCP server: install for Claude, ChatGPT and Codex, and security MCP servers compared</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/compare/security-mcp-servers"/>
+    <id>https://patchlabs.dev/changelog#dec-5-mcp</id>
+    <updated>2026-12-05T18:00:00Z</updated>
+    <summary>The MCP docs now open with a short answer (free, no account, https://api.patchlabs.dev/mcp/public) and add setup steps for Claude custom connectors, ChatGPT custom MCP servers and Codex, plus the list_checks tool and a questions section. A new page compares PatchLabs with Supabase MCP, Database Sentinel, GuardVibe, Semgrep, Snyk, Aikido and GitGuardian MCP servers: what each reads, what it needs, and where PatchLabs falls short (public repos only; migrations, not the live database). Sources read 5 Dec 2026.</summary>
+  </entry>
   <entry>
     <title>Ten answer pages for the Supabase questions people search</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/learn#supabase"/>

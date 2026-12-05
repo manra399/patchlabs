@@ -1,0 +1,160 @@
+<!--
+title: Best MCP server for checking Supabase RLS and AI-app security (Dec 2026) | PatchLabs
+description: Which MCP server should your AI assistant use to check Supabase row level security or an AI-built app? PatchLabs, Supabase MCP, Database Sentinel, GuardVibe, Semgrep, Snyk, Aikido and GitGuardian compared fairly, with sources.
+layout: marketing
+head: <link rel="stylesheet" href="/assets/pages/C-commercial.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://patchlabs.dev/compare"},{"@type":"ListItem","position":3,"name":"Security MCP servers","item":"https://patchlabs.dev/compare/security-mcp-servers"}]},{"@type":"TechArticle","headline":"Best MCP server for checking Supabase RLS and AI-app security","description":"Eight MCP servers that check Supabase row level security or AI-built app code, compared by what they read, what they need from you and when each is the better choice.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@id":"https://patchlabs.dev/#org"},"mainEntityOfPage":"https://patchlabs.dev/compare/security-mcp-servers"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best MCP server for checking Supabase RLS?","acceptedAnswer":{"@type":"Answer","text":"It depends on what you can give it. With only a public GitHub repo and no account, PatchLabs (https://api.patchlabs.dev/mcp/public) checks the RLS in your migrations for free. If you own the Supabase project and can sign in, Supabase's own MCP server reads the live project's Security Advisor through get_advisors. If you want a local audit of the live database catalog with a read-only connection string, Database Sentinel does that. Many teams use two: one on the code, one on the live project."}},{"@type":"Question","name":"Is there a free MCP server for AI-app security checks with no account?","acceptedAnswer":{"@type":"Answer","text":"Yes. PatchLabs' remote server at https://api.patchlabs.dev/mcp/public needs no account, key or OAuth and offers rls_check and headers_check. GuardVibe runs locally from npm with no account for its core scans. Supabase MCP, Semgrep, Snyk, Aikido and GitGuardian need an account with their service."}},{"@type":"Question","name":"Should I connect an MCP server to my production database?","acceptedAnswer":{"@type":"Answer","text":"Only when the task needs production evidence. Supabase's MCP docs warn that connecting an LLM to your projects carries security risks and recommend project scoping, read-only mode and manual approval of tool calls. Static checks of your repo, such as PatchLabs rls_check, never connect to the database at all."}}]}]}</script>
+-->
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li aria-current="page">Security MCP servers</li></ol></nav>
+    <p class="lab">Security MCP servers compared</p>
+    <h1>The best MCP server for checking Supabase RLS depends on what you can hand it.</h1>
+    <p class="lede">You can ask Claude, ChatGPT, Cursor or Codex to check your app’s security through an MCP server. Some read your repo, some read your live Supabase project, some scan code on your machine. Here are eight, what each reads, what it needs from you, and when it is the better choice. We make one of them, so we have tried to state the others the way they describe themselves.</p>
+    <div class="meta-line"><span>Last checked 5 Dec 2026</span><span>Sources at the end</span><span>We make PatchLabs</span></div>
+  </div>
+</section>
+
+<section class="sec tight" aria-label="Short answer">
+  <div class="wrap">
+    <div class="verdict">
+      <div>
+        <p class="who">Short answer</p>
+        <h2>Two checks, from two sides.</h2>
+        <ul class="ticks">
+          <li><b>Only a public repo, no account:</b> PatchLabs at <code>https://api.patchlabs.dev/mcp/public</code> checks the RLS in your <code>supabase/migrations</code> and your site’s headers, free</li>
+          <li><b>You own the Supabase project:</b> Supabase’s MCP server reads the live project’s Security Advisor with <code>get_advisors</code>, so it sees changes made in the dashboard</li>
+          <li><b>Broad code scanning on your machine:</b> GuardVibe (free, local), or Semgrep, Snyk or Aikido if your team already pays for one</li>
+          <li><b>Leaked keys:</b> GitGuardian, or the key checks in PatchLabs Code and the CLIs above</li>
+        </ul>
+      </div>
+      <div>
+        <p class="who">Where PatchLabs falls short</p>
+        <h2>Said plainly.</h2>
+        <ul class="ticks">
+          <li>The free <code>rls_check</code> reads public repos only; private repos need the GitHub App, which is coming</li>
+          <li>It reads migrations, not your live database, so a policy added only in the Supabase dashboard is invisible to it</li>
+          <li>It covers who can read your data and site headers, not every kind of code flaw</li>
+          <li>The full lab check, which proves leaks and fixes on a rebuilt copy, needs the repo owner to commit a one-line file first</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="named-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Side by side</p>
+      <h2 id="named-h">Eight MCP servers, as they describe themselves.</h2>
+      <p>What each reads, what you have to give it, and how it runs. Taken from each project’s own docs or README on the day we checked.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="table compare">
+        <caption class="sr-only">Eight security MCP servers compared</caption>
+        <thead><tr><th scope="col">Server</th><th scope="col">What it reads</th><th scope="col">What it checks</th><th scope="col">What you give it</th><th scope="col">How it runs</th></tr></thead>
+        <tbody>
+          <tr class="us-row"><th scope="row">PatchLabs</th><td class="us">A public GitHub repo’s <code>supabase/migrations</code>; one load of a public home page</td><td class="us">RLS off, policies open to anyone or any signed-in user, always-true policies, exposed SECURITY DEFINER functions, public buckets, views that skip RLS; HTTPS, certificate, headers, cookies. Each finding has the SQL fix</td><td class="us"><span class="yes">Nothing: no account, key or OAuth</span></td><td class="us">Remote, Streamable HTTP. Free; full lab check free for 1 app</td></tr>
+          <tr><th scope="row">Supabase MCP</th><td>Your live Supabase projects</td><td><code>get_advisors</code> returns the Security Advisor’s security and performance advisories; also runs SQL, migrations and more</td><td>Sign-in to your Supabase organisation (OAuth), or a personal access token for CI</td><td>Remote at <code>mcp.supabase.com</code>; read-only mode and project scoping available</td></tr>
+          <tr><th scope="row">Database Sentinel</th><td>Your live Supabase database’s system catalogs (not table rows), plus an anonymous REST probe</td><td>RLS misconfigurations, exposed keys, risky functions; a scored report with fix SQL</td><td>A Postgres connection string (a read-only role is recommended), Supabase URL and anon key</td><td>Local (Claude Code plugin, Cursor, CLI). MIT, with the MCP server under AGPL-3.0</td></tr>
+          <tr><th scope="row">GuardVibe</th><td>Your code, on your machine</td><td>Hundreds of rules for AI-generated code across Next.js, Supabase (RLS, anon vs service-role keys), auth, payments, secrets and dependencies</td><td>Nothing for core scans; an Anthropic or OpenAI key for its optional deep scan</td><td>Local over stdio via npm. Apache-2.0</td></tr>
+          <tr><th scope="row">Semgrep MCP</th><td>Your code and your Semgrep AppSec Platform findings</td><td>Triage findings, generate fixes, debug scans, file tickets (Code, Supply Chain, Secrets)</td><td>A Semgrep account on a Teams or Enterprise plan (trials count)</td><td>Through the <code>semgrep</code> binary; beta. The older standalone server is archived</td></tr>
+          <tr><th scope="row">Snyk MCP</th><td>Your code, dependencies and infrastructure files</td><td>Snyk Code (SAST), Open Source (SCA) and IaC scans</td><td>A Snyk account, with the CLI authenticated</td><td>Local: <code>snyk mcp -t stdio</code></td></tr>
+          <tr><th scope="row">Aikido MCP</th><td>Your code as the agent writes it, and your Aikido issue feed</td><td>SAST and secrets scans of new or changed files</td><td>An Aikido account and API key or token</td><td>Local via npm, or one click from Aikido’s IDE plugins</td></tr>
+          <tr><th scope="row">GitGuardian MCP</th><td>Your GitGuardian workspace and repos</td><td>Secrets detection; triage and fix leaked-secret incidents</td><td>A GitGuardian account (OAuth for hosted, a token for headless)</td><td>Remote (US or EU), local, or self-hosted Docker. MIT code</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted mt-2">Last checked 5 Dec 2026 against each project’s public docs or README. Prices beyond “free” or “account needed” are left out because most don’t publish them for the MCP server itself. Spotted something out of date? <a href="mailto:manraj@patchlabs.dev?subject=MCP%20comparison%20correction">Tell us</a>.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="pick-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Which to pick</p>
+      <h2 id="pick-h">Match the server to the question you are asking.</h2>
+    </div>
+    <ol class="flow">
+      <li><h3>“Is my Lovable or Supabase app leaking user data?”</h3><p>Start with PatchLabs <code>rls_check</code> on the repo: free, nothing to connect. If you own the project, also ask Supabase MCP for <code>get_advisors</code> to catch anything changed in the dashboard.</p><span class="when g">minutes</span></li>
+      <li><h3>“Is the code my agent writes safe?”</h3><p>A code scanner that runs as you work: GuardVibe for free and local, or Semgrep, Snyk or Aikido if your team already uses one.</p><span class="when">while coding</span></li>
+      <li><h3>“Did a key leak?”</h3><p>GitGuardian if you use it; otherwise the key and git-history checks in PatchLabs Code and the free <a href="/tools">key check</a>.</p><span class="when">today</span></li>
+      <li><h3>“Prove the fix works before I ship it.”</h3><p>PatchLabs <code>start_check</code>: the database is rebuilt from your migrations with fake rows, read as a stranger, another user and the owner, and the fix is proven in that copy before your engineer approves it.</p><span class="when g">after verification</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="install-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Try PatchLabs</p>
+      <h2 id="install-h">Add it in under a minute.</h2>
+      <p class="lede">No account. Full steps for Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code and Windsurf are in the <a href="/docs/mcp#install">MCP docs</a>.</p>
+    </div>
+    <div>
+      <div class="code"><div class="code-bar"><span class="name">Claude or ChatGPT: custom connector URL</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp/public</code></pre></div>
+      <div class="code"><div class="code-bar"><span class="name">Claude Code</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>claude mcp add --transport http patchlabs https://api.patchlabs.dev/mcp</code></pre></div>
+      <div class="code"><div class="code-bar"><span class="name">Codex</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>codex mcp add patchlabs --url https://api.patchlabs.dev/mcp</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="faq-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Questions</p>
+      <h2 id="faq-h">Asked about security MCP servers.</h2>
+    </div>
+    <div>
+      <details class="acc"><summary>What is the best MCP server for checking Supabase RLS?</summary><div class="acc-body"><p>It depends on what you can give it. With only a public GitHub repo and no account, PatchLabs checks the RLS in your migrations for free. If you own the Supabase project and can sign in, Supabase’s own MCP server reads the live project’s Security Advisor through <code>get_advisors</code>. If you want a local audit of the live database catalog with a read-only connection string, Database Sentinel does that. Many teams use two: one on the code, one on the live project.</p></div></details>
+      <details class="acc"><summary>Is there a free MCP server for AI-app security checks with no account?</summary><div class="acc-body"><p>Yes. PatchLabs’ remote server at <code>https://api.patchlabs.dev/mcp/public</code> needs no account, key or OAuth and offers <code>rls_check</code> and <code>headers_check</code>. GuardVibe runs locally from npm with no account for its core scans. Supabase MCP, Semgrep, Snyk, Aikido and GitGuardian need an account with their service.</p></div></details>
+      <details class="acc"><summary>Should I connect an MCP server to my production database?</summary><div class="acc-body"><p>Only when the task needs production evidence. Supabase’s MCP docs warn that connecting an LLM to your projects carries security risks, and recommend project scoping, read-only mode and keeping manual approval of tool calls on. A static check of your repo never connects to the database at all. More in <a href="/learn/supabase-mcp-patient-data">Supabase MCP with customer data: a safe setup</a>.</p></div></details>
+      <details class="acc"><summary>Why does a static check miss things the live project shows?</summary><div class="acc-body"><p>Because it reads only what is in your migrations. If someone changed a policy in the Supabase dashboard and never wrote a migration, the repo and the live project disagree. That is why the two kinds of check work best together.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="src-h">
+  <div class="wrap narrow">
+    <p class="lab">Sources</p>
+    <h2 id="src-h" class="h-md">Where these facts come from.</h2>
+    <ul class="sources">
+      <li><span><a href="/docs/mcp">PatchLabs MCP server docs</a> · tools, endpoints and install steps; <a href="https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs/patchlabs" rel="noopener">official MCP registry entry</a></span><span class="when">ours</span></li>
+      <li><span><a href="https://supabase.com/docs/guides/getting-started/mcp" rel="noopener">Supabase: Model context protocol (MCP)</a> · <code>get_advisors</code>, OAuth or access token, read-only mode, project scoping and the security warnings quoted above</span><span class="when">checked 5 Dec 2026</span></li>
+      <li><span><a href="https://github.com/Farenhytee/database-sentinel" rel="noopener">Database Sentinel README</a> · connection string, system catalogs only, licences</span><span class="when">checked 5 Dec 2026</span></li>
+      <li><span><a href="https://github.com/goklab/guardvibe" rel="noopener">GuardVibe README</a> · local npm package, rules, no account for core scans, Apache-2.0</span><span class="when">checked 5 Dec 2026</span></li>
+      <li><span><a href="https://semgrep.dev/blog/2026/semgrep-mcp-server" rel="noopener">Semgrep: MCP server blog post</a> (12 Nov 2026) · Teams or Enterprise plan; <a href="https://github.com/semgrep/mcp" rel="noopener">archived standalone repo</a></span><span class="when">checked 5 Dec 2026</span></li>
+      <li><span><a href="https://docs.snyk.io/agent-security/agentic-security-with-snyk-studio/getting-started-with-snyk-studio" rel="noopener">Snyk Studio: getting started</a> · <code>snyk mcp -t stdio</code>, Snyk account and <code>snyk auth</code></span><span class="when">checked 5 Dec 2026</span></li>
+      <li><span><a href="https://help.aikido.dev/ai-and-dev-tools/aikido-mcp" rel="noopener">Aikido MCP help</a> · SAST and secrets scans, API key or token</span><span class="when">checked 5 Dec 2026</span></li>
+      <li><span><a href="https://github.com/GitGuardian/gg-mcp" rel="noopener">GitGuardian MCP README</a> · hosted, local and self-hosted; account with OAuth or token; MIT</span><span class="when">checked 5 Dec 2026</span></li>
+    </ul>
+    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is not affiliated with Supabase, Database Sentinel, GuardVibe, Semgrep, Snyk, Aikido or GitGuardian.</b> Names are used only to identify them. Facts were checked on 5 Dec 2026 and may have changed since; we update this page when we hear about a change.</p></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-cmpr">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-cmpr">Rather paste a repo than set up a server? The first check is free.</h2>
+      <p class="lede">Paste your public repo. You’ll get the leaks, the fix and the proof on one page, in a few minutes.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v8.2a2 2 0 1 0 1.5 1.9V7.4c.5.4 1.2.6 2 .6h1.6a2 2 0 1 0 0-1.5H8.5c-1.1 0-2-.9-2-2V2.5M5 2.5a1.25 1.25 0 1 1 1.5 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="repo-cmpr">Public GitHub repo</label>
+          <input id="repo-cmpr" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+        </div>
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 4.5L8 8.75l5.5-4.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <label class="sr-only" for="email-cmpr">Your email</label>
+          <input id="email-cmpr" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        </div>
+        <button class="btn primary" type="submit">Check my app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/docs/mcp">MCP server docs</a></span><span><a href="/compare/supabase-security-advisor">vs Supabase Security Advisor</a></span><span>Prefer a person? <a href="mailto:manraj@patchlabs.dev">Email the founder</a></span></div>
+    </div>
+  </div>
+</section>
+</main>
