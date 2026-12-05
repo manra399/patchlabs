@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-04T23:30:00Z</updated>
+  <updated>2026-12-05T10:30:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>PatchLabs vs a rescue agency</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/compare/rescue-agencies"/>
+    <id>https://patchlabs.dev/changelog#dec-5-rescue-agencies</id>
+    <updated>2026-12-05T10:30:00Z</updated>
+    <summary>Firms that fix AI-built apps charge from a $49 repo audit to $14,000 for a two-week sprint. The comparison says when to hire people (the app doesn't build, deploy or log in), when PatchLabs is enough (it works and you need to know who can read its data), and how to use both. Prices from Afterbuild Labs, Wavect, RapidDev and Evil Martians, read 5 Dec 2026.</summary>
+  </entry>
   <entry>
     <title>Grok Build page: Live Apps publish checks</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/for/cursor#live-apps"/>

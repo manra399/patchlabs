@@ -147,6 +147,7 @@ Key facts:
 - [vs Vercel Security Review and Deep Scans](https://patchlabs.dev/compare/vercel-security-review)
 - [vs Strix (AI pentest agents)](https://patchlabs.dev/compare/strix)
 - [vs AWS Continuum (code vulnerabilities, fix pull requests)](https://patchlabs.dev/compare/aws-continuum)
+- [vs an AI-app rescue agency (published prices, when to hire people)](https://patchlabs.dev/compare/rescue-agencies)
 - [vs a manual pentest](https://patchlabs.dev/compare/manual-pentest)
 
 ## Developers

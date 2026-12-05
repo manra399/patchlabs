@@ -135,7 +135,7 @@ Product: / , /how-it-works, /product/lab, /product/code, /product/fix, /product/
 Research: /research/1-in-4, /research/methodology, /findings, /findings/pl-001 to /findings/pl-036
 Learn: /learn, /learn/secure-lovable-supabase-app, /learn/rls-policies-explained, /learn/supabase-views-security-invoker, /learn/supabase-storage-policies, /learn/supabase-realtime-security, /learn/user-metadata-vs-app-metadata, /learn/secure-supabase-edge-functions, /learn/stripe-webhook-supabase-edge-function, /learn/rotate-leaked-key-git-history, /learn/first-hour-after-a-leak, /learn/vibe-coded-app-security-checklist, /learn/firebase-security-rules-basics, /learn/npm-dependency-vulnerabilities
 Tools: /tools, /tools/rls-check, /tools/headers-check, /tools/leak-cost
-Compare: /compare, /compare/supabase-security-advisor, /compare/lovable-security-scan, /compare/aikido, /compare/strix, /compare/aws-continuum, /compare/manual-pentest
+Compare: /compare, /compare/supabase-security-advisor, /compare/lovable-security-scan, /compare/aikido, /compare/strix, /compare/aws-continuum, /compare/rescue-agencies, /compare/manual-pentest
 Developers: /docs, /docs/findings, /docs/reading-a-report, /docs/api, /docs/mcp, /docs/claude-plugin, /docs/receipts, /docs/glossary
 Company and trust: /about, /changelog, /security, /status, /proof, /.well-known/security.txt
 Legal: /legal/terms, /legal/privacy, /legal/acceptable-use, /legal/dpa, /legal/disclosure-policy, /legal/cookies
