@@ -6,12 +6,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free security tools for AI-built apps | PatchLabs</title>
-<meta name="description" content="Free tools for Lovable and Supabase apps: an open-source CLI, an RLS check, a headers check, a key check, a Firebase rules check and a leak cost calculator. No sign-up.">
+<meta name="description" content="Free tools for Lovable and Supabase apps: an open-source CLI, Supabase rules for AI coding tools, an RLS check, a headers check, a key check, a Firebase rules check and a leak cost calculator. No sign-up.">
 <link rel="canonical" href="https://patchlabs.dev/tools/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
 <meta property="og:title" content="Free security tools for AI-built apps | PatchLabs">
-<meta property="og:description" content="Free tools for Lovable and Supabase apps: an open-source CLI, an RLS check, a headers check, a key check, a Firebase rules check and a leak cost calculator. No sign-up.">
+<meta property="og:description" content="Free tools for Lovable and Supabase apps: an open-source CLI, Supabase rules for AI coding tools, an RLS check, a headers check, a key check, a Firebase rules check and a leak cost calculator. No sign-up.">
 <meta property="og:url" content="https://patchlabs.dev/tools/">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free security tools for AI-built apps | PatchLabs">
-<meta name="twitter:description" content="Free tools for Lovable and Supabase apps: an open-source CLI, an RLS check, a headers check, a key check, a Firebase rules check and a leak cost calculator. No sign-up.">
+<meta name="twitter:description" content="Free tools for Lovable and Supabase apps: an open-source CLI, Supabase rules for AI coding tools, an RLS check, a headers check, a key check, a Firebase rules check and a leak cost calculator. No sign-up.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
@@ -154,6 +154,19 @@
           <h3>patchlabs CLI</h3>
           <p>The static checks on your own machine or in CI: RLS policies in your Supabase SQL, risky code, vulnerable dependencies and your live site’s headers. SARIF output for GitHub code scanning.</p>
           <div class="tc-foot"><span>local · no account</span><span class="link-arrow">Install it</span></div>
+        </div>
+      </a>
+      <a class="card link tool-card" href="https://github.com/manra399/supabase-rules-for-ai">
+<div class="tc-art" aria-hidden="true"><span class="d">$ curl …/stranger_test.py | python3 - .</span>
+<span class="d">TABLE     STRANGER       SECOND USER</span>
+profiles  <span class="r">reads all</span>      <span class="r">reads all</span>
+bookings  <span class="g">reads nothing</span>  <span class="g">own rows</span>
+<span class="d">+ rules for Cursor, Claude Code, Lovable</span></div>
+        <div class="tc-body">
+          <span class="n-big">OPEN SOURCE · MIT</span>
+          <h3>Supabase rules for AI coding tools</h3>
+          <p>One file for Cursor, Claude Code, Codex, Windsurf, Copilot or Lovable’s Knowledge, so your AI writes owner-only access rules from the first table. Plus a stranger test that reads your migrations and shows who can read each table.</p>
+          <div class="tc-foot"><span>GitHub · no account</span><span class="link-arrow">Get the rules</span></div>
         </div>
       </a>
       <a class="card link tool-card" href="/tools/rls-check">

@@ -130,6 +130,7 @@ Key facts:
 ## Free tools
 
 - [patchlabs CLI (open source, Apache-2.0)](https://patchlabs.dev/tools/cli): the static checks locally or in CI; SARIF output
+- [supabase-rules-for-ai (GitHub, MIT)](https://github.com/manra399/supabase-rules-for-ai): Supabase row level security rules files for Cursor, Claude Code, Codex (AGENTS.md), Windsurf, Copilot and Lovable Knowledge, plus a stranger-test Claude Code skill that reads local migrations and shows what a stranger, a second user and the owner can do with each table
 - [supabase-rls-labs (GitHub, MIT)](https://github.com/manra399/supabase-rls-labs): six Docker labs that reproduce common Supabase RLS errors, test the AI quick fixes that leak data, and prove the safe fix
 - [All tools](https://patchlabs.dev/tools)
 - [Free RLS check](https://patchlabs.dev/tools/rls-check): static analysis of a public repo's migrations, no sign-up

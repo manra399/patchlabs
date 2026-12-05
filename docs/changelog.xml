@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-05T11:40:00Z</updated>
+  <updated>2026-12-05T16:15:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Supabase rules for AI coding tools</title>
+    <link rel="alternate" type="text/html" href="https://github.com/manra399/supabase-rules-for-ai"/>
+    <id>https://patchlabs.dev/changelog#dec-5-ai-rules</id>
+    <updated>2026-12-05T16:15:00Z</updated>
+    <summary>A free, MIT-licensed public repo with one rules file for Cursor, Claude Code, Codex (AGENTS.md), Windsurf, Copilot and Lovable's Knowledge, so the AI turns on row level security for every table and writes owner-only policies and per-table grants from the start. Plus a stranger-test skill for Claude Code that reads your migrations and shows what a logged-out stranger, a second user and the owner can do with each table, with a draft fix. Tested in a Docker lab on Postgres 17 and 18 with synthetic data.</summary>
+  </entry>
   <entry>
     <title>We searched our own worker for keys, and closed two retention gaps</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/security#key-audit"/>
