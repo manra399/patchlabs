@@ -181,6 +181,18 @@
     ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200);
   }
 
+  /* ---- referral tag: ?ref=<tag> on any page, or a visit to a badge's proof page (/proof?app=<id> -> badge-<first 8>),
+     kept 30 days in this browser and sent with the free check. First tag wins; storage may be blocked, so all in try. ---- */
+  var REF_KEY = 'pl_ref', REF_DAYS = 30;
+  try {
+    var qs = new URLSearchParams(location.search), tag = (qs.get('ref') || '').trim().toLowerCase();
+    if (!tag && /^\/proof(\.html)?\/?$/.test(location.pathname) && qs.get('app')) tag = 'badge-' + qs.get('app').replace(/[^a-f0-9]/gi, '').slice(0, 8).toLowerCase();
+    var cur = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
+    if (cur && Date.now() - cur.at > REF_DAYS * 864e5) { localStorage.removeItem(REF_KEY); cur = null; }
+    if (tag && /^[a-z0-9][a-z0-9_-]{0,39}$/.test(tag) && !cur) localStorage.setItem(REF_KEY, JSON.stringify({ tag: tag, at: Date.now() }));
+  } catch (x) { /* no storage: no referral credit, the check still works */ }
+  window.plRef = function () { try { var r = JSON.parse(localStorage.getItem(REF_KEY) || 'null'); return r && r.tag || undefined; } catch (x) { return undefined; } };
+
   /* ---- free check forms: form[data-check-form] with inputs name=repo, name=email; error goes in [data-err] ---- */
   $$('form[data-check-form]').forEach(function (f) {
     f.addEventListener('submit', async function (e) {
@@ -190,7 +202,7 @@
       var label = btn.innerHTML;
       btn.disabled = true; btn.textContent = 'Starting…'; if (errEl) errEl.textContent = '';
       try {
-        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim() } });
+        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef() } });
         location.href = '/check?id=' + encodeURIComponent(r.id);
       } catch (x) {
         if (errEl) errEl.textContent = x.message; else window.toast(x.message, 'err');

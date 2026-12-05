@@ -7,7 +7,7 @@ Public:  POST /checks, GET /checks/{id}, POST /checks/{id}/verify, GET /health, 
 Worker:  POST /worker/claim, POST /worker/heartbeat, POST /worker/checks/{id}/result   (Bearer WORKER_TOKEN)
 Admin:   GET /admin/checks                                                          (Bearer ADMIN_TOKEN)
 """
-import os, secrets, uuid
+import os, re, secrets, uuid
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -76,6 +76,17 @@ app.include_router(interest.router)
 class NewCheck(BaseModel):
     email: str = Field(max_length=254, pattern=EMAIL_RE)
     repo: str = Field(max_length=200)
+    ref: str | None = Field(None, max_length=200)  # who sent them: ?ref= on any page, or badge-<app> from a proof page
+
+
+REF_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
+
+
+def clean_ref(ref):
+    """A referral tag is lower-case letters, digits, - and _, at most 40. Anything else is dropped, never an error:
+    a bad tag must not stop someone from starting a check."""
+    ref = (ref or "").strip().lower()
+    return ref if REF_RE.fullmatch(ref) else None
 
 
 def public_view(row, events):
@@ -123,8 +134,8 @@ def create_check(body: NewCheck, request: Request, c=Depends(db)):
         raise HTTPException(429, "Too many requests today. Email manraj@patchlabs.dev and we'll help.")
     repo, branch = repo_lookup(repo)
     cid, code = uuid.uuid4(), "patchlabs-" + secrets.token_hex(8)
-    c.execute("INSERT INTO checks (id, email, repo, verify_code, ip_hash, branch) VALUES (%s, %s, %s, %s, %s, %s)",
-              (cid, email, repo, code, iph, branch))
+    c.execute("INSERT INTO checks (id, email, repo, verify_code, ip_hash, branch, ref) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+              (cid, email, repo, code, iph, branch, clean_ref(body.ref)))
     event(c, cid, "requested", repo)
     link = f"{SITE_URL}/check?id={cid}"
     notify(c, cid, email, f"Your PatchLabs leak check for {repo}",
@@ -248,6 +259,6 @@ def result(cid: str, body: Result, c=Depends(db)):
 
 @app.get("/admin/checks", dependencies=[Depends(bearer(ADMIN_TOKEN))])
 def admin_checks(c=Depends(db)):
-    rows = c.execute("SELECT id, created_at, email, repo, status, verified_at, finished_at, cost_usd, summary, app_id, trigger FROM checks "
+    rows = c.execute("SELECT id, created_at, email, repo, status, verified_at, finished_at, cost_usd, summary, app_id, trigger, ref FROM checks "
                      "ORDER BY created_at DESC LIMIT 200").fetchall()
     return {"checks": rows}
