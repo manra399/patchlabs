@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-05T10:30:00Z</updated>
+  <updated>2026-12-05T11:40:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>We searched our own worker for keys, and closed two retention gaps</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/security#key-audit"/>
+    <id>https://patchlabs.dev/changelog#dec-5-keys</id>
+    <updated>2026-12-05T11:40:00Z</updated>
+    <summary>After a 3 Dec breach report said attackers searched an AI coding-agent host's run traces for tokens, we scanned our 47 stored run folders, the worker log and 46 old fix-agent session logs for live-looking keys: no unmasked key found. Code left by runs the worker didn't start (our own November research runs on public repos, no customer checks) is now swept hourly once a run is six hours old, and the 30-day cleanup now finds old agent logs named after the repo copy.</summary>
+  </entry>
   <entry>
     <title>PatchLabs vs a rescue agency</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/compare/rescue-agencies"/>

@@ -211,6 +211,45 @@ def test_worker_deletes_customer_code_when_check_ends(worker, tmp_path):
     assert (tmp_path / "precious").exists()
 
 
+def test_worker_sweeps_code_left_by_runs_it_did_not_start(worker, tmp_path):
+    mod, pipeline = worker
+    runs = pipeline.parent / "runs"
+    runs.mkdir()
+    now = time.time()
+    stamp = lambda hours: time.strftime("%Y%m%d-%H%M%S", time.localtime(now - hours * 3600))
+    batch, running, odd = stamp(30 * 24), stamp(1), stamp(10) + "-x"
+    for name in (batch, running, odd):
+        (runs / name / "repo").mkdir(parents=True)
+        (runs / name / "repo" / ".env").write_text("SUPABASE_SERVICE_ROLE_KEY=x")
+    (runs / batch / "out").mkdir()
+    (runs / batch / "out" / "report.md").write_text("# r")
+    logs = []
+    mod.log = logs.append
+    gone = mod.sweep_repo_copies(now=now)
+    assert [os.path.basename(os.path.dirname(p)) for p in gone] == [batch]
+    assert not (runs / batch / "repo").exists() and (runs / batch / "out" / "report.md").exists()
+    assert (runs / running / "repo").exists()      # may still be running: within the grace period
+    assert (runs / odd / "repo").exists()          # not a run-folder name: never touched
+    assert "deleted 1 leftover code copy" in logs[-1]
+    assert mod.sweep_repo_copies(now=now) == []
+
+
+def test_worker_retention_finds_agent_logs_named_after_repo_folder(worker, tmp_path):
+    mod, pipeline = worker
+    runs = pipeline.parent / "runs"
+    runs.mkdir()
+    projects = tmp_path / "projects"
+    now = time.time()
+    stamp = lambda days: time.strftime("%Y%m%d-%H%M%S", time.localtime(now - days * 86400))
+    prefix = "".join(c if c.isalnum() else "-" for c in os.path.realpath(runs)) + "-"
+    keep = [prefix + stamp(5) + "-repo", prefix + stamp(31) + "-repox", "other-" + stamp(31)]
+    drop = [prefix + stamp(31), prefix + stamp(31) + "-repo"]
+    for n in keep + drop:
+        (projects / n).mkdir(parents=True)
+    chosen = sorted(os.path.basename(p) for p in mod.expired_agent_logs(str(runs), now=now, projects=str(projects)))
+    assert chosen == sorted(drop)
+
+
 def test_docs_snippet_verifies_a_real_delivery(client, local_webhooks):
     import html, re
     page = open(os.path.join(ROOT, "site", "pages", "docs", "webhooks.html")).read()

@@ -317,7 +317,7 @@
         <tbody>
           <tr><th scope="row">Lab database (rebuilt schema and fake rows)</th><td class="when">Deleted after each check</td><td>Dropped as soon as the probe and the proof finish.</td></tr>
           <tr><th scope="row">Live posture results</th><td class="when">Until you remove the domain or delete the app</td><td>The grade, findings and the response headers and cookie names of your public home page. Removing the domain deletes its history. The free headers check stores nothing.</td></tr>
-          <tr><th scope="row">Working copy of your repo on the worker</th><td class="when">Deleted when the check ends</td><td>The cloned code is removed as soon as the check finishes, pass or fail, on an encrypted disk.</td></tr>
+          <tr><th scope="row">Working copy of your repo on the worker</th><td class="when">Deleted when the check ends</td><td>The cloned code is removed as soon as the check finishes, pass or fail, on an encrypted disk. An hourly sweep also deletes any run’s code still on disk six hours after the run started.</td></tr>
           <tr><th scope="row">Run files on the worker (report, findings, fix, logs)</th><td class="when">Up to 30 days</td><td>Kept briefly so a person can review a failed or unclear check, then deleted.</td></tr>
           <tr><th scope="row">Fix agent session log</th><td class="when">Not kept</td><td>The agent runs with session logging off. Logs from before 15 November 2026 are deleted with the run files at 30 days.</td></tr>
           <tr><th scope="row">Reports, fixes and receipts</th><td class="when">Until you delete them</td><td>So your report link keeps working. Delete them from your account, or email us for a check made without an account.</td></tr>
@@ -329,6 +329,12 @@
           <tr><th scope="row">Emails we send you</th><td class="when">Your copy, plus our mail provider’s logs</td><td>Report links, sign-in links and alerts only. No marketing emails.</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="card mt-3" id="key-audit">
+      <p class="lab">Checked 5 Dec 2026</p>
+      <h3>We searched our own worker for keys.</h3>
+      <p class="small">A 3 Dec breach report from an AI coding-agent host said attackers searched agent run traces for tokens. So we scanned everything our worker keeps for live-looking keys: Supabase service and secret keys, OpenAI, Anthropic, Stripe and GitHub tokens, and database URLs with passwords. We scanned 47 run folders (reports, findings, fixes), the worker log and 46 fix-agent session logs from before session logging was switched off. We found no unmasked key. Keys a check finds in a repo appear in reports masked, like <code>sb_secret_••••</code>.</p>
+      <p class="small mb-0">We found and fixed two gaps. Copies of public repos from our own 6–9 Nov research runs were still on disk, because those runs didn’t go through the worker and its delete-on-finish step skipped them. No customer check was affected. They are deleted now, and the hourly sweep above covers any run. Also, the 30-day cleanup missed old agent logs in folders named after the repo copy. It finds them now (<a href="/changelog#dec-5-keys">changelog</a>).</p>
     </div>
     <p class="small muted mt-2">Signed-in users can download everything we hold about them as JSON (<code>GET /me/export</code>, or Settings → Export). Full details in the <a href="/legal/privacy">privacy policy</a>.</p>
   </div>

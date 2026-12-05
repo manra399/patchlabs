@@ -8,6 +8,8 @@ the report back. It runs on the machine that has the lab (Docker) and the fix ag
 Config comes from ~/.patchlabs/worker.env (KEY=value lines): API_URL, WORKER_TOKEN, PIPELINE (path to run.py).
 Only one check runs at a time. The pipeline is always run in dry-run mode: nothing is pushed to anyone's repo.
 Retention: the cloned customer code (runs/<YYYYMMDD-HHMMSS>/repo) is deleted as soon as its check ends, pass or fail.
+Cloned code left by runs the worker didn't start (batch or manual run.py runs) is deleted within an hour of turning
+REPO_GRACE_HOURS old.
 The rest of each run folder (report, findings, fix) is deleted after 30 days, at start and then once a day, together with
 any Claude Code session folder an older fix-agent run left in ~/.claude/projects.
 """
@@ -17,6 +19,8 @@ ENV_FILE = os.environ.get("PATCHLABS_ENV", os.path.expanduser("~/.patchlabs/work
 POLL_SECONDS = 30
 RETENTION_DAYS = 30
 CLEANUP_EVERY = 24 * 3600
+REPO_GRACE_HOURS = 6   # any run's cloned code older than this goes, even runs the worker didn't start (pipeline timeout is 3 h)
+SWEEP_EVERY = 3600
 RUN_NAME = re.compile(r"^\d{8}-\d{6}$")  # run.py names each run folder datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
@@ -126,6 +130,8 @@ def expired_agent_logs(runs, now=None, days=RETENTION_DAYS, projects=None):
     for name in names:
         path = os.path.join(projects, name)
         stamp = name[len(prefix):] if name.startswith(prefix) else ""
+        if stamp.endswith("-repo"):  # the agent's working folder was <run>/repo, so Claude Code named it <run>-repo
+            stamp = stamp[:-len("-repo")]
         if not RUN_NAME.match(stamp) or os.path.islink(path) or not os.path.isdir(path):
             continue
         try:
@@ -137,8 +143,31 @@ def expired_agent_logs(runs, now=None, days=RETENTION_DAYS, projects=None):
     return out
 
 
+def stale_run_folders(runs, now=None, hours=REPO_GRACE_HOURS):
+    """Timestamp-named run folders started more than `hours` ago (whose cloned code should already be gone)."""
+    now, out = now or time.time(), set()
+    for name in run_folders(runs):
+        try:
+            started = datetime.datetime.strptime(name, "%Y%m%d-%H%M%S").timestamp()
+        except ValueError:
+            continue
+        if now - started > hours * 3600:
+            out.add(name)
+    return out
+
+
+def sweep_repo_copies(now=None):
+    """Deletes cloned code that outlived its run, whoever started the run. Reports and findings stay."""
+    runs = runs_dir(PIPELINE)
+    gone = delete_repo_copies(runs, stale_run_folders(runs, now=now))
+    if gone:
+        log(f"retention: deleted {len(gone)} leftover code cop{'y' if len(gone) == 1 else 'ies'} from runs over {REPO_GRACE_HOURS} hours old")
+    return gone
+
+
 def cleanup_runs():
     runs, removed = runs_dir(PIPELINE), 0
+    sweep_repo_copies()
     for path in expired_runs(runs) + expired_agent_logs(runs):
         try:
             shutil.rmtree(path)
@@ -202,8 +231,14 @@ def main():
         once()
         return
     log(f"worker started, polling {API}")
-    last_cleanup = time.time()
+    last_cleanup = last_sweep = time.time()
     while True:
+        if time.time() - last_sweep >= SWEEP_EVERY:
+            last_sweep = time.time()
+            try:
+                sweep_repo_copies()
+            except Exception as e:  # retention must never stop the worker
+                log(f"retention error: {e!r}")
         if time.time() - last_cleanup >= CLEANUP_EVERY:
             last_cleanup = time.time()
             try:
