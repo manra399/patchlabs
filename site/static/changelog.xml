@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-05T19:30:00Z</updated>
+  <updated>2026-12-05T19:45:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>MCP server speaks the 2026-07-28 spec</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/docs/mcp#protocol"/>
+    <id>https://patchlabs.dev/changelog#dec-5-mcp-2026</id>
+    <updated>2026-12-05T19:45:00Z</updated>
+    <summary>The PatchLabs MCP server now answers requests in the current MCP version, 2026-07-28 (no handshake, server/discover, version and capabilities in every request), as well as the older handshake versions up to 2025-11-25. Every tool now says when to use it and what errors it returns, describes each argument, and declares an output schema for its structured result.</summary>
+  </entry>
   <entry>
     <title>Agency handover report, and PatchLabs vs Opviva</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/solutions/agency-handover"/>

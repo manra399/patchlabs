@@ -306,10 +306,10 @@ http_headers = { "X-API-Key" = "pl_live_…" }</code></pre></div>
 <h2 id="protocol">Protocol details</h2>
 <dl class="defs">
   <dt>Transport</dt><dd>JSON-RPC 2.0 over Streamable HTTP: <code>POST /mcp</code>. Stateless, with plain JSON responses (no server-sent events). <code>GET /mcp</code> answers 405.</dd>
-  <dt>Methods</dt><dd><code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>. Batches are accepted; notifications get <code>202</code> with no body.</dd>
-  <dt>Versions</dt><dd><code>2025-06-18</code>, <code>2025-03-26</code> and <code>2024-11-05</code>. We answer with the version you ask for when we support it.</dd>
+  <dt>Versions</dt><dd><code>2026-07-28</code> (the current spec: no handshake, the version and client capabilities travel in each request&rsquo;s <code>_meta</code> and the <code>MCP-Protocol-Version</code>, <code>Mcp-Method</code> and <code>Mcp-Name</code> headers), plus the handshake versions <code>2025-11-25</code>, <code>2025-06-18</code>, <code>2025-03-26</code> and <code>2024-11-05</code>. An <code>initialize</code> for a version we don&rsquo;t know is answered with <code>2025-11-25</code>; a 2026-07-28-style request for an unknown version gets <code>UnsupportedProtocolVersionError</code> (<code>-32022</code>, HTTP 400) listing the versions above.</dd>
+  <dt>Methods</dt><dd>2026-07-28: <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code>; every result carries <code>resultType</code> and our <code>serverInfo</code> in <code>_meta</code>, and discover and list results carry <code>ttlMs</code> and <code>cacheScope</code>. Handshake versions: <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>; batches are accepted and notifications get <code>202</code> with no body. No resources, prompts, subscriptions or tasks.</dd>
   <dt>Errors</dt><dd>A failing tool returns a normal result with <code>isError: true</code> and the plain-English reason, such as an invalid key or a run limit.</dd>
-  <dt>Results</dt><dd>Tool results carry the JSON both as text and as <code>structuredContent</code>.</dd>
+  <dt>Results</dt><dd>Tool results carry the JSON both as text and as <code>structuredContent</code>, and every tool declares an <code>outputSchema</code> for it.</dd>
 </dl>
 <div class="code"><div class="code-bar"><span class="name">Terminal</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s https://api.patchlabs.dev/mcp -H 'Content-Type: application/json' \
   -d '{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
