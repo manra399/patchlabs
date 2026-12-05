@@ -1,0 +1,7 @@
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "patchlabs"
+      description: "PatchLabs leak checks: rls_check, headers_check, start_check, get_check"
+      transport: "streamable_http"
+      url: "https://api.patchlabs.dev/mcp/public"

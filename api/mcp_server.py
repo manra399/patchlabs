@@ -56,7 +56,7 @@ def out(props, required):
 S, N, B, I, OBJ, ARR = ({"type": "string"}, {"type": ["string", "null"]}, {"type": "boolean"}, {"type": "integer"},
                         {"type": "object"}, {"type": "array"})
 FINDINGS = {"type": "array", "items": {"type": "object", "properties": {"id": S, "title": S, "severity": S}, "required": ["id", "severity"]},
-            "description": "Each finding has an id (PL-...), title, severity and a fix"}
+            "description": "Each finding has an id (PL-...), title and severity"}
 STATUS = {"type": "string", "enum": ["awaiting_verification", "queued", "running", "done", "no_leaks", "needs_review", "failed"]}
 REPO = {"type": "string", "description": "Public GitHub repo as owner/name or https://github.com/owner/name, e.g. manra399/patchlabs-demo-app"}
 CHECK_ID = {"type": "string", "description": "The check id (a UUID) that {src} returned; it is also the id= value in the check link"}
@@ -83,8 +83,9 @@ TOOLS = [
      "description": (
          "Static scan of a public GitHub repo's Supabase migrations (supabase/migrations/*.sql on the default branch, up to 60 "
          "files) for row-level-security mistakes that could let strangers or other signed-in users read personal data. No sign-up "
-         "or API key. Returns each table with its RLS state and policies, and findings PL-001..PL-008 and PL-014, each with "
-         "severity, file, line and a suggested fix. Static analysis only: it never connects to the live app or database, so a "
+         "or API key. Returns each table with its RLS state, policy count and personal columns, and findings PL-001..PL-008 "
+         "and PL-014, each with severity, file, line, the SQL that causes it and why it matters (how to fix each id: "
+         "https://patchlabs.dev/findings/pl-001 and so on). Static analysis only: it never connects to the live app or database, so a "
          "finding is a likely leak, not a proven one (start_check proves it in a lab).\n"
          "Use when: the user wants a quick check of a Supabase, Lovable or Bolt repo that is public on GitHub. It cannot read "
          "private repos. A repo with no supabase/migrations/*.sql files returns no findings and a note saying so.\n"
