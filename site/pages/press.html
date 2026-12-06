@@ -1,0 +1,114 @@
+<!--
+title: Press kit: PatchLabs research on data exposure in AI-built apps | PatchLabs
+description: Dated facts, quotable numbers with their sample sizes, a press release, a citation and the data file from the PatchLabs 1-in-4 study of 318 rebuilt Lovable and Supabase apps. Free to reuse with credit.
+layout: marketing
+nav: research
+head: <link rel="stylesheet" href="/assets/pages/D-trust.css"><link rel="stylesheet" href="/assets/pages/B-research.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"PatchLabs press kit","datePublished":"2026-12-06","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","logo":"https://patchlabs.dev/assets/patchlabs-logo-400.png"},"about":{"@type":"Report","name":"The 1-in-4 Report: personal-data exposure in AI-built apps","url":"https://patchlabs.dev/research/1-in-4","datePublished":"2026-11-10"}}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs legal">
+    <nav class="docs-nav" aria-label="Research">
+      <details open><summary>Research</summary>
+      <h2>Research</h2>
+      <ul>
+        <li><a href="/research/1-in-4">The 1-in-4 study</a></li>
+        <li><a href="/research/methodology">Methodology</a></li>
+        <li><a href="/press" aria-current="page">Press kit</a></li>
+        <li><a href="/research/1-in-4-aggregate.csv">Data (CSV)</a></li>
+      </ul>
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#facts">The numbers</a></li>
+        <li><a href="#quote">Lines you can quote</a></li>
+        <li><a href="#release">Press release</a></li>
+        <li><a href="#note">Short note</a></li>
+        <li><a href="#cite">Citation and assets</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      </details>
+    </nav>
+    <article class="docs-main">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/1-in-4">Research</a></li><li aria-current="page">Press kit</li></ol></nav>
+      <h1>Press kit</h1>
+      <p class="lede">Everything a reporter, researcher or newsletter writer needs to use the PatchLabs study of AI-built apps: the numbers with their dates and sample sizes, a press release, a citation and the data. All of it is free to reuse under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> with credit to PatchLabs.</p>
+      <p class="small muted">Page updated 6 Dec 2026. Study published 10 Nov 2026, re-checked 24 Nov 2026. Author: Manraj Singh Dhillon, founder of PatchLabs, London.</p>
+
+      <h2 id="facts">The numbers</h2>
+      <p>From <a href="/research/1-in-4">The 1-in-4 Report</a>. We sampled 500 public GitHub repos with a Lovable/Supabase layout, rebuilt each app&rsquo;s database from its own migrations in a disposable lab, and read it as an anonymous visitor and as a signed-in stranger. 318 built a working database; that is the denominator.</p>
+      <div class="table-wrap"><table class="table stack-sm">
+        <thead><tr><th scope="col">Finding</th><th scope="col">Number</th><th scope="col">Date and sample</th></tr></thead>
+        <tbody>
+          <tr><td>Apps where the wrong people could read personal data (email, phone, address, date of birth)</td><td><strong>97 of 318 (31%)</strong></td><td>Re-check 24 Nov 2026</td></tr>
+          <tr><td>&hellip;readable by anyone with the app&rsquo;s public key</td><td>65 of 318 (20%)</td><td>Re-check 24 Nov 2026</td></tr>
+          <tr><td>&hellip;readable only after a free sign-up</td><td>32 of 318 (10%)</td><td>Re-check 24 Nov 2026</td></tr>
+          <tr><td>Real personal-data exposure after removing false alarms</td><td><strong>25&ndash;27%, about 1 in 4</strong></td><td>False-alarm rate from n=24 (5 Nov 2026)</td></tr>
+          <tr><td>Flagged apps fixed by their owners between the two runs</td><td>0 of 106</td><td>5 Nov to 24 Nov 2026</td></tr>
+          <tr><td>Machine-written fixes that passed a strict three-identity lab proof, no human help</td><td>17 of 20</td><td>Run 9 Nov 2026, re-checked 24 Nov</td></tr>
+          <tr><td>Median model cost and time per fix</td><td>$0.46, 3.5 minutes</td><td>n=20, 9 Nov 2026 prices</td></tr>
+          <tr><td>Fixes safe to apply with no human review at all</td><td>4 of 20</td><td>Earlier run, 5 Nov 2026</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">Every number traces to a row in the <a href="/research/1-in-4-aggregate.csv">CSV</a> and is explained in the <a href="/research/methodology">methodology</a>. No app, repo, owner or table is named anywhere, and we won&rsquo;t provide a list.</p>
+
+      <h2 id="quote">Lines you can quote</h2>
+      <p>Keep the sample size with the number. These are the wordings we stand behind:</p>
+      <ul>
+        <li>&ldquo;About 1 in 4 of 318 public AI-built apps that PatchLabs rebuilt let strangers read users&rsquo; personal data (PatchLabs, Nov 2026).&rdquo;</li>
+        <li>&ldquo;A third of the leaking apps only leaked to people who signed up, which a logged-out scan cannot see.&rdquo;</li>
+        <li>&ldquo;None of the 106 apps flagged on 5 November had been fixed by its owner when PatchLabs re-checked them on 24 November.&rdquo;</li>
+        <li>&ldquo;Machine-written fixes passed a strict lab proof in 17 of 20 apps, at a median of 46 cents each, but PatchLabs still has an engineer approve every change.&rdquo;</li>
+      </ul>
+      <p><strong>Please don&rsquo;t write</strong> &ldquo;1 in 4 Lovable apps leak&rdquo; or &ldquo;a quarter of AI apps are hacked&rdquo;. The sample is public repos only, readable is not the same as read, and we never touched a live app. Those limits are listed in full in <a href="/research/1-in-4#limits">the report</a>.</p>
+
+      <h2 id="release">Press release</h2>
+      <div class="cite">
+        <div class="cite-head"><span>Press release, 6 Dec 2026 (about 300 words)</span><button class="copy" type="button" data-copy="#release-text">Copy</button></div>
+        <blockquote id="release-text"><strong>About 1 in 4 AI-built apps let strangers read their users&rsquo; personal data, and none of their owners fixed it in three weeks</strong><br><br>
+LONDON, 6 December 2026. PatchLabs, which tests and fixes apps built with AI tools, today published the re-check of its study of public Lovable and Supabase apps.<br><br>
+PatchLabs rebuilt 318 apps from their public code in a disposable lab, seeded them with fake users and tried to read that data the way an outsider would. In 97 apps (31%) the wrong people could read personal data such as email addresses, phone numbers, home addresses or dates of birth. After removing public business contact details, the estimate of real personal-data exposure is 25 to 27%, about one app in four.<br><br>
+65 of the apps exposed data to anyone holding the public key that every visitor&rsquo;s browser already receives. The other 32 exposed it only to people who created a free account, a group that scans run from outside, logged out, cannot see.<br><br>
+The first run on 5 November flagged 106 apps. When PatchLabs re-checked them on 24 November, none had been fixed by its owner.<br><br>
+The cause is usually a short access rule. Row level security is switched off, or a read rule says yes to everyone or to anyone signed in. PatchLabs&rsquo; pipeline wrote fixes for 20 further apps on its own; 17 passed a strict proof that tests every table as the owner, a stranger and an anonymous visitor, at a median model cost of $0.46 and 3.5 minutes per app.<br><br>
+
+PatchLabs never connected to a live app, never saw real user data and does not name any app. The method and aggregate data are published under CC BY 4.0 at patchlabs.dev/research/1-in-4. App owners can run the same test on their own repo for free at patchlabs.dev.<br><br>
+Contact: Manraj Singh Dhillon, manraj@patchlabs.dev</blockquote>
+      </div>
+
+      <h2 id="note">Short note for a reporter</h2>
+      <div class="cite">
+        <div class="cite-head"><span>Five lines</span><button class="copy" type="button" data-copy="#note-text">Copy</button></div>
+        <blockquote id="note-text">We rebuilt 318 public Lovable and Supabase apps from their code and tried to read their users&rsquo; data as an outsider.<br>
+About 1 in 4 let a stranger read emails, phones, addresses or birth dates; a third of those only after a free sign-up.<br>
+None of the 106 apps flagged on 5 Nov had been fixed when we re-checked on 24 Nov.<br>
+Code-only study, no live apps touched, no app named; method and data are public under CC BY 4.0.<br>
+Report: https://patchlabs.dev/research/1-in-4 &middot; Manraj Singh Dhillon, PatchLabs, manraj@patchlabs.dev</blockquote>
+      </div>
+
+      <h2 id="cite">Citation and assets</h2>
+      <div class="cite">
+        <div class="cite-head"><span>Citation</span><button class="copy" type="button" data-copy="#press-cite">Copy</button></div>
+        <blockquote id="press-cite">Dhillon, M. S. (2026). The 1-in-4 Report: personal-data exposure in AI-built apps. PatchLabs, 10 November 2026, re-checked 24 November 2026. https://patchlabs.dev/research/1-in-4</blockquote>
+      </div>
+      <div class="dl mt-3">
+        <span class="file">1-in-4-aggregate.csv</span>
+        <span class="meta">Every number in the report plus 20 anonymised fix runs. CC BY 4.0.</span>
+        <a class="btn secondary" href="/research/1-in-4-aggregate.csv" download>Download CSV</a>
+      </div>
+      <div class="dl mt-3">
+        <span class="file">patchlabs-logo-400.png</span>
+        <span class="meta">Logo, 400 px, transparent. Use it next to the citation; don&rsquo;t imply an endorsement.</span>
+        <a class="btn secondary" href="/assets/patchlabs-logo-400.png" download>Download logo</a>
+      </div>
+
+      <h2 id="other">Other dated stories</h2>
+      <ul>
+        <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome plans to distrust certificate authorities with P-256 keys from 15 March 2027</a>: the chains we read on 6 Dec 2026, and which app hosts sit behind them.</li>
+        <li><a href="/changelog">Changelog</a>: what PatchLabs checks, dated, with an <a href="/changelog.xml">Atom feed</a>.</li>
+      </ul>
+
+      <h2 id="contact">Contact</h2>
+      <p>Manraj Singh Dhillon, founder, PatchLabs, London. Email <a href="mailto:manraj@patchlabs.dev?subject=Press">manraj@patchlabs.dev</a> with the subject &ldquo;Press&rdquo;. Company page: <a href="https://www.linkedin.com/company/patchlabsdev" rel="noopener" target="_blank">PatchLabs on LinkedIn</a>.</p>
+      <p class="small muted">Disclosure: PatchLabs sells a product that finds and fixes these leaks. The study was designed and run by PatchLabs and has not been peer reviewed, which is why the method and data are public.</p>
+    </article>
+  </div>
+</main>
