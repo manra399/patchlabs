@@ -1,0 +1,67 @@
+title: Chrome will block sites that chain to a P-256 CA on 15 March 2027: check yours
+description: Chrome intends to distrust CA keys on ECDSA P-256 from 15 March 2027. Which common chains are affected (we checked 11 on 6 Dec 2026), how to check yours, and what to ask your host.
+h1: Chrome’s P-256 CA cut-off on 15 March 2027: is your app’s certificate affected?
+navtitle: Chrome P-256 CA cut-off
+topic: launch
+order: 4
+checked: 2026-12-06
+short: From 15 March 2027 Chrome intends to show a full-page warning on sites whose certificate chains to a CA with an ECDSA P-256 key. Several common chains do today. Check yours in one step, then ask your host what changes before the date.
+lede: Google said on 3 December 2026 that from 15 March 2027 Chrome intends to stop trusting certificate authority (CA) keys that use ECDSA P-256, and to show a full-page warning on sites whose certificate chains to one. The rule is about the CA keys in your chain, not your site’s own key. On 6 December we read the chains of 11 well-known sites: six of them chain through a P-256 intermediate today. Here is how to check yours, what it means if you are on a hosted platform, and what to ask for.
+tldr: From 15 March 2027 Chrome intends to block, with a full-page warning, sites whose chain includes a CA with an ECDSA P-256 key. || Your own certificate’s key does not trigger it. A P-256 leaf under an RSA or P-384 CA is not named as affected. || On 6 Dec 2026, Google Trust Services’ WE1, Sectigo’s DV E36 and Cloudflare’s TLS Issuing ECC CA 3 intermediates all had P-256 keys. Let’s Encrypt’s YR1/YR2 and DigiCert’s G2 RSA chains did not. || Hosts that issue certificates for you will most likely switch chains before the date. Re-check in February rather than assuming. || The free headers check now reads your chain and flags a P-256 CA (PL-028, low until the date nears).
+findings: PL-028
+cta: headers
+---
+<p>This guide is for founders and agencies whose apps run on a hosted platform or behind a CDN, which is most apps built with Lovable, Bolt, Replit, Cursor or Claude Code. The rule comes from Google’s post <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" rel="noopener">“Keeping HTTPS connections safe in Chrome”</a> (3 Dec 2026). The chain readings are our own, taken on 6 Dec 2026 with Python’s TLS library and the <code>cryptography</code> package.</p>
+
+<h2 id="rule">What Chrome said, exactly</h2>
+<ul>
+  <li><strong>What:</strong> Chrome intends to stop trusting CA keys that use ECDSA P-256 (also called secp256r1 or prime256v1).</li>
+  <li><strong>When:</strong> 15 March 2027. The post gives one date and no phase-in.</li>
+  <li><strong>What visitors see:</strong> a full-page warning on sites whose TLS certificate chains to a P-256 CA. That is the same kind of page as an expired certificate: most visitors leave.</li>
+  <li><strong>Which keys count:</strong> the post says operators should check whether “any certificate in their chain has an ECDSA P-256 CA key”. It does not say root or intermediate, so we treat both as counting. It only encourages, and does not require, moving your own server key off P-256.</li>
+  <li><strong>What to do:</strong> get a replacement certificate from a CA that does not use a P-256 key, “ideally one that is CNSA 1.0 compliant”, before the date.</li>
+</ul>
+<div class="callout note"><p><strong>What the post does not say.</strong> It does not mention issuance dates, so we read it as covering every certificate whose chain includes a P-256 CA on the day, however old. It gives no rationale beyond Chrome’s post-quantum migration. If Google publishes a detailed policy, we will update this page and the check.</p></div>
+
+<h2 id="chains">What common chains looked like on 6 December 2026</h2>
+<p>We opened one TLS connection to each site’s home page and read the key of every certificate in the verified chain. Leaf first, then the CAs. A chain can change any day, so treat this as a snapshot.</p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th scope="col">Site</th><th scope="col">Chain (key type)</th><th scope="col">P-256 CA?</th></tr></thead>
+  <tbody>
+    <tr><td>lovable.app</td><td>leaf (P-256) → WE1 (P-256) → GTS Root R4 (P-384)</td><td>Yes, WE1</td></tr>
+    <tr><td>bolt.new</td><td>leaf (P-256) → WE1 (P-256) → GTS Root R4 (P-384)</td><td>Yes, WE1</td></tr>
+    <tr><td>replit.com</td><td>leaf (P-256) → WE1 (P-256) → GTS Root R4 (P-384)</td><td>Yes, WE1</td></tr>
+    <tr><td>cloudflare.com</td><td>leaf (P-256) → WE1 (P-256) → GTS Root R4 (P-384)</td><td>Yes, WE1</td></tr>
+    <tr><td>github.com</td><td>leaf (P-256) → Sectigo DV E36 (P-256) → Sectigo Root E46 (P-384)</td><td>Yes, E36</td></tr>
+    <tr><td>example.com</td><td>leaf (P-256) → Cloudflare TLS Issuing ECC CA 3 (P-256) → SSL.com Transit ECC CA R2 (P-384) → SSL.com ECC Root 2022 (P-384)</td><td>Yes, Cloudflare ECC CA 3</td></tr>
+    <tr><td>netlify.com</td><td>leaf (P-256) → DigiCert Global G2 TLS RSA CA1 (RSA 2048) → DigiCert Global Root G2 (RSA 2048)</td><td>No (P-256 leaf only)</td></tr>
+    <tr><td>patchlabs.dev, supabase.com, vercel.com</td><td>leaf (RSA 2048) → Let’s Encrypt YR1 or YR2 (RSA 2048) → Root YR (RSA 4096) → ISRG Root X1</td><td>No</td></tr>
+  </tbody>
+</table></div>
+<p>Two things stand out. First, Google Trust Services’ <strong>WE1</strong> intermediate has a P-256 key, and it signs the certificates of many sites behind Cloudflare and of several app-builder domains. Second, the leaf key is P-256 on most of these sites, including Netlify’s, but Netlify’s CA is RSA, so by Google’s wording it is not affected. Google runs both Chrome and Google Trust Services, and Cloudflare re-issues certificates every few months, so we expect these platforms to move before March. The point of checking is to know when your own domain has moved, not to assume.</p>
+
+<h2 id="check">Check your own domain</h2>
+<p>The quickest way is the free <a href="/tools/headers-check">headers check</a>: it now lists every certificate in your chain with its key type and flags a P-256 CA. To check by hand, this prints the subject and key of each certificate the server sends:</p>
+[[CODE check-chain.sh]]
+# Replace your-app.com. Prints each certificate the server sends: subject, then its key.
+# "ASN1 OID: prime256v1" or "NIST CURVE: P-256" on a CA certificate (not the first one) means Chrome's rule applies.
+openssl s_client -connect your-app.com:443 -servername your-app.com -showcerts </dev/null 2>/dev/null \
+  | awk '/BEGIN CERT/{c++} {print > "cert" c ".pem"}'
+for f in cert*.pem; do
+  openssl x509 -in "$f" -noout -subject -text 2>/dev/null | grep -E "subject=|Public Key Algorithm|ASN1 OID|NIST CURVE|Public-Key:"
+  echo ---
+done
+rm -f cert*.pem
+[[/CODE]]
+<p>The first block is your own certificate; ignore its curve. Look at the blocks after it. The server may not send the root, which is fine: roots like GTS Root R4 and ISRG Root X1 are P-384 and RSA.</p>
+
+<h2 id="fix">If your chain has a P-256 CA</h2>
+<h3>On a hosted platform (Lovable, Bolt, Replit, Vercel, Netlify)</h3>
+<p>The platform issues and renews the certificate for your custom domain, so you can’t pick the CA. Ask support one question: <em>“Will the certificate on my custom domain chain to a CA without an ECDSA P-256 key before 15 March 2027?”</em> Then re-run the check in February.</p>
+<h3>Behind Cloudflare</h3>
+<p>Cloudflare’s Universal SSL picks the CA for you, and it currently uses Google Trust Services, Let’s Encrypt and SSL.com among others. With Advanced Certificate Manager you can choose the CA, for example Let’s Encrypt, whose current RSA chain (YR1/YR2) has no P-256 key. Re-check after the change, because Let’s Encrypt also runs ECDSA intermediates.</p>
+<h3>Your own server</h3>
+<p>Re-issue with an RSA key or a P-384 key and confirm the issuing CA in the new chain is RSA or P-384. Google also asks servers to turn on hybrid post-quantum key agreement (<code>X25519MLKEM768</code>); recent versions of nginx with OpenSSL 3.5, Caddy and the big CDNs support it.</p>
+
+<h2 id="severity">Why the check calls it low for now</h2>
+<p>Nothing breaks until 15 March 2027, and most platforms renew certificates automatically, so many affected sites will move without their owners doing anything. The free check marks a P-256 CA as a <strong>low</strong> PL-028 finding (5 points). If a verified domain is on daily Live posture checks, the finding disappears on the first check after the platform switches chains, and you get an email when it changes.</p>

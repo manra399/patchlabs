@@ -193,11 +193,11 @@
     <article class="docs-main prose finding">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/findings">Findings</a></li><li aria-current="page">PL-028</li></ol></nav>
       <header class="f-head">
-        <div class="f-id"><span class="f-chip">PL-028</span><span class="pill sev-high">high or medium</span><span class="pill plain">Live posture</span></div>
+        <div class="f-id"><span class="f-chip">PL-028</span><span class="pill sev-high">high to low</span><span class="pill plain">Live posture</span></div>
         <h1>TLS certificate is invalid, expired or expires within 21 days</h1>
         <p class="lede">Browsers will block your site, or soon will, because its HTTPS certificate doesn’t check out.</p>
         <dl class="f-facts">
-          <div><dt>Severity</dt><dd>High or medium</dd></div>
+          <div><dt>Severity</dt><dd>High to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Every visitor sees a browser warning; anyone on their network gains</dd></div>
           <div><dt>Found by</dt><dd><a href="/product/live-posture">PatchLabs Live posture</a>: the TLS handshake of the home page load</dd></div>
           <div><dt>Lab proof</dt><dd>Not lab-proven: read from the TLS handshake</dd></div>
@@ -206,7 +206,7 @@
       
 
       <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
-      <p>Your HTTPS certificate proves to the browser that it is talking to your domain. PL-028 is reported in two strengths. <strong>High</strong>: the certificate is invalid (it doesn’t cover the hostname, isn’t signed by a trusted authority, or the chain is incomplete) or has already expired. <strong>Medium</strong>: it is valid today but expires within 21 days.</p>
+      <p>Your HTTPS certificate proves to the browser that it is talking to your domain. PL-028 is reported in three strengths. <strong>High</strong>: the certificate is invalid (it doesn’t cover the hostname, isn’t signed by a trusted authority, or the chain is incomplete) or has already expired. <strong>Medium</strong>: it is valid today but expires within 21 days. <strong>Low</strong>: it is valid, but it chains to a certificate authority whose key is ECDSA P-256, which Chrome intends to stop trusting on 15 March 2027 (<a href="/learn/chrome-p256-ca-distrust-march-2027">what that means and what to ask your host</a>).</p>
 <p>An invalid or expired certificate puts a full-page warning in front of every visitor. Most leave; the ones who click through have been taught to ignore the one warning that tells them someone is intercepting the connection. That is why an invalid or expired certificate always sets the Live posture grade to F, whatever else passes.</p>
       
 
@@ -279,19 +279,19 @@ dig +short CAA your-app.com</code></pre>
 </pre>
   <div class="window-foot"><span class="pill plain">synthetic example</span><span>Live posture · read from the home page’s response</span></div>
 </div>
-      <p>Live posture reads the certificate from the TLS handshake of the one <code>https://</code> page load it makes: the issuer, the names it covers, the protocol version and the expiry date, which the report shows as days left. It doesn’t try other ciphers or protocol versions. Daily re-checks on a verified domain mean a renewal that silently fails shows up 21 days before visitors notice.</p>
+      <p>Live posture reads the certificate from the TLS handshake of the one <code>https://</code> page load it makes: the issuer, the names it covers, the protocol version and the expiry date, which the report shows as days left. It also reads the key type of every certificate in the verified chain (your own certificate’s key doesn’t count for the P-256 test, only the CAs above it). It doesn’t try other ciphers or protocol versions. Daily re-checks on a verified domain mean a renewal that silently fails shows up 21 days before visitors notice.</p>
 
       <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
       <p>Never on a public site. A staging host with a self-signed certificate is common, but keep it off the domains people use, and don’t verify it for Live posture.</p>
 
-      <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high or medium</h2>
-      <p>High when the certificate is invalid or expired: the site is effectively down for most visitors, and the grade is always F. Medium when it expires within 21 days: nothing is broken yet, but a failed renewal is already likely.</p>
+      <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high to low</h2>
+      <p>High when the certificate is invalid or expired: the site is effectively down for most visitors, and the grade is always F. Medium when it expires within 21 days: nothing is broken yet, but a failed renewal is already likely. Low when the chain includes a P-256 CA: nothing breaks before 15 March 2027 and most hosts will switch chains on their own, but you should know whether yours has.</p>
 
       
 
       <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
       <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-027"><span class="n-big">PL-027</span><h3>Site doesn’t force HTTPS</h3><p class="small">The plain http:// address of your site serves the page instead of redirecting to https://.</p></a><a class="card link" href="/findings/pl-029"><span class="n-big">PL-029</span><h3>No HSTS header, or max-age under 180 days</h3><p class="small">Browsers aren’t told to use HTTPS only, so a visitor’s first request can still go out over plain HTTP.</p></a><a class="card link" href="/findings/pl-034"><span class="n-big">PL-034</span><h3>Page loads scripts or styles over plain HTTP</h3><p class="small">Your HTTPS page pulls a script or stylesheet from an http:// address, which anyone on the network can replace.</p></a></div>
-      <h3 class="f-guides-h">Guides</h3><ul class="f-guides"><li><a href="/learn/security-headers-ai-built-apps">Security headers for AI-built apps (Lovable, Bolt, Vercel, Netlify)</a></li></ul>
+      <h3 class="f-guides-h">Guides</h3><ul class="f-guides"><li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome’s P-256 CA cut-off on 15 March 2027: is your app’s certificate affected?</a></li><li><a href="/learn/security-headers-ai-built-apps">Security headers for AI-built apps (Lovable, Bolt, Vercel, Netlify)</a></li></ul>
 
       <div class="f-cta">
         <p class="lab">Free check</p>

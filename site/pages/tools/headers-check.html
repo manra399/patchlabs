@@ -68,7 +68,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
       <thead><tr><th scope="col">ID</th><th scope="col">What we flag</th><th scope="col">Severity</th><th scope="col" class="num">Points</th></tr></thead>
       <tbody>
         <tr><th scope="row" style="white-space:nowrap"><a class="mono" href="/findings/pl-027">PL-027</a></th><td>The plain <code>http://</code> address serves the page instead of redirecting to <code>https://</code>.</td><td><span class="pill sev-medium">medium</span></td><td class="num">15</td></tr>
-        <tr><th scope="row" style="white-space:nowrap"><a class="mono" href="/findings/pl-028">PL-028</a></th><td>The TLS certificate is invalid, expired, or expires within 21 days.</td><td><span class="pill sev-high">high</span> <span class="pill sev-medium">medium</span></td><td class="num">30 / 15</td></tr>
+        <tr><th scope="row" style="white-space:nowrap"><a class="mono" href="/findings/pl-028">PL-028</a></th><td>The TLS certificate is invalid, expired, or expires within 21 days. Low: it chains to a CA with an ECDSA P-256 key, which <a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome intends to distrust on 15 March 2027</a>.</td><td><span class="pill sev-high">high</span> <span class="pill sev-medium">medium</span> <span class="pill sev-low">low</span></td><td class="num">30 / 15 / 5</td></tr>
         <tr><th scope="row" style="white-space:nowrap"><a class="mono" href="/findings/pl-029">PL-029</a></th><td>No <code>Strict-Transport-Security</code> header, or a <code>max-age</code> under 180 days.</td><td><span class="pill sev-low">low</span></td><td class="num">5</td></tr>
         <tr><th scope="row" style="white-space:nowrap"><a class="mono" href="/findings/pl-030">PL-030</a></th><td>No <code>Content-Security-Policy</code> (a report-only policy blocks nothing, so it doesn’t count).</td><td><span class="pill sev-medium">medium</span></td><td class="num">15</td></tr>
         <tr><th scope="row" style="white-space:nowrap"><a class="mono" href="/findings/pl-031">PL-031</a></th><td>Any site can put the page in a frame: no <code>frame-ancestors</code> and no <code>X-Frame-Options</code>.</td><td><span class="pill sev-low">low</span></td><td class="num">5</td></tr>
@@ -261,7 +261,11 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
       '<dt>HTTP to HTTPS</dt><dd>' + esc(redirect) + '</dd>' +
       (Array.isArray(f.redirects) && f.redirects.length ? '<dt>Redirects</dt><dd class="mono small">' + f.redirects.map(esc).join(' →<br>') + '</dd>' : '') +
       '<dt>Protocol</dt><dd>' + esc(tls.version || '–') + '</dd><dt>Issuer</dt><dd>' + esc(tls.issuer || '–') + '</dd>' +
-      '<dt>Expires</dt><dd>' + (tls.expires ? esc(day(tls.expires)) + (tls.days_left != null ? ' <span class="' + (tls.days_left < 21 ? 'red' : 'muted') + '">(' + (tls.days_left < 0 ? 'expired' : esc(tls.days_left) + ' days left') + ')</span>' : '') : '–') + '</dd></dl></div>' +
+      '<dt>Expires</dt><dd>' + (tls.expires ? esc(day(tls.expires)) + (tls.days_left != null ? ' <span class="' + (tls.days_left < 21 ? 'red' : 'muted') + '">(' + (tls.days_left < 0 ? 'expired' : esc(tls.days_left) + ' days left') + ')</span>' : '') : '–') + '</dd>' +
+      (Array.isArray(tls.chain) && tls.chain.length ? '<dt>Chain</dt><dd class="mono small">' + tls.chain.map(function (c, i) {
+        var bad = i > 0 && c.key === 'ECDSA P-256';
+        return esc(c.name) + ' <span class="' + (bad ? 'red' : 'muted') + '">(' + esc(c.key) + (bad ? ', CA Chrome distrusts from 15 Mar 2027' : '') + ')</span>';
+      }).join(' →<br>') + '</dd>' : '') + '</dl></div>' +
       '<div class="hc-fact"><p class="tag">Cookies set on a signed-out visit</p>' + (cookies.length
         ? '<div class="table-wrap"><table class="table compact hc-cookies"><thead><tr><th scope="col">Cookie</th><th scope="col">Secure</th><th scope="col">HttpOnly</th><th scope="col">SameSite</th></tr></thead><tbody>' +
           cookies.map(function (k) { return '<tr><th scope="row"><code>' + esc(k.name) + '</code></th><td data-label="Secure">' + yes(k.secure) + '</td><td data-label="HttpOnly">' + yes(k.httponly) + '</td><td data-label="SameSite">' + (k.samesite ? esc(k.samesite) : '<span class="muted">not set (Lax)</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>'

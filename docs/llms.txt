@@ -131,6 +131,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [What to do in the first hour after a leak](https://patchlabs.dev/learn/first-hour-after-a-leak)
 - [Why can my users see each other's data? The two-account test](https://patchlabs.dev/learn/users-can-see-each-others-data)
 - [A script you trust was hijacked: the Optimizely lesson for small apps](https://patchlabs.dev/learn/third-party-script-compromise-optimizely)
+- [Chrome's P-256 CA cut-off on 15 March 2027: is your app's certificate affected?](https://patchlabs.dev/learn/chrome-p256-ca-distrust-march-2027)
 - [Pre-launch security checklist for vibe-coded apps](https://patchlabs.dev/learn/vibe-coded-app-security-checklist)
 - [Firebase security rules basics: lock down Firestore and Storage](https://patchlabs.dev/learn/firebase-security-rules-basics)
 - [How to find and fix vulnerable npm dependencies](https://patchlabs.dev/learn/npm-dependency-vulnerabilities)

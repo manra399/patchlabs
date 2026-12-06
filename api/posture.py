@@ -3,7 +3,8 @@
 One check = one plain http:// request to the home page (does it redirect to https?), one https:// load of the home page
 (at most 5 redirects) and the TLS handshake of that load. Nothing else is requested: no other paths, forms or APIs.
 Every hop is resolved and checked against core.ip_allowed, then pinned to the checked address (no DNS rebinding), the
-same way webhooks are sent. Findings PL-027..PL-036 and PL-040, line "live".
+same way webhooks are sent. Findings PL-027..PL-036 and PL-040, line "live". PL-028 also flags a chain
+through a CA with an ECDSA P-256 key (Chrome distrust from 15 March 2027).
 """
 import html, re, secrets, socket, ssl, threading, time, uuid
 from datetime import datetime, timezone
@@ -25,6 +26,11 @@ VERIFY_FILE = "patchlabs-verify.txt"
 RECHECK_GAP = "10 minutes"
 TOOL_PER_IP_PER_HOUR = 10
 EXPIRY_WARN_DAYS = 21
+# Chrome intends to stop trusting CA keys on ECDSA P-256 on this date and show a full-page warning on sites whose chain
+# includes one (blog.google/security/keeping-https-connections-safe-in-chrome, 3 Dec 2026). The leaf key doesn't count.
+P256_CA_DISTRUST = "15 March 2027"
+P256_FIX = ("Ask your host or CA for a certificate whose issuing CA doesn't use an ECDSA P-256 key (an RSA or P-384 chain), "
+            "and install it before " + P256_CA_DISTRUST + ". Re-run this check after the switch.")
 HSTS_MIN = 180 * 86400
 # TLDs on the browsers' HSTS preload list: every site on them is HTTPS-only before the first request.
 PRELOADED_TLDS = {"app", "dev", "page", "new", "day", "foo", "bank", "insurance", "how", "soy", "boo", "channel", "esq", "meme",
@@ -120,7 +126,8 @@ def fetch(url, verify=True):
                 tls = None
                 if u.scheme == "https":
                     so = r.extensions["network_stream"].get_extra_info("ssl_object")
-                    tls = {"version": so.version(), "cert": so.getpeercert() if verify else None}
+                    tls = {"version": so.version(), "cert": so.getpeercert() if verify else None,
+                           "chain": chain_keys(so) if verify else None}
                 body = b""
                 for chunk in r.iter_bytes():
                     body += chunk
@@ -141,6 +148,28 @@ def fetch(url, verify=True):
 
 class CertError(Exception):
     pass
+
+
+def chain_keys(so):
+    """[{name, key}] for each certificate in the verified chain, leaf first; None when it can't be read."""
+    try:
+        from cryptography import x509
+        from cryptography.hazmat.primitives.asymmetric import ec, rsa
+        out = []
+        for c in so.get_verified_chain():
+            cert = x509.load_der_x509_certificate(c if isinstance(c, bytes) else c.public_bytes(ssl._ssl.ENCODING_DER))
+            k = cert.public_key()
+            key = (f"ECDSA {EC_NAMES.get(k.curve.name, k.curve.name)}" if isinstance(k, ec.EllipticCurvePublicKey) else
+                   f"RSA {k.key_size}" if isinstance(k, rsa.RSAPublicKey) else type(k).__name__.replace("PublicKey", ""))
+            name = next((a.value for oid in (x509.NameOID.COMMON_NAME, x509.NameOID.ORGANIZATION_NAME)
+                         for a in cert.subject.get_attributes_for_oid(oid)), "unnamed")
+            out.append({"name": str(name)[:100], "key": key})
+        return out[:6] or None
+    except Exception:  # older Python, no cryptography (the Actor), odd key types: skip the chain test
+        return None
+
+
+EC_NAMES = {"secp256r1": "P-256", "secp384r1": "P-384", "secp521r1": "P-521"}
 
 
 def cert_reason(e):
@@ -177,10 +206,11 @@ def _cert_name(parts, key):
 def tls_facts(tls, now=None):
     cert = (tls or {}).get("cert") or {}
     if not cert.get("notAfter"):
-        return {"version": (tls or {}).get("version"), "issuer": None, "expires": None, "days_left": None}
+        return {"version": (tls or {}).get("version"), "issuer": None, "expires": None, "days_left": None, "chain": None}
     exp = datetime.fromtimestamp(ssl.cert_time_to_seconds(cert["notAfter"]), timezone.utc)
     return {"version": tls.get("version"), "issuer": _cert_name(cert.get("issuer"), "organizationName") or _cert_name(cert.get("issuer"), "commonName"),
-            "expires": exp.date().isoformat(), "days_left": (exp - (now or datetime.now(timezone.utc))).days}
+            "expires": exp.date().isoformat(), "days_left": (exp - (now or datetime.now(timezone.utc))).days,
+            "chain": tls.get("chain")}
 
 
 def parse_cookie(raw):
@@ -253,9 +283,9 @@ def analyze(page_url, r, http_info, cert_problem=None, now=None):
     tls = tls_facts(r.get("tls"), now)
     found = []
 
-    def fail(fid, evidence, severity, obj=None):
+    def fail(fid, evidence, severity, obj=None, fix=None):
         found.append({"id": fid, "line": "live", "severity": severity, "title": CHECKS[fid][0], "object": obj or page_url,
-                      "evidence": evidence[:500], "fix": CHECKS[fid][2], **taxonomy.tags(fid)})
+                      "evidence": evidence[:500], "fix": fix or CHECKS[fid][2], **taxonomy.tags(fid)})
 
     final = r.get("url") or page_url
     if urlsplit(final).scheme != "https":
@@ -268,6 +298,10 @@ def analyze(page_url, r, http_info, cert_problem=None, now=None):
         fail("PL-028", f"The certificate expired on {tls['expires']}.", "high")
     elif tls["days_left"] is not None and tls["days_left"] < EXPIRY_WARN_DAYS:
         fail("PL-028", f"The certificate expires on {tls['expires']} ({tls['days_left']} days).", "medium")
+    elif p256 := [c for c in (tls["chain"] or [])[1:] if c["key"] == "ECDSA P-256"]:
+        fail("PL-028", f"The certificate chains to {', '.join(c['name'] for c in p256)}, a CA with an ECDSA P-256 key. Chrome intends "
+             f"to stop trusting P-256 CA keys on {P256_CA_DISTRUST} and show a full-page warning on sites that chain to one.",
+             "low", fix=P256_FIX)
     age = hsts_age(h.get("strict-transport-security"))
     if not preloaded and (age is None or age < HSTS_MIN):
         fail("PL-029", "No Strict-Transport-Security header." if age is None else

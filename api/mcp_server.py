@@ -100,7 +100,7 @@ TOOLS = [
                           "passed": ARR, "facts": OBJ, "checked_at": S}, ["url", "grade", "score", "findings", "passed"]),
      "description": (
          "Check of a public website's HTTPS and browser-side security from one load of its home page: HTTPS redirect, TLS "
-         "certificate, HSTS, Content-Security-Policy, framing, X-Content-Type-Options, cookie Secure/HttpOnly flags, mixed "
+         "certificate (including a chain through an ECDSA P-256 CA, which Chrome distrusts from 15 March 2027), HSTS, Content-Security-Policy, framing, X-Content-Type-Options, cookie Secure/HttpOnly flags, mixed "
          "content, version-revealing server headers, Referrer-Policy, and third-party scripts no CSP stops from sending data "
          "elsewhere. No sign-up. Returns a grade A-F, a score 0-100, findings PL-027..PL-036 and PL-040 (each with severity and a "
          "fix), the checks that passed and the raw facts seen. It reads only what any browser sees: no login, crawling or "

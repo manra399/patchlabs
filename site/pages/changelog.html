@@ -13,6 +13,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
+      <a href="#dec-6">6 Dec 2026</a>
       <a href="#dec-5">5 Dec 2026</a>
       <a href="#dec-4">4 Dec 2026</a>
       <a href="#dec-3">3 Dec 2026</a>
@@ -42,6 +43,16 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-6" aria-labelledby="dec-6-h">
+        <div class="cl-date"><time datetime="2026-12-06">6 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-6-h">The free headers check now reads your whole certificate chain, ahead of Chrome’s 15 March 2027 P-256 cut-off.</h2>
+          <ul class="cl-items">
+            <li id="dec-6-p256"><span class="tag new">New</span><div><h3>Certificate chain test for Chrome’s P-256 CA distrust</h3><p>The <a href="/tools/headers-check">headers check</a>, Live posture and the MCP <code>headers_check</code> tool now read the key type of every certificate in your chain and flag a CA with an ECDSA P-256 key as a low <a href="/findings/pl-028">PL-028</a>. Google said on 3 Dec 2026 that Chrome intends to show a full-page warning on sites that chain to one from 15 March 2027. <a href="/learn/chrome-p256-ca-distrust-march-2027">The guide</a> shows 11 common chains we read on 6 Dec (6 had a P-256 intermediate, including Google Trust Services’ WE1), a one-command check and what to ask your host.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="dec-5" aria-labelledby="dec-5-h">
         <div class="cl-date"><time datetime="2026-12-05">5 Dec 2026</time><span class="pill proven ver">shipped</span></div>

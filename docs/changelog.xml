@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-05T19:45:00Z</updated>
+  <updated>2026-12-06T05:30:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Certificate chain test for Chrome's P-256 CA distrust</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/learn/chrome-p256-ca-distrust-march-2027"/>
+    <id>https://patchlabs.dev/changelog#dec-6-p256</id>
+    <updated>2026-12-06T05:30:00Z</updated>
+    <summary>The free headers check, Live posture and the MCP headers_check tool now read the key type of every certificate in a site's chain and flag a CA with an ECDSA P-256 key as a low PL-028. Google said on 3 Dec 2026 that Chrome intends to show a full-page warning on sites that chain to one from 15 March 2027. The guide shows 11 common chains read on 6 Dec 2026 (6 had a P-256 intermediate, including Google Trust Services' WE1), a one-command check and what to ask your host.</summary>
+  </entry>
   <entry>
     <title>MCP server speaks the 2026-07-28 spec</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/docs/mcp#protocol"/>

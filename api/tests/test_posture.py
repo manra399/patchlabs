@@ -51,7 +51,7 @@ def grade(headers, http_redirects=True, host="shop.example.com", **kw):
 def test_strong_site_gets_an_a_with_every_check_passed():
     g = grade(STRONG)
     assert g["grade"] == "A" and g["score"] == 100 and g["findings"] == [] and len(g["passed"]) == 11
-    assert g["facts"]["tls"] == {"version": "TLSv1.3", "issuer": "Let's Encrypt", "expires": "2099-02-07", "days_left": g["facts"]["tls"]["days_left"]}
+    assert g["facts"]["tls"] == {"version": "TLSv1.3", "issuer": "Let's Encrypt", "expires": "2099-02-07", "days_left": g["facts"]["tls"]["days_left"], "chain": None}
     assert g["facts"]["headers"]["content-security-policy"].startswith("default-src") and g["facts"]["headers"]["x-powered-by"] is None
 
 
@@ -113,6 +113,36 @@ def test_certificate_problems():
     assert g["grade"] == "F" and g["findings"][0]["id"] == "PL-028" and g["findings"][0]["severity"] == "high"
     g = posture.analyze("https://shop.example.com", resp(headers=STRONG), {"redirects": True}, cert_problem="The certificate has expired.")
     assert g["grade"] == "F" and g["findings"][0]["evidence"] == "The certificate has expired."
+
+
+def test_chain_through_p256_ca_is_low():
+    """Chrome's 15 March 2027 distrust covers CA keys only: a P-256 leaf under an RSA or P-384 CA passes."""
+    def tls(*keys):
+        return {**GOOD_TLS, "chain": [{"name": f"cert{i}", "key": k} for i, k in enumerate(keys)]}
+    g = grade(STRONG, tls=tls("ECDSA P-256", "ECDSA P-256", "ECDSA P-384"))
+    f = [f for f in g["findings"] if f["id"] == "PL-028"]
+    assert [x["severity"] for x in f] == ["low"] and "chains to cert1, a CA with an ECDSA P-256 key" in f[0]["evidence"]
+    assert "15 March 2027" in f[0]["evidence"] and "P-256" in f[0]["fix"] and g["facts"]["tls"]["chain"][1]["name"] == "cert1"
+    for ok in (tls("ECDSA P-256", "RSA 2048", "RSA 2048"), tls("ECDSA P-256", "ECDSA P-384"), tls("RSA 2048"), {**GOOD_TLS, "chain": None}):
+        assert not [f for f in grade(STRONG, tls=ok)["findings"] if f["id"] == "PL-028"], ok
+
+
+def test_chain_keys_reads_the_verified_chain():
+    import ssl, datetime as dt
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    def cert(name, key, signer):
+        n = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, name)])
+        t = dt.datetime(2026, 1, 1)
+        return x509.CertificateBuilder().subject_name(n).issuer_name(n).public_key(key.public_key()).serial_number(1) \
+            .not_valid_before(t).not_valid_after(t + dt.timedelta(days=90)).sign(signer, hashes.SHA256()).public_bytes(serialization.Encoding.DER)
+    leaf, ca = ec.generate_private_key(ec.SECP256R1()), rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    class SO:
+        def get_verified_chain(self):
+            return [cert("app.example.com", leaf, ca), cert("Some CA", ca, ca)]
+    assert posture.chain_keys(SO()) == [{"name": "app.example.com", "key": "ECDSA P-256"}, {"name": "Some CA", "key": "RSA 2048"}]
+    assert posture.chain_keys(object()) is None
 
 
 def test_expiring_certificate_is_medium():
