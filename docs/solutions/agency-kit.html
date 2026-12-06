@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free agency security kit: 10 templates for client apps | PatchLabs</title>
+<meta name="description" content="Ten copy-paste templates for agencies shipping Lovable, Bolt and Supabase apps to clients: intake questions, a contract clause, a tested three-person RLS test, a key sweep of git history, handover and bad-news emails, and an offboarding list.">
+<link rel="canonical" href="https://patchlabs.dev/solutions/agency-kit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PatchLabs">
+<meta property="og:title" content="Free agency security kit: 10 templates for client apps | PatchLabs">
+<meta property="og:description" content="Ten copy-paste templates for agencies shipping Lovable, Bolt and Supabase apps to clients: intake questions, a contract clause, a tested three-person RLS test, a key sweep of git history, handover and bad-news emails, and an offboarding list.">
+<meta property="og:url" content="https://patchlabs.dev/solutions/agency-kit">
+<meta property="og:image" content="https://patchlabs.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free agency security kit: 10 templates for client apps | PatchLabs">
+<meta name="twitter:description" content="Ten copy-paste templates for agencies shipping Lovable, Bolt and Supabase apps to clients: intake questions, a contract clause, a tested three-person RLS test, a key sweep of git history, handover and bad-news emails, and an offboarding list.">
+<meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/atom+xml" href="/changelog.xml" title="PatchLabs changelog">
+<!-- GitHub Pages can't send frame-ancestors or X-Frame-Options, so pages refuse to show inside another site's frame (clickjacking on approve and settings). -->
+<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(e){}}</script>
+<script>(function(r){r.className=r.className.replace('no-js','js');try{var t=localStorage.getItem('pl_theme');if(t==='dark'||t==='light')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Fraunces:ital,opsz,wght@0,9..144,500..600;1,9..144,480..520&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js"></script>
+<script src="/assets/site.js" defer></script>
+<link rel="stylesheet" href="/assets/pages/platform.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Free agency security kit: 10 templates for client apps","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/solutions/agency-kit"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Agencies","item":"https://patchlabs.dev/solutions/agencies"},{"@type":"ListItem","position":3,"name":"Agency security kit","item":"https://patchlabs.dev/solutions/agency-kit"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="PatchLabs home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--brand)"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 16.4l2.5 2.5 4.4-5.2" stroke="var(--logo-check)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>PatchLabs</a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <details class="dd" data-mega>
+        <summary>Products <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dd-panel mega mega-products">
+          <div class="mega-main">
+            <p class="mega-h">Four product lines, one report</p>
+            <div class="mega-grid">
+              <a class="mega-item" href="/product/lab"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3M7.5 15h9"/></svg></span><span class="t"><b>Lab</b><span>Rebuilds your database from its migrations and reproduces each leak as anon, stranger and owner.</span></span></a>
+              <a class="mega-item" href="/product/code"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></span><span class="t"><b>Code</b><span>Reads the repo: keys in code and history, vulnerable dependencies, risky AI-written patterns.</span></span></a>
+              <a class="mega-item" href="/product/fix"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg></span><span class="t"><b>Fix</b><span>Writes the migration, proves it as three identities, then waits for your engineer to approve.</span></span></a>
+              <a class="mega-item" href="/product/watch"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><span class="t"><b>Watch</b><span>Scheduled re-checks, diffs, alerts, a public badge and signed receipts for every result.</span></span></a>
+              <a class="mega-item wide" href="/product/live-posture"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg></span><span class="t"><b>Live posture <span class="mega-tag">part of Watch</span></b><span>A daily grade for HTTPS, the certificate, security headers and cookies on the domain you verify. Never touches your database.</span></span></a>
+            </div>
+          </div>
+          <div class="mega-side">
+            <p class="mega-h">See it work</p>
+            <ul>
+              <li><a href="/demo">Try the demo <span>No sign-in</span></a></li>
+              <li><a href="/sample-report">Sample proof report</a></li>
+              <li><a href="/how-it-works">How it works</a></li>
+              <li><a href="/findings">Findings library</a></li>
+              <li><a href="/integrations">Integrations</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+      <details class="dd" data-mega>
+        <summary>Solutions <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dd-panel mega mega-solutions">
+          <div class="mega-main">
+            <p class="mega-h">Who it’s for</p>
+            <div class="mega-grid one">
+              <a class="mega-item" href="/solutions/founders"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><span class="t"><b>Founders</b><span>You built it with AI and real people are signing up.</span></span></a>
+              <a class="mega-item" href="/solutions/agencies" aria-current="page"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="14" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/></svg></span><span class="t"><b>Agencies</b><span>Every client app you ship, watched after handover.</span></span></a>
+              <a class="mega-item" href="/solutions/engineers"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M15.5 17.5l2 2 3.5-4"/></svg></span><span class="t"><b>Engineers who approve</b><span>The SQL, the proof and the receipt. Nothing ships without you.</span></span></a>
+            </div>
+          </div>
+          <div class="mega-side">
+            <p class="mega-h">Works with apps built on</p>
+            <ul>
+              <li><a href="/for/lovable">Lovable</a></li>
+              <li><a href="/for/supabase">Supabase</a></li>
+              <li><a href="/for/bolt">Bolt</a></li>
+              <li><a href="/for/replit">Replit</a></li>
+              <li><a href="/for/cursor">Cursor</a></li>
+            </ul>
+            <p class="mega-note">Compatibility, not partnerships.</p>
+          </div>
+        </div>
+      </details>
+      <details class="dd" data-mega>
+        <summary>Resources <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dd-panel mega mega-resources">
+          <div class="mega-main">
+            <p class="mega-h">Learn and look things up</p>
+            <div class="mega-grid">
+              <a class="mega-item small" href="/learn"><span class="t"><b>Learn</b><span>In-depth guides to securing AI-built apps.</span></span></a>
+              <a class="mega-item small" href="/research/1-in-4"><span class="t"><b>Research</b><span>The 1-in-4 study and how we measured it.</span></span></a>
+              <a class="mega-item small" href="/findings"><span class="t"><b>Findings library</b><span>Every check by ID, with the fix.</span></span></a>
+              <a class="mega-item small" href="/docs"><span class="t"><b>Docs</b><span>Reports, API, webhooks, MCP and CI.</span></span></a>
+              <a class="mega-item small" href="/changelog"><span class="t"><b>Changelog</b><span>What shipped, dated.</span></span></a>
+              <a class="mega-item small" href="/tools"><span class="t"><b>Free tools</b><span>RLS check, headers check and leak-cost calculator.</span></span></a>
+              <a class="mega-item small" href="/status"><span class="t"><b>Status</b><span>API and worker health, live.</span></span></a>
+              <a class="mega-item small urgent" href="/leaking-now"><span class="t"><b>Leaking right now?</b><span>What to do in the next hour.</span></span></a>
+            </div>
+          </div>
+          <a class="mega-feature" href="/research/1-in-4">
+            <span class="lab red">Study</span>
+            <b>We rebuilt 318 public apps. About 1 in 4 exposed personal data.</b>
+            <span class="mega-bars" aria-hidden="true"><i style="--w:100%"></i><i class="r" style="--w:31%"></i><i class="r" style="--w:20%"></i></span>
+            <span class="link-arrow">Read the study</span>
+          </a>
+        </div>
+      </details>
+      <a href="/pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <div class="nav-right">
+      <a class="signin" href="/app/login">Sign in</a>
+      <a class="btn secondary small" href="/demo">Try the demo</a>
+      <a class="btn primary small" href="/#check">Check my app free</a>
+    </div>
+    <a class="menu-btn" href="#site-footer" aria-label="Open menu"><svg class="bars" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><svg class="x" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></a>
+  </div>
+</header>
+
+<style>
+.kit-meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:var(--muted);padding-bottom:28px}
+.kit-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:k;list-style:none;padding:0;margin:0}
+.kit-index li{counter-increment:k;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.kit-index li::before{content:counter(k,decimal-leading-zero);font-family:var(--mono);font-size:.78rem;color:var(--brand);display:block;margin-bottom:2px}
+.kit-index a{text-decoration:none;font-weight:600}
+.kit-index span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
+.kit-item{max-width:860px;margin:0 auto 56px}
+.kit-item:last-child{margin-bottom:0}
+.kit-item .num{font-family:var(--mono);font-size:.8rem;color:var(--brand);letter-spacing:.04em}
+.kit-item h3{font-size:1.3rem;margin:4px 0 8px}
+.kit-item .when{color:var(--muted);margin:0 0 14px}
+.kit-item .code{margin:12px 0}
+.kit-item .tested{font-size:.85rem;color:var(--muted);border-left:3px solid var(--green);padding:4px 0 4px 12px;margin:10px 0 0}
+.kit-offer{max-width:860px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:28px;box-shadow:var(--shadow)}
+.kit-offer h2{margin-top:0}
+@media (max-width:600px){.kit-index li{padding:10px 12px}.kit-index span{display:none}.kit-offer{padding:18px}.kit-item h3{font-size:1.15rem}}
+@media print{.site-header,.site-footer,.no-print{display:none!important}}
+</style>
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/solutions/agencies">Agencies</a></li><li aria-current="page">Security kit</li></ol></nav>
+    <p class="lab">Free for agencies</p>
+    <h1>Ten security templates for the client apps you <em>ship</em>.</h1>
+    <p class="lede">You build Lovable, Bolt, Cursor or Supabase apps for clients. These are the questions, clauses, checks and emails we wish every agency had on day one. Copy them, put your name on them, change what you like. No sign-up.</p>
+    <div class="kit-meta"><span>By Manraj Singh Dhillon, founder of PatchLabs</span><span>6 Dec 2026</span><span>The SQL and the git command were run on 6 Dec 2026 (results under each)</span></div>
+  </div>
+</section>
+
+<section class="sec tight band" aria-labelledby="idx-h">
+  <div class="wrap">
+    <div class="sec-head"><p class="lab">In the kit</p><h2 id="idx-h">From the first call to the day the contract ends.</h2></div>
+    <ol class="kit-index">
+      <li><a href="#intake">Intake questions</a><span>Before you take over an app</span></li>
+      <li><a href="#clause">Contract clause</a><span>Who checks data access, and when</span></li>
+      <li><a href="#prelaunch">Pre-launch checklist</a><span>Ten lines, one sitting</span></li>
+      <li><a href="#rls-status">RLS status of every table</a><span>One SQL query</span></li>
+      <li><a href="#three-person">Three-person read test</a><span>Visitor, stranger, owner</span></li>
+      <li><a href="#keys">Key sweep, history included</a><span>Deleted keys still count</span></li>
+      <li><a href="#handover-email">Handover email</a><span>Ready, with proof</span></li>
+      <li><a href="#bad-news">“We found something” email</a><span>Calm, specific, fixed</span></li>
+      <li><a href="#first-hour">First hour after a leak</a><span>Agency runbook</span></li>
+      <li><a href="#offboarding">Offboarding checklist</a><span>When the contract ends</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="t-h">
+  <div class="wrap">
+    <h2 id="t-h" class="sr-only">The templates</h2>
+
+    <article class="kit-item" id="intake">
+      <p class="num">01 · Intake</p>
+      <h3>Six questions before you take over an app someone else built</h3>
+      <p class="when">Use on the first call, or when a client asks you to “just add a feature” to an app built by another agency, a freelancer or an AI tool.</p>
+      <div class="code"><div class="code-bar"><span class="name">intake-questions.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>1. Which tool built it, and is the code in a GitHub repo you own?
+2. Which database does it use (Supabase, Firebase, other), and who owns that account?
+3. What personal data does it hold: names, emails, phone numbers, addresses, payments, health, children?
+4. Who has admin access today (people, agencies, AI tools, integrations)?
+5. Has anyone ever pasted a secret key into the code, a chat with an AI tool, or a shared doc?
+6. Has anyone checked what a logged-out visitor, or a signed-in stranger, can read?</code></pre></div>
+      <p class="small muted">A “don’t know” on 5 or 6 is normal. It is the reason to run templates 04 to 06 before you change anything.</p>
+    </article>
+
+    <article class="kit-item" id="clause">
+      <p class="num">02 · Contract</p>
+      <h3>A data-access clause for your proposal or statement of work</h3>
+      <p class="when">Plain English, so the client knows what is and isn’t covered. Have your own lawyer read it before it goes into a signed contract.</p>
+      <div class="code"><div class="code-bar"><span class="name">sow-data-access-clause.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Data access check. Before launch, [Agency] will test who can read the
+data stored by the app: a logged-out visitor, a signed-in user who is not
+the owner of a record, and the owner. [Agency] will fix any case where the
+first two can read records that are not theirs, and give [Client] a written
+result with the date it was run.
+
+The check covers the database tables created by the app's code. It does
+not cover third-party services, the client's other systems, or changes made
+after handover by anyone other than [Agency]. After handover, [Client]
+agrees to re-run the check (or ask [Agency] to) after any change that adds
+a table or changes who can sign in.</code></pre></div>
+    </article>
+
+    <article class="kit-item" id="prelaunch">
+      <p class="num">03 · Pre-launch</p>
+      <h3>The ten-line checklist</h3>
+      <p class="when">One sitting before you hand over. Each line links to a guide if it fails.</p>
+      <div class="code"><div class="code-bar"><span class="name">pre-launch-checklist.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>[ ] RLS is on for every table in public (template 04)
+[ ] No read policy says using (true) on a table with personal data
+[ ] Visitor and stranger read 0 rows of other people's data (template 05)
+[ ] No service_role / sb_secret / sk_live key in the code or git history (template 06)
+[ ] Storage buckets with user files are private
+[ ] Users cannot change their own role or plan (no role in user_metadata)
+[ ] Edge functions check who is calling before using the service role
+[ ] Stripe webhooks verify the signature
+[ ] HTTPS everywhere; security headers set (free headers check)
+[ ] The client owns the repo, the database account and the domain</code></pre></div>
+      <p class="small muted">Guides: <a href="/learn/check-supabase-rls-every-table">RLS on every table</a> · <a href="/learn/supabase-storage-bucket-public-by-mistake">public buckets</a> · <a href="/learn/user-metadata-vs-app-metadata">user_metadata roles</a> · <a href="/learn/secure-supabase-edge-functions">edge functions</a> · <a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks</a> · <a href="/tools/headers-check">headers check</a></p>
+    </article>
+
+    <article class="kit-item" id="rls-status">
+      <p class="num">04 · Check</p>
+      <h3>Is row level security on for every table?</h3>
+      <p class="when">Paste into the Supabase SQL editor. Any row with <code>rls_on = false</code>, or <code>policies = 0</code> on a table the app reads, needs a look.</p>
+      <div class="code"><div class="code-bar"><span class="name">rls-status.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select c.relname as table_name,
+       c.relrowsecurity as rls_on,
+       count(p.polname) as policies
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+left join pg_policy p on p.polrelid = c.oid
+where n.nspname = 'public' and c.relkind in ('r', 'p')
+group by c.relname, c.relrowsecurity
+order by c.relrowsecurity, c.relname;</code></pre></div>
+      <p class="small muted">RLS on is not the same as private: a policy of <code>using (true)</code> lets everyone it covers read every row. That is what template 05 tests. More in <a href="/learn/check-supabase-rls-every-table">the full guide</a>.</p>
+    </article>
+
+    <article class="kit-item" id="three-person">
+      <p class="num">05 · Check</p>
+      <h3>The three-person read test</h3>
+      <p class="when">The question your client actually cares about: what can a visitor, a stranger and the owner read? Change <code>profiles</code> to each table that holds personal data, and paste a real user id from <code>auth.users</code> for the owner. It runs inside a transaction and ends with <code>rollback</code>, so nothing changes.</p>
+      <div class="code"><div class="code-bar"><span class="name">three-person-test.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>begin;
+
+-- 1. Logged-out visitor (anyone holding the public key)
+set local role anon;
+select 'visitor' as who, count(*) as rows_seen from public.profiles;
+
+-- 2. Signed-in stranger: a user id that owns nothing
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select 'stranger' as who, count(*) as rows_seen from public.profiles;
+
+-- 3. The owner: paste a real user id from auth.users
+select set_config('request.jwt.claims',
+  '{"sub":"OWNER-USER-ID","role":"authenticated"}', true);
+select 'owner' as who, count(*) as rows_seen from public.profiles;
+
+rollback;</code></pre></div>
+      <p class="tested">Run on 6 Dec 2026 against a two-user <code>profiles</code> table on Postgres 17 with Supabase’s <code>anon</code> and <code>authenticated</code> roles and <code>auth.uid()</code>. With a <code>using (true)</code> policy: visitor 2, stranger 2, owner 2. After replacing it with <code>using ((select auth.uid()) = id)</code> for <code>authenticated</code>: visitor 0, stranger 0, owner 1.</p>
+      <p class="small muted">What you want: visitor 0 and stranger 0 on any table with other people’s data, and the owner sees only their own rows. Our <a href="/sample-report">lab check</a> runs this for every table on a rebuilt copy of the database, writes the fix and proves it.</p>
+    </article>
+
+    <article class="kit-item" id="keys">
+      <p class="num">06 · Check</p>
+      <h3>Key sweep, including keys someone deleted</h3>
+      <p class="when">Run in the repo folder. Deleting a key from the code does not delete it from git history; anyone who can clone the repo can still read it.</p>
+      <div class="code dark"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code># Secret-looking lines ever added, in any commit on any branch
+git log --all -p --no-color | grep -nE '^\+.*(sb_secret_[A-Za-z0-9_-]{10,}|sk_live_[A-Za-z0-9]{10,}|service_role|SERVICE_ROLE|BEGIN [A-Z ]*PRIVATE KEY)'
+
+# .env files that were ever committed
+git log --all --name-only --format= | grep -E '(^|/)\.env' | sort -u</code></pre></div>
+      <p class="tested">Run on 6 Dec 2026 on a test repo where a <code>.env</code> with a service role key and a file with an <code>sk_live_</code> key were committed, then deleted in a later commit. A search of the current files found nothing; the history search found both lines and the <code>.env</code> file.</p>
+      <p class="small muted">A hit means rotate the key first, then clean history: <a href="/learn/rotate-leaked-key-git-history">rotate a leaked key</a>. A line that only names <code>SERVICE_ROLE</code> without a value is a false alarm; read each hit. The free <a href="/tools/key-check">key check</a> does the same in the browser.</p>
+    </article>
+
+    <article class="kit-item" id="handover-email">
+      <p class="num">07 · Email</p>
+      <h3>The handover email</h3>
+      <p class="when">Send with the result attached. Short, dated, and honest about what it covers.</p>
+      <div class="code"><div class="code-bar"><span class="name">handover-email.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Subject: [App name] is ready: data access check attached
+
+Hi [Name],
+
+[App name] is live. Before handover we checked who can read the data
+it stores, as three different people:
+
+- a logged-out visitor: [0] rows of anyone's data
+- a signed-in user who isn't the owner: [0] rows
+- the owner: only their own records
+
+The full result, run on [date], is attached [or: at this link].
+It covers the database tables the app's code creates; it does not cover
+other services you connect later.
+
+If you or anyone else changes the app with an AI tool, re-run this
+check (or ask us to) after any change that adds a table or changes
+sign-in. Happy to set that up for you.
+
+[Your name]</code></pre></div>
+      <p class="small muted">Want the result as one printable page with a READY verdict and a signed receipt? That’s the <a href="/solutions/agency-handover">handover report</a>.</p>
+    </article>
+
+    <article class="kit-item" id="bad-news">
+      <p class="num">08 · Email</p>
+      <h3>“We found something” email</h3>
+      <p class="when">For when a check on an existing app finds a gap. Facts first, no drama, and the fix in the same message. Before sending, read the first-hour guide in 09: some leaks have to be reported.</p>
+      <div class="code"><div class="code-bar"><span class="name">found-something-email.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Subject: [App name]: a data access gap, fixed on [date]
+
+Hi [Name],
+
+During a routine check on [date] we found that [who: e.g. anyone with
+the app's public key] could read [what: e.g. the name and email in the
+customers table]. [Number] records were affected.
+
+What we've done:
+- [time]: closed it with a database rule change; re-tested as a visitor,
+  a stranger and the owner (result attached)
+- [time]: rotated [keys], if any were exposed
+
+What we don't know yet: whether anyone actually read the data. We are
+checking the database logs for [period] and will tell you by [date].
+
+You may need to tell your users or a regulator, depending on what was
+exposed and where they live. We can help with the facts for that.
+
+[Your name]</code></pre></div>
+    </article>
+
+    <article class="kit-item" id="first-hour">
+      <p class="num">09 · Runbook</p>
+      <h3>First hour after a leak, for the agency</h3>
+      <div class="code"><div class="code-bar"><span class="name">first-hour-runbook.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>0-10 min   Write down what you saw, the time, and who found it. Screenshots.
+10-20 min  Close it: a policy change in a new migration, or turn the
+           table off for the anon role. Rotate any exposed key.
+20-30 min  Re-run template 05 as visitor, stranger, owner. Save the output.
+30-45 min  Look for reads: Supabase logs (API and Postgres) for the window
+           the gap was open. Note what you can and can't see.
+45-60 min  Tell the client (template 08). Agree who decides on telling
+           users or a regulator; in the UK and EU that clock is 72 hours
+           from when you became aware, for leaks that must be reported.</code></pre></div>
+      <p class="small muted">The full version, with log queries: <a href="/learn/first-hour-after-a-leak">the first hour after a leak</a>.</p>
+    </article>
+
+    <article class="kit-item" id="offboarding">
+      <p class="num">10 · Offboarding</p>
+      <h3>When the contract ends</h3>
+      <p class="when">Leave the client safer than you found them, and get your own access off their systems.</p>
+      <div class="code"><div class="code-bar"><span class="name">offboarding-checklist.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>[ ] Repo, database, hosting and domain are owned by the client's account
+[ ] Agency staff removed from GitHub, Supabase, Vercel/Netlify, Stripe
+[ ] Keys the agency ever saw are rotated (service role, Stripe, email, AI)
+[ ] AI tool connections (MCP servers, builder integrations) removed or
+    moved to the client's own account
+[ ] Last data access check result (template 05) handed over, with date
+[ ] Client knows to re-check after changes that add tables or sign-in</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="offer-h">
+  <div class="wrap">
+    <div class="kit-offer">
+      <p class="lab">Feedback for re-checks</p>
+      <h2 id="offer-h">Tell us what was unclear. Get three months of free re-checks on that app.</h2>
+      <p>Run a free <a href="/#check">lab check</a> on one client app. Then reply to your report email with what confused you, what was missing, or what you’d need before showing it to a client. Blunt is best.</p>
+      <ul class="ticks">
+        <li>In return we turn on weekly re-checks for that app for three months, the same schedule as the Agency plan, at no cost and with no card.</li>
+        <li>Set up by hand by the founder, so allow a working day. One app per agency.</li>
+        <li>We read every reply and use it to change the report. We won’t quote you publicly without asking.</li>
+      </ul>
+      <p class="small muted">Free checks read public repos only. For a private client repo, <a href="mailto:manraj@patchlabs.dev?subject=Agency%20kit%3A%20private%20repo">email the founder</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-kit">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-kit">Templates 04 to 06, done for you on every table.</h2>
+      <p class="lede">Paste a public repo. We rebuild the database from its migrations, test it as a visitor, a stranger and the owner, write the fix and prove it. The first app is free.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <label class="sr-only" for="repo-kit">Public GitHub repo</label>
+          <input id="repo-kit" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/client-app">
+        </div>
+        <div class="in">
+          <label class="sr-only" for="email-kit">Your email</label>
+          <input id="email-kit" name="email" type="email" required autocomplete="email" placeholder="you@agency.com">
+        </div>
+        <button class="btn primary" type="submit">Check the app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/solutions/agency-handover">Handover report</a></span><span><a href="/partners">Partner link</a></span><span><a href="/solutions/agencies">Agency plan</a></span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer" id="site-footer">
+  <div class="wrap">
+    <div class="foot-cta">
+      <div>
+        <p class="lab">Free check</p>
+        <p class="foot-cta-h">Can a stranger read your users table?</p>
+        <p class="foot-cta-p">Paste a public repo. Leaks, the fix and the proof on one page, usually within minutes.</p>
+      </div>
+      <div class="row">
+        <a class="btn primary" href="/#check">Check my app free <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn secondary" href="/demo">Try the demo</a>
+      </div>
+    </div>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--brand)"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 16.4l2.5 2.5 4.4-5.2" stroke="var(--logo-check)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>PatchLabs</a>
+        <p>Find the leak. Prove the fix. Independent app verification for apps built with AI: Lab, Code, Fix and Watch.</p>
+        <p class="small"><a href="mailto:manraj@patchlabs.dev">manraj@patchlabs.dev</a><br>London, UK · <a href="https://www.linkedin.com/company/patchlabsdev" rel="noopener" target="_blank">LinkedIn</a></p>
+        <a class="status" href="/status" data-status data-state="unknown"><span class="dot" aria-hidden="true"></span><span class="status-text">System status</span></a>
+      </div>
+      <nav class="foot-col" aria-labelledby="f-product"><h2 id="f-product">Products</h2><ul>
+        <li><a href="/product/lab">Lab</a></li>
+        <li><a href="/product/code">Code</a></li>
+        <li><a href="/product/fix">Fix</a></li>
+        <li><a href="/product/watch">Watch</a></li>
+        <li><a href="/product/live-posture">Live posture</a></li>
+        <li><a href="/demo">Try the demo</a></li>
+        <li><a href="/integrations">Integrations</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/how-it-works">How it works</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-solutions"><h2 id="f-solutions">Solutions</h2><ul>
+        <li><a href="/solutions/founders">Founders</a></li>
+        <li><a href="/solutions/agencies">Agencies</a></li>
+        <li><a href="/solutions/engineers">Engineers</a></li>
+        <li><a href="/for/lovable">Lovable apps</a></li>
+        <li><a href="/for/supabase">Supabase apps</a></li>
+        <li><a href="/for/bolt">Bolt apps</a></li>
+        <li><a href="/for/replit">Replit apps</a></li>
+        <li><a href="/for/cursor">Grok Build (Cursor) projects</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-research"><h2 id="f-research">Resources</h2><ul>
+        <li><a href="/learn">Learn</a></li>
+        <li><a href="/research/1-in-4">The 1-in-4 study</a></li>
+        <li><a href="/research/methodology">Methodology</a></li>
+        <li><a href="/findings">Findings library</a></li>
+        <li><a href="/sample-report">Sample report</a></li>
+        <li><a href="/tools">Free tools</a></li>
+        <li><a href="/leaking-now">Leaking right now?</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-dev"><h2 id="f-dev">Developers</h2><ul>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/docs/api">REST API</a></li>
+        <li><a href="/docs/mcp">MCP server</a></li>
+        <li><a href="/docs/claude-plugin">Claude Code plugin</a></li>
+        <li><a href="/docs/github-action">GitHub Action</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/receipts">Signed receipts</a></li>
+        <li><a href="/tools/rls-check">Free RLS check</a></li>
+        <li><a href="/tools/headers-check">Free headers check</a></li>
+        <li><a href="/tools/key-check">Free key check</a></li>
+        <li><a href="/tools/firebase-rules-check">Free Firebase rules check</a></li>
+        <li><a href="/tools/edge-function-check">Free Edge Function check</a></li>
+        <li><a href="/tools/chat-render-check">Free AI chat check</a></li>
+        <li><a href="/tools/model-shutdown-check">Free model shutdown check</a></li>
+        <li><a href="/status">Status</a></li>
+        <li><a href="/support">Support</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-compare"><h2 id="f-compare">Compare</h2><ul>
+        <li><a href="/compare">All comparisons</a></li>
+        <li><a href="/compare/supabase-security-advisor">Supabase Security Advisor</a></li>
+        <li><a href="/compare/lovable-security-scan">Lovable security scan</a></li>
+        <li><a href="/compare/aikido">Aikido</a></li>
+        <li><a href="/compare/manual-pentest">Manual pentest</a></li>
+        <li><a href="/compare/url-scanners">URL scanners</a></li>
+      </ul></nav>
+      <nav class="foot-col" aria-labelledby="f-company"><h2 id="f-company">Company</h2><ul>
+        <li><a href="/about">About</a></li>
+        <li><a href="https://www.linkedin.com/company/patchlabsdev" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="mailto:manraj@patchlabs.dev">Email the founder</a></li>
+        <li><a href="/legal/terms">Terms</a></li>
+        <li><a href="/legal/privacy">Privacy</a></li>
+        <li><a href="/legal/acceptable-use">Acceptable use</a></li>
+        <li><a href="/legal/dpa">Data processing</a></li>
+        <li><a href="/legal/disclosure-policy">Disclosure policy</a></li>
+        <li><a href="/legal/cookies">Cookies (none)</a></li>
+      </ul></nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 PatchLabs</span>
+      <a href="/changelog.xml">Changelog feed</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href="/.well-known/security.txt">security.txt</a>
+      <span class="spacer"></span>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M3 13l1.1-1.1M11.9 4.1L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A5.7 5.7 0 0 1 6.2 2.5a5.7 5.7 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="t">Theme</span></button>
+    </div>
+    <p class="foot-note">Independent: not affiliated with Lovable, Supabase, Bolt, Replit, Cursor, Grok Build or GitHub. Names are used to describe compatibility only. No cookies, no third-party analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!--
+title: Free agency security kit: 10 templates for client apps | PatchLabs
+description: Ten copy-paste templates for agencies shipping Lovable, Bolt and Supabase apps to clients: intake questions, a contract clause, a tested three-person RLS test, a key sweep of git history, handover and bad-news emails, and an offboarding list.
+layout: marketing
+nav: sol_agencies
+head: <link rel="stylesheet" href="/assets/pages/platform.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Free agency security kit: 10 templates for client apps","datePublished":"2026-12-06","dateModified":"2026-12-06","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/solutions/agency-kit"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Agencies","item":"https://patchlabs.dev/solutions/agencies"},{"@type":"ListItem","position":3,"name":"Agency security kit","item":"https://patchlabs.dev/solutions/agency-kit"}]}]}</script>
+-->
+<style>
+.kit-meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;color:var(--muted);padding-bottom:28px}
+.kit-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:k;list-style:none;padding:0;margin:0}
+.kit-index li{counter-increment:k;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.kit-index li::before{content:counter(k,decimal-leading-zero);font-family:var(--mono);font-size:.78rem;color:var(--brand);display:block;margin-bottom:2px}
+.kit-index a{text-decoration:none;font-weight:600}
+.kit-index span{display:block;font-size:.85rem;color:var(--muted);margin-top:2px}
+.kit-item{max-width:860px;margin:0 auto 56px}
+.kit-item:last-child{margin-bottom:0}
+.kit-item .num{font-family:var(--mono);font-size:.8rem;color:var(--brand);letter-spacing:.04em}
+.kit-item h3{font-size:1.3rem;margin:4px 0 8px}
+.kit-item .when{color:var(--muted);margin:0 0 14px}
+.kit-item .code{margin:12px 0}
+.kit-item .tested{font-size:.85rem;color:var(--muted);border-left:3px solid var(--green);padding:4px 0 4px 12px;margin:10px 0 0}
+.kit-offer{max-width:860px;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:28px;box-shadow:var(--shadow)}
+.kit-offer h2{margin-top:0}
+@media (max-width:600px){.kit-index li{padding:10px 12px}.kit-index span{display:none}.kit-offer{padding:18px}.kit-item h3{font-size:1.15rem}}
+@media print{.site-header,.site-footer,.no-print{display:none!important}}
+</style>
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/solutions/agencies">Agencies</a></li><li aria-current="page">Security kit</li></ol></nav>
+    <p class="lab">Free for agencies</p>
+    <h1>Ten security templates for the client apps you <em>ship</em>.</h1>
+    <p class="lede">You build Lovable, Bolt, Cursor or Supabase apps for clients. These are the questions, clauses, checks and emails we wish every agency had on day one. Copy them, put your name on them, change what you like. No sign-up.</p>
+    <div class="kit-meta"><span>By Manraj Singh Dhillon, founder of PatchLabs</span><span>6 Dec 2026</span><span>The SQL and the git command were run on 6 Dec 2026 (results under each)</span></div>
+  </div>
+</section>
+
+<section class="sec tight band" aria-labelledby="idx-h">
+  <div class="wrap">
+    <div class="sec-head"><p class="lab">In the kit</p><h2 id="idx-h">From the first call to the day the contract ends.</h2></div>
+    <ol class="kit-index">
+      <li><a href="#intake">Intake questions</a><span>Before you take over an app</span></li>
+      <li><a href="#clause">Contract clause</a><span>Who checks data access, and when</span></li>
+      <li><a href="#prelaunch">Pre-launch checklist</a><span>Ten lines, one sitting</span></li>
+      <li><a href="#rls-status">RLS status of every table</a><span>One SQL query</span></li>
+      <li><a href="#three-person">Three-person read test</a><span>Visitor, stranger, owner</span></li>
+      <li><a href="#keys">Key sweep, history included</a><span>Deleted keys still count</span></li>
+      <li><a href="#handover-email">Handover email</a><span>Ready, with proof</span></li>
+      <li><a href="#bad-news">“We found something” email</a><span>Calm, specific, fixed</span></li>
+      <li><a href="#first-hour">First hour after a leak</a><span>Agency runbook</span></li>
+      <li><a href="#offboarding">Offboarding checklist</a><span>When the contract ends</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="t-h">
+  <div class="wrap">
+    <h2 id="t-h" class="sr-only">The templates</h2>
+
+    <article class="kit-item" id="intake">
+      <p class="num">01 · Intake</p>
+      <h3>Six questions before you take over an app someone else built</h3>
+      <p class="when">Use on the first call, or when a client asks you to “just add a feature” to an app built by another agency, a freelancer or an AI tool.</p>
+      <div class="code"><div class="code-bar"><span class="name">intake-questions.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>1. Which tool built it, and is the code in a GitHub repo you own?
+2. Which database does it use (Supabase, Firebase, other), and who owns that account?
+3. What personal data does it hold: names, emails, phone numbers, addresses, payments, health, children?
+4. Who has admin access today (people, agencies, AI tools, integrations)?
+5. Has anyone ever pasted a secret key into the code, a chat with an AI tool, or a shared doc?
+6. Has anyone checked what a logged-out visitor, or a signed-in stranger, can read?</code></pre></div>
+      <p class="small muted">A “don’t know” on 5 or 6 is normal. It is the reason to run templates 04 to 06 before you change anything.</p>
+    </article>
+
+    <article class="kit-item" id="clause">
+      <p class="num">02 · Contract</p>
+      <h3>A data-access clause for your proposal or statement of work</h3>
+      <p class="when">Plain English, so the client knows what is and isn’t covered. Have your own lawyer read it before it goes into a signed contract.</p>
+      <div class="code"><div class="code-bar"><span class="name">sow-data-access-clause.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Data access check. Before launch, [Agency] will test who can read the
+data stored by the app: a logged-out visitor, a signed-in user who is not
+the owner of a record, and the owner. [Agency] will fix any case where the
+first two can read records that are not theirs, and give [Client] a written
+result with the date it was run.
+
+The check covers the database tables created by the app's code. It does
+not cover third-party services, the client's other systems, or changes made
+after handover by anyone other than [Agency]. After handover, [Client]
+agrees to re-run the check (or ask [Agency] to) after any change that adds
+a table or changes who can sign in.</code></pre></div>
+    </article>
+
+    <article class="kit-item" id="prelaunch">
+      <p class="num">03 · Pre-launch</p>
+      <h3>The ten-line checklist</h3>
+      <p class="when">One sitting before you hand over. Each line links to a guide if it fails.</p>
+      <div class="code"><div class="code-bar"><span class="name">pre-launch-checklist.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>[ ] RLS is on for every table in public (template 04)
+[ ] No read policy says using (true) on a table with personal data
+[ ] Visitor and stranger read 0 rows of other people's data (template 05)
+[ ] No service_role / sb_secret / sk_live key in the code or git history (template 06)
+[ ] Storage buckets with user files are private
+[ ] Users cannot change their own role or plan (no role in user_metadata)
+[ ] Edge functions check who is calling before using the service role
+[ ] Stripe webhooks verify the signature
+[ ] HTTPS everywhere; security headers set (free headers check)
+[ ] The client owns the repo, the database account and the domain</code></pre></div>
+      <p class="small muted">Guides: <a href="/learn/check-supabase-rls-every-table">RLS on every table</a> · <a href="/learn/supabase-storage-bucket-public-by-mistake">public buckets</a> · <a href="/learn/user-metadata-vs-app-metadata">user_metadata roles</a> · <a href="/learn/secure-supabase-edge-functions">edge functions</a> · <a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks</a> · <a href="/tools/headers-check">headers check</a></p>
+    </article>
+
+    <article class="kit-item" id="rls-status">
+      <p class="num">04 · Check</p>
+      <h3>Is row level security on for every table?</h3>
+      <p class="when">Paste into the Supabase SQL editor. Any row with <code>rls_on = false</code>, or <code>policies = 0</code> on a table the app reads, needs a look.</p>
+      <div class="code"><div class="code-bar"><span class="name">rls-status.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select c.relname as table_name,
+       c.relrowsecurity as rls_on,
+       count(p.polname) as policies
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+left join pg_policy p on p.polrelid = c.oid
+where n.nspname = 'public' and c.relkind in ('r', 'p')
+group by c.relname, c.relrowsecurity
+order by c.relrowsecurity, c.relname;</code></pre></div>
+      <p class="small muted">RLS on is not the same as private: a policy of <code>using (true)</code> lets everyone it covers read every row. That is what template 05 tests. More in <a href="/learn/check-supabase-rls-every-table">the full guide</a>.</p>
+    </article>
+
+    <article class="kit-item" id="three-person">
+      <p class="num">05 · Check</p>
+      <h3>The three-person read test</h3>
+      <p class="when">The question your client actually cares about: what can a visitor, a stranger and the owner read? Change <code>profiles</code> to each table that holds personal data, and paste a real user id from <code>auth.users</code> for the owner. It runs inside a transaction and ends with <code>rollback</code>, so nothing changes.</p>
+      <div class="code"><div class="code-bar"><span class="name">three-person-test.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>begin;
+
+-- 1. Logged-out visitor (anyone holding the public key)
+set local role anon;
+select 'visitor' as who, count(*) as rows_seen from public.profiles;
+
+-- 2. Signed-in stranger: a user id that owns nothing
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select 'stranger' as who, count(*) as rows_seen from public.profiles;
+
+-- 3. The owner: paste a real user id from auth.users
+select set_config('request.jwt.claims',
+  '{"sub":"OWNER-USER-ID","role":"authenticated"}', true);
+select 'owner' as who, count(*) as rows_seen from public.profiles;
+
+rollback;</code></pre></div>
+      <p class="tested">Run on 6 Dec 2026 against a two-user <code>profiles</code> table on Postgres 17 with Supabase’s <code>anon</code> and <code>authenticated</code> roles and <code>auth.uid()</code>. With a <code>using (true)</code> policy: visitor 2, stranger 2, owner 2. After replacing it with <code>using ((select auth.uid()) = id)</code> for <code>authenticated</code>: visitor 0, stranger 0, owner 1.</p>
+      <p class="small muted">What you want: visitor 0 and stranger 0 on any table with other people’s data, and the owner sees only their own rows. Our <a href="/sample-report">lab check</a> runs this for every table on a rebuilt copy of the database, writes the fix and proves it.</p>
+    </article>
+
+    <article class="kit-item" id="keys">
+      <p class="num">06 · Check</p>
+      <h3>Key sweep, including keys someone deleted</h3>
+      <p class="when">Run in the repo folder. Deleting a key from the code does not delete it from git history; anyone who can clone the repo can still read it.</p>
+      <div class="code dark"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code># Secret-looking lines ever added, in any commit on any branch
+git log --all -p --no-color | grep -nE '^\+.*(sb_secret_[A-Za-z0-9_-]{10,}|sk_live_[A-Za-z0-9]{10,}|service_role|SERVICE_ROLE|BEGIN [A-Z ]*PRIVATE KEY)'
+
+# .env files that were ever committed
+git log --all --name-only --format= | grep -E '(^|/)\.env' | sort -u</code></pre></div>
+      <p class="tested">Run on 6 Dec 2026 on a test repo where a <code>.env</code> with a service role key and a file with an <code>sk_live_</code> key were committed, then deleted in a later commit. A search of the current files found nothing; the history search found both lines and the <code>.env</code> file.</p>
+      <p class="small muted">A hit means rotate the key first, then clean history: <a href="/learn/rotate-leaked-key-git-history">rotate a leaked key</a>. A line that only names <code>SERVICE_ROLE</code> without a value is a false alarm; read each hit. The free <a href="/tools/key-check">key check</a> does the same in the browser.</p>
+    </article>
+
+    <article class="kit-item" id="handover-email">
+      <p class="num">07 · Email</p>
+      <h3>The handover email</h3>
+      <p class="when">Send with the result attached. Short, dated, and honest about what it covers.</p>
+      <div class="code"><div class="code-bar"><span class="name">handover-email.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Subject: [App name] is ready: data access check attached
+
+Hi [Name],
+
+[App name] is live. Before handover we checked who can read the data
+it stores, as three different people:
+
+- a logged-out visitor: [0] rows of anyone's data
+- a signed-in user who isn't the owner: [0] rows
+- the owner: only their own records
+
+The full result, run on [date], is attached [or: at this link].
+It covers the database tables the app's code creates; it does not cover
+other services you connect later.
+
+If you or anyone else changes the app with an AI tool, re-run this
+check (or ask us to) after any change that adds a table or changes
+sign-in. Happy to set that up for you.
+
+[Your name]</code></pre></div>
+      <p class="small muted">Want the result as one printable page with a READY verdict and a signed receipt? That’s the <a href="/solutions/agency-handover">handover report</a>.</p>
+    </article>
+
+    <article class="kit-item" id="bad-news">
+      <p class="num">08 · Email</p>
+      <h3>“We found something” email</h3>
+      <p class="when">For when a check on an existing app finds a gap. Facts first, no drama, and the fix in the same message. Before sending, read the first-hour guide in 09: some leaks have to be reported.</p>
+      <div class="code"><div class="code-bar"><span class="name">found-something-email.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Subject: [App name]: a data access gap, fixed on [date]
+
+Hi [Name],
+
+During a routine check on [date] we found that [who: e.g. anyone with
+the app's public key] could read [what: e.g. the name and email in the
+customers table]. [Number] records were affected.
+
+What we've done:
+- [time]: closed it with a database rule change; re-tested as a visitor,
+  a stranger and the owner (result attached)
+- [time]: rotated [keys], if any were exposed
+
+What we don't know yet: whether anyone actually read the data. We are
+checking the database logs for [period] and will tell you by [date].
+
+You may need to tell your users or a regulator, depending on what was
+exposed and where they live. We can help with the facts for that.
+
+[Your name]</code></pre></div>
+    </article>
+
+    <article class="kit-item" id="first-hour">
+      <p class="num">09 · Runbook</p>
+      <h3>First hour after a leak, for the agency</h3>
+      <div class="code"><div class="code-bar"><span class="name">first-hour-runbook.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>0-10 min   Write down what you saw, the time, and who found it. Screenshots.
+10-20 min  Close it: a policy change in a new migration, or turn the
+           table off for the anon role. Rotate any exposed key.
+20-30 min  Re-run template 05 as visitor, stranger, owner. Save the output.
+30-45 min  Look for reads: Supabase logs (API and Postgres) for the window
+           the gap was open. Note what you can and can't see.
+45-60 min  Tell the client (template 08). Agree who decides on telling
+           users or a regulator; in the UK and EU that clock is 72 hours
+           from when you became aware, for leaks that must be reported.</code></pre></div>
+      <p class="small muted">The full version, with log queries: <a href="/learn/first-hour-after-a-leak">the first hour after a leak</a>.</p>
+    </article>
+
+    <article class="kit-item" id="offboarding">
+      <p class="num">10 · Offboarding</p>
+      <h3>When the contract ends</h3>
+      <p class="when">Leave the client safer than you found them, and get your own access off their systems.</p>
+      <div class="code"><div class="code-bar"><span class="name">offboarding-checklist.txt</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>[ ] Repo, database, hosting and domain are owned by the client's account
+[ ] Agency staff removed from GitHub, Supabase, Vercel/Netlify, Stripe
+[ ] Keys the agency ever saw are rotated (service role, Stripe, email, AI)
+[ ] AI tool connections (MCP servers, builder integrations) removed or
+    moved to the client's own account
+[ ] Last data access check result (template 05) handed over, with date
+[ ] Client knows to re-check after changes that add tables or sign-in</code></pre></div>
+    </article>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="offer-h">
+  <div class="wrap">
+    <div class="kit-offer">
+      <p class="lab">Feedback for re-checks</p>
+      <h2 id="offer-h">Tell us what was unclear. Get three months of free re-checks on that app.</h2>
+      <p>Run a free <a href="/#check">lab check</a> on one client app. Then reply to your report email with what confused you, what was missing, or what you’d need before showing it to a client. Blunt is best.</p>
+      <ul class="ticks">
+        <li>In return we turn on weekly re-checks for that app for three months, the same schedule as the Agency plan, at no cost and with no card.</li>
+        <li>Set up by hand by the founder, so allow a working day. One app per agency.</li>
+        <li>We read every reply and use it to change the report. We won’t quote you publicly without asking.</li>
+      </ul>
+      <p class="small muted">Free checks read public repos only. For a private client repo, <a href="mailto:manraj@patchlabs.dev?subject=Agency%20kit%3A%20private%20repo">email the founder</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-kit">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-kit">Templates 04 to 06, done for you on every table.</h2>
+      <p class="lede">Paste a public repo. We rebuild the database from its migrations, test it as a visitor, a stranger and the owner, write the fix and prove it. The first app is free.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <label class="sr-only" for="repo-kit">Public GitHub repo</label>
+          <input id="repo-kit" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/client-app">
+        </div>
+        <div class="in">
+          <label class="sr-only" for="email-kit">Your email</label>
+          <input id="email-kit" name="email" type="email" required autocomplete="email" placeholder="you@agency.com">
+        </div>
+        <button class="btn primary" type="submit">Check the app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/solutions/agency-handover">Handover report</a></span><span><a href="/partners">Partner link</a></span><span><a href="/solutions/agencies">Agency plan</a></span></div>
+    </div>
+  </div>
+</section>
+</main>

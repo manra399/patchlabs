@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-06T05:30:00Z</updated>
+  <updated>2026-12-06T11:15:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Free agency security kit</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/solutions/agency-kit"/>
+    <id>https://patchlabs.dev/changelog#dec-6-agency-kit</id>
+    <updated>2026-12-06T11:15:00Z</updated>
+    <summary>Ten copy-paste templates for agencies shipping Lovable, Bolt and Supabase apps to clients: intake questions, a data-access clause, a pre-launch list, a tested three-person read test in SQL, a git-history key sweep, handover and bad-news emails, a first-hour runbook and an offboarding list. Feedback on a report earns three months of weekly re-checks on that app.</summary>
+  </entry>
   <entry>
     <title>Certificate chain test for Chrome's P-256 CA distrust</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/learn/chrome-p256-ca-distrust-march-2027"/>
