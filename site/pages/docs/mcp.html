@@ -171,6 +171,20 @@ http_headers = { "X-API-Key" = "pl_live_…" }</code></pre></div>
 </ul>
 <div class="callout note"><p><strong>Your agent can’t skip verification.</strong> <code>start_check</code> creates the check, but it only runs after someone commits <code>patchlabs-verify.txt</code> to the repo. And when your agent shows you a fix, apply it as written: the proof covers the exact file.</p></div>
 
+<h2 id="pull-request">Let your agent open the fix as a pull request</h2>
+<p>The server has one MCP prompt, <code>fix_as_pull_request</code>. Pick it in your client’s prompt menu (in Claude Code it shows up as a slash command) and give it your repo. Your own coding agent then runs the quick check, starts the full lab check, waits for the tested fix, saves it as a new migration on a new branch and opens a pull request. The repo owner reads the SQL and merges it, or doesn’t.</p>
+<ol>
+  <li><strong>Quick read.</strong> <code>rls_check</code> on the repo, summarised in two or three sentences.</li>
+  <li><strong>Full check.</strong> <code>start_check</code> with your own email (the agent is told never to invent one). Nothing runs until the repo owner commits <code>patchlabs-verify.txt</code>.</li>
+  <li><strong>Wait.</strong> <code>get_check</code> about once a minute until it is done, finds no leaks, or fails. No leaks or a failure means no pull request.</li>
+  <li><strong>Pull request.</strong> <code>fix_sql</code> saved unedited to <code>supabase/migrations/&lt;time&gt;_patchlabs_fix.sql</code> on branch <code>patchlabs/fix-&lt;check id&gt;</code>; the report goes in the description.</li>
+  <li><strong>Stop.</strong> The agent is told not to merge, approve, turn on auto-merge or run the migration against any database.</li>
+</ol>
+<div class="callout note"><p><strong>We never get write access.</strong> The pull request comes from your agent, in your name, from your machine. PatchLabs only answers the tool calls. If you already have a check id, pass it as <code>check_id</code> and the agent skips straight to step 3.</p></div>
+<div class="code"><div class="code-bar"><span class="name">What the prompt call looks like</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s https://api.patchlabs.dev/mcp/public -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "prompts/get",
+       "params": {"name": "fix_as_pull_request", "arguments": {"repo": "you/your-app"}}}'</code></pre></div>
+
 <h2 id="faq">Questions</h2>
 <details class="acc"><summary>Is the PatchLabs MCP server free?</summary><div class="acc-body"><p>Yes. The open tools (rls_check, headers_check, start_check and get_check) need no account, no API key and no OAuth. The full lab check is free for one app. Only list_apps, list_checks and run_check need a workspace API key.</p></div></details>
 <details class="acc"><summary>Which URL do I use?</summary><div class="acc-body"><p><code>https://api.patchlabs.dev/mcp/public</code> for any client that connects without sign-in, such as a custom connector in Claude or ChatGPT; it serves the four open tools. <code>https://api.patchlabs.dev/mcp</code> serves all seven tools and takes an optional X-API-Key header.</p></div></details>
@@ -183,7 +197,7 @@ http_headers = { "X-API-Key" = "pl_live_…" }</code></pre></div>
 <dl class="defs">
   <dt>Transport</dt><dd>JSON-RPC 2.0 over Streamable HTTP: <code>POST /mcp</code>. Stateless, with plain JSON responses (no server-sent events). <code>GET /mcp</code> answers 405.</dd>
   <dt>Versions</dt><dd><code>2026-07-28</code> (the current spec: no handshake, the version and client capabilities travel in each request&rsquo;s <code>_meta</code> and the <code>MCP-Protocol-Version</code>, <code>Mcp-Method</code> and <code>Mcp-Name</code> headers), plus the handshake versions <code>2025-11-25</code>, <code>2025-06-18</code>, <code>2025-03-26</code> and <code>2024-11-05</code>. An <code>initialize</code> for a version we don&rsquo;t know is answered with <code>2025-11-25</code>; a 2026-07-28-style request for an unknown version gets <code>UnsupportedProtocolVersionError</code> (<code>-32022</code>, HTTP 400) listing the versions above.</dd>
-  <dt>Methods</dt><dd>2026-07-28: <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code>; every result carries <code>resultType</code> and our <code>serverInfo</code> in <code>_meta</code>, and discover and list results carry <code>ttlMs</code> and <code>cacheScope</code>. Handshake versions: <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>; batches are accepted and notifications get <code>202</code> with no body. No resources, prompts, subscriptions or tasks.</dd>
+  <dt>Methods</dt><dd>2026-07-28: <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code>, <code>prompts/list</code>, <code>prompts/get</code>; every result carries <code>resultType</code> and our <code>serverInfo</code> in <code>_meta</code>, and discover and list results carry <code>ttlMs</code> and <code>cacheScope</code>. Handshake versions: <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>, <code>prompts/list</code>, <code>prompts/get</code>; batches are accepted and notifications get <code>202</code> with no body. One prompt (<code>fix_as_pull_request</code>); no resources, subscriptions or tasks.</dd>
   <dt>Errors</dt><dd>A failing tool returns a normal result with <code>isError: true</code> and the plain-English reason, such as an invalid key or a run limit.</dd>
   <dt>Results</dt><dd>Tool results carry the JSON both as text and as <code>structuredContent</code>, and every tool declares an <code>outputSchema</code> for it.</dd>
 </dl>
@@ -203,12 +217,12 @@ curl -s https://api.patchlabs.dev/mcp -H 'Content-Type: application/json' \
   <div class="out" aria-live="polite"></div>
 </div>
 <p>The same limits apply as for the API: the RLS check allows 20 requests an hour per network, and <code>run_check</code> uses the workspace’s monthly runs. See <a href="/docs/api#rate-limits">rate limits</a>.</p>
-<div class="docs-meta"><span>Updated 5 Dec 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20MCP%20server">Tell the founder</a></span></div>
+<div class="docs-meta"><span>Updated 6 Dec 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20MCP%20server">Tell the founder</a></span></div>
 <nav class="docs-pager" aria-label="Previous and next"><a href="/docs/github-action" rel="prev"><span>Previous</span>GitHub Action</a><a class="next" href="/docs/claude-plugin" rel="next"><span>Next</span>Claude Code plugin</a></nav>
 </article>
 <aside class="toc" aria-label="On this page">
 <h2>On this page</h2>
-<ul><li><a href="#tools">Tools</a></li><li><a href="#install">Install</a></li><li><a href="#prompts">Things to ask</a></li><li><a href="#faq">Questions</a></li><li><a href="#protocol">Protocol details</a></li></ul>
+<ul><li><a href="#tools">Tools</a></li><li><a href="#install">Install</a></li><li><a href="#prompts">Things to ask</a></li><li><a href="#pull-request">Fix as a pull request</a></li><li><a href="#faq">Questions</a></li><li><a href="#protocol">Protocol details</a></li></ul>
 </aside>
 </div>
 </main>

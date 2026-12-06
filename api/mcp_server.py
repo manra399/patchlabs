@@ -7,8 +7,10 @@ Dual-era (spec "Versioning and Compatibility", 2026-07-28):
   mirrored in the MCP-Protocol-Version / Mcp-Method / Mcp-Name headers. server/discover, tools/list, tools/call; every result
   has resultType and _meta serverInfo; list results carry ttlMs/cacheScope. Errors use HTTP 400/404 as the transport requires.
 - legacy 2025-11-25 .. 2024-11-05: initialize handshake (answered statelessly), ping, tools/list, tools/call, JSON-RPC batches.
-Not implemented (so not advertised): resources, prompts, subscriptions/listen, tasks, MRTR input requests, logging."""
-import base64, binascii, json
+Prompts (both eras): fix_as_pull_request, a recipe for the user's own coding agent to take a check's tested fix and open it as a
+pull request for the repo owner to approve. PatchLabs itself never gets write access and never merges.
+Not implemented (so not advertised): resources, subscriptions/listen, tasks, MRTR input requests, logging."""
+import base64, binascii, json, re
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -29,6 +31,7 @@ SERVER_INFO = {"name": "patchlabs", "title": "PatchLabs", "version": VERSION, "w
                "icons": [{"src": "https://patchlabs.dev/assets/patchlabs-logo-400.png", "mimeType": "image/png", "sizes": ["400x400"]}]}
 M_VERSION, M_CAPS, M_SERVER = ("io.modelcontextprotocol/protocolVersion", "io.modelcontextprotocol/clientCapabilities",
                                "io.modelcontextprotocol/serverInfo")
+CAPS = {"tools": {"listChanged": False}, "prompts": {"listChanged": False}}
 LIST_TTL_MS = 3_600_000  # the tool list only changes on a deploy
 MAX_BODY, MAX_BATCH = 256 * 1024, 20
 # /mcp/public has no credentials to protect, so hosted AI clients that send their own Origin may call it.
@@ -173,6 +176,56 @@ BY_NAME = {t["name"]: t for t in TOOLS}
 PUBLIC = ("rls_check", "headers_check", "start_check", "get_check")
 
 
+FIX_PR_TEXT = """You are working in the user's own copy of the GitHub repo {repo}. Goal: turn a PatchLabs leak check into a pull request that
+the repo owner reviews and merges. PatchLabs never gets write access to the repo and never merges; you open the pull request in
+the user's name, and a person approves it.
+
+1. Call rls_check with repo "{repo}" for a quick static read. Tell the user what it found in two or three plain sentences.
+2. {start}
+3. Call get_check about once a minute until status is done, no_leaks, needs_review or failed. Stop if it is awaiting_verification
+   for more than 30 minutes and tell the user what is missing.
+4. If status is no_leaks or failed, report that and stop. Do not write a migration.
+5. If status is done: create a new branch named patchlabs/fix-<first 8 characters of the check id>. Save fix_sql exactly as
+   returned, unedited, to supabase/migrations/<UTC time as YYYYMMDDHHMMSS>_patchlabs_fix.sql. Do not change any other file.
+6. Open a pull request (gh pr create or the user's usual tool) titled "Close personal-data leak found by PatchLabs check
+   <check id>". Body: report_md, then the check link, then the line "Tested in a rebuilt copy of the database; please review
+   the SQL before merging."
+7. Do not merge, approve, enable auto-merge, apply the migration to any database or run it against production. Hand the
+   pull request link to the user and ask the repo owner to review it.
+If any step fails, stop and tell the user exactly where. Never call start_check for a repo the user does not own."""
+PROMPTS = [{"name": "fix_as_pull_request", "title": "Open the tested fix as a pull request",
+            "description": "Recipe for your own coding agent: run a PatchLabs check on a repo you own, then open the tested fix as a "
+                           "pull request for the repo owner to review. PatchLabs never writes to the repo or merges.",
+            "arguments": [{"name": "repo", "description": "Your public GitHub repo as owner/name", "required": True},
+                          {"name": "check_id", "description": "Optional: an existing check id; skips starting a new check",
+                           "required": False}]}]
+
+
+REPO_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}")
+UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+
+def get_prompt(params):
+    """prompts/get. Returns (result, None) or (None, (code, message))."""
+    name, args = params.get("name"), params.get("arguments") or {}
+    if name != "fix_as_pull_request":
+        return None, (-32602, f"Unknown prompt: {name}")
+    if not isinstance(args, dict) or not str(args.get("repo") or "").strip():
+        return None, (-32602, "Missing required argument: repo")
+    repo = re.sub(r"^(https?://)?(www\.)?github\.com/", "", str(args["repo"]).strip()).removesuffix(".git").strip("/")
+    if not REPO_RE.fullmatch(repo):
+        return None, (-32602, "repo must be a GitHub repo as owner/name")
+    check_id = str(args.get("check_id") or "").strip()
+    if check_id and not UUID_RE.fullmatch(check_id):
+        return None, (-32602, "check_id must be a check id (a UUID)")
+    start = (f'Use the existing check id "{check_id}": skip start_check and go to step 3.' if check_id else
+             "Ask the user for their own email address (never invent one) and call start_check with the repo and that email. "
+             "Show the user the verify file name and one-time code it returns: the repo owner must commit patchlabs-verify.txt "
+             "with that code to the default branch before anything runs. Wait for them to say it is committed.")
+    return {"description": PROMPTS[0]["description"],
+            "messages": [{"role": "user", "content": {"type": "text", "text": FIX_PR_TEXT.format(repo=repo, start=start)}}]}, None
+
+
 def _public(t):
     """Public copy of a tool: no mention of the key-only tools (run_check, list_apps), which /mcp/public does not serve."""
     if t["name"] != "get_check":
@@ -248,7 +301,7 @@ def call(mid, params, request, c, public):
 
 
 def discover(public):
-    return {"supportedVersions": list(SUPPORTED), "capabilities": {"tools": {"listChanged": False}},
+    return {"supportedVersions": list(SUPPORTED), "capabilities": CAPS,
             "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS, "ttlMs": LIST_TTL_MS, "cacheScope": "public"}
 
 
@@ -261,7 +314,7 @@ def modern(m, version, request, c, public):
                                   f"_meta {version!r}"), 400
     if h.get("mcp-method") != method:
         return error(mid, -32020, f"Header mismatch: Mcp-Method header {h.get('mcp-method')!r} does not match body value {method!r}"), 400
-    if method == "tools/call":
+    if method in ("tools/call", "prompts/get"):
         sent = h.get("mcp-name")
         if sent is None or header_value(sent) != params.get("name"):
             return error(mid, -32020, f"Header mismatch: Mcp-Name header {sent!r} does not match body value {params.get('name')!r}"), 400
@@ -275,6 +328,12 @@ def modern(m, version, request, c, public):
         res, err = call(mid, params, request, c, public)
         if err:
             return err, 200
+    elif method == "prompts/list":
+        res = {"prompts": PROMPTS, "ttlMs": LIST_TTL_MS, "cacheScope": "public"}
+    elif method == "prompts/get":
+        res, err = get_prompt(params)
+        if err:
+            return error(mid, *err), 200
     else:
         return error(mid, -32601, f"Method not found: {method}"), 404
     return {"jsonrpc": "2.0", "id": mid, "result": {"resultType": "complete", **res, "_meta": {M_SERVER: SERVER_INFO}}}, 200
@@ -304,7 +363,7 @@ def one(m, request, c, public=False, batched=False):
     # legacy: handshake versions, answered statelessly
     if method == "initialize":
         asked = params.get("protocolVersion")
-        res = {"protocolVersion": asked if asked in LEGACY else LEGACY[0], "capabilities": {"tools": {"listChanged": False}},
+        res = {"protocolVersion": asked if asked in LEGACY else LEGACY[0], "capabilities": CAPS,
                "serverInfo": SERVER_INFO, "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS}
     elif method == "ping":
         res = {}
@@ -316,6 +375,12 @@ def one(m, request, c, public=False, batched=False):
         res, err = call(mid, params, request, c, public)
         if err:
             return err, 200
+    elif method == "prompts/list":
+        res = {"prompts": PROMPTS}
+    elif method == "prompts/get":
+        res, err = get_prompt(params)
+        if err:
+            return error(mid, *err), 200
     else:
         return error(mid, -32601, f"Method not found: {method}"), 200
     return {"jsonrpc": "2.0", "id": mid, "result": res}, 200

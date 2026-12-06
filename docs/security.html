@@ -145,6 +145,7 @@
       </div>
       <ul class="sec-toc" aria-label="On this page">
         <li><a href="#access">Access</a></li>
+        <li><a href="#in-writing">In writing</a></li>
         <li><a href="#live">Production</a></li>
         <li><a href="#lab">Lab lifecycle</a></li>
         <li><a href="#agent">Fix agent</a></li>
@@ -227,7 +228,37 @@
         </ul>
       </div>
     </div>
-    <div class="callout note mt-3"><p><strong>Private repos and automatic pull requests</strong> need a GitHub App with a read-only grant you can revoke. That is coming; it is not live yet. Today we support public repos only, and fixes arrive as a downloadable migration plus a one-click “commit this file on GitHub” link.</p></div>
+    <div class="callout note mt-3"><p><strong>Private repos</strong> need a GitHub App with a read-only grant you can revoke. That is coming; it is not live yet. Today we support public repos only, and fixes arrive as a downloadable migration plus a one-click “commit this file on GitHub” link. If you use a coding agent, it can open the fix as a pull request for you with our <a href="/docs/mcp#pull-request">fix_as_pull_request</a> MCP prompt: the pull request comes from your agent, in your name, and we still never get write access.</p></div>
+  </div>
+</section>
+
+<!-- In writing -->
+<section class="sec" id="in-writing" aria-labelledby="in-writing-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Before you say yes</p>
+      <h2 id="in-writing-h">Six things to get in writing from any security vendor. Our answers.</h2>
+      <p>Don’t give a vendor a login on day one. Get the scope written down first, ours included. Here is what we put in writing, short enough to paste into your vendor register.</p>
+    </div>
+    <div class="grid g2 top">
+      <div class="card"><h3>1. Which systems</h3><p class="mt-1">One public GitHub repo you name. Not your Supabase project, not your hosting, not your dashboard. Live posture, if you turn it on, loads only the public home page of a domain you verified.</p></div>
+      <div class="card"><h3>2. Which data</h3><p class="mt-1">Code, migrations and git history. The lab is filled with fake rows we generate. Your customers’ records are never copied, read or needed.</p></div>
+      <div class="card"><h3>3. Which identities</h3><p class="mt-1">No login of yours, no password, no service-role key, no OAuth grant. The lab tests as its own visitor, signed-in user and other user roles.</p></div>
+      <div class="card"><h3>4. Who approves a change</h3><p class="mt-1">Your engineer. We hand over one migration file. We never commit, merge or deploy, and nothing reaches production unless a person on your side ships it.</p></div>
+      <div class="card"><h3>5. How it stops</h3><p class="mt-1">A one-off check only starts after someone with write access commits a fresh one-time code. For a monitored app, set its schedule to off or remove the app to stop checks at once; deleting your account (<code>DELETE /me</code>) removes its apps, checks and keys.</p></div>
+      <div class="card"><h3>6. What evidence you keep</h3><p class="mt-1">Every finished check has a receipt signed with Ed25519 that anyone can verify, plus an audit log of who in your workspace did what.</p></div>
+    </div>
+    <div class="code mt-3"><div class="code-bar"><span class="name">access scope · paste into your vendor register</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>Vendor: PatchLabs (patchlabs.dev)
+Purpose: find and fix personal-data leaks in our database access rules
+Systems: one public GitHub repo we name; nothing else
+Data: code, migrations, git history; fake rows only in their lab
+Identities given: none (no logins, passwords, service-role or OAuth)
+Live systems contacted: none (optional Live posture: public home page of a verified domain)
+Change approval: our engineer reviews and ships every migration; vendor never commits, merges or deploys
+Stop: set the app schedule to off or remove the app; DELETE /me erases the account and its data
+Evidence: Ed25519-signed receipt per check; workspace audit log
+Data kept: lab database dropped after each run; working copy deleted when the check ends; run files up to 30 days
+Reviewed on: ____  Owner: ____</code></pre></div>
   </div>
 </section>
 
