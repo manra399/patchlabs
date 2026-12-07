@@ -113,12 +113,13 @@ def resolve(host, port):
     return ips[0]
 
 
-def fetch(url, verify=True):
-    """One GET without following redirects, pinned to the checked address. Returns {status, headers, cookies, body, tls}."""
+def fetch(url, verify=True, ua=None):
+    """One GET without following redirects, pinned to the checked address. Returns {status, headers, cookies, body, tls}.
+    ua replaces our own User-Agent (the free AI-view check sends the AI crawlers' published ones)."""
     u = urlsplit(url)
     ip = resolve(u.hostname, u.port or (443 if u.scheme == "https" else 80))
     netloc = (f"[{ip}]" if ":" in ip else ip) + (f":{u.port}" if u.port else "")
-    headers = {"Host": u.netloc, "User-Agent": UA, "Accept": "text/html,*/*;q=0.5", "Accept-Encoding": "gzip, deflate"}
+    headers = {"Host": u.netloc, "User-Agent": ua or UA, "Accept": "text/html,*/*;q=0.5", "Accept-Encoding": "gzip, deflate"}
     try:
         with httpx.Client(timeout=TIMEOUT, follow_redirects=False, trust_env=False, verify=verify) as cl:
             with cl.stream("GET", u._replace(netloc=netloc).geturl(), headers=headers,
@@ -182,11 +183,11 @@ def cert_reason(e):
     return "Browsers won't trust the certificate."
 
 
-def load(url, verify=True):
+def load(url, verify=True, ua=None):
     """Follows up to MAX_REDIRECTS redirects, checking every hop. Returns (final response, list of URLs visited)."""
     seen = [url]
     for _ in range(MAX_REDIRECTS + 1):
-        r = fetch(url, verify)
+        r = fetch(url, verify, ua) if ua else fetch(url, verify)
         loc = r["headers"].get("location")
         if r["status"] not in (301, 302, 303, 307, 308) or not loc:
             return r, seen

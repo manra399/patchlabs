@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-import accounts, audit, interest, mcp_server, monitor, posture, receipts, rls, support, taxonomy, watchdog
+import accounts, aiview, audit, interest, mcp_server, monitor, posture, receipts, rls, support, taxonomy, watchdog
 from core import (ADMIN_TOKEN, EMAIL_RE, FOUNDER_EMAIL, ORIGINS, SITE_URL, VERIFY_FILE, WORKER_TOKEN, bearer, clean_report, db, event, ip_hash, mail, notify,
                   parse_repo, pool, repo_has_code, repo_lookup, scrub, send_email, verify_info)  # noqa: F401 (send_email re-exported)
 
@@ -70,6 +70,7 @@ app.include_router(support.router)
 app.include_router(audit.router)
 app.include_router(taxonomy.router)
 app.include_router(posture.router)
+app.include_router(aiview.router)
 app.include_router(interest.router)
 
 

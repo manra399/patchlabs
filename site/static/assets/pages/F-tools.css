@@ -262,12 +262,12 @@
   .hc-headers tr { display: block; padding: 10px 2px; border-bottom: 1px solid var(--line); }
   .hc-headers tbody tr:last-child { border-bottom: 0; }
   .hc-headers th, .hc-headers td { display: block; border: 0; padding: 2px 0; }
-  .hc-cookies thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .hc-cookies tr { display: block; padding: 10px 2px; border-bottom: 1px solid var(--line); }
-  .hc-cookies tbody tr:last-child { border-bottom: 0; }
-  .hc-cookies th { display: block; border: 0; padding: 0 0 6px; }
-  .hc-cookies td { display: inline-block; border: 0; padding: 0 14px 0 0; font-size: 14px; }
-  .hc-cookies td::before { content: attr(data-label) " "; color: var(--muted); font-weight: 400; }
+  .hc-cookies thead, .av-bots thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hc-cookies tr, .av-bots tr { display: block; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .hc-cookies tbody tr:last-child, .av-bots tbody tr:last-child { border-bottom: 0; }
+  .hc-cookies th, .av-bots th { display: block; border: 0; padding: 0 0 6px; }
+  .hc-cookies td, .av-bots td { display: inline-block; border: 0; padding: 0 14px 0 0; font-size: 14px; }
+  .hc-cookies td::before, .av-bots td::before { content: attr(data-label) " "; color: var(--muted); font-weight: 400; }
 }
 
 /* ---------- /tools/key-check (paste box; results reuse the rls-check styles) ---------- */

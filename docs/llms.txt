@@ -159,6 +159,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [supabase-rls-labs (GitHub, MIT)](https://github.com/manra399/supabase-rls-labs): six Docker labs that reproduce common Supabase RLS errors, test the AI quick fixes that leak data, and prove the safe fix
 - [All tools](https://patchlabs.dev/tools)
 - [Free RLS check](https://patchlabs.dev/tools/rls-check): static analysis of a public repo's migrations, no sign-up
+- [Free AI visibility check](https://patchlabs.dev/tools/ai-view-check): loads a home page as ChatGPT, Claude, Perplexity and Copilot's crawlers; per crawler: robots.txt, firewall refusal and the text it gets; 7 Dec 2026: 10 of 10 public Lovable apps reached the crawlers as an empty page
 - [Free security headers check](https://patchlabs.dev/tools/headers-check): one public page load, graded A to F for HTTPS, certificate, headers, cookies and mixed content; no sign-up, result not stored
 - [Free OpenAI model shutdown check](https://patchlabs.dev/tools/model-shutdown-check): finds GPT-4o, GPT-4.1, o3, GPT-5 and other OpenAI models and API features on OpenAI's shutdown list in pasted code or .env, with dates and replacements; runs in the browser
 - [Leak cost calculator](https://patchlabs.dev/tools/leak-cost)
