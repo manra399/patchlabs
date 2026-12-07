@@ -3,6 +3,7 @@
 
 /* Draft note on legal pages */
 .draft-note { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 500 12.5px/1.4 var(--mono); color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 999px; padding: 5px 12px; margin: 0 0 22px; flex-wrap: nowrap; max-width: 100%; }
+.legal-date { font: 500 12.5px/1.4 var(--mono); color: var(--muted, inherit); margin: 0 0 22px; }
 .draft-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 
 /* Legal article details */
