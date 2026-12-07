@@ -273,4 +273,16 @@
       box.hidden = !any;
     }).catch(function () { box.hidden = true; });
   });
+  /* ---- Product Hunt welcome strip: ?ref=producthunt, utm_source=producthunt or a producthunt.com referrer. No storage. ---- */
+  (function () {
+    var q = new URLSearchParams(location.search), src = ((q.get('ref') || q.get('utm_source') || '') + '').toLowerCase();
+    var fromPH = src.indexOf('producthunt') === 0 || /(^|\.)producthunt\.com$/.test((function () { try { return new URL(d.referrer).hostname; } catch (e) { return ''; } })());
+    if (!fromPH || d.querySelector('.ph-strip')) return;
+    var bar = d.createElement('div'); bar.className = 'ph-strip'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Welcome from Product Hunt');
+    bar.innerHTML = '<div class="wrap ph-in"><span class="ph-k">Hello, Product Hunt</span>' +
+      '<span class="ph-t">Free for up to 5 apps, every feature, no card. Paste a public repo and see what a stranger can read.</span>' +
+      '<a class="ph-a" href="/#check">Check my app free</a><button type="button" class="ph-x" aria-label="Close">×</button></div>';
+    var hdr = d.querySelector('header'); if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling); else d.body.insertBefore(bar, d.body.firstChild);
+    bar.querySelector('.ph-x').addEventListener('click', function () { bar.remove(); });
+  })();
 })();

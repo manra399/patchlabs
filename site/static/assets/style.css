@@ -921,3 +921,12 @@ sup.fn a:hover { color: var(--ink); }
 .cta-panel .repo-form .btn.primary { background: #15171b; border-color: #15171b; color: #fff; }
 .cta-panel .repo-form .btn.primary:hover { background: #000; }
 .cta-panel .form-meta, .cta-panel .form-meta span, .cta-panel .cta-links, .cta-panel .cta-links span { color: rgba(255,255,255,.78); }
+
+/* Product Hunt welcome strip (site.js) */
+.ph-strip { background: var(--ink); color: var(--bg); font-size: 14.5px; }
+.ph-strip .ph-in { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+.ph-strip .ph-k { font: 600 12.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #ff9a85; }
+.ph-strip .ph-t { flex: 1 1 320px; }
+.ph-strip .ph-a { color: var(--bg); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ph-strip .ph-x { background: none; border: 0; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; opacity: .7; }
+.ph-strip .ph-x:hover { opacity: 1; }
