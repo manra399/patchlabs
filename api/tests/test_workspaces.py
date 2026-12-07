@@ -8,7 +8,7 @@ def test_get_workspace_shape(client):
     u = sign_in(client, "owner@example.com")
     w = client.get(f"/workspaces/{u.wid}", headers=u.h).json()
     assert w["plan"] == "free" and w["role"] == "owner" and w["webhook_url"] is None
-    assert w["limits"] == {"apps": 1, "runs_per_month": 4, "seats": 1, "schedules": ["off", "monthly"], "fix_price_gbp": 0}
+    assert w["limits"] == {"apps": 5, "runs_per_month": 30, "seats": 3, "schedules": ["off", "weekly", "monthly"], "fix_price_gbp": 0}
     assert w["usage"] == {"apps": 0, "runs_this_month": 0, "members": 1, "clients": 0}
     assert w["members"][0]["email"] == "owner@example.com" and w["members"][0]["role"] == "owner"
     assert w["invites"] == []
@@ -43,21 +43,24 @@ def invite(client, u, email, role="member"):
     return r.json(), link_param(outbox(email.lower())[-1], "invite")
 
 
-def test_free_plan_has_one_seat(client):
+def test_free_plan_has_three_seats(client):
     u = sign_in(client, "owner@example.com")
-    r = client.post(f"/workspaces/{u.wid}/invites", json={"email": "b@example.com"}, headers=u.h)
+    invite(client, u, "b@example.com")
+    invite(client, u, "c@example.com")
+    r = client.post(f"/workspaces/{u.wid}/invites", json={"email": "d@example.com"}, headers=u.h)
     assert r.status_code == 403 and "seat" in r.json()["detail"]
 
 
 def test_invite_accept_via_sign_in(client):
     u = make_team(client)
+    client.patch(f"/admin/workspaces/{u.wid}", json={"seat_limit": 2}, headers=A)
     inv, tok = invite(client, u, "Bob@Example.com")
     assert inv["email"] == "bob@example.com" and inv["role"] == "member"
     msg = outbox("bob@example.com")[-1]
     assert "owner@example.com" in msg["text"] and "/app/login?invite=" in msg["text"]
     w = client.get(f"/workspaces/{u.wid}", headers=u.h).json()
     assert [i["email"] for i in w["invites"]] == ["bob@example.com"]
-    # seats: owner + pending invite = 2 = maker limit
+    # seats: owner + pending invite = 2 = the seat limit set above
     assert client.post(f"/workspaces/{u.wid}/invites", json={"email": "c@example.com"}, headers=u.h).status_code == 403
 
     bob = sign_in(client, "bob@example.com", invite=tok)

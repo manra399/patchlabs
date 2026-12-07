@@ -111,7 +111,7 @@ def decide(cid: str, body: Decision, user=Depends(current_user), c=Depends(db)):
         charge = limits(w)["fix_price_gbp"] if w else 0
         if charge and body.accept_charge_gbp != charge:
             raise HTTPException(402, f"Approving a fix on the Free plan is £{charge}, invoiced to the workspace owner. "
-                                     "Confirm to approve, or upgrade to Maker or Agency where approved fixes are included.")
+                                     "Confirm to approve, or ask for Agency where approved fixes are included.")
     did = uuid.uuid4()
     c.execute("INSERT INTO decisions (id, check_id, user_id, by_label, action, tables, reason) VALUES (%s, %s, %s, %s, %s, %s, %s)",
               (did, k["id"], user["id"], by_label(user), body.action, tables, (body.reason or "").strip() or None))

@@ -62,7 +62,7 @@ curl -s -X POST https://api.patchlabs.dev/apps/$APP_ID/verify -H "Authorization:
   <thead><tr><th scope="col">Schedule</th><th scope="col">What happens</th><th scope="col">Plans</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>monthly</code></th><td>A check every 30 days. The default.</td><td>All plans</td></tr>
-    <tr><th scope="row"><code>weekly</code></th><td>A check every 7 days</td><td>Maker, Agency, Enterprise</td></tr>
+    <tr><th scope="row"><code>weekly</code></th><td>A check every 7 days</td><td>All plans</td></tr>
     <tr><th scope="row"><code>off</code></th><td>No scheduled checks; run them yourself</td><td>All plans</td></tr>
   </tbody>
 </table></div>
@@ -126,13 +126,12 @@ curl -s -X POST https://api.patchlabs.dev/apps/$APP_ID/verify -H "Authorization:
 <div class="table-wrap"><table class="table compact">
   <thead><tr><th scope="col">Plan</th><th scope="col" class="num">Apps</th><th scope="col">Schedules</th><th scope="col" class="num">Manual runs a month</th><th scope="col" class="num">Seats</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Free</th><td class="num">1</td><td>monthly</td><td class="num">4</td><td class="num">1</td></tr>
-    <tr><th scope="row">Maker</th><td class="num">3</td><td>weekly or monthly</td><td class="num">30</td><td class="num">2</td></tr>
-    <tr><th scope="row">Agency</th><td class="num">10</td><td>weekly or monthly</td><td class="num">200</td><td class="num">10</td></tr>
+    <tr><th scope="row">Free</th><td class="num">5</td><td>weekly or monthly</td><td class="num">30</td><td class="num">3</td></tr>
+    <tr><th scope="row">Agency</th><td class="num">25</td><td>weekly or monthly</td><td class="num">200</td><td class="num">10</td></tr>
     <tr><th scope="row">Enterprise</th><td class="num">agreed</td><td>agreed</td><td class="num">agreed</td><td class="num">agreed</td></tr>
   </tbody>
 </table></div>
-<p>API keys, webhooks, badges and client labels are on every plan. See <a href="/pricing">pricing</a>. Need more apps? <a href="/early-access?plan=agency">Ask for Maker or Agency</a> and we set them up by hand, usually within a day. The first month is free.</p>
+<p>API keys, webhooks, badges and client labels are on every plan. See <a href="/pricing">pricing</a>. Need more than 5 apps? <a href="/early-access?plan=agency">Ask for Agency</a> and we set it up by hand, usually within a day. The first month is free.</p>
 <div class="docs-meta"><span>Updated 10 Nov 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20Monitoring">Tell the founder</a></span></div>
 <nav class="docs-pager" aria-label="Previous and next"><a href="/docs/decisions" rel="prev"><span>Previous</span>Decisions and questions</a><a class="next" href="/docs/badge" rel="next"><span>Next</span>Badge</a></nav>
 </article>

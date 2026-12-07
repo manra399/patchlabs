@@ -28,20 +28,14 @@ def test_create_app_validation(client):
 
 def test_plan_limits_apps_and_schedules(client):
     u = sign_in(client, "owner@example.com")
-    add_repo("acme/a")
-    r = client.post(f"/workspaces/{u.wid}/apps", json={"repo": "acme/a", "schedule": "weekly"}, headers=u.h)
-    assert r.status_code == 403 and "weekly" in r.json()["detail"]
-    create_app(client, u, "acme/a")
-    add_repo("acme/b")
-    r = client.post(f"/workspaces/{u.wid}/apps", json={"repo": "acme/b"}, headers=u.h)
-    assert r.status_code == 403 and "allows 1 app" in r.json()["detail"]
-    client.patch(f"/admin/workspaces/{u.wid}", json={"plan": "maker"}, headers=A)
-    create_app(client, u, "acme/b", schedule="weekly")
-    create_app(client, u, "acme/c")
-    add_repo("acme/d")
-    assert client.post(f"/workspaces/{u.wid}/apps", json={"repo": "acme/d"}, headers=u.h).status_code == 403
-    client.patch(f"/admin/workspaces/{u.wid}", json={"app_limit": 4}, headers=A)
-    create_app(client, u, "acme/d")
+    create_app(client, u, "acme/a", schedule="weekly")  # free: weekly re-checks and up to 5 apps (7 Dec 2026)
+    for r in "bcde":
+        create_app(client, u, f"acme/{r}")
+    add_repo("acme/f")
+    r = client.post(f"/workspaces/{u.wid}/apps", json={"repo": "acme/f"}, headers=u.h)
+    assert r.status_code == 403 and "allows 5 apps" in r.json()["detail"]
+    client.patch(f"/admin/workspaces/{u.wid}", json={"app_limit": 6}, headers=A)
+    create_app(client, u, "acme/f")
 
 
 def test_duplicate_repo_in_workspace(client):
@@ -113,7 +107,6 @@ def test_patch_app(client):
     a, _ = verified_app(client, u)
     r = client.patch(f"/apps/{a['id']}", json={"client_label": "Client A", "badge_public": True}, headers=u.h)
     assert r.status_code == 200 and r.json()["client_label"] == "Client A" and r.json()["badge_public"] is True
-    assert client.patch(f"/apps/{a['id']}", json={"schedule": "weekly"}, headers=u.h).status_code == 403
     r = client.patch(f"/apps/{a['id']}", json={"schedule": "off"}, headers=u.h)
     assert r.json()["schedule"] == "off" and r.json()["next_check_at"] is None
     client.patch(f"/admin/workspaces/{u.wid}", json={"plan": "maker"}, headers=A)
@@ -149,6 +142,7 @@ def test_run_now(client):
 
 def test_monthly_run_limit(client):
     u = sign_in(client, "owner@example.com")
+    client.patch(f"/admin/workspaces/{u.wid}", json={"run_limit": 4}, headers=A)
     a, cid = verified_app(client, u)
     claim(client)
     finish(client, cid, "no_leaks")

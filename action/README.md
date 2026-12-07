@@ -83,7 +83,7 @@ No checkout step is needed: PatchLabs reads the repo from GitHub. For a fixed ve
 
 - A check reads the repo's **default branch** as it is on GitHub, not the branch of a pull request, so run this
   after changes land on your default branch.
-- Each run uses one of your plan's monthly manual runs (Free 4, Maker 30, Agency 200). Scheduled re-checks don't.
+- Each run uses one of your plan's monthly manual runs (Free 30, Agency 200). Scheduled re-checks don't.
 - Tables your team [marked as intended](https://patchlabs.dev/docs/decisions#suppressions) don't count for `fail-on-leak`:
   the step fails only while other leaking tables remain.
 - Needs `curl` and `jq`, both preinstalled on GitHub-hosted Linux and macOS runners.

@@ -1,7 +1,7 @@
 """CI endpoints authenticated with a workspace API key."""
 import uuid
 
-from helpers import claim, finish, sign_in, verified_app
+from helpers import A, claim, finish, sign_in, verified_app
 
 
 def key_for(client, u):
@@ -61,6 +61,7 @@ def test_ci_anonymous_checks_not_visible(client):
 
 def test_ci_respects_run_limit(client):
     u = sign_in(client, "owner@example.com")
+    client.patch(f"/admin/workspaces/{u.wid}", json={"run_limit": 4}, headers=A)
     a, cid = verified_app(client, u)
     finish(client, claim(client)["id"], "no_leaks")
     k = key_for(client, u)

@@ -311,7 +311,7 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 <section class="ep" aria-labelledby="get-workspaces-wid"><header><h3 id="get-workspaces-wid"><span class="method get">GET</span> <code>/workspaces/{wid}</code></h3><span class="auth">Session · any role</span></header><div class="body">
 <p>Plan, limits, usage, webhook, members and pending invites. What you get depends on your role: the webhook, its secret and invites only for owners and admins; a client gets only the name, plan, their own membership and <code>permissions</code>.</p>
 <div class="code"><div class="code-bar"><span class="name">Request</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s https://api.patchlabs.dev/workspaces/$WORKSPACE_ID -H "Authorization: Bearer $PL_SESSION"</code></pre></div>
-<div class="code"><div class="code-bar"><span class="name">Response · 200 OK</span></div><pre><code>{"id": "…", "name": "Acme", "plan": "maker", "role": "owner", "created_at": "…",
+<div class="code"><div class="code-bar"><span class="name">Response · 200 OK</span></div><pre><code>{"id": "…", "name": "Acme", "plan": "agency", "role": "owner", "created_at": "…",
  "limits": {"apps": 3, "runs_per_month": 30, "seats": 2, "schedules": ["off", "weekly", "monthly"]},
  "usage": {"apps": 2, "runs_this_month": 5, "members": 2},
  "webhook_url": "https://hooks.slack.com/services/…", "webhook_format": "auto", "webhook_kind": "slack",
@@ -404,7 +404,7 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 <section class="ep" aria-labelledby="post-workspaces-wid-upgrade-request"><header><h3 id="post-workspaces-wid-upgrade-request"><span class="method post">POST</span> <code>/workspaces/{wid}/upgrade-request</code></h3><span class="auth">Session · owner/admin</span></header><div class="body">
 <p>Ask to move to a paid plan. We reply by email within a day and set the plan (card payments aren’t live yet).</p>
 <p class="small muted mb-1">Body</p><dl class="fields">
-<dt>plan <i>maker | agency | enterprise</i></dt><dd>Required.</dd>
+<dt>plan <i>agency | enterprise</i></dt><dd>Required.</dd>
 <dt>note <i>string, optional</i></dt><dd>Anything we should know, up to 2,000 characters.</dd>
 </dl>
 <div class="code"><div class="code-bar"><span class="name">Request</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s -X POST https://api.patchlabs.dev/workspaces/$WORKSPACE_ID/upgrade-request -H "Authorization: Bearer $PL_SESSION" -H 'Content-Type: application/json' -d '{"plan": "agency"}'</code></pre></div>

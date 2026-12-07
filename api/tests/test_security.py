@@ -241,6 +241,7 @@ def test_run_dir_and_local_paths_never_leave(client):
 
 def test_run_limit_not_reset_by_delete_and_readd(client):
     u = sign_in(client, "owner@example.com")
+    client.patch(f"/admin/workspaces/{u.wid}", json={"run_limit": 4}, headers=A)
     a, cid = verified_app(client, u)
     finish(client, claim(client)["id"], "no_leaks")
     for _ in range(4):

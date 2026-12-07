@@ -293,9 +293,11 @@ ALL_SCHEDULES = ["off", "weekly", "monthly"]
 # fix_price_gbp: charged per approved fix; the approval records any charge in the audit log. Approved fixes are free on
 # every plan (11 Nov 2026; kept with founding prices on 27 Nov 2026: paid plans are set by hand, first month free).
 # The mechanism stays so a per-fix price can come back with paid plans (it was £29 on Free).
-PLANS = {"free": {"apps": 1, "runs_per_month": 4, "seats": 1, "schedules": ["off", "monthly"], "fix_price_gbp": 0},
-         "maker": {"apps": 3, "runs_per_month": 30, "seats": 2, "schedules": ALL_SCHEDULES, "fix_price_gbp": 0},
-         "agency": {"apps": 10, "runs_per_month": 200, "seats": 10, "schedules": ALL_SCHEDULES, "fix_price_gbp": 0},
+# 7 Dec 2026 (Manraj): free for everyone up to 5 apps with every feature; only agencies and companies past 5 apps pay
+# (Agency, founding £79/month for 25 apps). Maker is retired from the public page; kept here so old workspaces work.
+PLANS = {"free": {"apps": 5, "runs_per_month": 30, "seats": 3, "schedules": ALL_SCHEDULES, "fix_price_gbp": 0},
+         "maker": {"apps": 5, "runs_per_month": 30, "seats": 3, "schedules": ALL_SCHEDULES, "fix_price_gbp": 0},
+         "agency": {"apps": 25, "runs_per_month": 200, "seats": 10, "schedules": ALL_SCHEDULES, "fix_price_gbp": 0},
          "enterprise": {"apps": 50, "runs_per_month": 1000, "seats": 50, "schedules": ALL_SCHEDULES, "fix_price_gbp": 0}}
 NEXT_AT = "CASE schedule WHEN 'weekly' THEN now() + interval '7 days' WHEN 'monthly' THEN now() + interval '30 days' END"
 

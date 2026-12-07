@@ -100,7 +100,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
           <tr><th scope="row">How a fix is checked</th><td class="us"><span class="yes">Same reads refused after the fix; owner still reads their own row</span></td><td><span class="part">Codex builds the code and runs your existing tests before merge</span><span class="cell-note">Announcement, 1 Dec 2026. Helps most when the app already has tests</span></td></tr>
           <tr><th scope="row">Repo hosts</th><td class="us">GitHub</td><td>Not named on the pages we read</td></tr>
           <tr><th scope="row">Touches your live app or cloud</th><td class="us"><span class="yes">Never</span><span class="cell-note">No database or cloud access; opt-in Live posture loads only your public home page</span></td><td>Uses your AWS environment as evidence, by design; pentests test the running app</td></tr>
-          <tr><th scope="row">Price</th><td class="us">Free: 1 app. Founding prices: Maker £15/month (3 apps), Agency £79/month (10 apps)</td><td>Code vulnerabilities: $200 per million protected lines a month (first 10M), plus $10 per inference unit. Pentests: $50 per task-hour; 2-month trial for new customers</td></tr>
+          <tr><th scope="row">Price</th><td class="us">Free: up to 5 apps. Past 5, Agency at a founding £79/month (25 apps)</td><td>Code vulnerabilities: $200 per million protected lines a month (first 10M), plus $10 per inference unit. Pentests: $50 per task-hour; 2-month trial for new customers</td></tr>
           <tr><th scope="row">Company</th><td class="us">Founder-run, London. You email the person who built it</td><td>Amazon Web Services</td></tr>
         </tbody>
       </table>
@@ -150,7 +150,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
       <details class="acc"><summary>My app has no tests. Does that matter?</summary><div class="acc-body"><p>For Continuum, AWS says Codex runs your existing tests before merge, so a fix to an app with no tests gets less checking. PatchLabs doesn’t rely on your tests: the proof is the read itself, as three people, before and after. If you want tests afterwards, our free CLI writes <a href="/tools/cli#pgtap">pgTAP tests</a> from the same read.</p></div></details>
       <details class="acc"><summary>Can I use both?</summary><div class="acc-body"><p>Yes. Continuum covers your code and your AWS setup; PatchLabs covers the access rules in your Supabase database. They don’t overlap much.</p></div></details>
       <details class="acc"><summary>My app isn’t on AWS. Does PatchLabs still work?</summary><div class="acc-body"><p>Yes. We read the migrations in your GitHub repo and rebuild the database in our own lab, so it doesn’t matter where the app is hosted.</p></div></details>
-      <details class="acc"><summary>Which is cheaper?</summary><div class="acc-body"><p>They price differently. Continuum bills by lines of code and inference units through AWS, which suits a team that already budgets AWS usage. We charge a flat monthly price per number of apps, which is easier for an agency to quote to a client. The first app is free.</p></div></details>
+      <details class="acc"><summary>Which is cheaper?</summary><div class="acc-body"><p>They price differently. Continuum bills by lines of code and inference units through AWS, which suits a team that already budgets AWS usage. We charge a flat monthly price per number of apps, which is easier for an agency to quote to a client. Up to 5 apps are free.</p></div></details>
     </div>
   </div>
 </section>

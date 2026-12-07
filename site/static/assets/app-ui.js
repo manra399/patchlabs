@@ -271,7 +271,7 @@
     var dlg = PL.modal({
       title: 'This is the demo workspace',
       body: '<p class="muted">' + PL.esc(what || 'Everything here is fake data, so nothing you change is saved.') + '</p>' +
-        '<p class="muted mb-0">Check your own app to get a real workspace. Your first app is free, and it reads your public repo only.</p>',
+        '<p class="muted mb-0">Check your own app to get a real workspace. Up to 5 apps are free, and it reads your public repo only.</p>',
       foot: '<button class="btn ghost" type="button" data-close>Keep exploring</button><a class="btn primary" href="/#check">Check my app free</a>'
     });
     dlg.setAttribute('data-demo-notice', '');

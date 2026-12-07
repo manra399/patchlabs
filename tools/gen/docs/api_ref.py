@@ -130,7 +130,7 @@ group("workspaces", "Workspaces", "Every workspace endpoint needs you to be a me
 ep("GET", "/workspaces/{wid}", "Session · any role", "Plan, limits, usage, webhook, members and pending invites. What you get depends on your role: the webhook, its secret and invites only for owners and admins; a client gets only the name, plan, their own membership and <code>permissions</code>.", None,
    f"curl -s {B}/workspaces/$WORKSPACE_ID {SESSION}",
    """200 OK
-{"id": "…", "name": "Acme", "plan": "maker", "role": "owner", "created_at": "…",
+{"id": "…", "name": "Acme", "plan": "agency", "role": "owner", "created_at": "…",
  "limits": {"apps": 3, "runs_per_month": 30, "seats": 2, "schedules": ["off", "weekly", "monthly"]},
  "usage": {"apps": 2, "runs_this_month": 5, "members": 2},
  "webhook_url": "https://hooks.slack.com/services/…", "webhook_format": "auto", "webhook_kind": "slack",
@@ -176,7 +176,7 @@ ep("POST", "/workspaces/{wid}/api-keys", "Session · member+", "Create an API ke
 ep("DELETE", "/workspaces/{wid}/api-keys/{kid}", "Session · member+", "Revoke an API key. It stops working immediately. Owners and admins revoke any key, others their own.", None,
    f"curl -s -X DELETE {B}/workspaces/$WORKSPACE_ID/api-keys/$KEY_ID {SESSION}", '200 OK\n{"ok": true}', [("403", "someone else’s key"), ("404", "no such key")])
 ep("POST", "/workspaces/{wid}/upgrade-request", "Session · owner/admin", "Ask to move to a paid plan. We reply by email within a day and set the plan (card payments aren’t live yet).",
-   [("plan", "maker | agency | enterprise", "Required."), ("note", "string, optional", "Anything we should know, up to 2,000 characters.")],
+   [("plan", "agency | enterprise", "Required."), ("note", "string, optional", "Anything we should know, up to 2,000 characters.")],
    f"""curl -s -X POST {B}/workspaces/$WORKSPACE_ID/upgrade-request {SESSION} {JSONH} -d '{{"plan": "agency"}}'""",
    '201 Created\n{"id": "…", "plan": "agency", "note": null, "created_at": "…", "detail": "Thanks. We\'ll reply within a day."}')
 

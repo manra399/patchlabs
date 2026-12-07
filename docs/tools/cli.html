@@ -186,7 +186,7 @@ supabase test db</code></pre></div>
     <p>Tests are written per table, not per policy name, so renaming a leaky policy doesn’t pass them. <code style="white-space:nowrap">--pin-policies</code> also fails when policies change outside your migrations. Findings that need two signed-in users to show are listed at the top of the file instead of tested. We run the generated file on Postgres 17 with pgTAP in CI: on our leaky fixture 8 of 12 tests fail, and after the fixes all 12 pass. <a href="https://github.com/manra399/patchlabs-cli#tests-you-keep-patchlabs-pgtap">Details in the README</a>.</p>
 
     <h2>What it doesn’t do</h2>
-    <p>The CLI reads text, so it reports patterns, not proof. It can’t tell you who can actually read a table. The hosted <a href="/product/lab">Lab</a> does that: it rebuilds your database in a throwaway copy and queries it as an anonymous visitor, a signed-in stranger and the owner. Then <a href="/product/fix">Fix</a> writes the migration and re-tests it before your engineer approves. That part stays hosted, and it is free for your first app.</p>
+    <p>The CLI reads text, so it reports patterns, not proof. It can’t tell you who can actually read a table. The hosted <a href="/product/lab">Lab</a> does that: it rebuilds your database in a throwaway copy and queries it as an anonymous visitor, a signed-in stranger and the owner. Then <a href="/product/fix">Fix</a> writes the migration and re-tests it before your engineer approves. That part stays hosted, and it is free for up to 5 apps.</p>
   </div>
 </section>
 

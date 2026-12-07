@@ -3,6 +3,8 @@ workspace by hand, the first month is free, and after that the customer gets a p
 Decided 27 Nov 2026 (replaces "free for the first 1,000 users" from 11 Nov): Free stays free for one app; Maker and
 Agency show standard prices plus a founding price kept for as long as the customer stays; the Agency founding price is
 for the first 500 agencies.
+7 Dec 2026 (Manraj): Free covers up to 5 apps with every feature; only agencies and companies past 5 apps pay (Agency,
+founding £79/month for 25 apps). Maker is no longer offered; "maker" stays accepted so old links still work.
 
 Public:  POST /early-access, GET /early-access/places
 Admin:   GET /admin/interest   (Bearer ADMIN_TOKEN)
@@ -17,8 +19,8 @@ from core import ADMIN_TOKEN, EMAIL_RE, FOUNDER_EMAIL, bearer, db, ip_hash, mail
 router = APIRouter()
 PER_IP_PER_DAY = 5
 FOUNDING_PLACES = 500   # agencies that get the founding Agency price
-PRICES = {"maker": "£15/month founding (standard £29)", "agency": "£79/month founding for 10 apps, +£8 per extra app (standard £149, +£12)",
-          "free": "free, 1 app", "enterprise": "custom"}
+PRICES = {"maker": "retired 7 Dec 2026 (Free now covers 5 apps)", "agency": "£79/month founding for 25 apps, +£8 per extra app (standard £149, +£12)",
+          "free": "free, up to 5 apps", "enterprise": "custom"}
 
 
 class Interest(BaseModel):

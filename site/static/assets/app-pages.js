@@ -702,7 +702,7 @@
             var ok = l.schedules.indexOf(s) >= 0;
             return '<option value="' + s + '"' + (s === a.schedule ? ' selected' : '') + (ok ? '' : ' disabled') + '>' + esc(PL.SCHEDULES[s]) + (ok ? '' : ' (upgrade to use)') + '</option>';
           }).join('') + '</select><p class="small muted mt-1 mb-0" id="next-at">' + nextText() + '</p><p class="err" role="alert" id="sched-err"></p>' +
-          (l.schedules.indexOf('weekly') < 0 ? '<p class="small mt-1 mb-0"><a href="/app/settings#plan">Weekly re-checks come with Maker and up</a></p>' : '') + '</div>' +
+          (l.schedules.indexOf('weekly') < 0 ? '<p class="small mt-1 mb-0"><a href="/app/settings#plan">Weekly re-checks aren’t on this workspace’s plan</a></p>' : '') + '</div>' +
         '<div class="panel"><h2>Client label</h2><p class="sec-sub">Shown in your apps list and alert emails.</p><form id="lf" class="form-row"><div class="field"><label class="sr-only" for="label">Client label</label><input id="label" maxlength="100" placeholder="e.g. Acme Ltd" value="' + esc(a.client_label || '') + '"></div><button class="btn secondary" type="submit" id="label-save">Save</button></form><p class="err" role="alert" id="label-err"></p></div>' +
         '<div class="panel"><h2>Public badge</h2><p class="sec-sub">Show visitors the date of your last check and its result, linked to a public proof page. It never shows table names or the report.</p>' +
           '<label class="switch"><input type="checkbox" id="badge"' + (a.badge_public ? ' checked' : '') + '> <span id="badge-l">' + (a.badge_public ? 'Badge is public' : 'Badge is private') + '</span></label>' +
@@ -1108,7 +1108,7 @@
     /* ---- plan & usage ---- */
     function plan() {
       var w = S.wsd, u = w.usage, l = w.limits;
-      var opts = [['maker', 'Maker: £15 a month founding price, 3 apps, weekly re-checks, 2 seats'], ['agency', 'Agency: £79 a month founding price, 10 apps (+£8 per extra), 10 seats'], ['enterprise', 'Enterprise: custom limits']]
+      var opts = [['agency', 'Agency: £79 a month founding price, 25 apps (+£8 per extra), 10 seats'], ['enterprise', 'Enterprise: custom limits']]
         .filter(function (o) { return o[0] !== w.plan; });
       var form = !can('manage') ? '<p class="small muted mb-0">An owner or admin can request a bigger plan.</p>'
         : opts.length ? '<h3 class="h4 mb-1">Request an upgrade</h3><form id="uf"><div class="field"><label for="u-plan">Plan</label><select id="u-plan">' + opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select></div>' +

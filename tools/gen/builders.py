@@ -22,7 +22,7 @@ FIX_SQL = """<div class="code mb-0">
 PAGES = {
   "lovable": dict(
     name="Lovable", nav="", title="PatchLabs for Lovable apps: find and fix data leaks",
-    desc="Check a Lovable app's Supabase database for personal data strangers can read. PatchLabs rebuilds it from the GitHub repo, writes the fix and proves it. Free for one app.",
+    desc="Check a Lovable app's Supabase database for personal data strangers can read. PatchLabs rebuilds it from the GitHub repo, writes the fix and proves it. Free for up to 5 apps.",
     lab="For Lovable apps",
     h1="Built it in Lovable? Check who else can read its data.",
     lede="Lovable apps usually keep their database rules in <code>supabase/migrations</code> in the connected GitHub repo. We rebuild that database in a lab, read it as a stranger, and hand you a fix that has already passed the proof.",
@@ -62,7 +62,7 @@ PAGES = {
 
   "supabase": dict(
     name="Supabase", nav="", title="PatchLabs for Supabase apps: RLS tested as a stranger",
-    desc="PatchLabs rebuilds your Supabase database from supabase/migrations, tests RLS as anon, a signed-in stranger and the owner, and proves the fix. Free for one app.",
+    desc="PatchLabs rebuilds your Supabase database from supabase/migrations, tests RLS as anon, a signed-in stranger and the owner, and proves the fix. Free for up to 5 apps.",
     lab="For Supabase apps",
     h1="Your row level security, tested as a stranger.",
     lede="Supabase gives <code>anon</code> and <code>authenticated</code> access to new tables in <code>public</code> by default, so your RLS policies are the only thing standing between your public key and your rows. We rebuild your database from <code>supabase/migrations</code> and test those policies as three different people.",
@@ -106,7 +106,7 @@ supabase db push</code></pre>
 
   "bolt": dict(
     name="Bolt", nav="", title="PatchLabs for Bolt apps: find and fix Supabase data leaks",
-    desc="Built with Bolt and Supabase? PatchLabs rebuilds your database from the GitHub repo, finds personal data strangers can read, and proves the fix. Free for one app.",
+    desc="Built with Bolt and Supabase? PatchLabs rebuilds your database from the GitHub repo, finds personal data strangers can read, and proves the fix. Free for up to 5 apps.",
     lab="For Bolt apps",
     h1="Built with Bolt and Supabase? Check who can read its data.",
     lede="If your Bolt project uses Supabase and its migrations are in a public GitHub repo, we can rebuild the database in a lab, read it as a stranger, and hand you a proven fix.",
@@ -178,7 +178,7 @@ supabase db push</code></pre>
 
   "cursor": dict(
     name="Grok Build (formerly Cursor)", crumb="Grok Build and Cursor projects", nav="", title="PatchLabs for Grok Build (formerly Cursor) projects: prove your Supabase migrations don't leak",
-    desc="Cursor, now the Grok Build desktop app, writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for one app.",
+    desc="Cursor, now the Grok Build desktop app, writes your Supabase migrations; PatchLabs rebuilds the database from them, tests RLS as three identities and proves each fix. Free for up to 5 apps.",
     lab="For Grok Build (formerly Cursor) projects",
     h1="Grok Build writes your migrations. We prove they don’t leak.",
     lede="Your code is already in git, and your schema is already in <code>supabase/migrations</code>. That’s exactly what we need: we rebuild the database, test who can read what, and hand back a migration your normal review process can take.",
@@ -261,7 +261,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
         <button class="btn primary" type="submit">Check my app free</button>
       </form>
       <p class="err" role="alert" data-err></p>
-      <div class="form-meta"><span>First app free, fixes included</span><span>Reads your public repo only</span><span><a href="/sample-report">See a sample report</a></span></div>
+      <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Reads your public repo only</span><span><a href="/sample-report">See a sample report</a></span></div>
       <p class="indep">Independent: PatchLabs is not affiliated with {d['name']}.</p>
     </div>
     <figure class="figure">

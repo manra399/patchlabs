@@ -272,7 +272,8 @@ def test_webhook_test_needs_manage_even_with_url(client, team, local_webhooks):
 # ---- lead decisions (10 Nov): clients take no seats; clients use support for their own apps only ------------------------
 
 def test_clients_do_not_take_seats(client):
-    o = sign_in(client, "owner@example.com")  # free plan: 1 seat, taken by the owner
+    o = sign_in(client, "owner@example.com")
+    client.patch(f"/admin/workspaces/{o.wid}", json={"seat_limit": 1}, headers=A)  # 1 seat, taken by the owner
     a, _ = verified_app(client, o)
     cl = invite_as(client, o, "client@example.com", "client", app_ids=[a["id"]])
     w = client.get(f"/workspaces/{o.wid}", headers=o.h).json()
@@ -281,7 +282,7 @@ def test_clients_do_not_take_seats(client):
     r = client.post(f"/workspaces/{o.wid}/invites", json={"email": "v@example.com", "role": "viewer"}, headers=o.h)
     assert r.status_code == 403 and "seat" in r.json()["detail"]
     # pending client invites don't hold seats either
-    client.patch(f"/admin/workspaces/{o.wid}", json={"plan": "maker"}, headers=A)  # 2 seats
+    client.patch(f"/admin/workspaces/{o.wid}", json={"seat_limit": 2}, headers=A)  # 2 seats
     assert client.post(f"/workspaces/{o.wid}/invites", json={"email": "c2@example.com", "role": "client", "app_ids": []},
                        headers=o.h).status_code == 201
     v = invite_as(client, o, "v@example.com", "viewer")
