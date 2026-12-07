@@ -1,0 +1,183 @@
+<!--
+title: Who AI answers cite for Supabase and Lovable security questions | PatchLabs
+description: Three weeks of the same 15 Supabase, Lovable and vibe-coded app security questions asked on Google. Reddit appears in 41 of 45 answers; PatchLabs in 0. Raw data included.
+layout: marketing
+nav: research
+head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"PatchLabs AI-answer panel: Supabase and Lovable security questions","description":"The same 15 buyer questions asked on Google each week (19 Nov, 26 Nov, 3 Dec 2026), with the hosts cited in the AI Overview and the organic top 10.","datePublished":"2026-12-07","creator":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"license":"https://creativecommons.org/licenses/by/4.0/","distribution":{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://patchlabs.dev/research/ai-answer-panel.csv"}}</script>
+-->
+<main id="main">
+
+<header class="rpt-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/1-in-4">Research</a></li><li aria-current="page">AI-answer panel</li></ol></nav>
+    <p class="lab">AI-answer panel · open data</p>
+    <h1>Who AI answers cite when you ask if your <em>Supabase app</em> is leaking.</h1>
+    <p class="lede">Every week we ask Google the same 15 questions that builders of Lovable, Supabase and other AI-built apps type before launch, and record which sites the AI Overview and the top 10 results point to. Three weeks in, Reddit is in almost every answer. We are in none, and this page says why.</p>
+    <ul class="rpt-meta">
+      <li>Last updated <b>7 Dec 2026</b></li>
+      <li>Author <b>Manraj Singh Dhillon</b></li>
+      <li>Weeks <b>19 Nov, 26 Nov, 3 Dec 2026</b></li>
+      <li>Data <b><a href="/research/ai-answer-panel.csv">raw CSV, 45 rows</a></b></li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="rpt">
+  <nav class="rpt-toc" data-scrollspy aria-label="Panel contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#summary">The short version</a></li>
+      <li><a href="#hosts">Who gets cited</a></li>
+      <li><a href="#questions">Question by question</a></li>
+      <li><a href="#scanners">The scanner churn</a></li>
+      <li><a href="#us">Why we score zero</a></li>
+      <li><a href="#builders">If you sell a dev tool</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#changes">Changes</a></li>
+    </ol>
+  </nav>
+
+  <div class="rpt-body">
+
+    <section id="summary" aria-labelledby="summary-h">
+      <p class="lab">01 · Summary</p>
+      <h2 id="summary-h">45 answers, three weeks, one pattern.</h2>
+      <div class="bignums" style="--cols:4">
+        <div class="bignum"><b>41<small>/45</small></b><span>answers that cite or rank reddit.com</span></div>
+        <div class="bignum"><b>28<small>/45</small></b><span>showed an AI Overview at all</span></div>
+        <div class="bignum"><b>7<small>/15</small></b><span>questions with no AI Overview on 3 Dec</span></div>
+        <div class="bignum"><b>0<small>/45</small></b><span>answers citing patchlabs.dev, though we have a page for each question</span></div>
+      </div>
+      <ul class="ticks mt-3">
+        <li class="dash"><span><strong>Forums beat vendors.</strong> Reddit appears in 41 of 45 answers. The next most common sources are platforms where a person posts (GitHub, YouTube, dev.to), plus Supabase’s own docs.</span></li>
+        <li class="dash"><span><strong>Two scanner sites win on volume.</strong> vibe-eval.com (24 of 45) and vibeappscanner.com (17 of 45) are the only security vendors in the top ten hosts.</span></li>
+        <li class="dash"><span><strong>The hard Postgres questions get no AI Overview.</strong> SECURITY DEFINER risk, views that bypass RLS, multi-tenant RLS and “anon can read all rows” were answered by plain results on 3 Dec, mostly Supabase docs, GitHub and Reddit threads.</span></li>
+      </ul>
+    </section>
+
+    <section id="hosts" aria-labelledby="hosts-h">
+      <p class="lab">02 · Hosts</p>
+      <h2 id="hosts-h">Who gets cited.</h2>
+      <p>A host counts once per answer if it appears in the AI Overview’s sources or in the organic top 10. 15 questions times 3 weeks gives 45 answers.</p>
+      <div class="table-wrap mt-3">
+        <table class="table">
+          <thead><tr><th scope="col">Host</th><th scope="col">What it is</th><th scope="col" class="num">Answers (of 45)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">reddit.com</th><td>Forum threads</td><td class="num">41</td></tr>
+            <tr><th scope="row">vibe-eval.com</th><td>Security scanner, content-heavy</td><td class="num">24</td></tr>
+            <tr><th scope="row">supabase.com</th><td>Official docs</td><td class="num">24</td></tr>
+            <tr><th scope="row">github.com</th><td>Repos, issues, discussions</td><td class="num">18</td></tr>
+            <tr><th scope="row">youtube.com</th><td>Video walkthroughs</td><td class="num">17</td></tr>
+            <tr><th scope="row">vibeappscanner.com</th><td>Security scanner</td><td class="num">17</td></tr>
+            <tr><th scope="row">dev.to</th><td>Developer blog posts</td><td class="num">16</td></tr>
+            <tr><th scope="row">medium.com</th><td>Blog posts</td><td class="num">8</td></tr>
+            <tr><th scope="row">linkedin.com</th><td>Posts and articles</td><td class="num">8</td></tr>
+            <tr><th scope="row">docs.lovable.dev</th><td>Official docs</td><td class="num">6</td></tr>
+            <tr><th scope="row">patchlabs.dev</th><td>Us</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="questions" aria-labelledby="questions-h">
+      <p class="lab">03 · Questions</p>
+      <h2 id="questions-h">Question by question, 3 Dec 2026.</h2>
+      <p>The first three hosts of the AI Overview if one was shown, otherwise the first three organic results. The full lists for every week are in the <a href="/research/ai-answer-panel.csv">CSV</a>.</p>
+      <div class="table-wrap mt-3">
+        <table class="table">
+          <thead><tr><th scope="col">Question</th><th scope="col">AI Overview</th><th scope="col">Top sources</th><th scope="col">Our answer</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">is my lovable app secure</th><td>Yes</td><td>docs.lovable.dev, vibeappscanner.com, vibe-eval.com</td><td><a href="/learn/is-my-lovable-app-secure">guide</a></td></tr>
+            <tr><th scope="row">how to check if my supabase rls is working</th><td>No</td><td>supabase.com, launchreadycode.com, unpwned.io</td><td><a href="/learn/check-supabase-rls-every-table">guide</a></td></tr>
+            <tr><th scope="row">supabase rls policy anon can read all rows how to fix</th><td>No</td><td>vibe-eval.com, supabase.com, reddit.com</td><td><a href="/learn/rls-policies-explained">guide</a></td></tr>
+            <tr><th scope="row">how to check if my supabase anon key exposes data</th><td>No</td><td>zovintra.com, reddit.com, task-bounty.com</td><td><a href="/learn/is-supabase-anon-key-safe">guide</a></td></tr>
+            <tr><th scope="row">is it safe to expose supabase anon key</th><td>Yes</td><td>stacksmesh.com, supabase.com, vibe-eval.com</td><td><a href="/learn/is-supabase-anon-key-safe">guide</a></td></tr>
+            <tr><th scope="row">lovable app data leak how to fix</th><td>Yes</td><td>vibe-eval.com, agentspulse.github.io, docs.lovable.dev</td><td><a href="/learn/lovable-apps-expose-data-study">study</a></td></tr>
+            <tr><th scope="row">free supabase security scanner</th><td>Yes</td><td>launchguard.dev, firmislabs.com, vibemastery.io</td><td><a href="/tools/rls-check">free tool</a></td></tr>
+            <tr><th scope="row">how do i know if my vibe coded app is leaking user data</th><td>Yes</td><td>instagram.com, youtube.com, github.com</td><td><a href="/learn/vibe-coded-app-security-checklist">checklist</a></td></tr>
+            <tr><th scope="row">security audit for ai built app before launch</th><td>Yes</td><td>task-bounty.com, reddit.com, vibe-eval.com</td><td><a href="/learn/vibe-coded-app-security-checklist">checklist</a></td></tr>
+            <tr><th scope="row">supabase security definer function security risk</th><td>No</td><td>vibe-eval.com, reddit.com, neptuneinfotech.in</td><td><a href="/learn/supabase-security-definer-functions">guide</a></td></tr>
+            <tr><th scope="row">supabase view bypasses rls security_invoker</th><td>No</td><td>supabase.com, sniffpup.com, github.com</td><td><a href="/learn/supabase-views-security-invoker">guide</a></td></tr>
+            <tr><th scope="row">supabase multi tenant rls best practice</th><td>No</td><td>makerkit.dev, supabase.com, riddletech.co.ke</td><td><a href="/learn/supabase-multi-tenant-rls">guide</a></td></tr>
+            <tr><th scope="row">claude code settings.local.json secrets leaked github</th><td>No</td><td>blog.gitguardian.com, arstechnica.com, traversaal.ai</td><td><a href="/learn/claude-code-settings-local-json-secrets">guide</a></td></tr>
+            <tr><th scope="row">gpt-4o api shutdown date 2027</th><td>Yes</td><td>developers.openai.com, dev.to, chatfin.ai</td><td><a href="/learn/openai-gpt-4o-shutdown-january-2027">guide</a></td></tr>
+            <tr><th scope="row">storing passwords in plain text supabase table</th><td>Yes</td><td>supabase.com, evolvenorth.com, reddit.com</td><td><a href="/learn/plaintext-passwords-ai-built-login">guide</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="scanners" aria-labelledby="scanners-h">
+      <p class="lab">04 · Churn</p>
+      <h2 id="scanners-h">17 different sites answered “free supabase security scanner” in three weeks.</h2>
+      <p>Only five stayed in the answer all three weeks: firmislabs.com, launchguard.dev, supaexplorer.com, vibemastery.io and reddit.com. The other twelve showed up in only one or two weeks, including a Chrome Web Store extension and five scanners that first appeared on 26 Nov or 3 Dec.</p>
+      <p>Free scanners for Supabase apps are multiplying faster than any one of them can hold a spot. Finding an open table is becoming easy to get for free. What stays scarce is the next step: a fix that is shown to close the leak without breaking the app, which is the part <a href="/how-it-works">we work on</a>.</p>
+    </section>
+
+    <section id="us" aria-labelledby="us-h">
+      <p class="lab">05 · Us</p>
+      <h2 id="us-h">Why we score zero.</h2>
+      <p>We have a page written for every one of the 15 questions, and Google indexes most of them. Indexing is not the problem. On 19 Nov a search for PatchLabs outside our own domain found no page about this product at all; the name is shared with a German patch maker and a few older businesses. By 3 Dec three outside pages mentioned us, all MCP directories.</p>
+      <p>That matches the table above: the answers go to sites that other people link to and talk about. More guides from us would not change it. Being useful in the places where these questions are already asked would, so we put our <a href="https://github.com/manra399/supabase-rls-labs">RLS labs on GitHub</a> and will keep re-running this panel to see whether it moves.</p>
+    </section>
+
+    <section id="builders" aria-labelledby="builders-h">
+      <p class="lab">06 · For builders</p>
+      <h2 id="builders-h">If you sell a developer tool, three things this data suggests.</h2>
+      <ul class="ticks">
+        <li class="dash"><span><strong>Answer in public first.</strong> Four of the seven most-cited hosts (Reddit, GitHub, YouTube, dev.to) are places where a person posts, not vendor sites. A good answer in a thread is read by the AI that answers the next person.</span></li>
+        <li class="dash"><span><strong>Hard questions have empty answer boxes.</strong> Seven of 15 questions had no AI Overview on 3 Dec. Those are mostly the precise Postgres ones, where a short, correct, tested answer has little competition.</span></li>
+        <li class="dash"><span><strong>Measure it the same way every week.</strong> One-off checks swing: the number of questions with an AI Overview went from 10 to 8 in a week with nothing changed on our side.</span></li>
+      </ul>
+    </section>
+
+    <section id="method" aria-labelledby="method-h">
+      <p class="lab">07 · Method</p>
+      <h2 id="method-h">How the panel is run.</h2>
+      <ul class="ticks">
+        <li class="dash"><span><strong>Questions:</strong> 15 fixed questions, chosen on 19 Nov 2026 from what builders ask before launch. They never change, so weeks compare.</span></li>
+        <li class="dash"><span><strong>Engine:</strong> Google, <code>hl=en&amp;gl=uk</code>, a signed-in UK desktop Chrome profile. Personalisation may shift results slightly; it is the same profile every week.</span></li>
+        <li class="dash"><span><strong>Reading:</strong> after the page settles (about 3.5 s), a script records the hosts linked inside the AI Overview block and the hosts of the organic results. A host counts once per answer.</span></li>
+        <li class="dash"><span><strong>What it doesn’t show:</strong> rank position, clicks, or ChatGPT and Claude answers. From 10 Dec the same questions are also asked in ChatGPT and Claude with web search on.</span></li>
+        <li class="dash"><span><strong>Data:</strong> <a href="/research/ai-answer-panel.csv">ai-answer-panel.csv</a>, one row per question per week, CC BY 4.0.</span></li>
+      </ul>
+    </section>
+
+    <section id="changes" aria-labelledby="changes-h">
+      <p class="lab">08 · Changes</p>
+      <h2 id="changes-h">Changes to this page.</h2>
+      <ol class="steps">
+        <li class="done"><h3>First publication</h3><p>Weeks of 19 Nov, 26 Nov and 3 Dec 2026, Google only.</p><span class="meta">7 Dec 2026</span></li>
+      </ol>
+      <p class="small muted mt-3">Found an error? Email <a href="mailto:manraj@patchlabs.dev?subject=Research">manraj@patchlabs.dev</a> with the subject “Research”. Corrections are dated here.</p>
+    </section>
+
+  </div>
+</div>
+</div>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2>Ask the question about your own app.</h2>
+      <p class="lede">Paste your public repo. We rebuild the database in a lab and show who can read what, then write the fix.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <label class="sr-only" for="repo-p1">Public GitHub repo</label>
+          <input id="repo-p1" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+        </div>
+        <div class="in">
+          <label class="sr-only" for="email-p1">Your email</label>
+          <input id="email-p1" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        </div>
+        <button class="btn primary" type="submit">Check my app free</button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span><a href="/research/methodology">How we measure</a></span></div>
+    </div>
+  </div>
+</section>
+
+</main>

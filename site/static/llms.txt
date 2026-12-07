@@ -60,6 +60,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 ## Research
 - [The 1-in-4 study](https://patchlabs.dev/research/1-in-4): 318 rebuilt apps, exact counts
 - [Press kit](https://patchlabs.dev/press): dated numbers with sample sizes, quotable lines, press release, citation, CC BY 4.0
+- [AI-answer panel](https://patchlabs.dev/research/ai-answer-panel): who Google AI Overviews cite for 15 Supabase/Lovable security questions, weekly, raw CSV
 - [Methodology](https://patchlabs.dev/research/methodology): selection, definitions, judging, costs, limits
 - [Finding index](https://patchlabs.dev/findings): stable PL-IDs, live and coming, with example code, a self-check and the fix
 - [PL-001 Anonymous visitor can read personal data](https://patchlabs.dev/findings/pl-001) (Lab)
