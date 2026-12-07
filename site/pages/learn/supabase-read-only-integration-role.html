@@ -1,0 +1,220 @@
+<!--
+title: Read-only Postgres role for an integration in Supabase: BYPASSRLS or a scoped policy? | PatchLabs
+description: Giving a reporting tool or vendor read access to a Supabase database: when a BYPASSRLS role is fine, when a role-scoped policy is better, and how to remove the role cleanly.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"A read-only role for an integration: BYPASSRLS or a role-scoped policy?","description":"Giving a reporting tool or vendor read access to a Supabase database: when a BYPASSRLS role is fine, when a role-scoped policy is better, and how to remove the role cleanly.","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-read-only-integration-role"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"A read-only role for an integration: BYPASSRLS or a role-scoped policy?","item":"https://patchlabs.dev/learn/supabase-read-only-integration-role"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does a BYPASSRLS role get write access?","acceptedAnswer":{"@type":"Answer","text":"No. BYPASSRLS only skips row level security. In our lab a BYPASSRLS role with SELECT grants got permission denied on insert and update, and on a table it had no grant for. Grants decide what it can touch."}},{"@type":"Question","name":"Is a role-scoped using (true) policy safe?","acceptedAnswer":{"@type":"Answer","text":"Yes, if it says to your_role. Without a to clause the policy applies to public, which includes anon, so anyone with your public key could read the table."}},{"@type":"Question","name":"Why does DROP ROLE fail with \"some objects depend on it\"?","acceptedAnswer":{"@type":"Answer","text":"Grants and policies still name the role. Grant the role to yourself, run DROP OWNED BY, revoke it, then DROP ROLE. On Postgres 16 and later a non-superuser owner can't run DROP OWNED BY without that first grant."}},{"@type":"Question","name":"Can I create a BYPASSRLS role from a migration?","acceptedAnswer":{"@type":"Answer","text":"Only if the migration runs as a role that has bypassrls itself. A role with createrole alone is refused. On Supabase the postgres role has bypassrls."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role" aria-current="page">Read-only role for an integration</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Read-only role for an integration</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>A read-only role for an integration: BYPASSRLS or a role-scoped policy?</h1>
+      <p class="lede">Both work. A login role with <code>BYPASSRLS</code> and only <code>SELECT</code> grants reads every row of the tables you grant and nothing else: it can’t write, and it can’t read a table you didn’t grant. A role-scoped policy is narrower and fails closed: a table with a grant but no policy returns zero rows, and the access is written down in <code>pg_policies</code> next to your other rules. Pick the policy when a reviewer will ask “what can this vendor see?”, and remember that removing either role takes more than <code>DROP ROLE</code>.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 7 Dec 2026</span><span>5 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In our lab a <code>BYPASSRLS</code> role with <code>SELECT</code> on one table read all 3 rows there and got <code>permission denied</code> on every write and on the table it had no grant for.</li><li>The same role read every row of a second table the moment someone granted it, with no policy involved. A scoped role got <code>0</code> rows there until a policy named it.</li><li>Only a role that has <code>BYPASSRLS</code> itself can create one: <code>createrole</code> alone was refused.</li><li><code>DROP ROLE</code> fails while a grant or policy names the role, and on Postgres 16+ a non-superuser owner can’t <code>DROP OWNED BY</code> it until it grants itself the role. The working order is below.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#when">When this comes up</a></li><li><a href="#bypass">Option A: a BYPASSRLS role with SELECT grants</a></li><li><a href="#scoped">Option B: a normal role and a policy that names it</a></li><li><a href="#choose">Which to choose</a></li><li><a href="#remove">Removing the role cleanly</a></li><li><a href="#verify">How to check what an integration role can see</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="when">When this comes up</h2>
+<p>A reporting tool, a data warehouse sync, a support dashboard or an AI agent needs to read your Supabase tables over a direct Postgres connection. The usual setup is a dedicated login role with a password the vendor holds. The question is how that role gets past row level security, because a plain role with <code>SELECT</code> and no policy sees nothing on an RLS table. There are two honest answers, and engineers who build these integrations disagree about which is better. We tested both.</p>
+
+<h2 id="bypass">Option A: a BYPASSRLS role with SELECT grants</h2>
+<div class="code"><div class="code-bar"><span class="name">option-a.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create role reporting_ro login bypassrls password '…';   -- store the password in a secret manager
+grant usage on schema public to reporting_ro;
+grant select on public.orders, public.customers to reporting_ro;</code></pre></div>
+<p>What it can and can’t do, from our lab (Postgres 17.11 and 18.6, synthetic data, a non-superuser owner role standing in for Supabase’s <code>postgres</code>):</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 7 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- vendor_bypass: BYPASSRLS, SELECT granted on notes only</span>
+select count(*) from app.notes;            3          (every row, RLS ignored)
+select count(*) from app.invoices;         ERROR: permission denied for table invoices
+insert into app.notes …;                   ERROR: permission denied for table notes
+update app.notes set …;                    ERROR: permission denied for table notes
+<span class="c">-- later, someone runs: grant select on app.invoices to vendor_bypass;</span>
+select count(*) from app.invoices;         2          (every row, no policy needed)</code></pre></div>
+<p>So <code>BYPASSRLS</code> doesn’t widen what the role can touch. Grants still decide that. It removes the row filter on whatever is granted, now and later. That is a fair trade-off when the vendor genuinely needs every row of a few tables, and it keeps the vendor out of your migrations: you never write a policy for them.</p>
+<p>Two limits. First, the role stays an exception your policies can’t describe: a reviewer reading <code>pg_policies</code> won’t see it, only <code>pg_roles.rolbypassrls</code>. Second, not everyone can create it:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- as a role with createrole but without bypassrls</span>
+create role try_bypass login bypassrls;
+ERROR:  permission denied to create role
+DETAIL:  Only roles with the BYPASSRLS attribute may create roles with the BYPASSRLS attribute.</code></pre></div>
+<p>Supabase’s docs say its <code>postgres</code> role has <code>bypassrls</code>, so the SQL editor can create one. A migration tool running as a narrower role can’t.</p>
+
+<h2 id="scoped">Option B: a normal role and a policy that names it</h2>
+<div class="code"><div class="code-bar"><span class="name">option-b.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create role reporting_ro login password '…';
+grant usage on schema public to reporting_ro;
+grant select on public.orders to reporting_ro;
+create policy reporting_read_orders on public.orders
+  for select to reporting_ro
+  using (true);                       -- or narrower: using (org_id = '…')</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output, 7 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- vendor_scoped: no BYPASSRLS, SELECT granted on notes and invoices, policy on notes only</span>
+select count(*) from app.notes;            3
+select count(*) from app.invoices;         0          (grant but no policy: fails closed)
+insert into app.notes …;                   ERROR: permission denied for table notes
+select policyname, roles, cmd, qual from pg_policies;
+  vendor_read_notes | {vendor_scoped} | SELECT | true</code></pre></div>
+<p>A <code>using (true)</code> policy is only safe here because it is limited <code>to reporting_ro</code>. Without the <code>to</code> clause it applies to <code>public</code>, which includes <code>anon</code>, and your public key can read the table (see <a href="/learn/is-using-true-safe-supabase">is using (true) safe?</a>). The policy route can also filter rows, for example one customer’s organisation, which <code>BYPASSRLS</code> never can.</p>
+
+<h2 id="choose">Which to choose</h2>
+<div class="table-wrap"><table class="table">
+<thead><tr><th></th><th>BYPASSRLS role</th><th>Role-scoped policy</th></tr></thead>
+<tbody>
+<tr><td>Writes</td><td>Blocked by grants</td><td>Blocked by grants</td></tr>
+<tr><td>Table with a grant, no policy</td><td>Every row</td><td>0 rows</td></tr>
+<tr><td>Filter rows (one tenant, one region)</td><td>No</td><td>Yes</td></tr>
+<tr><td>Shows in <code>pg_policies</code></td><td>No (only <code>pg_roles</code>)</td><td>Yes</td></tr>
+<tr><td>Touches your migrations</td><td>No</td><td>One policy per table</td></tr>
+<tr><td>Who can create it</td><td>Only a role with <code>bypassrls</code></td><td>Any table owner</td></tr>
+</tbody></table></div>
+<p>If the vendor reads a handful of whole tables and you control every grant, A is fine. If they read only some rows, if grants get added by more than one person or tool, or if the integration must pass someone else’s security review, B is easier to defend because the access is written down where the reviewer already looks.</p>
+
+<h2 id="remove">Removing the role cleanly</h2>
+<p>This is where both options trip people up. <code>DROP ROLE</code> refuses while anything still names the role:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>drop role vendor_scoped;
+ERROR:  role "vendor_scoped" cannot be dropped because some objects depend on it
+DETAIL:  privileges for schema app
+privileges for table app.notes
+privileges for table app.invoices
+target of policy vendor_read_notes on table app.notes</code></pre></div>
+<p>The textbook fix is <code>DROP OWNED BY</code>, which revokes the role’s grants and removes it from policies. On Postgres 16 and later it is refused for a non-superuser owner, which is what Supabase’s <code>postgres</code> is, even though that owner created the role. Postgres gives the creator the <code>ADMIN</code> option on the new role but not its privileges:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- as the owner that created the role (admin_option t, inherit f, set f)</span>
+drop owned by vendor_scoped;
+ERROR:  permission denied to drop objects
+DETAIL:  Only roles with privileges of role "vendor_scoped" may drop objects owned by it.</code></pre></div>
+<p>The order that worked on 17 and 18:</p>
+<div class="code"><div class="code-bar"><span class="name">remove-integration-role.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- run in every database the role was granted on</span>
+grant reporting_ro to current_user;     -- allowed: you hold the ADMIN option
+drop owned by reporting_ro;             -- revokes its grants, removes it from policies
+revoke reporting_ro from current_user;
+drop role reporting_ro;</code></pre></div>
+<p>What <code>DROP OWNED BY</code> did to policies in our lab: a policy that named only that role was dropped. A policy that named two roles kept the other one (<code>{v1,v2}</code> became <code>{v2}</code>), and was dropped when the last role went. If you prefer not to grant yourself the role, revoke its grants and drop its policies by hand, then <code>DROP ROLE</code> works; that is how we removed the <code>BYPASSRLS</code> role, which had no policies.</p>
+<p>Rotate the vendor’s password, or drop the role, the day the contract ends. A forgotten login role with <code>BYPASSRLS</code> is a standing key to every row of every table it was granted.</p>
+
+<h2 id="verify">How to check what an integration role can see</h2>
+<div class="code"><div class="code-bar"><span class="name">audit-integration-roles.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- roles that skip RLS, and whether they can log in</span>
+select rolname, rolcanlogin, rolbypassrls from pg_roles
+where rolbypassrls and rolname not in ('postgres','service_role','supabase_admin');
+
+<span class="c">-- what each non-API role was granted</span>
+select grantee, table_schema, table_name, privilege_type
+from information_schema.role_table_grants
+where grantee not in ('postgres','anon','authenticated','service_role','PUBLIC')
+  and table_schema not in ('pg_catalog','information_schema')
+order by grantee, table_name;
+
+<span class="c">-- policies that name a specific role</span>
+select tablename, policyname, roles, cmd, qual from pg_policies
+where not roles &amp;&amp; array['public','anon','authenticated']::name[];</code></pre></div>
+<p>Supabase creates other internal roles too, so read the first list rather than acting on it blindly. The question for each row is simple: do you know which vendor holds this login, and do they still need it?</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Does a BYPASSRLS role get write access?</h3>
+<p>No. BYPASSRLS only skips row level security. In our lab a BYPASSRLS role with SELECT grants got permission denied on insert and update, and on a table it had no grant for. Grants decide what it can touch.</p>
+<h3>Is a role-scoped using (true) policy safe?</h3>
+<p>Yes, if it says to your_role. Without a to clause the policy applies to public, which includes anon, so anyone with your public key could read the table.</p>
+<h3>Why does DROP ROLE fail with "some objects depend on it"?</h3>
+<p>Grants and policies still name the role. Grant the role to yourself, run DROP OWNED BY, revoke it, then DROP ROLE. On Postgres 16 and later a non-superuser owner can't run DROP OWNED BY without that first grant.</p>
+<h3>Can I create a BYPASSRLS role from a migration?</h3>
+<p>Only if the migration runs as a role that has bypassrls itself. A role with createrole alone is refused. On Supabase the postgres role has bypassrls.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL: Row Security Policies</a>: superusers and roles with BYPASSRLS always bypass row security; a policy applies to the roles in its TO clause, default PUBLIC.</li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-drop-owned.html">PostgreSQL: DROP OWNED</a> and <a href="https://www.postgresql.org/docs/current/sql-createrole.html">CREATE ROLE</a>: revoking privileges, CREATEROLE limits and the creator’s ADMIN option.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#bypassing-row-level-security">Supabase: Row Level Security, “Bypassing Row Level Security”</a>, read 5 Dec 2026: postgres has bypassrls.</li>
+  <li>Lab: Postgres 17.11 and 18.6 (official images), 7 Dec 2026. A non-superuser owner role with createrole and bypassrls stood in for Supabase’s postgres and created the vendor roles. Synthetic data only. Same results on both versions. This guide grew out of a public conversation with an engineer who builds database integrations, who argued the BYPASSRLS side well.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-read-only">Public GitHub repo</label>
+            <input id="rls-supabase-read-only" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 7 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-read-only-integration-role">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-storage-bucket-public-by-mistake" rel="prev"><span>Previous guide</span>My Supabase storage bucket is public by mistake. Who can see the files?</a><a class="next" href="/learn/user-metadata-vs-app-metadata" rel="next"><span>Next guide</span>user_metadata vs app_metadata: where to store roles in Supabase</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#when">When this comes up</a></li><li><a href="#bypass">Option A: a BYPASSRLS role with SELECT grants</a></li><li><a href="#scoped">Option B: a normal role and a policy that names it</a></li><li><a href="#choose">Which to choose</a></li><li><a href="#remove">Removing the role cleanly</a></li><li><a href="#verify">How to check what an integration role can see</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

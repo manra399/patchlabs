@@ -125,6 +125,7 @@
   <url><loc>https://patchlabs.dev/learn/supabase-multi-tenant-rls</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-permission-denied-new-table</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-pgvector-rag-leaks</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-read-only-integration-role</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-realtime-security</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-security-advisor-warnings</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-security-definer-functions</loc><lastmod>2026-12-07</lastmod></url>

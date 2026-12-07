@@ -91,7 +91,8 @@ Each ID has a page at https://patchlabs.dev/findings/pl-0NN with vulnerable exam
 - Can Supabase RLS hide a column (no: private owner-only table, or column grants): https://patchlabs.dev/learn/supabase-hide-column-from-users
 - Users making themselves admin through an owner-only profiles update policy, and the column-grant fix: https://patchlabs.dev/learn/supabase-users-make-themselves-admin
 - Why auth.uid() is null and RLS seems not to work (SQL editor and service_role skip RLS): https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working
-- Supabase storage bucket public by mistake: who can download and list files, switching to private, signed URLs: https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake
+- Supabase storage bucket public by mistake: who can download and list files, switching to private, signed URLs: https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake, /learn/supabase-read-only-integration-role
+- Read-only Postgres role for an integration: BYPASSRLS vs a role-scoped policy, and removing the role on Postgres 16+: https://patchlabs.dev/learn/supabase-read-only-integration-role
 Hub: https://patchlabs.dev/learn
 
 ## Plans (limits enforced by the API)
