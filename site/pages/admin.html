@@ -145,12 +145,15 @@ head: <meta name="robots" content="noindex"><link rel="stylesheet" href="/assets
   function renderCk() {
     if (!S.ck.length) { $('ck').innerHTML = '<div class="empty small"><p>No checks yet.</p></div>'; return; }
     var total = S.ck.reduce(function (s, c) { return s + (parseFloat(c.cost_usd) || 0); }, 0);
+    var bySrc = {}; S.ck.forEach(function (c) { var k = c.ref || 'direct'; bySrc[k] = (bySrc[k] || 0) + 1; });
+    var srcLine = Object.keys(bySrc).sort(function (a, b) { return bySrc[b] - bySrc[a]; }).map(function (k) { return esc(k) + ' ' + bySrc[k]; }).join(' · ');
     $('ck').innerHTML = '<p class="sec-sub">Latest ' + S.ck.length + ' checks. Model cost shown here only, never to users. Total for these: <span class="cost">$' + total.toFixed(2) + '</span>.</p>' +
+      '<p class="sec-sub small">By referral tag (ai-* = followed a link from an AI assistant): ' + srcLine + '</p>' +
       '<div class="table-wrap"><table class="table compact admin stack-sm"><thead><tr><th scope="col">Created</th><th scope="col">Repo</th><th scope="col">Status</th><th scope="col">Source</th><th scope="col">Email</th><th scope="col" class="num">Cost</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead><tbody>' +
       S.ck.map(function (c) {
         var t = (c.summary && c.summary.tables_leaking) || [];
         return '<tr><td data-label="Created" class="small">' + esc(PL.dateTime(c.created_at)) + '</td><th scope="row" class="mono small">' + esc(c.repo) + (t.length ? '<div class="tiny red" style="font-weight:400">' + PL.plural(t.length, 'table') + ' leaking</div>' : '') + '</th>' +
-          '<td data-label="Status">' + PL.checkPill(c.status) + '</td><td data-label="Source" class="small">' + (c.app_id ? esc(PL.TRIGGERS[c.trigger] || c.trigger || 'app') : 'one-off') + '</td>' +
+          '<td data-label="Status">' + PL.checkPill(c.status) + '</td><td data-label="Source" class="small">' + (c.app_id ? esc(PL.TRIGGERS[c.trigger] || c.trigger || 'app') : 'one-off') + (c.ref ? '<div class="tiny mono">' + esc(c.ref) + '</div>' : '') + '</td>' +
           '<td data-label="Email" class="small">' + esc(c.email || '–') + '</td><td data-label="Cost" class="num cost">' + (c.cost_usd != null ? '$' + Number(c.cost_usd).toFixed(2) : '–') + '</td>' +
           '<td class="acts"><a class="link-arrow small" href="/check?id=' + esc(c.id) + '">Open</a></td></tr>';
       }).join('') + '</tbody></table></div>';

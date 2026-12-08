@@ -187,6 +187,16 @@
   try {
     var qs = new URLSearchParams(location.search), tag = (qs.get('ref') || '').trim().toLowerCase();
     if (!tag && /^\/proof(\.html)?\/?$/.test(location.pathname) && qs.get('app')) tag = 'badge-' + qs.get('app').replace(/[^a-f0-9]/gi, '').slice(0, 8).toLowerCase();
+    /* AI-assistant visits (ChatGPT adds utm_source=chatgpt.com; the others send a referrer): tag ai-<name> so
+       /admin/checks can count free checks by AI source. Only the assistant's name is kept, never the URL. */
+    if (!tag) {
+      var AI = { 'chatgpt.com': 'chatgpt', 'chat.openai.com': 'chatgpt', 'perplexity.ai': 'perplexity', 'claude.ai': 'claude',
+        'gemini.google.com': 'gemini', 'copilot.microsoft.com': 'copilot', 'chat.deepseek.com': 'deepseek', 'grok.com': 'grok', 'you.com': 'you', 'phind.com': 'phind' };
+      var aiHost = function (h) { h = (h || '').toLowerCase().replace(/^www\./, ''); return AI[h] || AI[h.split('.').slice(-2).join('.')] || ''; };
+      var rh = ''; try { rh = new URL(document.referrer).hostname; } catch (e2) { /* no referrer */ }
+      var ai = aiHost((qs.get('utm_source') || '').trim()) || aiHost(rh);
+      if (ai) tag = 'ai-' + ai;
+    }
     var cur = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
     if (cur && Date.now() - cur.at > REF_DAYS * 864e5) { localStorage.removeItem(REF_KEY); cur = null; }
     if (tag && /^[a-z0-9][a-z0-9_-]{0,39}$/.test(tag) && !cur) localStorage.setItem(REF_KEY, JSON.stringify({ tag: tag, at: Date.now() }));
