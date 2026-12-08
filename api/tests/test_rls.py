@@ -324,3 +324,23 @@ create policy "own" on notes for select using (auth.uid() = user_id);
 create table if not exists notes (id int, user_id uuid);"""
     t, f = rls.analyze([("m.sql", sql)])
     assert t[0]["rls_enabled"] and t[0]["policies"] == 1 and not [x for x in f if x["id"] in ("PL-008", "PL-003")]
+
+
+def test_read_access_per_identity():
+    """The Tables table says what the public key (any visitor, script or AI agent) and any signed-in account can read."""
+    tables, _ = rls.analyze([("supabase/migrations/001_init.sql", LEAKY + """
+create table members_only (id int, note text);
+alter table members_only enable row level security;
+create policy "signed in" on members_only for select using (auth.uid() is not null);
+create table anon_only (id int);
+alter table anon_only enable row level security;
+create policy "anon" on anon_only for select to anon using (true);
+""")])
+    r = {x["name"]: x["read"] for x in tables}
+    assert r["profiles"] == {"anon": "all", "authenticated": "all"}  # no TO: public, always true
+    assert r["orders"] == {"anon": "none", "authenticated": "all"}  # insert policy for anon is not a read
+    assert r["audit_log"] == {"anon": "all", "authenticated": "all"}  # RLS never enabled
+    assert r["locked"] == {"anon": "none", "authenticated": "none"}
+    assert r["own_rows"] == {"anon": "own", "authenticated": "own"}  # anon gets no rows in practice: auth.uid() is null
+    assert r["members_only"] == {"anon": "none", "authenticated": "all"}
+    assert r["anon_only"] == {"anon": "all", "authenticated": "none"}  # anon policies do not apply to signed-in users

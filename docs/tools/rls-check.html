@@ -193,12 +193,14 @@
           <p class="f-more"><a class="link-arrow" href="/findings/pl-004">What PL-004 means and how to fix it</a></p>
         </article>
       </div>
+      <h3 class="h4 mt-4 mb-2">Who can read what</h3>
+      <div class="callout limit"><p><strong>With only the public key in your app’s JavaScript, any visitor, script or AI agent can read every row of 1 table:</strong> <code>profiles</code>. Any signed-in account, including one an agent signs up for, can read every row of 1 table: <code>profiles</code>. Some tables, like a product catalogue, are meant to be public. This is read from the SQL alone; the full check tests it against a real copy of the database.</p></div>
       <h3 class="h4 mt-4 mb-2">Tables found</h3>
       <div class="table-wrap rls-tables"><table class="table compact">
-        <thead><tr><th scope="col">Table</th><th scope="col">Row level security</th><th scope="col" class="num">Policies</th><th scope="col">Personal columns</th><th scope="col">Defined at</th></tr></thead>
+        <thead><tr><th scope="col">Table</th><th scope="col">Row level security</th><th scope="col" class="num">Policies</th><th scope="col">Public key can read</th><th scope="col">Any signed-in user can read</th><th scope="col">Personal columns</th><th scope="col">Defined at</th></tr></thead>
         <tbody>
-          <tr><th scope="row"><code>profiles</code></th><td><span class="pill proven">on</span></td><td class="num">3</td><td><code>email</code> <code>phone</code></td><td class="mono small">…_init.sql:3</td></tr>
-          <tr><th scope="row"><code>bookings</code></th><td><span class="pill proven">on</span></td><td class="num">2</td><td class="muted">none found</td><td class="mono small">…_init.sql:16</td></tr>
+          <tr><th scope="row"><code>profiles</code></th><td><span class="pill proven">on</span></td><td class="num">3</td><td><span class="pill leak">every row</span></td><td><span class="pill leak">every row</span></td><td><code>email</code> <code>phone</code></td><td class="mono small">…_init.sql:3</td></tr>
+          <tr><th scope="row"><code>bookings</code></th><td><span class="pill proven">on</span></td><td class="num">2</td><td><span class="pill neutral">rows its policy matches</span></td><td><span class="pill neutral">own rows only</span></td><td class="muted">none found</td><td class="mono small">…_init.sql:16</td></tr>
         </tbody>
       </table></div>
       <div class="callout limit mt-3"><p><strong>Static analysis only; the full check proves it in the lab.</strong> This reads the SQL as text. It can’t tell a table you meant to be public from a leak, and it can’t see what actually happens when a visitor queries the database. In the full check of this same app, the lab confirmed PL-001: an anonymous visitor read both test users’ rows. PL-004 is harmless here: without <code>WITH CHECK</code>, Postgres applies the <code>USING</code> rule to the changed row too, so a user still can’t hand their profile to someone else. <a href="/sample-report#finding">See the lab proof</a>.</p></div>
@@ -301,6 +303,7 @@
   "tables": [
     { "name": "profiles", "rls_enabled": true, "policies": 3,
       "personal_columns": ["email", "phone"],
+      "read": { "anon": "all", "authenticated": "all" },
       "file": "supabase/migrations/20260101000000_init.sql", "line": 3 }
   ],
   "findings": [
@@ -419,10 +422,28 @@
       h += '<div class="sev-group"><h3>' + cap(s) + ' <span class="ct">' + list.length + '</span></h3>' + list.map(function (f) { return findingHtml(r, f); }).join('') + '</div>';
     });
     if (tables.length) {
-      h += '<h3 class="h4 mt-4 mb-2">Tables found</h3><div class="table-wrap rls-tables"><table class="table compact"><thead><tr><th scope="col">Table</th><th scope="col">Row level security</th><th scope="col" class="num">Policies</th><th scope="col">Personal columns</th><th scope="col">Defined at</th></tr></thead><tbody>' +
+      var hasRead = tables.some(function (t) { return t.read; });
+      var cell = function (t, role) {
+        var v = (t.read || {})[role];
+        if (v === 'all') return '<span class="pill leak">every row</span>';
+        if (v === 'own') return '<span class="pill neutral">' + (role === 'anon' ? 'rows its policy matches' : 'own rows only') + '</span>';
+        if (v === 'none') return '<span class="muted">nothing</span>';
+        return '<span class="muted">run again</span>';
+      };
+      if (hasRead) {
+        var openTo = function (role) { return tables.filter(function (t) { return (t.read || {})[role] === 'all'; }).map(function (t) { return '<code>' + esc(t.name) + '</code>'; }); };
+        var a = openTo('anon'), si = openTo('authenticated');
+        h += '<h3 class="h4 mt-4 mb-2" id="who-reads">Who can read what</h3><div class="callout ' + (a.length ? 'limit' : 'note') + '"><p>' +
+          (a.length ? '<strong>With only the public key in your app’s JavaScript, any visitor, script or AI agent can read every row of ' + plural(a.length, 'table') + ':</strong> ' + a.join(', ') + '.' : '<strong>No table gives every row to the public key.</strong>') +
+          ' ' + (si.length ? 'Any signed-in account, including one an agent signs up for, can read every row of ' + plural(si.length, 'table') + ': ' + si.join(', ') + '.' : 'No table gives every row to any signed-in account.') +
+          ' Some tables, like a product catalogue, are meant to be public. This is read from the SQL alone; the full check tests it against a real copy of the database.</p></div>';
+      }
+      h += '<h3 class="h4 mt-4 mb-2">Tables found</h3><div class="table-wrap rls-tables"><table class="table compact"><thead><tr><th scope="col">Table</th><th scope="col">Row level security</th><th scope="col" class="num">Policies</th>' +
+        (hasRead ? '<th scope="col">Public key can read</th><th scope="col">Any signed-in user can read</th>' : '') + '<th scope="col">Personal columns</th><th scope="col">Defined at</th></tr></thead><tbody>' +
         tables.map(function (t) {
           var pc = (t.personal_columns || []).map(function (c) { return '<code>' + esc(c) + '</code>'; }).join(' ');
-          return '<tr><th scope="row"><code>' + esc(t.name) + '</code></th><td>' + (t.rls_enabled ? '<span class="pill proven">on</span>' : '<span class="pill leak">off</span>') + '</td><td class="num">' + esc(t.policies) + '</td><td>' + (pc || '<span class="muted">none found</span>') + '</td><td class="mono small">' + ghLink(r, t.file, t.line) + '</td></tr>';
+          return '<tr><th scope="row"><code>' + esc(t.name) + '</code></th><td>' + (t.rls_enabled ? '<span class="pill proven">on</span>' : '<span class="pill leak">off</span>') + '</td><td class="num">' + esc(t.policies) + '</td>' +
+            (hasRead ? '<td>' + cell(t, 'anon') + '</td><td>' + cell(t, 'authenticated') + '</td>' : '') + '<td>' + (pc || '<span class="muted">none found</span>') + '</td><td class="mono small">' + ghLink(r, t.file, t.line) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
     }
     h += '<div class="callout limit mt-3"><p><strong>' + esc(cap(r.limits || 'static analysis only; the full check proves it in the lab')) + '.</strong> This reads the SQL as text. It can’t tell a table you meant to be public from a leak, and it can’t see what a visitor can actually read. The full check rebuilds the database, tests it as an anonymous visitor, a signed-in stranger and the owner, and proves the fix.</p></div>';

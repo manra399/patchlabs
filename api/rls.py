@@ -216,6 +216,29 @@ def is_true(expr):
 
 # ---- analysis ----------------------------------------------------------------------------------------------------
 
+READ_RANK = {"none": 0, "own": 1, "all": 2}
+
+
+def read_access(t):
+    """What each API identity can SELECT, from the migrations alone: "all" rows, "own" rows (the policy names the caller) or "none".
+    anon = anyone holding the public key, which is every visitor and any script or AI agent given it; authenticated = any signed-in
+    account. Static: grants, dashboard edits and what the helper functions return are not seen, so the lab check is the proof."""
+    if not t["rls"]:
+        return {"anon": "all", "authenticated": "all"}
+    out = {"anon": "none", "authenticated": "none"}
+    for p in t["policies"].values():
+        if p["cmd"] not in ("select", "all") or p["using"] is None:
+            continue
+        signed_in = bool(SIGNED_IN_ONLY.search(p["using"]))
+        level = "all" if is_true(p["using"]) or signed_in or not USER_SCOPED.search(p["using"]) else "own"
+        for role in ("anon", "authenticated"):
+            if not p["roles"] & {role, "public"} or (role == "anon" and signed_in):
+                continue  # a policy that requires a signed-in caller gives anon nothing
+            if READ_RANK[level] > READ_RANK[out[role]]:
+                out[role] = level
+    return out
+
+
 def analyze(files):
     """files: [(path, sql)] in migration order. Returns (tables, findings)."""
     tables, functions, buckets, findings, views = {}, {}, [], [], {}
@@ -359,7 +382,7 @@ def analyze(files):
     for t in tables.values():
         personal = [c for c in t["columns"] if PERSONAL.search(c)]
         out_tables.append({"name": t["name"], "rls_enabled": t["rls"], "policies": len(t["policies"]), "personal_columns": personal,
-                           "file": t["file"], "line": t["line"]})
+                           "read": read_access(t), "file": t["file"], "line": t["line"]})
         if not t["rls"]:
             find("PL-008", "critical" if personal or t["vector"] else "high", t["name"], t["file"], t["line"], t["stmt"],
                  "Anyone with the public key can read and change every row through the Supabase API." +
