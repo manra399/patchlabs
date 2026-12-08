@@ -122,6 +122,7 @@
   <url><loc>https://patchlabs.dev/learn/supabase-function-search-path-mutable</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-hide-column-from-users</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-infinite-recursion-policy</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-lock-column-rls</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-mcp-patient-data</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-multi-tenant-rls</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-permission-denied-new-table</loc><lastmod>2026-12-08</lastmod></url>

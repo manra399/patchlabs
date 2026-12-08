@@ -154,6 +154,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [Supabase storage bucket public by mistake: who can download and list files, switching to private, signed URLs](https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake)
 - [Read-only Postgres role for an integration: BYPASSRLS vs a role-scoped policy, and removing the role on Postgres 16+](https://patchlabs.dev/learn/supabase-read-only-integration-role)
 - [AI coding agents, Supabase keys and egress: an agent that can read a key and reach the internet can leak it; no-network and internal-network limits, scoped agent role (lab, Postgres 17)](https://patchlabs.dev/learn/ai-coding-agent-key-egress)
+- [Lock one column (price, status) under Supabase RLS: column grants vs trigger vs a security definer function with an ownership check (lab, Postgres 17 and 18)](https://patchlabs.dev/learn/supabase-lock-column-rls)
 
 ## Free tools
 

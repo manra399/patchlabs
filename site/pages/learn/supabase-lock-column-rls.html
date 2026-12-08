@@ -1,0 +1,236 @@
+<!--
+title: Stop users changing one column (price, status) in Supabase: grants vs trigger vs function | PatchLabs
+description: RLS checks the row, not the column. Lab-tested three ways to lock price or status: column grants, a trigger, and a security definer function with an ownership check.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How do I stop users changing one column, like price or status, in Supabase?","description":"RLS checks the row, not the column. Lab-tested three ways to lock price or status: column grants, a trigger, and a security definer function with an ownership check.","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-lock-column-rls"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How do I stop users changing one column, like price or status, in Supabase?","item":"https://patchlabs.dev/learn/supabase-lock-column-rls"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can RLS restrict which columns a user can update in Supabase?","acceptedAnswer":{"@type":"Answer","text":"No. A policy decides which rows a user can update, not which columns. Use column grants, a trigger, or a database function. In our lab an owner-only update policy let a customer set her own order’s price to 0.01."}},{"@type":"Question","name":"Should I use column grants or a trigger to lock a column?","acceptedAnswer":{"@type":"Answer","text":"Column grants are simplest, but they reject any update that names the locked column, even with the same value, so forms that resend the whole row break. A trigger that compares old and new values allows those and blocks real changes."}},{"@type":"Question","name":"Is a security definer function safe for changing order status?","acceptedAnswer":{"@type":"Answer","text":"Only with an ownership check inside it. It skips RLS, and anon can execute new functions by default. In our lab a function without a check let another user and a logged-out visitor cancel someone else’s order."}},{"@type":"Question","name":"Why set search_path = '' on a Supabase function?","acceptedAnswer":{"@type":"Answer","text":"So the function always uses the objects you named, not ones found first on the caller’s search path. The Security Advisor flags functions without it. Write every table and function name with its schema."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls" aria-current="page">Lock one column (price, status)</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Lock one column (price, status)</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>How do I stop users changing one column, like price or status, in Supabase?</h1>
+      <p class="lede">Row level security can’t lock a column: an owner-only update policy lets the owner change every column of their row, including <code>price</code> and <code>status</code>. Use a column grant, a <code>BEFORE UPDATE</code> trigger, or take away direct updates and change status only through a database function that checks <code>auth.uid()</code> and sets <code>search_path = ''</code>.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 8 Dec 2026</span><span>5 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In our lab a signed-in customer set her own order’s price to 0.01 and status to delivered with one PATCH each, under a normal “update own orders” policy.</li><li>Column grants stopped it with 42501, but also rejected a form that resent the unchanged price.</li><li>A trigger stopped real changes and let unchanged values through; the server could still change price.</li><li>A <code>security definer</code> “cancel order” function with no ownership check let another user, and a logged-out visitor, cancel someone else’s order. With an <code>auth.uid()</code> check, <code>search_path = ''</code> and no anon EXECUTE, only the owner could.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why an update policy doesn’t protect price</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#compare">Three fixes, side by side</a></li><li><a href="#grants">Fix A: column grants</a></li><li><a href="#trigger">Fix B: a trigger that rejects changes from API users</a></li><li><a href="#function">Fix C: no direct update, status changes through a function</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="why">Why an update policy doesn’t protect price</h2>
+<p>A delivery or shop app often has an <code>orders</code> table with <code>customer_id</code>, <code>item</code>, <code>note</code>, <code>price</code> and <code>status</code>, and a policy “customers can update their own orders” so they can add a delivery note. That policy asks one question: is this row yours? It doesn’t ask which columns change. Supabase’s column-level security page says the same: an owner policy gives full access to update the row, every column included.</p>
+<p>The same gap lets users <a href="/learn/supabase-users-make-themselves-admin">make themselves admin</a> through a <code>role</code> column. This page is about money and workflow columns, where the right fix is often not a grant.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<div class="code"><div class="code-bar"><span class="name">lab output, 8 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- orders(id, customer_id, item, note, price, status); RLS on</span>
+<span class="c">-- policies: read own, update own (using + with check auth.uid() = customer_id)</span>
+Alice PATCH her order price=0.01:         [HTTP 204, rows changed: 1]
+Alice PATCH her order status=delivered:   [HTTP 204, rows changed: 1]
+order 1: price=0.01 status=delivered
+Bob PATCH Alice's order:                  [HTTP 204, rows changed: 0]</code></pre></div>
+<p>In the browser that is <code>supabase.from('orders').update({ price: 0.01 }).eq('id', 1)</code>. RLS did its job for Bob (0 rows), and none for Alice’s own row.</p>
+
+<h2 id="compare">Three fixes, side by side</h2>
+<div class="table-wrap"><table class="table">
+<thead><tr><th></th><th>Column grant</th><th>Trigger</th><th>Function only</th></tr></thead>
+<tbody>
+<tr><td>Changing price from the browser</td><td>403, 42501</td><td>403, 42501 (our message)</td><td>403, 42501</td></tr>
+<tr><td>Form resends the unchanged price</td><td>403: the whole update fails</td><td>Allowed</td><td>Not used: no direct update</td></tr>
+<tr><td>Server (secret key) changes price</td><td>Allowed</td><td>Allowed</td><td>Allowed</td></tr>
+<tr><td>Status rules (only “placed” can be cancelled)</td><td>No</td><td>Possible, gets long</td><td>Yes, in one place</td></tr>
+<tr><td>Main trap</td><td>Every new editable column needs a grant</td><td>Check the role, or the server is blocked too</td><td>Missing ownership check; anon can call it</td></tr>
+</tbody></table></div>
+
+<h2 id="grants">Fix A: column grants</h2>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_orders_column_grants.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>revoke update on public.orders from authenticated;
+grant update (item, note) on public.orders to authenticated;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Alice PATCH price=0.01:   {"code":"42501","message":"permission denied for table orders"} [HTTP 403]
+Alice PATCH note:         [HTTP 204, rows changed: 1]
+Alice PATCH whole row from a form, price unchanged (24.00):
+                          {"code":"42501","message":"permission denied for table orders"} [HTTP 403]</code></pre></div>
+<p>Postgres checks the columns named in the update, not whether their values change. Many AI-built edit forms send the whole row back, so after this fix they fail until the code sends only <code>item</code> and <code>note</code>. Test your edit screens after applying it.</p>
+
+<h2 id="trigger">Fix B: a trigger that rejects changes from API users</h2>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_orders_lock_columns.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create function public.orders_lock_columns() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user in ('anon', 'authenticated')
+     and (new.price is distinct from old.price or new.status is distinct from old.status) then
+    raise exception 'price and status can only be changed by the server' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+create trigger orders_lock_columns before update on public.orders
+for each row execute function public.orders_lock_columns();</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Alice PATCH price=0.01:                {"code":"42501","message":"price and status can only be changed by the server"} [HTTP 403]
+Alice PATCH whole row, price unchanged: [HTTP 204, rows changed: 1]
+server (postgres / service_role) sets price=20: ok</code></pre></div>
+<p>The trigger compares old and new values, so a form that resends everything still works. It checks <code>current_user</code>, so your server code, the dashboard and other triggers can still set price. Leave that check out and you block your own checkout code. Errcode 42501 makes PostgREST return 403 rather than 400.</p>
+
+<h2 id="function">Fix C: no direct update, status changes through a function</h2>
+<p>This is what the builder in our case moved to: customers can’t update orders at all, and a function does the one change they’re allowed. It’s the cleanest for workflow columns. It’s also where we see the worst mistakes, because a <code>security definer</code> function skips RLS.</p>
+<div class="code"><div class="code-bar"><span class="name">What an AI builder often writes (don’t ship this)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create function public.cancel_order(order_id int) returns void
+language sql security definer as $$
+  update public.orders set status = 'cancelled' where id = order_id and status = 'placed';
+$$;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Bob POST /rpc/cancel_order {"order_id":1} (Alice's order):  [HTTP 204, rows changed: 1]
+logged-out POST /rpc/cancel_order (anon has EXECUTE by default): [HTTP 204, rows changed: 1]
+functions with no fixed search_path: cancel_order</code></pre></div>
+<p>The function runs as its owner, so RLS no longer asks whose order it is, and new functions in <code>public</code> are executable by <code>anon</code> by default. The Security Advisor also flags it as <a href="/learn/supabase-function-search-path-mutable">function search path mutable</a>.</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_cancel_order.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>revoke update on public.orders from authenticated;
+grant update (note) on public.orders to authenticated;  -- only if customers still edit notes
+
+create or replace function public.cancel_order(order_id int) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.orders set status = 'cancelled'
+   where id = order_id
+     and customer_id = (select auth.uid())
+     and status = 'placed';
+  if not found then
+    raise exception 'order not found or cannot be cancelled' using errcode = 'P0001';
+  end if;
+end $$;
+
+revoke execute on function public.cancel_order(int) from public, anon;
+grant execute on function public.cancel_order(int) to authenticated;</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Bob cancels Alice's order:     {"code":"P0001","message":"order not found or cannot be cancelled"} [HTTP 400]
+logged-out call:               {"code":"42501","message":"permission denied for function cancel_order"} [HTTP 401]
+Alice PATCH status directly:   {"code":"42501","message":"permission denied for table orders"} [HTTP 403]
+Alice cancels her own order:   [HTTP 204]
+Alice cancels it again:        {"code":"P0001", … } [HTTP 400]
+functions with no fixed search_path now: none</code></pre></div>
+<p>With <code>search_path = ''</code>, write every name with its schema (<code>public.orders</code>, <code>auth.uid()</code>). Revoke from <code>public</code> as well as <code>anon</code>: the default EXECUTE grant goes to <code>public</code>. One detail from our first run: errcode <code>P0002</code> came back from PostgREST as HTTP 500, so use <code>P0001</code> (400) or <code>42501</code> (403) for errors the user should see.</p>
+
+<h2 id="verify">How to check it worked</h2>
+<p>Read-only: which columns can signed-in users update on <code>orders</code>, and which functions skip RLS and can be called while logged out?</p>
+<div class="code"><div class="code-bar"><span class="name">lock-column-check.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select table_name, string_agg(column_name, ', ' order by column_name) as update_columns
+from information_schema.column_privileges
+where table_schema = 'public' and grantee = 'authenticated' and privilege_type = 'UPDATE'
+group by 1 order by 1;
+
+select p.proname, has_function_privilege('anon', p.oid, 'execute') as anon_can_call,
+       coalesce(array_to_string(p.proconfig, ','), '') like '%search_path%' as fixed_search_path
+from pg_proc p
+where p.pronamespace = 'public'::regnamespace and p.prosecdef;</code></pre></div>
+<p>If <code>price</code>, <code>status</code>, <code>amount</code>, <code>credits</code> or <code>paid</code> shows up in the first list without a trigger guarding it, users can set it. In the second, a <code>true</code> in <code>anon_can_call</code> or a <code>false</code> in <code>fixed_search_path</code> needs a look. Then test for real: sign in as a customer and run the update from the browser console. It must fail.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>In my Supabase app customers can update their own rows in public.orders, so they can also change price and status. Lock those columns. Revoke update on public.orders from authenticated and grant update only on the columns customers really edit (list them from the app code). Move every status change customers may make into a security definer function that sets search_path = '', uses schema-qualified names, checks customer_id = (select auth.uid()) and the current status inside the update, and raises errcode P0001 when nothing matched. Revoke execute on each such function from public and anon and grant it to authenticated. Make sure edit forms send only the editable columns. Show me the SQL before you apply it.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Can RLS restrict which columns a user can update in Supabase?</h3>
+<p>No. A policy decides which rows a user can update, not which columns. Use column grants, a trigger, or a database function. In our lab an owner-only update policy let a customer set her own order’s price to 0.01.</p>
+<h3>Should I use column grants or a trigger to lock a column?</h3>
+<p>Column grants are simplest, but they reject any update that names the locked column, even with the same value, so forms that resend the whole row break. A trigger that compares old and new values allows those and blocks real changes.</p>
+<h3>Is a security definer function safe for changing order status?</h3>
+<p>Only with an ownership check inside it. It skips RLS, and anon can execute new functions by default. In our lab a function without a check let another user and a logged-out visitor cancel someone else’s order.</p>
+<h3>Why set search_path = '' on a Supabase function?</h3>
+<p>So the function always uses the objects you named, not ones found first on the caller’s search path. The Security Advisor flags functions without it. Write every table and function name with its schema.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: Column Level Security</a>, read 8 Dec 2026: an owner policy allows updating every column; grant update per column.</li>
+  <li><a href="https://supabase.com/docs/guides/database/database-advisors?lint=0011_function_search_path_mutable">Supabase: lint 0011 function_search_path_mutable</a>: set a fixed search_path on functions.</li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY">PostgreSQL: Writing SECURITY DEFINER functions safely</a>, and the default EXECUTE grant to PUBLIC.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as two customers and a logged-out visitor, 8 Dec 2026. Synthetic orders only; same results on both versions. Script and full output: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/08-lock-one-column">supabase-rls-labs/08-lock-one-column</a>.</li>
+  <li>Prompted by a Flutter + Supabase delivery-app builder who moved order status into a function plus a price trigger after a PatchLabs comment on LinkedIn, 8 Dec 2026.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-013"><span class="n-big">PL-013 · coming</span><h3>Users can make themselves admin</h3></a><a class="card link" href="/findings/pl-004"><span class="n-big">PL-004</span><h3>UPDATE policy missing WITH CHECK</h3></a><a class="card link" href="/findings/pl-019"><span class="n-big">PL-019</span><h3>Access decided by user_metadata, which users can edit</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-lock-colu">Public GitHub repo</label>
+            <input id="rls-supabase-lock-colu" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 8 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-lock-column-rls">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-read-only-integration-role" rel="prev"><span>Previous guide</span>A read-only role for an integration: BYPASSRLS or a role-scoped policy?</a><a class="next" href="/learn/user-metadata-vs-app-metadata" rel="next"><span>Next guide</span>user_metadata vs app_metadata: where to store roles in Supabase</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#why">Why an update policy doesn’t protect price</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#compare">Three fixes, side by side</a></li><li><a href="#grants">Fix A: column grants</a></li><li><a href="#trigger">Fix B: a trigger that rejects changes from API users</a></li><li><a href="#function">Fix C: no direct update, status changes through a function</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

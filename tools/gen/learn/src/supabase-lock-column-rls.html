@@ -1,0 +1,155 @@
+title: Stop users changing one column (price, status) in Supabase: grants vs trigger vs function
+description: RLS checks the row, not the column. Lab-tested three ways to lock price or status: column grants, a trigger, and a security definer function with an ownership check.
+h1: How do I stop users changing one column, like price or status, in Supabase?
+navtitle: Lock one column (price, status)
+topic: supabase
+order: 71
+short: An owner-only update policy lets users rewrite price and status. Three lab-tested ways to lock one column, and the trap in each.
+lede: Row level security can’t lock a column: an owner-only update policy lets the owner change every column of their row, including <code>price</code> and <code>status</code>. Use a column grant, a <code>BEFORE UPDATE</code> trigger, or take away direct updates and change status only through a database function that checks <code>auth.uid()</code> and sets <code>search_path = ''</code>.
+tldr: In our lab a signed-in customer set her own order’s price to 0.01 and status to delivered with one PATCH each, under a normal “update own orders” policy. || Column grants stopped it with 42501, but also rejected a form that resent the unchanged price. || A trigger stopped real changes and let unchanged values through; the server could still change price. || A <code>security definer</code> “cancel order” function with no ownership check let another user, and a logged-out visitor, cancel someone else’s order. With an <code>auth.uid()</code> check, <code>search_path = ''</code> and no anon EXECUTE, only the owner could.
+findings: PL-013, PL-004, PL-019
+cta: rls
+checked: 2026-12-08
+---
+<h2 id="why">Why an update policy doesn’t protect price</h2>
+<p>A delivery or shop app often has an <code>orders</code> table with <code>customer_id</code>, <code>item</code>, <code>note</code>, <code>price</code> and <code>status</code>, and a policy “customers can update their own orders” so they can add a delivery note. That policy asks one question: is this row yours? It doesn’t ask which columns change. Supabase’s column-level security page says the same: an owner policy gives full access to update the row, every column included.</p>
+<p>The same gap lets users <a href="/learn/supabase-users-make-themselves-admin">make themselves admin</a> through a <code>role</code> column. This page is about money and workflow columns, where the right fix is often not a grant.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+[[CODE lab output, 8 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)]]
+-- orders(id, customer_id, item, note, price, status); RLS on
+-- policies: read own, update own (using + with check auth.uid() = customer_id)
+Alice PATCH her order price=0.01:         [HTTP 204, rows changed: 1]
+Alice PATCH her order status=delivered:   [HTTP 204, rows changed: 1]
+order 1: price=0.01 status=delivered
+Bob PATCH Alice's order:                  [HTTP 204, rows changed: 0]
+[[/CODE]]
+<p>In the browser that is <code>supabase.from('orders').update({ price: 0.01 }).eq('id', 1)</code>. RLS did its job for Bob (0 rows), and none for Alice’s own row.</p>
+
+<h2 id="compare">Three fixes, side by side</h2>
+<div class="table-wrap"><table class="table">
+<thead><tr><th></th><th>Column grant</th><th>Trigger</th><th>Function only</th></tr></thead>
+<tbody>
+<tr><td>Changing price from the browser</td><td>403, 42501</td><td>403, 42501 (our message)</td><td>403, 42501</td></tr>
+<tr><td>Form resends the unchanged price</td><td>403: the whole update fails</td><td>Allowed</td><td>Not used: no direct update</td></tr>
+<tr><td>Server (secret key) changes price</td><td>Allowed</td><td>Allowed</td><td>Allowed</td></tr>
+<tr><td>Status rules (only “placed” can be cancelled)</td><td>No</td><td>Possible, gets long</td><td>Yes, in one place</td></tr>
+<tr><td>Main trap</td><td>Every new editable column needs a grant</td><td>Check the role, or the server is blocked too</td><td>Missing ownership check; anon can call it</td></tr>
+</tbody></table></div>
+
+<h2 id="grants">Fix A: column grants</h2>
+[[CODE supabase/migrations/…_orders_column_grants.sql]]
+revoke update on public.orders from authenticated;
+grant update (item, note) on public.orders to authenticated;
+[[/CODE]]
+[[CODE lab output]]
+Alice PATCH price=0.01:   {"code":"42501","message":"permission denied for table orders"} [HTTP 403]
+Alice PATCH note:         [HTTP 204, rows changed: 1]
+Alice PATCH whole row from a form, price unchanged (24.00):
+                          {"code":"42501","message":"permission denied for table orders"} [HTTP 403]
+[[/CODE]]
+<p>Postgres checks the columns named in the update, not whether their values change. Many AI-built edit forms send the whole row back, so after this fix they fail until the code sends only <code>item</code> and <code>note</code>. Test your edit screens after applying it.</p>
+
+<h2 id="trigger">Fix B: a trigger that rejects changes from API users</h2>
+[[CODE supabase/migrations/…_orders_lock_columns.sql]]
+create function public.orders_lock_columns() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user in ('anon', 'authenticated')
+     and (new.price is distinct from old.price or new.status is distinct from old.status) then
+    raise exception 'price and status can only be changed by the server' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+create trigger orders_lock_columns before update on public.orders
+for each row execute function public.orders_lock_columns();
+[[/CODE]]
+[[CODE lab output]]
+Alice PATCH price=0.01:                {"code":"42501","message":"price and status can only be changed by the server"} [HTTP 403]
+Alice PATCH whole row, price unchanged: [HTTP 204, rows changed: 1]
+server (postgres / service_role) sets price=20: ok
+[[/CODE]]
+<p>The trigger compares old and new values, so a form that resends everything still works. It checks <code>current_user</code>, so your server code, the dashboard and other triggers can still set price. Leave that check out and you block your own checkout code. Errcode 42501 makes PostgREST return 403 rather than 400.</p>
+
+<h2 id="function">Fix C: no direct update, status changes through a function</h2>
+<p>This is what the builder in our case moved to: customers can’t update orders at all, and a function does the one change they’re allowed. It’s the cleanest for workflow columns. It’s also where we see the worst mistakes, because a <code>security definer</code> function skips RLS.</p>
+[[CODE What an AI builder often writes (don’t ship this)]]
+create function public.cancel_order(order_id int) returns void
+language sql security definer as $$
+  update public.orders set status = 'cancelled' where id = order_id and status = 'placed';
+$$;
+[[/CODE]]
+[[CODE lab output]]
+Bob POST /rpc/cancel_order {"order_id":1} (Alice's order):  [HTTP 204, rows changed: 1]
+logged-out POST /rpc/cancel_order (anon has EXECUTE by default): [HTTP 204, rows changed: 1]
+functions with no fixed search_path: cancel_order
+[[/CODE]]
+<p>The function runs as its owner, so RLS no longer asks whose order it is, and new functions in <code>public</code> are executable by <code>anon</code> by default. The Security Advisor also flags it as <a href="/learn/supabase-function-search-path-mutable">function search path mutable</a>.</p>
+[[CODE supabase/migrations/…_cancel_order.sql]]
+revoke update on public.orders from authenticated;
+grant update (note) on public.orders to authenticated;  -- only if customers still edit notes
+
+create or replace function public.cancel_order(order_id int) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.orders set status = 'cancelled'
+   where id = order_id
+     and customer_id = (select auth.uid())
+     and status = 'placed';
+  if not found then
+    raise exception 'order not found or cannot be cancelled' using errcode = 'P0001';
+  end if;
+end $$;
+
+revoke execute on function public.cancel_order(int) from public, anon;
+grant execute on function public.cancel_order(int) to authenticated;
+[[/CODE]]
+[[CODE lab output]]
+Bob cancels Alice's order:     {"code":"P0001","message":"order not found or cannot be cancelled"} [HTTP 400]
+logged-out call:               {"code":"42501","message":"permission denied for function cancel_order"} [HTTP 401]
+Alice PATCH status directly:   {"code":"42501","message":"permission denied for table orders"} [HTTP 403]
+Alice cancels her own order:   [HTTP 204]
+Alice cancels it again:        {"code":"P0001", … } [HTTP 400]
+functions with no fixed search_path now: none
+[[/CODE]]
+<p>With <code>search_path = ''</code>, write every name with its schema (<code>public.orders</code>, <code>auth.uid()</code>). Revoke from <code>public</code> as well as <code>anon</code>: the default EXECUTE grant goes to <code>public</code>. One detail from our first run: errcode <code>P0002</code> came back from PostgREST as HTTP 500, so use <code>P0001</code> (400) or <code>42501</code> (403) for errors the user should see.</p>
+
+<h2 id="verify">How to check it worked</h2>
+<p>Read-only: which columns can signed-in users update on <code>orders</code>, and which functions skip RLS and can be called while logged out?</p>
+[[CODE lock-column-check.sql (read-only)]]
+select table_name, string_agg(column_name, ', ' order by column_name) as update_columns
+from information_schema.column_privileges
+where table_schema = 'public' and grantee = 'authenticated' and privilege_type = 'UPDATE'
+group by 1 order by 1;
+
+select p.proname, has_function_privilege('anon', p.oid, 'execute') as anon_can_call,
+       coalesce(array_to_string(p.proconfig, ','), '') like '%search_path%' as fixed_search_path
+from pg_proc p
+where p.pronamespace = 'public'::regnamespace and p.prosecdef;
+[[/CODE]]
+<p>If <code>price</code>, <code>status</code>, <code>amount</code>, <code>credits</code> or <code>paid</code> shows up in the first list without a trigger guarding it, users can set it. In the second, a <code>true</code> in <code>anon_can_call</code> or a <code>false</code> in <code>fixed_search_path</code> needs a look. Then test for real: sign in as a customer and run the update from the browser console. It must fail.</p>
+
+<h2 id="prompt">Ask your AI builder to fix it</h2>
+[[CODE Prompt for your AI builder]]
+In my Supabase app customers can update their own rows in public.orders, so they can also change price and status. Lock those columns. Revoke update on public.orders from authenticated and grant update only on the columns customers really edit (list them from the app code). Move every status change customers may make into a security definer function that sets search_path = '', uses schema-qualified names, checks customer_id = (select auth.uid()) and the current status inside the update, and raises errcode P0001 when nothing matched. Revoke execute on each such function from public and anon and grant it to authenticated. Make sure edit forms send only the editable columns. Show me the SQL before you apply it.
+[[/CODE]]
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Can RLS restrict which columns a user can update in Supabase?</h3>
+<p>No. A policy decides which rows a user can update, not which columns. Use column grants, a trigger, or a database function. In our lab an owner-only update policy let a customer set her own order’s price to 0.01.</p>
+<h3>Should I use column grants or a trigger to lock a column?</h3>
+<p>Column grants are simplest, but they reject any update that names the locked column, even with the same value, so forms that resend the whole row break. A trigger that compares old and new values allows those and blocks real changes.</p>
+<h3>Is a security definer function safe for changing order status?</h3>
+<p>Only with an ownership check inside it. It skips RLS, and anon can execute new functions by default. In our lab a function without a check let another user and a logged-out visitor cancel someone else’s order.</p>
+<h3>Why set search_path = '' on a Supabase function?</h3>
+<p>So the function always uses the objects you named, not ones found first on the caller’s search path. The Security Advisor flags functions without it. Write every table and function name with its schema.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: Column Level Security</a>, read 8 Dec 2026: an owner policy allows updating every column; grant update per column.</li>
+  <li><a href="https://supabase.com/docs/guides/database/database-advisors?lint=0011_function_search_path_mutable">Supabase: lint 0011 function_search_path_mutable</a>: set a fixed search_path on functions.</li>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY">PostgreSQL: Writing SECURITY DEFINER functions safely</a>, and the default EXECUTE grant to PUBLIC.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as two customers and a logged-out visitor, 8 Dec 2026. Synthetic orders only; same results on both versions. Script and full output: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/08-lock-one-column">supabase-rls-labs/08-lock-one-column</a>.</li>
+  <li>Prompted by a Flutter + Supabase delivery-app builder who moved order status into a function plus a price trigger after a PatchLabs comment on LinkedIn, 8 Dec 2026.</li>
+</ul>
