@@ -93,6 +93,7 @@ Each ID has a page at https://patchlabs.dev/findings/pl-0NN with vulnerable exam
 - Why auth.uid() is null and RLS seems not to work (SQL editor and service_role skip RLS): https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working
 - Supabase storage bucket public by mistake: who can download and list files, switching to private, signed URLs: https://patchlabs.dev/learn/supabase-storage-bucket-public-by-mistake, /learn/supabase-read-only-integration-role
 - Read-only Postgres role for an integration: BYPASSRLS vs a role-scoped policy, and removing the role on Postgres 16+: https://patchlabs.dev/learn/supabase-read-only-integration-role
+- AI coding agent key egress: lab where an agent on a normal Docker network sent a fake service_role key to a collector; --network none and --internal network stopped it; scoped agent role fails closed: https://patchlabs.dev/learn/ai-coding-agent-key-egress
 Hub: https://patchlabs.dev/learn
 
 ## Plans (limits enforced by the API)

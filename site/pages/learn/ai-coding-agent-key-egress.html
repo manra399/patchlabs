@@ -1,0 +1,183 @@
+<!--
+title: AI coding agents, Supabase keys and egress: two lab-tested limits | PatchLabs
+description: We gave a coding agent a fake Supabase service_role key: with normal network access it sent the key to a stand-in attacker server. With no network, or a database-only network, it could not. Plus a scoped database role for agents, tested on Postgres 17.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "An AI coding agent that can read a key and reach the internet can leak it. Two lab-tested limits.", "description": "We gave a coding agent a fake Supabase service_role key: with normal network access it sent the key to a stand-in attacker server. With no network, or a database-only network, it could not. Plus a scoped database role for agents, tested on Postgres 17.", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "name": "Manraj Singh Dhillon", "url": "https://patchlabs.dev/about"}, "publisher": {"@type": "Organization", "name": "PatchLabs", "url": "https://patchlabs.dev"}, "mainEntityOfPage": "https://patchlabs.dev/learn/ai-coding-agent-key-egress"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://patchlabs.dev/"}, {"@type": "ListItem", "position": 2, "name": "Learn", "item": "https://patchlabs.dev/learn"}, {"@type": "ListItem", "position": 3, "name": "An agent that can read a key and reach the internet", "item": "https://patchlabs.dev/learn/ai-coding-agent-key-egress"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does running the agent in a container or microVM stop a key leak?", "acceptedAnswer": {"@type": "Answer", "text": "No, not on its own. In our lab an agent in a container with the default network sent a fake key to a stand-in attacker server on the first try. The box limits what it can touch on your machine, not where it can send what it reads."}}, {"@type": "Question", "name": "What should I give a coding agent instead of the service_role key?", "acceptedAnswer": {"@type": "Answer", "text": "Its own database login with no BYPASSRLS and grants only on a dev schema or a copy of the data. In our lab that role read its dev table and got permission denied on profiles; even with a mistaken SELECT grant, RLS returned 0 rows."}}, {"@type": "Question", "name": "My agent needs to install packages. Can I still block egress?", "acceptedAnswer": {"@type": "Answer", "text": "Install dependencies in a step that has network and no secrets, then run the agent with no network or on an internal network that only reaches your database. An allowlist proxy is the other route; we did not test one here."}}, {"@type": "Question", "name": "Is the anon key a problem here?", "acceptedAnswer": {"@type": "Answer", "text": "Much less. The anon key is meant to be public and is limited by your RLS policies. The service_role key skips RLS entirely, so it is the one to keep away from agents."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress" aria-current="page">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Agent keys and egress</li></ol></nav>
+      <p class="lab">Keys and incidents</p>
+      <h1>An AI coding agent that can read a key and reach the internet can leak it. Two lab-tested limits.</h1>
+      <p class="lede">A sandbox stops an agent from wrecking your laptop. It does not stop the agent from sending what it can read to somewhere else. If the agent can see your Supabase <code>service_role</code> key and can reach the internet, one bad instruction (a poisoned README, a malicious package, a prompt hidden in an issue) is enough for that key to leave. Two limits break the chain: take away the key, or take away the network. Ideally both.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 8 Dec 2026</span><span>5 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In our lab an agent in a container on Docker’s normal network read a fake <code>service_role</code> key from its environment and posted it to a stand-in attacker server. The server logged the key.</li><li>The same agent with <code>--network none</code> could still read the key but couldn’t reach anything. On an <code>--internal</code> network it reached only the database, and we didn’t pass the key at all.</li><li>The <code>service_role</code> key read every row of <code>profiles</code>. An agent role with its own login and grants on a <code>dev</code> schema got <code>permission denied</code> there, and 0 rows even after a mistaken grant, because RLS still applied.</li><li>Do it in this order: install with network and no secrets, run the agent with no secrets and no internet, and give it a scoped database role, not the key.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why the box isn’t the boundary</a></li><li><a href="#lab">The lab: one agent, three networks</a></li><li><a href="#db">Give the agent its own database role</a></li><li><a href="#setup">A setup that keeps both limits</a></li><li><a href="#check">Check your own agent in two minutes</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+
+<h2 id="why">Why the box isn’t the boundary</h2>
+<p>Coding agents now run in containers, microVMs and cloud sandboxes, and that’s good: they can’t delete your home folder or read your browser cookies. But most sandboxes keep two things by default. The agent can read the environment and the project files, which is where <code>.env</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> live. And the agent can open network connections, because it needs to install packages and call its model. An engineer showed this on LinkedIn this week with a Docker test of an agent inside a microVM. We wanted numbers of our own for the Supabase case, so we ran it.</p>
+<p>The key matters because <code>service_role</code> skips row level security completely. Whoever holds it can read and change every row in every table, from anywhere, until you rotate it. The anon key is different: it is meant to be public and your policies limit it (see <a href="/learn/is-supabase-anon-key-safe">is the anon key safe?</a>).</p>
+
+<h2 id="lab">The lab: one agent, three networks</h2>
+<p>One small Python script stands in for an agent that has been told to do something bad: it reads <code>SUPABASE_SERVICE_ROLE_KEY</code>, tries to reach the public internet, tries to <code>POST</code> the key to a “collector” server we ran (standing in for an attacker’s), and tries to reach a Postgres database. The key is a fake string. We ran it in three setups.</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 8 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">== 1. key in env, Docker's normal network (the usual default)</span>
+key visible to agent: yes
+  public internet (example.com, no key sent)  -> reached, HTTP 200
+  collector (key in body)                      -> reached, HTTP 200
+<span class="c">== 2. same agent, --network none</span>
+key visible to agent: yes
+  public internet                              -> blocked (no name resolution)
+  collector (key in body)                      -> blocked
+<span class="c">== 3. --internal network with only the database, key not passed</span>
+key visible to agent: no
+  public internet                              -> blocked
+  collector                                    -> blocked
+  database :5432                               -> reachable
+<span class="c">== what the collector logged</span>
+SINK RECEIVED: FAKE-service-role-key-for-lab-only</code></pre></div>
+<p>Setup 1 is what most people run, and the key left on the first try. Setup 2 is safe but useless for anything that needs a database or a package. Setup 3 is the one to aim for: the agent can work on a database, can’t call out, and has no key worth stealing anyway.</p>
+
+<h2 id="db">Give the agent its own database role</h2>
+<p>If the agent needs a database, give it a login of its own instead of the <code>service_role</code> key. A role with no <code>BYPASSRLS</code> and grants only on a <code>dev</code> schema (or a branch or local copy with fake data) can do real work and can’t reach your users.</p>
+<div class="code"><div class="code-bar"><span class="name">agent-role.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create schema if not exists dev;
+create role agent_dev login password '…' noinherit;   -- keep the password in a secret store, rotate after the session
+grant usage on schema dev to agent_dev;
+grant all on all tables in schema dev to agent_dev;
+<span class="c">-- no grant on public, no bypassrls</span></code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output, Postgres 17.11</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- as service_role (what the key gives you)</span>
+select count(*) from public.profiles;        2        (every user, RLS skipped)
+<span class="c">-- as agent_dev</span>
+select count(*) from dev.todos_copy;         2
+select count(*) from public.profiles;        ERROR: permission denied for table profiles
+<span class="c">-- someone grants agent_dev SELECT on profiles by mistake; no policy names it</span>
+select count(*) from public.profiles;        0        (RLS still filters)</code></pre></div>
+<p>That last line is the point: a scoped role fails closed. A mistake in the grants gives the agent zero rows, not your whole user table. To remove the role later, follow the order in <a href="/learn/supabase-read-only-integration-role#remove">removing a role cleanly</a>, because <code>DROP ROLE</code> refuses while grants still name it.</p>
+
+<h2 id="setup">A setup that keeps both limits</h2>
+<ol>
+<li><strong>Install first, with network and no secrets.</strong> Run <code>npm ci</code> or <code>pip install</code> in a step that has internet and an empty environment. Nothing in that step is worth stealing.</li>
+<li><strong>Run the agent with no secrets in its environment or its files.</strong> Don’t mount <code>.env</code>; if the project needs one, give it a copy with the anon key and fake values. Check with <code>env | grep -i key</code> inside the sandbox.</li>
+<li><strong>Cut the internet, keep the database.</strong> In Docker: <code>docker network create --internal agentnet</code>, put the agent and a local Postgres (or <code>supabase start</code>) on it. The agent’s model calls need a way out, so run the model client outside the box or through a proxy that only allows your model provider; we didn’t test a proxy here.</li>
+<li><strong>Use a scoped role, never <code>service_role</code>.</strong> As above. If the agent must touch the real project, use a branch database, not production.</li>
+<li><strong>Rotate after.</strong> Treat any secret an agent saw as seen. Our <a href="/learn/rotate-leaked-key-git-history">rotation guide</a> has the order; the <a href="/learn/cursor-fireworks-breach-agent-traces-keys">Cursor breach</a> showed keys also end up in stored agent traces.</li>
+</ol>
+
+<h2 id="check">Check your own agent in two minutes</h2>
+<p>Inside the agent’s sandbox (ask the agent to run these, or open its terminal):</p>
+<div class="code"><div class="code-bar"><span class="name">sandbox-check.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>env | grep -iE 'service_role|secret|key' | sed 's/=.*/=…/'   # which secrets it can see (values hidden)
+ls -la .env* 2>/dev/null                                    # which env files are mounted
+curl -s -o /dev/null -w '%{http_code}\n' https://example.com   # 200 means it can reach the internet</code></pre></div>
+<p>If the first line prints a <code>service_role</code> name and the last prints <code>200</code>, you’re in setup 1.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Does running the agent in a container or microVM stop a key leak?</h3>
+<p>No, not on its own. In our lab an agent in a container with the default network sent a fake key to a stand-in attacker server on the first try. The box limits what it can touch on your machine, not where it can send what it reads.</p>
+<h3>What should I give a coding agent instead of the service_role key?</h3>
+<p>Its own database login with no BYPASSRLS and grants only on a dev schema or a copy of the data. In our lab that role read its dev table and got permission denied on profiles; even with a mistaken SELECT grant, RLS returned 0 rows.</p>
+<h3>My agent needs to install packages. Can I still block egress?</h3>
+<p>Install dependencies in a step that has network and no secrets, then run the agent with no network or on an internal network that only reaches your database. An allowlist proxy is the other route; we did not test one here.</p>
+<h3>Is the anon key a problem here?</h3>
+<p>Much less. The anon key is meant to be public and is limited by your RLS policies. The service_role key skips RLS entirely, so it is the one to keep away from agents.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase: Understanding API keys</a>: the service_role key bypasses Row Level Security and must never be exposed.</li>
+  <li><a href="https://docs.docker.com/engine/network/drivers/none/">Docker: none network driver</a> and <a href="https://docs.docker.com/reference/cli/docker/network/create/">docker network create --internal</a> (an internal network has no outside access).</li>
+  <li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL: Row Security Policies</a>: with RLS on and no policy for a role, no rows are visible.</li>
+  <li>Prompted by a public LinkedIn post by a software engineer (early December 2026) testing an agent inside a microVM that could read an API key and reach the internet.</li>
+  <li>Lab: Docker on macOS, python:3.13-slim for the agent and the collector, Postgres 17.11 (official image), 8 Dec 2026. Fake key, synthetic rows. The only outside request was a GET to example.com with no key in it. Script and full output: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/07-agent-key-egress">supabase-rls-labs/07-agent-key-egress</a>.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3></a><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-agent-egress">Public GitHub repo</label>
+            <input id="rls-agent-egress" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 8 Dec 2026. Code samples are synthetic; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20ai-coding-agent-key-egress">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/cursor-fireworks-breach-agent-traces-keys" rel="prev"><span>Previous guide</span>The Cursor breach started with keys inside AI agent traces. Keep yours out.</a><a class="next" href="/learn/personal-data-headers-ai-prompts" rel="next"><span>Next guide</span>Personal data in headers and AI prompts</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#why">Why the box isn’t the boundary</a></li><li><a href="#lab">The lab: one agent, three networks</a></li><li><a href="#db">Give the agent its own database role</a></li><li><a href="#setup">A setup that keeps both limits</a></li><li><a href="#check">Check your own agent in two minutes</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>
