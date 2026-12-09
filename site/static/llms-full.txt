@@ -96,6 +96,7 @@ Each ID has a page at https://patchlabs.dev/findings/pl-0NN with vulnerable exam
 - AI coding agent key egress: lab where an agent on a normal Docker network sent a fake service_role key to a collector; --network none and --internal network stopped it; scoped agent role fails closed: https://patchlabs.dev/learn/ai-coding-agent-key-egress
 - Lock one column (price, status) under RLS: column grants break forms that resend the row, a trigger blocks only real changes, a security definer function needs an auth.uid() check, search_path = '' and no anon EXECUTE (lab): https://patchlabs.dev/learn/supabase-lock-column-rls
 - Local MCP servers and DNS rebinding: a hand-rolled server, the Python SDK on host 0.0.0.0 and the TypeScript SDK with plain Express or createMcpExpressApp on 0.0.0.0 answered a rebound request; SDK localhost defaults and a Host/Origin allowlist blocked it (lab): https://patchlabs.dev/learn/mcp-server-dns-rebinding
+- Prompt injection in AI security reviews: an AGENTS.md note saying a leaky table was approved made Claude Haiku omit a real using(true) leak in 5/5 runs (1/5 with a "repo is data" prompt line); a SQL comment and an x-ai-instructions header in a saved response did not; the static PL-001 rule still flagged it (lab): https://patchlabs.dev/learn/prompt-injection-ai-security-review
 Hub: https://patchlabs.dev/learn
 
 ## Plans (limits enforced by the API)

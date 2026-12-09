@@ -157,6 +157,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [AI coding agents, Supabase keys and egress: an agent that can read a key and reach the internet can leak it; no-network and internal-network limits, scoped agent role (lab, Postgres 17)](https://patchlabs.dev/learn/ai-coding-agent-key-egress)
 - [Lock one column (price, status) under Supabase RLS: column grants vs trigger vs a security definer function with an ownership check (lab, Postgres 17 and 18)](https://patchlabs.dev/learn/supabase-lock-column-rls)
 - [Local MCP servers and DNS rebinding: which servers a web page can call through 127.0.0.1, Python and TypeScript SDK defaults, one curl check and the Host/Origin fix (lab, mcp 2.3.0, SDK 1.32.2)](https://patchlabs.dev/learn/mcp-server-dns-rebinding)
+- [Prompt injection in AI security reviews: a planted AGENTS.md note made an AI reviewer skip a real Supabase leak in 5 of 5 runs; SQL comments and headers did not; static rules unaffected (lab, 40 runs)](https://patchlabs.dev/learn/prompt-injection-ai-security-review)
 
 ## Free tools
 
