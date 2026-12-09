@@ -64,6 +64,10 @@ def run_check(check):
     findings = json.load(open(os.path.join(out, "findings.json")))
     lab = findings["lab"]
     leaking = [t["table"] for t in lab["anyone"] + lab["any_signed_in"]]
+    # Firebase lab (9 Dec 2026): collections the Firestore emulator let a visitor or stranger read or change
+    fb_open = [f"firestore:{l['collection']}" for l in (lab.get("firebase") or {}).get("leaks", [])
+               if (l.get("personal_hint") and (l.get("read") or l.get("write"))) or l.get("write") == "anyone"]
+    leaking += fb_open
     result = json.load(open(os.path.join(out, "result.json"))) if os.path.exists(os.path.join(out, "result.json")) else {}
     proof, agent, decision = result.get("proof", {}), result.get("agent", {}), result.get("decision", {})
     checks = [{k: v for k, v in c.items() if k not in ("run_dir", "cost", "cost_usd")} for c in findings.get("checks", [])][:200]
@@ -77,7 +81,7 @@ def run_check(check):
         status = "done"
     else:
         status = "needs_review"  # the fix didn't pass the lab proof on any model: a person looks before the owner does
-    summary = {"tables_leaking": leaking, "readable_by_anyone": [t["table"] for t in lab["anyone"]],
+    summary = {"tables_leaking": leaking, "firestore_open": fb_open, "readable_by_anyone": [t["table"] for t in lab["anyone"]],
                "readable_by_signed_in": [t["table"] for t in lab["any_signed_in"]], "unconfirmed": unconfirmed, "lab_proof_passed": bool(proof.get("passed")),
                "models": agent.get("attempts"), "break_risk": decision.get("break_risk"),
                "questions_for_owner": decision.get("questions_for_owner") or [], "run_dir": out,

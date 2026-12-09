@@ -11,7 +11,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/1-in-4">Research</a></li><li aria-current="page">Findings</li></ol></nav>
       <p class="lab">Finding index</p>
       <h1>Every problem we test for, with the fix and the proof.</h1>
-      <p class="lede">36 live checks with stable IDs: 8 that PatchLabs Lab proves in a database rebuilt from your migrations, 17 that PatchLabs Code finds by reading your repo, and 11 that Live posture reads from your public home page on a domain you verify. 5 more are written up but not tested yet, and are marked as coming. Each page shows vulnerable code, a way to check your own project and the fix.</p>
+      <p class="lede">37 live checks with stable IDs: 9 that PatchLabs Lab proves in a database rebuilt from your migrations, 17 that PatchLabs Code finds by reading your repo, and 11 that Live posture reads from your public home page on a domain you verify. 5 more are written up but not tested yet, and are marked as coming. Each page shows vulnerable code, a way to check your own project and the fix.</p>
       <div class="row mt-3"><a class="btn primary large" href="/#check">Check my app free</a><a class="btn secondary large" href="/learn">Read the guides</a></div>
     </div>
   </section>
@@ -40,7 +40,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
           <button type="button" class="f-chipbtn" data-filter="live" aria-pressed="false">Live</button>
           <button type="button" class="f-chipbtn" data-filter="coming" aria-pressed="false">Coming</button>
         </div>
-        <p class="f-count" aria-live="polite"><span id="f-shown">41</span> of 41 shown</p>
+        <p class="f-count" aria-live="polite"><span id="f-shown">42</span> of 42 shown</p>
       </div>
       <div class="f-group">
         <p class="lab red">Live · PatchLabs Lab · who can read what in your database</p>
@@ -53,6 +53,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       <a class="f-row" href="/findings/pl-006" data-line="lab" data-sev="high" data-status="live"><span class="fid">PL-006</span><div><h3>SECURITY DEFINER function exposed</h3><p>A function that runs with the owner's powers, callable by anyone through the API.</p></div><span class="sevcell"><span class="pill sev-high">high or medium</span></span><span class="where">RLS check</span><span class="go" aria-hidden="true">→</span></a>
       <a class="f-row" href="/findings/pl-007" data-line="lab" data-sev="medium" data-status="live"><span class="fid">PL-007</span><div><h3>Public storage bucket</h3><p>Files in this bucket are served to anyone with the link. ID scans and invoices don't belong there.</p></div><span class="sevcell"><span class="pill sev-medium">medium</span></span><span class="where">RLS check</span><span class="go" aria-hidden="true">→</span></a>
       <a class="f-row" href="/findings/pl-008" data-line="lab" data-sev="critical" data-status="live"><span class="fid">PL-008</span><div><h3>Row level security not enabled</h3><p>No rules at all. With API access granted, anyone with the public key can read and change every row.</p></div><span class="sevcell"><span class="pill sev-critical">critical</span></span><span class="where">RLS check · lab</span><span class="go" aria-hidden="true">→</span></a>
+      <a class="f-row" href="/findings/pl-042" data-line="lab" data-sev="critical" data-status="live"><span class="fid">PL-042</span><div><h3>Firestore data readable or changeable by the wrong people</h3><p>Your Firestore rules let a logged-out visitor, or any signed-in stranger, read or change another user's documents. The lab proved it with fake data.</p></div><span class="sevcell"><span class="pill sev-critical">critical</span></span><span class="where">Lab · Firebase emulator</span><span class="go" aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="f-group">

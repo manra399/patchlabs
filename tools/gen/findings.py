@@ -1841,6 +1841,58 @@ where schemaname = 'public'
     related=["PL-002", "PL-004", "PL-019"],
 ))
 
+# ------------------------------------------------------------------ PL-042
+F.append(dict(
+    id="PL-042", slug="pl-042", group="data", line="lab", status="live",
+    title="Firestore data readable or changeable by the wrong people",
+    short="Your Firestore rules let a logged-out visitor, or any signed-in stranger, read or change another user's documents. The lab proved it with fake data.",
+    desc="PL-042: your Firebase Firestore security rules let anyone (or any signed-in account) read or change another user's documents. PatchLabs runs your own rules in the Firestore emulator with fake data to prove it. How to check, and the fix.",
+    sev="critical", sevlabel="critical (high if signed-in only)", who="Anyone who opens your app, or anyone who creates an account",
+    found="the PatchLabs Firebase lab (from 9 Dec 2026), run on your own firestore.rules in the official Firestore emulator",
+    proof="Lab-proven per app: the emulator returned the owner's fake document to a visitor or a stranger",
+    what="""<p>Firebase apps talk to Firestore straight from the browser or phone, so your <code>firestore.rules</code> file is the only thing deciding who can read and change each document. PL-042 means the PatchLabs lab ran <strong>your own rules</strong> in Google's Firestore emulator, seeded a fake document for one user, and then a logged-out visitor or a different signed-in user was able to read it, list it, change it, or write a new document pretending to be that user.</p>
+<p>The lab never connects to your real Firebase project. It reads <code>firestore.rules</code> and the collection names your code uses from the repo, and everything it reads or writes is fake.</p>""",
+    why="""<p>The common causes: the rules from Firebase's “test mode” (<code>allow read, write: if request.time &lt; timestamp.date(...)</code>), which open every collection until a date; a catch-all <code>match /{document=**}</code> with <code>if request.auth != null</code>, which lets any account read every user's data; and per-collection rules that check that someone is signed in but never compare <code>request.auth.uid</code> with the document's owner. AI app builders often write the last one, because it makes the app work on the first try.</p>""",
+    vuln=sql("""rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;   // any account reads every user's data
+    }
+  }
+}""", "firestore.rules (vulnerable)"),
+    check=sql("""# PatchLabs runs your rules in the emulator for you: paste your repo at patchlabs.dev
+# or test yourself with the official emulator and @firebase/rules-unit-testing:
+npx firebase emulators:exec --only firestore --project demo-test "node test-rules.mjs"
+# in test-rules.mjs: seed a doc as user A (withSecurityRulesDisabled), then try getDoc() as
+# unauthenticatedContext() and as authenticatedContext('user-b'): both should fail""", "check-pl-042"),
+    fix="""<p>Remove catch-all and test-mode rules, and give each collection a rule that compares the signed-in user with the document's owner, for reads and for writes.</p>""" +
+    sql("""- match /{document=**} { allow read, write: if request.auth != null; }
++ match /users/{userId} {
++   allow read, write: if request.auth != null && request.auth.uid == userId;
++ }
++ match /orders/{orderId} {
++   allow read: if request.auth != null && resource.data.userId == request.auth.uid;
++   allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
++   allow update, delete: if false;   // changes go through your server
++ }""", "firestore.rules (fixed)") +
+    """<p>Deploy with <code>firebase deploy --only firestore:rules</code>, then re-run the check. Collections that really are public (a product catalogue, published posts) can keep <code>allow read: if true</code>, but never <code>write</code>.</p>""",
+    proof_tr=tr("our Firestore emulator test · fake documents", [
+        "{STEP:BEFORE}  catch-all rule: allow read, write: if request.auth != null",
+        "~          {anon}       get users/owner      → denied            {DENIED}",
+        "~          stranger   get users/owner      → owner's email     {LEAK}",
+        "~          stranger   update orders/owner  → changed           {LEAK}",
+        "{STEP:FIX}     per-collection rules: request.auth.uid == owner",
+        "{STEP:PROVE}   stranger   get users/owner      → denied            {DENIED}",
+        "~          owner      get users/owner      → own document      {OK}",
+    ], '<span>Run in the official Firestore emulator (firebase-tools 14), 9 Dec 2026 · fake documents</span>'),
+    proof_note="""<p>The lab runs your committed <code>firestore.rules</code> with three people: a logged-out visitor, a signed-in stranger and the owner. It tests the collections named in your rules and in your code (<code>collection(db, "...")</code>, <code>.collection("...")</code>). Only what the emulator actually returned is reported. Rules that exist only in the Firebase console and not in the repo can't be tested.</p>""",
+    intended="""<p>Collections that are public on purpose (a catalogue, published posts) are listed as readable but marked as likely intended when their name doesn't suggest personal data. Say so and they stay off your report.</p>""",
+    sevwhy="""<p>Critical when a logged-out visitor can read or change it: anyone with your app's public config (it ships in every page) can do the same. High when only signed-in accounts can, because anyone can create an account.</p>""",
+    study=None, lint=None,
+    related=["PL-025", "PL-001", "PL-012"],
+))
+
 # ------------------------------------------------------------------ PL-041
 F.append(dict(
     id="PL-041", slug="pl-041", group="data", line="code", status="live",
@@ -2749,7 +2801,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
