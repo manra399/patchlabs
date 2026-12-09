@@ -1,6 +1,6 @@
 <!--
 title: PL-023 Dependency with a known vulnerability | PatchLabs findings
-description: PL-023: an npm package version in your lockfile has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.
+description: PL-023: a package version in your lockfile (npm, Python, Ruby, Go, PHP, Rust or Java) has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.
 layout: marketing
 nav: findings
 head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="stylesheet" href="/assets/pages/B-findings.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"PL-023: Dependency with a known vulnerability","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}</script>
@@ -148,7 +148,7 @@ npm install lodash@4.17.21
 </pre>
   <div class="window-foot"><span class="pill plain">synthetic example</span><span>Report excerpt · read from the repo, not lab-proven</span></div>
 </div>
-      <p>PatchLabs Code reads exact versions from <code>package-lock.json</code>, <code>npm-shrinkwrap.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code>, or exact versions in <code>package.json</code> when there is no lockfile. It never installs packages or runs your code. Package names and versions, and nothing else from your repo, are sent to the public OSV API. If OSV can't be reached, the dependency check is reported as skipped rather than as clean.</p>
+      <p>PatchLabs Code reads exact versions from <code>package-lock.json</code>, <code>npm-shrinkwrap.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code>, or exact versions in <code>package.json</code> when there is no lockfile. Since 9 December 2026 it also reads Python (<code>requirements*.txt</code> pins, <code>poetry.lock</code>, <code>Pipfile.lock</code>, <code>uv.lock</code>), Ruby (<code>Gemfile.lock</code>), Go (<code>go.mod</code>), PHP (<code>composer.lock</code>), Rust (<code>Cargo.lock</code>) and Java/Kotlin (<code>gradle.lockfile</code>, literal <code>pom.xml</code> versions); for those, use your own ecosystem's audit tool (<code>pip-audit</code>, <code>bundle audit</code>, <code>govulncheck</code>, <code>composer audit</code>, <code>cargo audit</code>) to cross-check. It never installs packages or runs your code. Package names and versions, and nothing else from your repo, are sent to the public OSV API. If OSV can't be reached, the dependency check is reported as skipped rather than as clean.</p>
 
       <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
       <p>An advisory for a development-only tool that never runs in production can reasonably wait for your next upgrade. Note why, and upgrade when convenient; old versions collect more advisories over time.</p>

@@ -506,6 +506,7 @@ a.cap-row:hover { background: var(--bg-2); }
 .h4-works { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 10px 34px; margin: 40px 0 0; color: var(--muted); }
 .h4-works span { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; width: 100%; text-align: center; color: var(--faint); }
 .h4-works b { font: 600 22px/1 var(--display); letter-spacing: -.01em; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.h4-works-note { margin: 14px auto 0; max-width: 640px; text-align: center; font-size: 14px; color: var(--muted); }
 
 /* Section heads for v4: short, roomy */
 .h4-head { max-width: 720px; margin: 0 0 52px; }

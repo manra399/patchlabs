@@ -1492,7 +1492,7 @@ F.append(dict(
     id="PL-023", slug="pl-023", group="keys", line="code", status="live",
     title="Dependency with a known vulnerability",
     short="A package version in your lockfile matches a published advisory in the OSV database.",
-    desc="PL-023: an npm package version in your lockfile has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.",
+    desc="PL-023: a package version in your lockfile (npm, Python, Ruby, Go, PHP, Rust or Java) has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.",
     sev="from advisory", sevlabel="from the advisory", who="Depends on the advisory", found="PatchLabs Code: your lockfile and the OSV database",
     proof="Not lab-proven: package and advisory in the report",
     what="""<p>OSV (<a href="https://osv.dev">osv.dev</a>) is an open database of published vulnerabilities that gathers advisories from GitHub, npm and other sources, keyed by package and version. PL-023 means a package version pinned in your lockfile appears in one of those advisories. The report shows the package, the installed version, the advisory and, where the advisory names one, the version that fixes it.</p>
@@ -1528,7 +1528,7 @@ npm install lodash@4.17.21
         "{STEP:OSV}     checked against osv.dev",
         "~          offline: reported as skipped",
     ], CODE_FOOT),
-    proof_note="""<p>PatchLabs Code reads exact versions from <code>package-lock.json</code>, <code>npm-shrinkwrap.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code>, or exact versions in <code>package.json</code> when there is no lockfile. It never installs packages or runs your code. Package names and versions, and nothing else from your repo, are sent to the public OSV API. If OSV can't be reached, the dependency check is reported as skipped rather than as clean.</p>""",
+    proof_note="""<p>PatchLabs Code reads exact versions from <code>package-lock.json</code>, <code>npm-shrinkwrap.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code>, or exact versions in <code>package.json</code> when there is no lockfile. Since 9 December 2026 it also reads Python (<code>requirements*.txt</code> pins, <code>poetry.lock</code>, <code>Pipfile.lock</code>, <code>uv.lock</code>), Ruby (<code>Gemfile.lock</code>), Go (<code>go.mod</code>), PHP (<code>composer.lock</code>), Rust (<code>Cargo.lock</code>) and Java/Kotlin (<code>gradle.lockfile</code>, literal <code>pom.xml</code> versions); for those, use your own ecosystem's audit tool (<code>pip-audit</code>, <code>bundle audit</code>, <code>govulncheck</code>, <code>composer audit</code>, <code>cargo audit</code>) to cross-check. It never installs packages or runs your code. Package names and versions, and nothing else from your repo, are sent to the public OSV API. If OSV can't be reached, the dependency check is reported as skipped rather than as clean.</p>""",
     intended="""<p>An advisory for a development-only tool that never runs in production can reasonably wait for your next upgrade. Note why, and upgrade when convenient; old versions collect more advisories over time.</p>""",
     sevwhy="""<p>Taken from the advisory, because its authors know the bug best. PatchLabs doesn't re-score it and doesn't check whether your code reaches the vulnerable function.</p>""",
     study=None, lint=None,
