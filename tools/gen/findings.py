@@ -1841,6 +1841,46 @@ where schemaname = 'public'
     related=["PL-002", "PL-004", "PL-019"],
 ))
 
+# ------------------------------------------------------------------ PL-043
+F.append(dict(
+    id="PL-043", slug="pl-043", group="code", line="code", status="live",
+    title="API route reads or changes a record by id with no sign-in check",
+    short="Change the number in /api/orders/123 and you get someone else's order: the route loads the record by id and never checks who is asking.",
+    desc="PL-043: an API route (Next.js, Express, FastAPI, Flask) loads, changes or deletes a database record by an id from the request and never checks who is signed in, so anyone can read other users' records. How to check, and the fix.",
+    sev="high", sevlabel="high", who="Anyone who can guess or count ids, signed in or not",
+    found="PatchLabs Code and patchlabs-cli 0.10.0 (static, from 9 Dec 2026)",
+    proof="Not lab-proven: file and line in the report, read from the route handler",
+    what="""<p>Most apps that are not on Supabase row level security decide access in their own server code. A route such as <code>GET /api/orders/[id]</code> is supposed to return an order only to the person who placed it. PL-043 means the handler takes the id from the URL, query string or body, reads or changes the record in the database, and nothing in the handler, its route definition or the project's middleware checks who is signed in. Anyone can walk through ids and read, change or delete other people's records. It is the most common web security bug, listed first by OWASP as broken access control (often called IDOR).</p>
+<p>PatchLabs reads Next.js route handlers and <code>pages/api</code>, Express-style routers (including handlers defined in another file), FastAPI and Flask. It counts a sign-in check in the handler, middleware in the route definition (<code>app.get('/x/:id', requireAuth, ...)</code>), a path-prefix <code>app.use('/api', auth)</code> and a Next.js <code>middleware.ts</code> that calls your auth library.</p>""",
+    why="""<p>“Add an endpoint that returns an order by id” produces exactly this: the shortest working handler. Auth is often added to the pages a user sees, so the app looks protected, while the API underneath answers anyone. A second common case is a route that checks someone is signed in but then loads the record by id alone, so any account can read every account's data; add the owner to the query to close it.</p>""",
+    vuln=sql("""// app/api/orders/[id]/route.ts
+export async function GET(req: Request, { params }: { params: { id: string } }) {
+  const order = await prisma.order.findUnique({ where: { id: params.id } });  // anyone, any id
+  return Response.json(order);
+}""", "app/api/orders/[id]/route.ts (vulnerable)"),
+    check=sql("""# the free, open-source scanner (reads your code as text, sends nothing)
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+# or by hand: call your own API signed out, then as a second test account, with another user's id
+curl -i https://your-app.example/api/orders/<an id that belongs to account A>   # expect 401, got 200?""", "check-pl-043"),
+    fix="""<p>Check who is signed in first, then load the record by id <em>and</em> owner, so a wrong id returns nothing.</p>""" +
+    sql("""+ import { auth } from "@/auth";
+  export async function GET(req: Request, { params }: { params: { id: string } }) {
++   const session = await auth();
++   if (!session?.user) return new Response("Unauthorized", { status: 401 });
+-   const order = await prisma.order.findUnique({ where: { id: params.id } });
++   const order = await prisma.order.findFirst({ where: { id: params.id, userId: session.user.id } });
++   if (!order) return new Response("Not found", { status: 404 });
+    return Response.json(order);
+  }""", "app/api/orders/[id]/route.ts (fixed)") +
+    """<p>In Express, put your auth middleware in the route (<code>router.get('/orders/:id', requireAuth, ...)</code>) and filter by <code>req.user.id</code>. In FastAPI, add <code>user = Depends(get_current_user)</code> and filter by <code>owner_id == user.id</code>. Return 404 rather than 403 for other users' ids, so ids can't be probed.</p>""",
+    proof_tr=None, proof_note="""<p>This is a static read of your route handlers, not a test against your running app, so it can miss auth done in a helper with an unusual name or a gateway in front of the app, and it can flag a route that is protected somewhere it does not read. It errs on the side of silence: routes for webhooks, auth callbacks, health checks and public paths are skipped. Tell us if a flagged route is public on purpose and it stays off your report.</p>""",
+    intended="""<p>Some routes really are public by id: a published blog post, a shared link with an unguessable token, a public product page. If the record holds nothing private, say so and the finding is closed.</p>""",
+    sevwhy="""<p>High: one request per id exposes or changes another person's record, and ids are often sequential. It is not critical only because it is a static finding and has not been reproduced against your app.</p>""",
+    study=None, lint=None,
+    related=["PL-022", "PL-020", "PL-002"],
+))
+
 # ------------------------------------------------------------------ PL-042
 F.append(dict(
     id="PL-042", slug="pl-042", group="data", line="lab", status="live",
@@ -2801,7 +2841,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
