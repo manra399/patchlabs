@@ -45,6 +45,17 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
   <div class="wrap">
     <div class="cl">
 
+      <article class="cl-entry" id="dec-9" aria-labelledby="dec-9-h">
+        <div class="cl-date"><time datetime="2026-12-09">9 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-9-h">Check that a web page can’t call your local MCP server.</h2>
+          <ul class="cl-items">
+            <li id="dec-9-mcp-rebinding"><span class="tag new">New</span><div><h3>Guide: local MCP servers and DNS rebinding</h3><p><a href="/learn/mcp-server-dns-rebinding">Can a website call the MCP server on your laptop?</a> We sent eight local MCP servers the headers a DNS-rebound browser page sends. A hand-rolled server, the Python SDK told <code>host="0.0.0.0"</code>, and the TypeScript SDK with plain Express or <code>createMcpExpressApp({ host: "0.0.0.0" })</code> returned a fake <code>DATABASE_URL</code>; the SDK localhost defaults and a six-line Host/Origin allowlist blocked it. One <code>curl</code> to check your own. Lab in <a href="https://github.com/manra399/supabase-rls-labs/tree/main/09-mcp-dns-rebinding">supabase-rls-labs</a>.</p></div></li>
+            <li id="dec-9-who-reads"><span class="tag new">New</span><div><h3>Free RLS check: who can read each table</h3><p>The <a href="/tools/rls-check#who-reads">free RLS check</a> now says, for every table, what the public key (any visitor, script or AI agent) and any signed-in account can read: every row, their own rows, or nothing.</p></div></li>
+          </ul>
+        </div>
+      </article>
+
       <article class="cl-entry" id="dec-8" aria-labelledby="dec-8-h">
         <div class="cl-date"><time datetime="2026-12-08">8 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">

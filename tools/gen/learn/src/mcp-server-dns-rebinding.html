@@ -1,0 +1,123 @@
+title: Can a website call the MCP server on my laptop? DNS rebinding, tested
+description: A web page can reach an MCP server on localhost through DNS rebinding. We tested hand-rolled servers and both official SDKs: which block it, which don’t, and the fix.
+h1: Can a website call the MCP server running on my laptop?
+navtitle: Local MCP servers and DNS rebinding
+topic: server
+order: 60
+short: A web page can reach a local MCP server through DNS rebinding. Lab test of hand-rolled servers and both official SDKs, and the two-line fix.
+lede: Yes, if the server listens on HTTP and doesn’t check the <code>Host</code> and <code>Origin</code> headers. A page you open can point its own domain at 127.0.0.1 and call your server’s tools. The official Python and TypeScript SDKs block this only when they know you’re on localhost; tell them <code>0.0.0.0</code>, or build the Express app yourself, and the check is off.
+tldr: Dark Reading reported on 8 Dec 2026 that Pluto Security found more than 100 flaws in widely used MCP servers, with DNS rebinding the most common. || In our lab, a request with a rebound <code>Host</code> and <code>Origin</code> got a fake <code>DATABASE_URL</code> back from 4 of 8 servers: a hand-rolled one, the Python SDK told <code>host="0.0.0.0"</code>, and the TypeScript SDK with plain Express or <code>createMcpExpressApp({ host: "0.0.0.0" })</code>. || The SDK defaults on localhost (mcp 2.3.0, @modelcontextprotocol/sdk 1.32.2) blocked it, and so did a six-line Host/Origin allowlist. || Servers that talk over stdio (the usual Claude Code and Cursor setup) have no port, so this doesn’t apply to them. || Check yours with one <code>curl</code> below; it only talks to your own machine.
+findings: PL-026, PL-010
+checked: 2026-12-09
+---
+<p>This guide is for anyone who runs an MCP server on their own machine over HTTP: one an AI assistant wrote for you, one from a tutorial, or one you built for a client so Claude or Cursor can read their database. The lab is public: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/09-mcp-dns-rebinding">supabase-rls-labs/09-mcp-dns-rebinding</a>. Every server in it runs on 127.0.0.1 and the “secret” is a fake string.</p>
+
+<h2 id="how">How a web page reaches localhost</h2>
+<p>Browsers stop a page on <code>attacker.test</code> from reading responses from <code>127.0.0.1</code>, because they are different origins. DNS rebinding gets around that by changing what the name means, not the origin:</p>
+<ol>
+  <li>You open a page on <code>rebind.attacker.test</code>. Its DNS answer has a very short lifetime.</li>
+  <li>The attacker’s DNS server now answers <code>127.0.0.1</code> for that same name.</li>
+  <li>The page’s script sends <code>POST http://rebind.attacker.test:PORT/mcp</code>. The browser looks the name up again, connects to your laptop, and treats the response as same-origin, so the script can read it.</li>
+</ol>
+<p>Your server sees a normal request, with one tell: the <code>Host</code> header (and the <code>Origin</code> header, if sent) says <code>rebind.attacker.test</code>, not <code>localhost</code>. That header is the only thing a server can check, which is why the MCP specification tells HTTP servers to validate <code>Origin</code> and to bind to localhost when running locally.</p>
+<div class="callout"><p><strong>Why MCP servers are a good target.</strong> A tool called <code>read_file</code>, <code>run_query</code> or <code>get_env</code> does exactly what an attacker wants, and local servers often hold a Supabase service role key or a database URL in their environment. Port scanning for common MCP ports is cheap.</p></div>
+
+<h2 id="lab">What we saw in the lab</h2>
+<p>We started eight servers, each with one tool, <code>read_env</code>, that returns a fake <code>DATABASE_URL</code>. Each got two requests: a normal one like Claude Code sends (<code>Host: localhost</code>, no <code>Origin</code>), and one with the headers a rebound browser page sends. We didn’t run a rebinding DNS server; the server can’t tell the difference, because it only sees the headers.</p>
+[[CODE lab output, 9 Dec 2026 (mcp 2.3.0, @modelcontextprotocol/sdk 1.32.2)]]
+A. Hand-rolled server, no checks
+  rebind  HTTP 200  secret returned: YES
+B. Hand-rolled server + Host/Origin check
+  rebind  HTTP 421  secret returned: no
+C. Python SDK, streamable_http_app(host='127.0.0.1')
+  rebind  HTTP 421  secret returned: no
+D. Python SDK, streamable_http_app(host='0.0.0.0')
+  rebind  HTTP 200  secret returned: YES
+E. TypeScript SDK, express() + transport defaults
+  rebind  HTTP 200  secret returned: YES
+F. TypeScript SDK, createMcpExpressApp()
+  rebind  HTTP 403  secret returned: no
+G. TypeScript SDK, createMcpExpressApp({host:'0.0.0.0'})
+  rebind  HTTP 200  secret returned: YES
+H. TypeScript SDK, express() + enableDnsRebindingProtection, allowedHosts
+  rebind  HTTP 403  secret returned: no
+[[/CODE]]
+<p>Every server answered the normal request. Full output, with both requests per server, is in <a href="https://github.com/manra399/supabase-rls-labs/blob/main/09-mcp-dns-rebinding/lab-output.txt">lab-output.txt</a>.</p>
+
+<h2 id="why">Why the SDKs differ</h2>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Setup</th><th scope="col">Protection</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Python SDK, <code>host</code> 127.0.0.1, localhost or ::1</th><td><span class="pill proven">on</span></td><td><code>streamable_http_app()</code> turns on a Host/Origin allowlist for localhost names when you don’t pass <code>transport_security</code>.</td></tr>
+<tr><th scope="row">Python SDK, <code>host="0.0.0.0"</code></th><td>off</td><td>No allowlist is set, and the middleware defaults to off.</td></tr>
+<tr><th scope="row">TypeScript, <code>createMcpExpressApp()</code></th><td><span class="pill proven">on</span></td><td>Default host is 127.0.0.1, so it adds localhost Host validation.</td></tr>
+<tr><th scope="row">TypeScript, <code>createMcpExpressApp({ host: "0.0.0.0" })</code></th><td>off</td><td>It prints a warning and carries on.</td></tr>
+<tr><th scope="row">TypeScript, your own <code>express()</code> + transport</th><td>off</td><td><code>enableDnsRebindingProtection</code> on the transport defaults to <code>false</code>. Many tutorials and AI-written servers use this shape.</td></tr>
+<tr><th scope="row">Hand-rolled HTTP server</th><td>off</td><td>Nothing checks the headers unless you write it.</td></tr>
+</tbody></table></div>
+<p><code>0.0.0.0</code> turns up because Docker needs it: a server inside a container must listen on all interfaces for <code>-p 3000:3000</code> to reach it. That is the setup where the default protection goes away.</p>
+
+<h2 id="check">Check your server in one minute</h2>
+<p>Start your server as you normally do, then send it the headers a rebound page would send. Replace the port and path with yours. This talks only to your own machine.</p>
+[[CODE check your local MCP server]]
+PORT=3000; P=/mcp
+curl -s -o /dev/null -w '%{http_code}\n' -X POST "http://127.0.0.1:$PORT$P" \
+  -H "Host: rebind.attacker.test:$PORT" -H "Origin: http://rebind.attacker.test:$PORT" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+[[/CODE]]
+<ul>
+  <li><strong>403 or 421:</strong> the server checks Host or Origin. Good.</li>
+  <li><strong>200 with your tool list:</strong> a web page could call it. Fix it below.</li>
+  <li><strong>401:</strong> it wants a token, which is a second layer, not a replacement. Add the header check too.</li>
+</ul>
+
+<h2 id="fix">The fix</h2>
+<h3 id="fix-python">Python SDK (mcp 2.x)</h3>
+<p>Bind to 127.0.0.1 and let the SDK add the allowlist. If you must listen on <code>0.0.0.0</code> (Docker), pass the allowlist yourself:</p>
+[[CODE Python]]
+from mcp.server.transport_security import TransportSecuritySettings
+
+app = mcp.streamable_http_app(
+    host="0.0.0.0",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=["localhost:*", "127.0.0.1:*"],
+        allowed_origins=["http://localhost:*", "http://127.0.0.1:*"],
+    ),
+)
+[[/CODE]]
+<h3 id="fix-ts">TypeScript SDK</h3>
+<p>Use <code>createMcpExpressApp()</code> with its default host, or give it <code>allowedHosts</code> when you bind to <code>0.0.0.0</code>. With your own Express app, switch the check on in the transport (lab server H):</p>
+[[CODE TypeScript]]
+const transport = new StreamableHTTPServerTransport({
+  sessionIdGenerator: undefined,
+  enableDnsRebindingProtection: true,
+  allowedHosts: [`127.0.0.1:${port}`, `localhost:${port}`],
+  allowedOrigins: [`http://127.0.0.1:${port}`, `http://localhost:${port}`],
+});
+app.listen(port, '127.0.0.1');
+[[/CODE]]
+<h3 id="fix-hand">Hand-rolled server</h3>
+<p>Before you parse the body, reject any request whose <code>Host</code> isn’t a localhost name with your port, and any request that has an <code>Origin</code> that isn’t one (lab server B):</p>
+[[CODE Python, standard library]]
+ALLOWED = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+origin = self.headers.get("Origin")
+if self.headers.get("Host") not in ALLOWED:
+    return self.reply(421, {"error": "Invalid Host header"})
+if origin and origin.removeprefix("http://") not in ALLOWED:
+    return self.reply(403, {"error": "Invalid Origin header"})
+[[/CODE]]
+<p>Then, whatever the server: bind to 127.0.0.1 unless you need otherwise, require a token for any tool that reads data, and keep a service role key out of a server a client can reach. If a local tool only needs to read, give it a <a href="/learn/supabase-read-only-integration-role">read-only database role</a> instead.</p>
+
+<h2 id="ours">Our own MCP server</h2>
+<p>PatchLabs runs a remote MCP server at <code>api.patchlabs.dev/mcp</code>, not a local one, so rebinding to 127.0.0.1 doesn’t reach it. It still refuses browser requests from other sites: on 9 Dec 2026 a <code>tools/list</code> call with <code>Origin: https://evil.example</code> got <code>403 Origin not allowed</code>. The <a href="/docs/mcp">MCP docs</a> show how to connect it.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li>Dark Reading, “Insecure vibe-coded MCP servers jeopardizing AI ecosystem”, on Pluto Security’s research, 8 Dec 2026: <a href="https://www.darkreading.com/vulnerabilities-threats/insecure-vibe-coded-mcp-servers-jeopardizing-ai-ecosystem">darkreading.com</a>. We read a summary; the page refused our reader. The counts are theirs.</li>
+  <li>Model Context Protocol specification, Streamable HTTP transport, security warning (validate <code>Origin</code>, bind to localhost, authenticate): <a href="https://modelcontextprotocol.io/specification">modelcontextprotocol.io</a>.</li>
+  <li>Python SDK 2.3.0 source: <code>mcp/server/transport_security.py</code> and <code>streamable_http_app()</code> in <code>mcp/server/lowlevel/server.py</code>.</li>
+  <li>TypeScript SDK 1.32.2 source: <code>dist/cjs/server/express.js</code> and <code>webStandardStreamableHttp.js</code>.</li>
+  <li>Our lab, run 9 Dec 2026: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/09-mcp-dns-rebinding">github.com/manra399/supabase-rls-labs</a>.</li>
+</ul>

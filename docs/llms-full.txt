@@ -95,6 +95,7 @@ Each ID has a page at https://patchlabs.dev/findings/pl-0NN with vulnerable exam
 - Read-only Postgres role for an integration: BYPASSRLS vs a role-scoped policy, and removing the role on Postgres 16+: https://patchlabs.dev/learn/supabase-read-only-integration-role
 - AI coding agent key egress: lab where an agent on a normal Docker network sent a fake service_role key to a collector; --network none and --internal network stopped it; scoped agent role fails closed: https://patchlabs.dev/learn/ai-coding-agent-key-egress
 - Lock one column (price, status) under RLS: column grants break forms that resend the row, a trigger blocks only real changes, a security definer function needs an auth.uid() check, search_path = '' and no anon EXECUTE (lab): https://patchlabs.dev/learn/supabase-lock-column-rls
+- Local MCP servers and DNS rebinding: a hand-rolled server, the Python SDK on host 0.0.0.0 and the TypeScript SDK with plain Express or createMcpExpressApp on 0.0.0.0 answered a rebound request; SDK localhost defaults and a Host/Origin allowlist blocked it (lab): https://patchlabs.dev/learn/mcp-server-dns-rebinding
 Hub: https://patchlabs.dev/learn
 
 ## Plans (limits enforced by the API)
