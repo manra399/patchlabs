@@ -344,3 +344,27 @@ create policy "anon" on anon_only for select to anon using (true);
     assert r["own_rows"] == {"anon": "own", "authenticated": "own"}  # anon gets no rows in practice: auth.uid() is null
     assert r["members_only"] == {"anon": "none", "authenticated": "all"}
     assert r["anon_only"] == {"anon": "all", "authenticated": "none"}  # anon policies do not apply to signed-in users
+
+
+def test_erasure_map_follows_foreign_keys_to_auth_users():
+    """Where one person's data lives and what deleting their account does to it (Ketan Keshri's erasure map, 9 Dec)."""
+    sql = LEAKY + """
+create table accounts (id uuid primary key references auth.users(id) on delete cascade, email text);
+create table posts (id bigint, author_id uuid references public.accounts (id) on delete cascade, body text);
+create table comments (id bigint, post_id bigint, constraint fk_post foreign key (post_id) references posts(id) on delete cascade);
+create table invoices (id bigint, customer uuid references auth.users on delete set null, billing_address text);
+create table newsletter (id int, email text);
+create table tags (id int, label text);
+create table notes (id int, owner uuid);
+alter table notes add constraint notes_owner foreign key (owner) references auth.users (id) on delete restrict;
+"""
+    tables, _ = rls.analyze([("m.sql", sql)])
+    e = {t["name"]: t["erasure"] for t in tables}
+    assert e["profiles"]["how"] == "blocks"  # references auth.users with no ON DELETE: deleting the user fails
+    assert e["accounts"] == {"how": "cascade", "via": "id → auth.users"}
+    assert e["posts"]["how"] == "cascade" and e["comments"]["how"] == "cascade"  # chain through accounts and posts
+    assert e["invoices"]["how"] == "set_null"  # row and billing_address stay
+    assert e["orders"] == {"how": "by_hand", "via": "user_id (no foreign key)"}
+    assert e["newsletter"] == {"how": "unlinked", "via": "email"}
+    assert e["notes"]["how"] == "blocks"  # ALTER TABLE ... ADD CONSTRAINT ... ON DELETE RESTRICT
+    assert e["tags"] is None and e["products"] is None

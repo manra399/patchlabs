@@ -438,6 +438,21 @@
           ' ' + (si.length ? 'Any signed-in account, including one an agent signs up for, can read every row of ' + plural(si.length, 'table') + ': ' + si.join(', ') + '.' : 'No table gives every row to any signed-in account.') +
           ' Some tables, like a product catalogue, are meant to be public. This is read from the SQL alone; the full check tests it against a real copy of the database.</p></div>';
       }
+      var er = tables.filter(function (t) { return t.erasure; });
+      if (er.length) {
+        var EH = { blocks: ['leak', 'blocks the delete'], by_hand: ['neutral', 'delete by hand'], set_null: ['neutral', 'row stays, link cleared'], unlinked: ['neutral', 'find by email or phone'], cascade: ['proven', 'deleted with the account'] };
+        var ord = ['blocks', 'by_hand', 'set_null', 'unlinked', 'cascade'];
+        er.sort(function (x, y) { return ord.indexOf(x.erasure.how) - ord.indexOf(y.erasure.how); });
+        var nb = er.filter(function (t) { return t.erasure.how === 'blocks'; }).length, nk = er.filter(function (t) { return t.erasure.how !== 'cascade'; }).length;
+        h += '<h3 class="h4 mt-4 mb-2" id="erasure">If a user asks you to delete their data</h3><div class="callout ' + (nb ? 'limit' : 'note') + '"><p>' +
+          '<strong>One person’s data sits in ' + plural(er.length, 'table') + '.</strong> ' +
+          (nb ? plural(nb, 'table') + (nb === 1 ? ' points' : ' point') + ' at the account without <code>on delete cascade</code> or <code>set null</code>, so deleting the user in Supabase fails until those rows go. ' : '') +
+          (nk ? plural(nk, 'table') + (nk === 1 ? ' keeps' : ' keep') + ' something after the account is deleted. ' : 'Every one is deleted with the account. ') +
+          'Files in Storage, backups, logs and copies in other tools (analytics, email, payments) are not covered by these rules. Read from foreign keys in the SQL alone.</p></div>' +
+          '<div class="table-wrap rls-tables"><table class="table compact"><thead><tr><th scope="col">Table</th><th scope="col">When the account is deleted</th><th scope="col">Linked by</th></tr></thead><tbody>' +
+          er.map(function (t) { var x = EH[t.erasure.how] || ['neutral', t.erasure.how]; return '<tr><th scope="row"><code>' + esc(t.name) + '</code></th><td><span class="pill ' + x[0] + '">' + esc(x[1]) + '</span></td><td class="mono small">' + esc(t.erasure.via) + '</td></tr>'; }).join('') +
+          '</tbody></table></div>';
+      }
       h += '<h3 class="h4 mt-4 mb-2">Tables found</h3><div class="table-wrap rls-tables"><table class="table compact"><thead><tr><th scope="col">Table</th><th scope="col">Row level security</th><th scope="col" class="num">Policies</th>' +
         (hasRead ? '<th scope="col">Public key can read</th><th scope="col">Any signed-in user can read</th>' : '') + '<th scope="col">Personal columns</th><th scope="col">Defined at</th></tr></thead><tbody>' +
         tables.map(function (t) {

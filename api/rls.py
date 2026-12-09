@@ -63,6 +63,11 @@ VECTOR_TYPE = re.compile(r"^\s*(?:\"[^\"]+\"|[A-Za-z_][\w$]*)\s+(?:\w+\s*\.\s*)?
 REVOKE_FUNCTION = re.compile(rf"^revoke\s+(?:grant\s+option\s+for\s+)?(?:execute|all)(?:\s+privileges)?\s+on\s+function\s+({NAME})"
                              r".*?\bfrom\s+(.*)$", F)
 VECTOR_OP = re.compile(r"<=>|<#>|<->|<\+>|<~>|<%>")  # pgvector distance operators: the function runs a similarity search
+INLINE_REF = re.compile(rf"^\s*({IDENT})\s+.*?\breferences\s+({NAME})\s*(?:\([^)]*\))?(.*)$", F)
+FK_REF = re.compile(rf"^\s*(?:constraint\s+{IDENT}\s+)?foreign\s+key\s*\(([^)]*)\)\s*references\s+({NAME})\s*(?:\([^)]*\))?(.*)$", F)
+ON_DELETE = re.compile(r"\bon\s+delete\s+(cascade|set\s+null|set\s+default|restrict|no\s+action)\b", re.I)
+PERSON_COL = re.compile(r"^(?:sender|recipient|receiver|buyer|seller|customer|client|patient|student|employee|assignee|reporter|"
+                        r"updated_by|invited_by|follower|following)_?id$", re.I)
 OWNER_COL = re.compile(r"^(?:created_by|owner|author|author_id|creator_id|uploaded_by|tenant)$", re.I)
 JOIN_GUARD = re.compile(r"\bselect\b|\bexists\b|invit|\brole\b|admin|owner", re.I)
 
@@ -239,6 +244,62 @@ def read_access(t):
     return out
 
 
+def fk_refs(part):
+    """[(column, "schema.table", on_delete)] for one column definition or table constraint; on_delete defaults to "no action"."""
+    m = FK_REF.match(part)
+    if m:
+        cols, target, rest = [c.strip().strip('"').lower() for c in m.group(1).split(",")], m.group(2), m.group(3)
+    elif (m := INLINE_REF.match(part)) and not re.match(r"\s*(constraint|primary|unique|check|exclude|like)\b", part, re.I):
+        cols, target, rest = [m.group(1).strip('"').lower()], m.group(2), m.group(3)
+    else:
+        return []
+    od = ON_DELETE.search(rest)
+    how = re.sub(r"\s+", " ", od.group(1).lower()) if od else "no action"
+    return [(c, ".".join(norm(target)), how) for c in cols]
+
+
+def erasure_map(tables):
+    """Where one person's data lives, and what happens to it when their account (auth.users row) is deleted.
+    cascade = deleted with the account; set_null = the row stays with its link cleared; blocks = a no action / restrict
+    reference makes the account delete fail; by_hand = a user column with no foreign key; unlinked = personal columns with no
+    link to an account (find rows by email or phone). Static: triggers, dashboard edits and Storage files are not seen."""
+    out, linked = {}, {"auth.users": ("cascade", "")}
+    for _ in range(len(tables) + 1):  # follow chains: comments -> posts -> profiles -> auth.users
+        changed = False
+        for name, t in tables.items():
+            best = None
+            for col, target, how in t.get("refs", []):
+                if target not in linked:
+                    continue
+                parent = linked[target][0]
+                if how in ("set null", "set default"):
+                    st = "set_null"
+                elif how == "cascade":
+                    st = "cascade" if parent == "cascade" else "set_null" if parent == "set_null" else "blocks" if parent == "blocks" else "by_hand"
+                else:
+                    st = "blocks" if parent in ("cascade", "blocks") else "by_hand"
+                rank = {"blocks": 0, "by_hand": 1, "set_null": 2, "cascade": 3}[st]
+                via = f"{col} \u2192 {target}"
+                if best is None or rank < best[0]:
+                    best = (rank, st, via)
+            if best and linked.get(f"public.{name}", (None,))[0] != best[1]:
+                linked[f"public.{name}"] = (best[1], best[2])
+                changed = True
+        if not changed:
+            break
+    for name, t in tables.items():
+        personal = [c for c in t["columns"] if PERSONAL.search(c)]
+        if f"public.{name}" in linked:
+            st, via = linked[f"public.{name}"]
+            out[name] = {"how": st, "via": via}
+        elif any(MEMBER_USER_COL.match(c) or OWNER_COL.match(c) or PERSON_COL.match(c) for c in t["columns"]):
+            col = next(c for c in t["columns"] if MEMBER_USER_COL.match(c) or OWNER_COL.match(c) or PERSON_COL.match(c))
+            out[name] = {"how": "by_hand", "via": f"{col} (no foreign key)"}
+        elif personal:
+            out[name] = {"how": "unlinked", "via": ", ".join(personal)}
+    return out
+
+
 def analyze(files):
     """files: [(path, sql)] in migration order. Returns (tables, findings)."""
     tables, functions, buckets, findings, views = {}, {}, [], [], {}
@@ -259,7 +320,9 @@ def analyze(files):
                 cols = [re.match(rf"\s*({IDENT})", p).group(1).strip('"').lower() for p in split_top(body or "")
                         if re.match(rf"\s*{IDENT}", p) and not re.match(r"\s*(constraint|primary|unique|foreign|check|exclude|like)\b", p, re.I)]
                 vec = any(VECTOR_TYPE.match(p) for p in split_top(body or ""))
-                tables[t] = {"name": t, "rls": False, "policies": {}, "columns": cols, "vector": vec, "file": path, "line": line, "stmt": st}
+                refs = [r for p in split_top(body or "") for r in fk_refs(p)]
+                tables[t] = {"name": t, "rls": False, "policies": {}, "columns": cols, "vector": vec, "refs": refs,
+                             "file": path, "line": line, "stmt": st}
             elif (m := ALTER_TABLE.match(st)):
                 schema, t = norm(m.group(1))
                 if schema != "public" or t not in tables:
@@ -272,6 +335,10 @@ def analyze(files):
                 for col in re.findall(rf"\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?({IDENT})", action, re.I):
                     if col.lower() not in ("constraint", "primary", "unique", "foreign", "check", "exclude"):
                         tables[t]["columns"].append(col.strip('"').lower())
+                for part in split_top(action):
+                    am = re.match(r"\s*add\s+(?:column\s+(?:if\s+not\s+exists\s+)?)?(.*)$", part, re.I | re.S)
+                    if am:
+                        tables[t].setdefault("refs", []).extend(fk_refs(am.group(1)))
                 if re.search(rf"\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?{IDENT}\s+(?:\w+\s*\.\s*)?(?:vector|halfvec|sparsevec)\b", action, re.I):
                     tables[t]["vector"] = True
             elif (m := DROP_TABLE.match(st)):
@@ -378,11 +445,11 @@ def analyze(files):
                 bid = re.search(r"\bid\s*=\s*'([^']*)'", m.group(2), re.I)
                 buckets.append((bid.group(1) if bid else None, path, line, st))
 
-    out_tables = []
+    out_tables, erase = [], erasure_map(tables)
     for t in tables.values():
         personal = [c for c in t["columns"] if PERSONAL.search(c)]
         out_tables.append({"name": t["name"], "rls_enabled": t["rls"], "policies": len(t["policies"]), "personal_columns": personal,
-                           "read": read_access(t), "file": t["file"], "line": t["line"]})
+                           "read": read_access(t), "erasure": erase.get(t["name"]), "file": t["file"], "line": t["line"]})
         if not t["rls"]:
             find("PL-008", "critical" if personal or t["vector"] else "high", t["name"], t["file"], t["line"], t["stmt"],
                  "Anyone with the public key can read and change every row through the Supabase API." +
