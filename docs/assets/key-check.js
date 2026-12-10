@@ -7,6 +7,7 @@
   var DETECTORS = [
     ['anthropic', 'Anthropic API key', /sk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_\-]{80,}/g, 'high', 'PL-009', 'https://console.anthropic.com/settings/keys'],
     ['openrouter', 'OpenRouter API key', /sk-or-v1-[a-f0-9]{64}/g, 'high', 'PL-009', 'https://openrouter.ai/settings/keys'],
+    ['emergent_llm', 'Emergent Universal LLM key', /sk-emergent-[A-Za-z0-9]{16,}/g, 'high', 'PL-009', 'https://help.emergent.sh/universal-key'],
     ['openai_admin', 'OpenAI admin key', /sk-admin-[A-Za-z0-9_\-]{40,}/g, 'critical', 'PL-009', 'https://platform.openai.com/settings/organization/admin-keys'],
     ['openai_project', 'OpenAI API key', /sk-proj-[A-Za-z0-9_\-]{40,}/g, 'high', 'PL-009', 'https://platform.openai.com/api-keys'],
     ['openai_svc', 'OpenAI service account key', /sk-svcacct-[A-Za-z0-9_\-]{40,}/g, 'high', 'PL-009', 'https://platform.openai.com/api-keys'],

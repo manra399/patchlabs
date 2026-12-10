@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-09T18:00:00Z</updated>
+  <updated>2026-12-10T10:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Emergent apps: what we found in 59 public repos</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/for/emergent"/>
+    <id>https://patchlabs.dev/changelog#dec-10-emergent</id>
+    <updated>2026-12-10T10:00:00Z</updated>
+    <summary>59 random public Emergent repos read with patchlabs-cli 0.11.2: 9 had an API route that reads or changes a record by id with no sign-in check, 4 committed a backend/.env with a real-looking secret. The key scan now recognises Emergent Universal LLM keys; PL-043 false alarms on FastAPI admin dependencies and .well-known paths fixed.</summary>
+  </entry>
   <entry>
     <title>Guide: can a note in your repo fool an AI security review? Prompt injection, tested</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/learn/prompt-injection-ai-security-review"/>

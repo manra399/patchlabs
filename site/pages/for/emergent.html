@@ -1,0 +1,141 @@
+<!--
+title: PatchLabs for Emergent apps: open API routes and committed keys | PatchLabs
+description: Built with Emergent? We read 59 public Emergent repos on 10 Dec 2026: 9 had an API route that reads or changes a record by id with no sign-in check, 4 committed a backend .env with a real secret. Free check of your repo.
+layout: marketing
+nav: for_emergent
+head: <link rel="stylesheet" href="/assets/pages/A-product.css">
+-->
+<main id="main">
+
+<section class="hero p-hero">
+  <div class="wrap hero-grid">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Emergent apps</li></ol></nav>
+      <p class="lab">For Emergent apps</p>
+      <h1>Built with Emergent? Check which API routes a stranger can call.</h1>
+      <p class="lede">Emergent apps usually ship a FastAPI backend on MongoDB, not Supabase, so the leaks are in the API code rather than database rules. Paste the repo you exported to GitHub and we read every route and every past commit. We never call your live app.</p>
+      <form class="repo-form stacked" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in"><label class="sr-only" for="repo-emergent">Public GitHub repo</label><input id="repo-emergent" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app"></div>
+        <div class="in"><label class="sr-only" for="email-emergent">Your email</label><input id="email-emergent" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></div>
+        <button class="btn primary" type="submit">Check my app free</button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span>Free for up to 5 apps</span><span>Reads your public repo only</span><span><a href="/sample-report">See a sample report</a></span></div>
+      <p class="indep">Independent: PatchLabs is not affiliated with Emergent.</p>
+    </div>
+    <figure class="figure">
+      <pre class="tree" aria-label="What a typical Emergent repo looks like">your-emergent-app/
+├─ .emergent/emergent.yml
+├─ <span class="hl">backend/</span>
+│  ├─ <span class="hl">server.py</span>     <span class="dim">← routes we read</span>
+│  └─ <span class="hl">.env</span>          <span class="dim">← should not be in git</span>
+└─ frontend/
+   └─ src/</pre>
+      <figcaption>The layout we saw in most of the public Emergent repos we sampled: FastAPI in <code>backend/server.py</code>, MongoDB through <code>motor</code>, a React front end.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="data-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">What we found</p>
+      <h2 id="data-h">59 public Emergent repos, read on 10 December 2026.</h2>
+      <p class="lede">GitHub code search lists 6,480 files named <code>.emergent/emergent.yml</code>; its API returns the first 1,000, which came from 971 repos. We picked 59 of those at random and ran the free <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> 0.11.2 on each, offline: it reads files and never runs code or contacts the app. Nobody was named or contacted.</p>
+    </div>
+    <div class="grid g3 top mt-3">
+      <div class="card"><p class="lab">9 of 59</p><p class="small mb-0">had at least one API route that loads, changes or deletes a record by an id from the request with no sign-in check (<a href="/findings/pl-043">PL-043</a>). Anyone who guesses or sees an id can call it.</p></div>
+      <div class="card"><p class="lab">4 of 59</p><p class="small mb-0">committed a <code>backend/.env</code> with a real-looking secret in it: an Emergent Universal LLM key, an Azure OpenAI key, a JWT signing secret or an admin password. We count the variable name and value length only; we did not use any key.</p></div>
+      <div class="card"><p class="lab">11 of 59</p><p class="small mb-0">put user-supplied content into the page as raw HTML (<a href="/findings/pl-024">PL-024</a>), the usual way one user’s text runs as script in another user’s browser.</p></div>
+    </div>
+    <div class="callout note mt-3"><p><strong>Read these numbers with care.</strong> Public repos are not a sample of live Emergent apps: many are portfolios and demos, and 32 of the 59 had no sign-in code at all, which is fine for a site with no user data. Stack: 45 had a FastAPI <code>backend/server.py</code>, 36 used MongoDB, 9 were Next.js apps with one catch-all API route. While doing this we found two false-alarm patterns in our own check (an <code>_admin=Depends(require_admin)</code> parameter and <code>.well-known</code> paths) and fixed them before counting; the first pass said 11, not 9.</p></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="pat-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab red">The common leak</p>
+      <h2 id="pat-h">A route that trusts the id in the URL.</h2>
+      <p class="lede">The typical finding is a <code>GET</code>, <code>PUT</code> or <code>DELETE</code> on <code>/api/things/{id}</code> whose handler goes straight to MongoDB. It works in the preview because you are the only user. Once the app is public, anyone can read or delete anyone’s record by changing the id.</p>
+      <p>The fix has two parts: require a signed-in user on the route, and look the record up by its id <em>and</em> its owner, so a signed-in stranger gets a 404 too.</p>
+    </div>
+    <div>
+      <div class="code mb-0">
+        <div class="code-bar"><span class="name">backend/server.py: before and after</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c"># before: any caller can delete any task</span>
+@api.delete("/tasks/{task_id}")
+async def delete_task(task_id: str):
+    await db.tasks.delete_one({"id": task_id})
+
+<span class="c"># after: signed in, and only your own task</span>
+<span class="add">@api.delete("/tasks/{task_id}")</span>
+<span class="add">async def delete_task(task_id: str, user=Depends(get_current_user)):</span>
+<span class="add">    res = await db.tasks.delete_one({"id": task_id, "user_id": user["id"]})</span>
+<span class="add">    if res.deleted_count == 0:</span>
+<span class="add">        raise HTTPException(status_code=404)</span></code></pre>
+      </div>
+      <p class="small muted mt-2">Illustrative code. <code>get_current_user</code> is whatever your app already uses to read the session or token. Your report points at the exact lines in your repo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="env-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">The other one</p>
+      <h2 id="env-h">backend/.env in a public repo.</h2>
+      <p class="lede">Emergent backends read their settings, including <code>EMERGENT_LLM_KEY</code>, from <code>backend/.env</code>. If that file was pushed to a public GitHub repo, anyone can copy the key and spend your Emergent credits. Deleting the file in a later commit does not help: git keeps every past version.</p>
+    </div>
+    <ol class="steps"><li><h3>Rotate first</h3><p>Regenerate the Universal Key in your Emergent account (<a href="https://help.emergent.sh/universal-key" rel="noopener">Emergent’s help page</a>), and any other secret that was in the file.</p></li><li><h3>Stop tracking the file</h3><p>Add <code>.env</code> to <code>.gitignore</code> and run <code>git rm --cached backend/.env</code>.</p></li><li><h3>Check the history</h3><p>The free <a href="/tools/key-check">key check</a> and our Code check read every past commit and now recognise <code>sk-emergent-</code> keys.</p></li></ol>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="run-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Check it yourself</p>
+      <h2 id="run-h">Run the same check on your machine.</h2>
+      <p class="lede">The command we used, free and open source. It reads the folder you point it at and prints each finding with the file and line.</p>
+      <div class="callout limit mt-3"><p><strong>What this doesn’t cover.</strong> We read code; we don’t rebuild MongoDB access in the lab (the lab rebuilds Supabase/Postgres and Firebase apps). A route we can’t see from the code, or a check done by a proxy in front of the app, won’t show up.</p></div>
+    </div>
+    <div>
+      <div class="code mb-0">
+        <div class="code-bar"><span class="name">Terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>pipx install git+https://github.com/manra399/patchlabs-cli
+patchlabs scan path/to/your-emergent-app</code></pre>
+      </div>
+      <p class="small muted mt-2">Or add <code>uses: manra399/patchlabs-cli@v0</code> to a GitHub workflow: <a href="/tools/cli">CLI and GitHub Action</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="faq-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Questions</p>
+      <h2 id="faq-h">Emergent questions.</h2>
+      <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
+      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a></div>
+    </div>
+    <div>
+      <details class="acc"><summary>My app has no user accounts. Is an open route a problem?</summary><div class="acc-body"><p>Only if the route changes data or returns something private. A public menu or blog post read by id is fine. A route that deletes, edits, or returns someone’s messages, orders or files is not. The report shows the method and path so you can decide.</p></div></details>
+      <details class="acc"><summary>Do you need access to my Emergent account?</summary><div class="acc-body"><p>No. We read the GitHub repo you exported. We never sign in to Emergent, call your deployed app or connect to your database.</p></div></details>
+      <details class="acc"><summary>Can you fix it for me?</summary><div class="acc-body"><p>The report gives the change for each route. For Supabase and Postgres apps we also prove the fix in a lab; for FastAPI on MongoDB the fix is a code change your engineer reviews.</p></div></details>
+      <details class="acc"><summary>Is PatchLabs part of Emergent?</summary><div class="acc-body"><p>No. PatchLabs is independent and not affiliated with Emergent.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec tight" aria-labelledby="final-h">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="final-h">Find the routes a stranger can call before they do.</h2>
+      <p class="lede">Every finding with its file, line and fix on one page. <a href="/how-it-works">How it works</a>.</p>
+      <div class="row center" style="justify-content:center"><a class="btn primary large" href="#repo-emergent">Check my app free</a><a class="btn secondary large" href="/sample-report">See a sample report</a></div>
+    </div>
+  </div>
+</section>
+
+</main>

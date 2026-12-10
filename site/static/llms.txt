@@ -55,6 +55,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [Supabase apps](https://patchlabs.dev/for/supabase)
 - [Bolt apps](https://patchlabs.dev/for/bolt)
 - [Replit apps](https://patchlabs.dev/for/replit)
+- [Emergent apps](https://patchlabs.dev/for/emergent): FastAPI + MongoDB API route and committed-key findings from 59 public Emergent repos (10 Dec 2026)
 - [Grok Build (formerly Cursor) projects](https://patchlabs.dev/for/cursor)
 - [Leaking right now?](https://patchlabs.dev/leaking-now): what to do in the next hour
 
