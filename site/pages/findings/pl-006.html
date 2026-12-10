@@ -72,11 +72,11 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
     <article class="docs-main prose finding">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/findings">Findings</a></li><li aria-current="page">PL-006</li></ol></nav>
       <header class="f-head">
-        <div class="f-id"><span class="f-chip">PL-006</span><span class="pill sev-high">high or medium</span><span class="pill plain">Lab</span></div>
+        <div class="f-id"><span class="f-chip">PL-006</span><span class="pill sev-high">high to low</span><span class="pill plain">Lab</span></div>
         <h1>SECURITY DEFINER function exposed</h1>
         <p class="lede">A function that runs with the owner's powers, callable by anyone through the API.</p>
         <dl class="f-facts">
-          <div><dt>Severity</dt><dd>High or medium</dd></div>
+          <div><dt>Severity</dt><dd>High to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can call it</dd></div>
           <div><dt>Found by</dt><dd>Free RLS check (static)</dd></div>
           <div><dt>Lab proof</dt><dd>Call test included for your engineer</dd></div>
@@ -88,7 +88,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       <p>A <code>security definer</code> function runs with the rights of whoever created it, usually a role that ignores RLS. That is useful for small, careful helpers. It becomes a leak when two things combine:</p>
 <ul><li><strong>Anyone can call it.</strong> Postgres lets every role execute a new function unless you revoke it, and Supabase exposes functions in <code>public</code> through the API at <code>/rest/v1/rpc/&lt;name&gt;</code>.</li>
 <li><strong>It returns or changes more than the caller should reach</strong>, such as looking up any user's email by id.</li></ul>
-<p>A definer function with no fixed <code>search_path</code> is a second problem: it can be tricked into running a look-alike object created in another schema. The free RLS check flags both (high when anonymous users can call it).</p>
+<p>A definer function with no fixed <code>search_path</code> is a second problem: it can be tricked into running a look-alike object created in another schema. The free RLS check flags both, and since 10 Dec 2026 grades a function granted to anonymous users by what it does: <strong>high</strong> when it changes or deletes rows, returns personal fields such as email or phone, or runs SQL built from its arguments, without checking who is calling; <strong>medium</strong> when it only adds rows (a contact form), only bumps a counter, only says whether a record exists, or finds rows by a secret link token the caller passes in (safe only if that token is long and random); <strong>low</strong> when it checks the caller with <code>auth.uid()</code> or a role helper, or is a trigger function, which the API cannot call.</p>
       
 
       

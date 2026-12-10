@@ -19,7 +19,8 @@ OWASP = {"A01:2021": "Broken Access Control", "A02:2021": "Cryptographic Failure
          "A07:2021": "Identification and Authentication Failures", "A08:2021": "Software and Data Integrity Failures",
          "A09:2021": "Security Logging and Monitoring Failures", "A10:2021": "Server-Side Request Forgery"}
 
-CWE = {"CWE-79": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+CWE = {"CWE-78": "Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+       "CWE-79": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
        "CWE-200": "Exposure of Sensitive Information to an Unauthorized Actor",
        "CWE-250": "Execution with Unnecessary Privileges",
        "CWE-256": "Plaintext Storage of a Password",

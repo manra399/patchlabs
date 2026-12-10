@@ -404,12 +404,12 @@ F.append(dict(
     title="SECURITY DEFINER function exposed",
     short="A function that runs with the owner's powers, callable by anyone through the API.",
     desc="PL-006: a SECURITY DEFINER function in a Supabase app is callable by anonymous users or has no fixed search_path. How to check, the fix and the test.",
-    sev="high or medium", sevlabel="high or medium", who="Anyone who can call it", found="Free RLS check (static)",
+    sev="high or medium", sevlabel="high to low", who="Anyone who can call it", found="Free RLS check (static)",
     proof="Call test included for your engineer",
     what="""<p>A <code>security definer</code> function runs with the rights of whoever created it, usually a role that ignores RLS. That is useful for small, careful helpers. It becomes a leak when two things combine:</p>
 <ul><li><strong>Anyone can call it.</strong> Postgres lets every role execute a new function unless you revoke it, and Supabase exposes functions in <code>public</code> through the API at <code>/rest/v1/rpc/&lt;name&gt;</code>.</li>
 <li><strong>It returns or changes more than the caller should reach</strong>, such as looking up any user's email by id.</li></ul>
-<p>A definer function with no fixed <code>search_path</code> is a second problem: it can be tricked into running a look-alike object created in another schema. The free RLS check flags both (high when anonymous users can call it).</p>""",
+<p>A definer function with no fixed <code>search_path</code> is a second problem: it can be tricked into running a look-alike object created in another schema. The free RLS check flags both, and since 10 Dec 2026 grades a function granted to anonymous users by what it does: <strong>high</strong> when it changes or deletes rows, returns personal fields such as email or phone, or runs SQL built from its arguments, without checking who is calling; <strong>medium</strong> when it only adds rows (a contact form), only bumps a counter, only says whether a record exists, or finds rows by a secret link token the caller passes in (safe only if that token is long and random); <strong>low</strong> when it checks the caller with <code>auth.uid()</code> or a role helper, or is a trigger function, which the API cannot call.</p>""",
     vuln=sql("""create or replace function public.get_user_email(uid uuid)
 returns text
 language sql

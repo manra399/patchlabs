@@ -86,7 +86,8 @@ def test_analyzer_functions_buckets_and_comments():
     assert len(six) == 2
     by = {f["detail"].split(":")[0]: f for f in six}
     assert by["Function get_all_emails"]["severity"] == "medium" and "search_path" in by["Function get_all_emails"]["detail"]
-    assert by["Function safe"]["severity"] == "high" and "anon" in by["Function safe"]["detail"]
+    # granted to anon but touches no table: medium since 10 Dec (high is kept for functions that change rows or return personal fields)
+    assert by["Function safe"]["severity"] == "medium" and "anon" in by["Function safe"]["detail"]
     buckets = [f["detail"] for f in findings if f["id"] == "PL-007"]
     assert len(buckets) == 2 and any("avatars" in b for b in buckets) and any("docs" in b for b in buckets)
 
