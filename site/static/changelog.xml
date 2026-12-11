@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-11T03:00:00Z</updated>
+  <updated>2026-12-11T12:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Apply-the-fix steps now say supabase db push --remote (Supabase CLI 3)</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-11-cli-v3-remote"/>
+    <id>https://patchlabs.dev/changelog#dec-11-cli-v3-remote</id>
+    <updated>2026-12-11T12:00:00Z</updated>
+    <summary>Supabase CLI 3 runs db push, db pull, migration list and migration repair against the local database unless --remote is passed. Our apply-the-fix docs, FAQ, plugin guide and builder pages said plain supabase db push, which on CLI 3 leaves the hosted project unfixed. They now use --remote, with a note for CLI 2.</summary>
+  </entry>
   <entry>
     <title>New Supabase projects get checked again: the scan reads config.jsonc</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-11-config-jsonc"/>

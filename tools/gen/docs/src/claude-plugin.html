@@ -28,7 +28,7 @@ lede: Ask Claude Code “does this app leak user data?” and get a straight ans
 <span class="ln">Should I write a migration to fix both?</span>
 </pre>
 </div>
-<p>If you say yes, Claude writes <code>supabase/migrations/&lt;timestamp&gt;_patchlabs_fix.sql</code>, shows what each statement changes for your users, and lists app code that may need updating. You apply it with <code>supabase db push</code> or the SQL editor. Then it runs the scan again and tells you which findings are gone.</p>
+<p>If you say yes, Claude writes <code>supabase/migrations/&lt;timestamp&gt;_patchlabs_fix.sql</code>, shows what each statement changes for your users, and lists app code that may need updating. You apply it with <code>supabase db push --remote</code> (CLI 3) or the SQL editor. Then it runs the scan again and tells you which findings are gone.</p>
 
 <h2 id="how-it-scans">How it scans</h2>
 <div class="table-wrap"><table class="table compact">

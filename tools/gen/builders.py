@@ -72,12 +72,12 @@ PAGES = {
 mv ~/Downloads/*_patchlabs_leak_fix.sql supabase/migrations/
 
 <span class="c"># see which migrations the linked project has applied</span>
-supabase migration list
+supabase migration list --remote
 
-<span class="c"># apply the pending ones to the linked project</span>
-supabase db push</code></pre>
+<span class="c"># apply the pending ones to the linked project (CLI 3; on CLI 2 drop --remote)</span>
+supabase db push --remote</code></pre>
       </div>""",
-    artcap="Standard Supabase CLI commands. Review the migration before you push it.",
+    artcap="Standard Supabase CLI 3 commands; without <code>--remote</code>, CLI 3 targets your local database. Review the migration before you push it.",
     works=["Your schema lives in <code>supabase/migrations</code> in a public GitHub repo", "Access control uses RLS with <code>auth.uid()</code> and JWT claims", "Personal data sits in tables in the <code>public</code> schema"],
     notyet=["Schema changes made only in the dashboard and never pulled into a migration", "Custom auth that doesn’t go through Supabase Auth claims", "Storage policies and edge functions, which aren’t proven in the lab"],
     pattern_h="Three ways RLS lets the wrong person in.",
@@ -95,7 +95,7 @@ supabase db push</code></pre>
     study=STUDY_LS,
     lands_intro="The fix is a normal Supabase migration, timestamped to run after your existing ones. Ship it exactly as you ship any other migration.",
     lands=[("Add it to supabase/migrations", "Download it from the report, or use “Commit this file on GitHub” to open GitHub’s new-file page with the path and SQL filled in."),
-           ("Apply it", "With the CLI, <code>supabase db push</code> applies pending migrations to your linked project. If you use Supabase’s GitHub integration with branching, it can run migrations from your repo; check your project’s settings and Supabase’s docs for when that happens."),
+           ("Apply it", "With the CLI, <code>supabase db push --remote</code> applies pending migrations to your linked project (CLI 3; plain <code>db push</code> now targets your local database). If you use Supabase’s GitHub integration with branching, it can run migrations from your repo; check your project’s settings and Supabase’s docs for when that happens."),
            ("Or paste it, then commit it", "Running the SQL in the dashboard’s SQL editor works too. Commit the file as well, so your repo and database stay in step."),
            ("Re-check", "Run the check again, or let the schedule do it.")],
     faq=[("How is this different from the Security Advisor?", "The Advisor lints your live project’s configuration, and it covers health and performance too. Keep using it. We rebuild the database from your repo and test behaviour as real identities, then prove a fix. <a href=\"/product/leak-lab\">How our finding IDs map to its lints</a>."),
@@ -133,7 +133,7 @@ supabase db push</code></pre>
     study=NO_STUDY.format(name="Bolt"),
     lands_intro="How a new migration file reaches your database depends on how your Bolt project is connected to Supabase. We haven’t verified Bolt’s behaviour for every setup, so check your platform’s docs.",
     lands=[("Get the fix", "Download the migration from your report, or commit it on GitHub in one click."),
-           ("Apply it to your Supabase database", "Paste the SQL into your Supabase project’s SQL editor, use <code>supabase db push</code> if you work with the Supabase CLI, or ask Bolt to apply the migration. Check your platform’s docs for which applies to you."),
+           ("Apply it to your Supabase database", "Paste the SQL into your Supabase project’s SQL editor, use <code>supabase db push --remote</code> if you work with the Supabase CLI, or ask Bolt to apply the migration. Check your platform’s docs for which applies to you."),
            ("Keep the file in the repo", "So the next change Bolt makes builds on the fixed rules."),
            ("Re-check", "Run the check again to confirm the leak is closed.")],
     faq=[("My Bolt project doesn’t have a supabase/migrations folder.", "Then we can’t rebuild the database yet. The key scan still runs on your code and history. <a href=\"mailto:manraj@patchlabs.dev?subject=Bolt%20project\">Tell us</a> how your project is set up and we’ll see what we can do."),
@@ -168,7 +168,7 @@ supabase db push</code></pre>
     study=NO_STUDY.format(name="Replit"),
     lands_intro="For a Replit app on Supabase, the fix is applied to your Supabase project, not to Replit. How your deployment picks up schema changes is something to check in your platform’s docs.",
     lands=[("Get the fix", "Download the migration from your report, or commit it on GitHub in one click."),
-           ("Apply it to Supabase", "Paste the SQL into your Supabase project’s SQL editor, or use <code>supabase db push</code> if you work with the Supabase CLI."),
+           ("Apply it to Supabase", "Paste the SQL into your Supabase project’s SQL editor, or use <code>supabase db push --remote</code> if you work with the Supabase CLI."),
            ("Pull the change into Replit", "Keep the migration file in your repo and pull it into your Repl, so future changes build on it."),
            ("Re-check", "Run the check again to confirm the leak is closed.")],
     faq=[("My Replit app uses Replit’s database. Can you check it at all?", "The key scan runs on any public repo, so exposed AI, payment and database keys in your code and git history are still found. The leak lab needs Supabase migrations, so it can’t run on that app yet."),
@@ -210,7 +210,7 @@ supabase db push</code></pre>
     lands_intro="Grok Build (Cursor until 30 Nov 2026) is your editor, so the fix lands the way every migration in your project already does.",
     lands=[("Pull it into your branch", "Download the migration, or commit it on GitHub in one click, then pull."),
            ("Review it like any change", "The report shows the proof for each identity and a risk note. Ask the editor’s agent to explain anything you’re unsure about."),
-           ("Ship it your usual way", "<code>supabase db push</code>, your CI, or Supabase’s GitHub integration if you use it."),
+           ("Ship it your usual way", "<code>supabase db push --remote</code>, your CI, or Supabase’s GitHub integration if you use it."),
            ("Re-check after the merge", "From the dashboard, on a schedule, or from CI with an API key. <a href=\"/product/monitoring\">Monitoring</a>.")],
     faq=[("Cursor is now Grok Build. Does anything change for the check?", "No. The check reads <code>supabase/migrations</code> in your GitHub repo, not your editor. <a href=\"https://grok.com/news/cursor-is-now-grok-build\" rel=\"noopener\">The 30 Nov 2026 announcement</a> says Cursor becomes the Grok Build desktop app with the core app unchanged, and that from 7 December you tag <code>@Build</code> instead of <code>@Cursor</code> on GitHub and Slack. It doesn’t mention MCP settings or rules files, so if the PatchLabs server stops appearing, check where your Grok Build version keeps MCP servers."),
          ("Does the MCP server cost anything?", "The free RLS check and starting a check work without an account. Listing and running checks for monitored apps needs your workspace API key. <a href=\"/docs/mcp\">MCP docs</a>."),

@@ -85,7 +85,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
       <p class="lede">Grok Build (Cursor until 30 Nov 2026) is your editor, so the fix lands the way every migration in your project already does.</p>
       <div class="callout limit mt-3"><p>We never push to your repo or touch your database. Nothing changes until you, or your engineer, applies the migration. Automatic pull requests need our GitHub App, which is coming.</p></div>
     </div>
-    <ol class="steps"><li><h3>Pull it into your branch</h3><p>Download the migration, or commit it on GitHub in one click, then pull.</p></li><li><h3>Review it like any change</h3><p>The report shows the proof for each identity and a risk note. Ask the editor’s agent to explain anything you’re unsure about.</p></li><li><h3>Ship it your usual way</h3><p><code>supabase db push</code>, your CI, or Supabase’s GitHub integration if you use it.</p></li><li><h3>Re-check after the merge</h3><p>From the dashboard, on a schedule, or from CI with an API key. <a href="/product/monitoring">Monitoring</a>.</p></li></ol>
+    <ol class="steps"><li><h3>Pull it into your branch</h3><p>Download the migration, or commit it on GitHub in one click, then pull.</p></li><li><h3>Review it like any change</h3><p>The report shows the proof for each identity and a risk note. Ask the editor’s agent to explain anything you’re unsure about.</p></li><li><h3>Ship it your usual way</h3><p><code>supabase db push --remote</code>, your CI, or Supabase’s GitHub integration if you use it.</p></li><li><h3>Re-check after the merge</h3><p>From the dashboard, on a schedule, or from CI with an API key. <a href="/product/monitoring">Monitoring</a>.</p></li></ol>
   </div>
 </section>
 

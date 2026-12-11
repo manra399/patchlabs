@@ -30,12 +30,12 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
 mv ~/Downloads/*_patchlabs_leak_fix.sql supabase/migrations/
 
 <span class="c"># see which migrations the linked project has applied</span>
-supabase migration list
+supabase migration list --remote
 
-<span class="c"># apply the pending ones to the linked project</span>
-supabase db push</code></pre>
+<span class="c"># apply the pending ones to the linked project (CLI 3; on CLI 2 drop --remote)</span>
+supabase db push --remote</code></pre>
       </div>
-      <figcaption>Standard Supabase CLI commands. Review the migration before you push it.</figcaption>
+      <figcaption>Standard Supabase CLI 3 commands; without <code>--remote</code>, CLI 3 targets your local database. Review the migration before you push it.</figcaption>
     </figure>
   </div>
 </section>
@@ -92,7 +92,7 @@ supabase db push</code></pre>
       <p class="lede">The fix is a normal Supabase migration, timestamped to run after your existing ones. Ship it exactly as you ship any other migration.</p>
       <div class="callout limit mt-3"><p>We never push to your repo or touch your database. Nothing changes until you, or your engineer, applies the migration. Automatic pull requests need our GitHub App, which is coming.</p></div>
     </div>
-    <ol class="steps"><li><h3>Add it to supabase/migrations</h3><p>Download it from the report, or use “Commit this file on GitHub” to open GitHub’s new-file page with the path and SQL filled in.</p></li><li><h3>Apply it</h3><p>With the CLI, <code>supabase db push</code> applies pending migrations to your linked project. If you use Supabase’s GitHub integration with branching, it can run migrations from your repo; check your project’s settings and Supabase’s docs for when that happens.</p></li><li><h3>Or paste it, then commit it</h3><p>Running the SQL in the dashboard’s SQL editor works too. Commit the file as well, so your repo and database stay in step.</p></li><li><h3>Re-check</h3><p>Run the check again, or let the schedule do it.</p></li></ol>
+    <ol class="steps"><li><h3>Add it to supabase/migrations</h3><p>Download it from the report, or use “Commit this file on GitHub” to open GitHub’s new-file page with the path and SQL filled in.</p></li><li><h3>Apply it</h3><p>With the CLI, <code>supabase db push --remote</code> applies pending migrations to your linked project (CLI 3; plain <code>db push</code> now targets your local database). If you use Supabase’s GitHub integration with branching, it can run migrations from your repo; check your project’s settings and Supabase’s docs for when that happens.</p></li><li><h3>Or paste it, then commit it</h3><p>Running the SQL in the dashboard’s SQL editor works too. Commit the file as well, so your repo and database stay in step.</p></li><li><h3>Re-check</h3><p>Run the check again, or let the schedule do it.</p></li></ol>
   </div>
 </section>
 

@@ -35,14 +35,15 @@ supabase db reset
 
 <span class="c"># link once, preview, then apply to your hosted project</span>
 supabase link --project-ref &lt;your-project-ref&gt;
-supabase db push --dry-run
-supabase db push</code></pre></div>
-<p><code>supabase db push</code> applies migrations that the hosted database hasn’t run yet, in filename order. The fix’s timestamp puts it last.</p>
+supabase db push --remote --dry-run
+supabase db push --remote</code></pre></div>
+<p><code>supabase db push --remote</code> applies migrations that the hosted database hasn’t run yet, in filename order, after one confirmation. The fix’s timestamp puts it last. Without <code>--remote</code>, CLI 3 pushes to your local database and the hosted project stays as it was.</p>
+<div class="callout warn"><p><strong>Supabase CLI 3 (November 2026) or later.</strong> CLI 3 runs <code>db push</code>, <code>migration list</code> and <code>migration repair</code> against your local database unless you add <code>--remote</code>, and it asks before changing a hosted database. Check with <code>supabase --version</code>. On CLI 2, leave <code>--remote</code> off: those commands used the linked project by default. <a href="https://supabase.com/docs/reference/cli/supabase-db-push">Supabase’s reference</a>, checked 11 Dec 2026.</p></div>
 
 <h3 id="sql-editor">Supabase SQL editor</h3>
-<p>If you don’t use the CLI, paste the SQL into the SQL editor in your Supabase dashboard and run it. Then keep your repo in step, so a later <code>db push</code> doesn’t try to run it twice:</p>
+<p>If you don’t use the CLI, paste the SQL into the SQL editor in your Supabase dashboard and run it. Then keep your repo in step, so a later <code>db push --remote</code> doesn’t try to run it twice:</p>
 <div class="code"><div class="code-bar"><span class="name">Terminal</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code><span class="c"># commit the file to supabase/migrations/, then mark it as already applied</span>
-supabase migration repair --status applied &lt;timestamp-from-the-file-name&gt;</code></pre></div>
+supabase migration repair --remote --status applied &lt;timestamp-from-the-file-name&gt;</code></pre></div>
 
 <h3 id="lovable">Lovable</h3>
 <p>Lovable keeps your project in sync with its GitHub repo, so committing the fix through the GitHub link adds the file to your project. Whether that file is then run against your database automatically depends on how your project’s database is connected, so check Lovable’s docs. Two routes that work either way:</p>
@@ -57,11 +58,11 @@ supabase migration repair --status applied &lt;timestamp-from-the-file-name&gt;<
 <h3 id="replit">Replit</h3>
 <p>If your Replit app uses Supabase and has a <code>supabase/migrations</code> folder, add the file there and run the CLI from the Replit Shell, keeping your Supabase access token in Replit Secrets rather than in code:</p>
 <div class="code"><div class="code-bar"><span class="name">Replit Shell</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>npx supabase link --project-ref &lt;your-project-ref&gt;
-npx supabase db push</code></pre></div>
+npx supabase db push --remote</code></pre></div>
 <p>Or use the <a href="#sql-editor">SQL editor</a>. PatchLabs checks Supabase migrations only, so apps on a different database aren’t covered. Check Replit’s docs for its current database options.</p>
 
 <h3 id="cursor">Cursor or any local repo</h3>
-<p>Save the file in <code>supabase/migrations/</code>, run <code>supabase db reset</code> to test it locally, commit, and ship it through your usual route (<code>supabase db push</code> or your CI). Asking Cursor’s agent to explain the fix is fine; letting it “improve” the SQL isn’t, because the proof covers the file as written.</p>
+<p>Save the file in <code>supabase/migrations/</code>, run <code>supabase db reset</code> to test it locally, commit, and ship it through your usual route (<code>supabase db push --remote</code> or your CI). Asking Cursor’s agent to explain the fix is fine; letting it “improve” the SQL isn’t, because the proof covers the file as written.</p>
 
 <h2 id="code-changes">Code changes</h2>
 <p>Some fixes remove access that a page relied on, such as a public list of every user’s profile. When that’s the case, the report names the change in plain words. Ship it with the migration, or the page may show an empty list after the fix goes live.</p>

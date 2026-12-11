@@ -205,7 +205,7 @@
       <p class="lede">How a new migration file reaches your database depends on how your Bolt project is connected to Supabase. We haven’t verified Bolt’s behaviour for every setup, so check your platform’s docs.</p>
       <div class="callout limit mt-3"><p>We never push to your repo or touch your database. Nothing changes until you, or your engineer, applies the migration. Automatic pull requests need our GitHub App, which is coming.</p></div>
     </div>
-    <ol class="steps"><li><h3>Get the fix</h3><p>Download the migration from your report, or commit it on GitHub in one click.</p></li><li><h3>Apply it to your Supabase database</h3><p>Paste the SQL into your Supabase project’s SQL editor, use <code>supabase db push</code> if you work with the Supabase CLI, or ask Bolt to apply the migration. Check your platform’s docs for which applies to you.</p></li><li><h3>Keep the file in the repo</h3><p>So the next change Bolt makes builds on the fixed rules.</p></li><li><h3>Re-check</h3><p>Run the check again to confirm the leak is closed.</p></li></ol>
+    <ol class="steps"><li><h3>Get the fix</h3><p>Download the migration from your report, or commit it on GitHub in one click.</p></li><li><h3>Apply it to your Supabase database</h3><p>Paste the SQL into your Supabase project’s SQL editor, use <code>supabase db push --remote</code> if you work with the Supabase CLI, or ask Bolt to apply the migration. Check your platform’s docs for which applies to you.</p></li><li><h3>Keep the file in the repo</h3><p>So the next change Bolt makes builds on the fixed rules.</p></li><li><h3>Re-check</h3><p>Run the check again to confirm the leak is closed.</p></li></ol>
   </div>
 </section>
 
