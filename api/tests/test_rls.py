@@ -153,6 +153,32 @@ def test_endpoint_no_migrations_and_errors(client):
     assert client.post("/tools/rls-check", json={}).status_code == 422
 
 
+def test_endpoint_declarative_schemas_fallback(client):
+    add_repo("acme/decl")
+    STATE.trees["acme/decl"] = {"supabase/schemas/02_profiles.sql": LEAKY, "supabase/schemas/01_types.sql": "create type mood as enum ('a');",
+                                "supabase/schemas/README.md": "x", "docs/supabase/old.sql": LEAKY}
+    d = client.post("/tools/rls-check", json={"repo": "acme/decl"}).json()
+    assert d["source"] == "supabase/schemas" and d["files_scanned"] == 2 and "declarative schema" in d["note"]
+    assert d["findings"] and all(f["file"] == "supabase/schemas/02_profiles.sql" for f in d["findings"])
+
+
+def test_endpoint_monorepo_migrations_beat_schemas(client):
+    add_repo("acme/mono")
+    STATE.trees["acme/mono"] = {"apps/web/supabase/migrations/001_init.sql": LEAKY, "apps/web/supabase/migrations/old/x.sql": LEAKY,
+                                "supabase/schemas/a.sql": "create table z (id int);",
+                                "packages/deep/nested/more/supabase/migrations/001.sql": LEAKY}
+    d = client.post("/tools/rls-check", json={"repo": "acme/mono"}).json()
+    assert d["source"] == "apps/web/supabase/migrations" and d["files_scanned"] == 1 and "note" not in d
+    assert d["findings"][0]["file"] == "apps/web/supabase/migrations/001_init.sql"
+
+
+def test_endpoint_root_migrations_skip_tree(client):
+    setup_repo({"001.sql": LEAKY})
+    STATE.trees["acme/shop"] = {"supabase/schemas/a.sql": LEAKY}
+    d = client.post("/tools/rls-check", json={"repo": "acme/shop"}).json()
+    assert d["source"] == "supabase/migrations" and not [c for c in STATE.calls if "/git/trees/" in c]
+
+
 def test_endpoint_rate_limit_per_ip(client):
     setup_repo({"001.sql": LEAKY})
     h = {"X-Forwarded-For": "5.5.5.5"}

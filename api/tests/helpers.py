@@ -12,7 +12,7 @@ STATE = types.SimpleNamespace()
 
 def reset_stub():
     STATE.repos, STATE.files, STATE.hooks, STATE.hook_status, STATE.contents_status = {}, {}, [], 200, None
-    STATE.migrations, STATE.shas, STATE.calls = {}, {}, []
+    STATE.migrations, STATE.shas, STATE.calls, STATE.trees = {}, {}, [], {}
 
 
 reset_stub()
@@ -44,6 +44,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, [{"name": n, "path": f"supabase/migrations/{n}", "type": "file", "size": len(t.encode())}
                                         for n, t in STATE.migrations[repo].items()] + [{"name": "seed", "path": "supabase/migrations/seed",
                                                                                          "type": "dir", "size": 0}])
+            if len(parts) == 5 and parts[2:4] == ["git", "trees"] and repo in STATE.repos:
+                return self.reply(200, {"truncated": False, "tree": [{"path": p, "type": "blob", "size": len(t.encode())}
+                                                                     for p, t in STATE.trees.get(repo, {}).items()]
+                                         + [{"path": "supabase", "type": "tree"}]})
             if len(parts) == 2:
                 return self.reply(200, STATE.repos[repo]) if repo in STATE.repos else self.reply(404, {"message": "Not Found"})
             if parts[2:] == ["contents", "patchlabs-verify.txt"]:
@@ -57,6 +61,8 @@ class Handler(BaseHTTPRequestHandler):
             repo = "/".join(parts[:2]).lower()
             if repo in STATE.files and parts[-1] == "patchlabs-verify.txt":
                 return self.reply(200, STATE.files[repo].encode(), "text/plain")
+            if "/".join(parts[3:]) in STATE.trees.get(repo, {}):
+                return self.reply(200, STATE.trees[repo]["/".join(parts[3:])].encode(), "text/plain")
             if len(parts) == 6 and parts[3:5] == ["supabase", "migrations"] and parts[5] in STATE.migrations.get(repo, {}):
                 return self.reply(200, STATE.migrations[repo][parts[5]].encode(), "text/plain")
         return self.reply(404, {"message": "Not Found"})

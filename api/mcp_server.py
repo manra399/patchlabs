@@ -82,16 +82,17 @@ TOOLS = [
     {"name": "rls_check", "title": "Static RLS check", "annotations": {"title": "Static RLS check", **hints(True, True, True)},
      "inputSchema": schema({"repo": REPO}, ["repo"]),
      "outputSchema": out({"repo": S, "branch": N, "commit": N, "files_scanned": I, "truncated": B, "tables": ARR, "findings": FINDINGS,
-                          "limits": S, "note": S, "cached": B}, ["repo", "findings", "cached"]),
+                          "limits": S, "note": S, "source": N, "cached": B}, ["repo", "findings", "cached"]),
      "description": (
          "Static scan of a public GitHub repo's Supabase migrations (supabase/migrations/*.sql on the default branch, up to 60 "
-         "files) for row-level-security mistakes that could let strangers or other signed-in users read personal data. No sign-up "
+         "files; with none at the root, the shallowest nested supabase/migrations up to three folders deep, then declarative "
+         "supabase/schemas/*.sql; `source` names the folder read) for row-level-security mistakes that could let strangers or other signed-in users read personal data. No sign-up "
          "or API key. Returns each table with its RLS state, policy count and personal columns, and findings PL-001..PL-008 "
          "and PL-014, each with severity, file, line, the SQL that causes it and why it matters (how to fix each id: "
          "https://patchlabs.dev/findings/pl-001 and so on). Static analysis only: it never connects to the live app or database, so a "
          "finding is a likely leak, not a proven one (start_check proves it in a lab).\n"
          "Use when: the user wants a quick check of a Supabase, Lovable or Bolt repo that is public on GitHub. It cannot read "
-         "private repos. A repo with no supabase/migrations/*.sql files returns no findings and a note saying so.\n"
+         "private repos. A repo with no supabase/migrations or supabase/schemas SQL files returns no findings and a note saying so.\n"
          "Errors (isError true, with a sentence): repo not found or not public; GitHub not answering or rate limiting (retry in a "
          "few minutes); more than 20 scans an hour from one network; migrations too large or unusual for the quick check. The "
          "same commit is cached for 10 minutes (cached: true).")},

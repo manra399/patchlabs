@@ -882,14 +882,40 @@ def resolve(cl, repo):
     return repo, branch, sha
 
 
+SQL_DIR = re.compile(r"^((?:[^/]+/){0,3})supabase/(migrations|schemas)/(.+\.sql)$")
+
+
+def tree_sql(cl, repo, sha):
+    """Fallback when the root has no supabase/migrations: one recursive tree read, then the shallowest supabase/migrations
+    (monorepo, e.g. apps/web/supabase), else the shallowest supabase/schemas (declarative schemas, CLI `db diff` source)."""
+    r = cl.get(f"{core.GITHUB_API}/repos/{repo}/git/trees/{sha}", params={"recursive": "1"}, headers=gh_headers())
+    if r.status_code != 200 or not isinstance(r.json(), dict):
+        return [], ""
+    found = {}
+    for i in r.json().get("tree") or []:
+        m = SQL_DIR.match(str(i.get("path", ""))) if isinstance(i, dict) and i.get("type") == "blob" else None
+        if m and ".." not in i["path"] and (m.group(2) == "schemas" or "/" not in m.group(3)):
+            found.setdefault((m.group(2) != "migrations", m.group(1).count("/"), m.group(1) + "supabase/" + m.group(2)), []).append(
+                {"name": m.group(3), "path": i["path"], "size": i.get("size") or 0})
+    if not found:
+        return [], ""
+    key = min(found)
+    return sorted(found[key], key=lambda i: i["path"]), key[2]
+
+
 def fetch_migrations(cl, repo, sha):
+    """Returns (files, truncated, folder read)."""
     r = cl.get(f"{core.GITHUB_API}/repos/{repo}/contents/{MIGRATIONS}", params={"ref": sha}, headers=gh_headers())
-    if r.status_code == 404:
-        return [], False
-    if r.status_code != 200 or not isinstance(r.json(), list):
+    if r.status_code not in (200, 404) or (r.status_code == 200 and not isinstance(r.json(), list)):
         raise HTTPException(503, "GitHub isn't answering right now (it may be rate limiting us). Try again in a few minutes.")
-    items = sorted((i for i in r.json() if isinstance(i, dict) and i.get("type") == "file" and str(i.get("name", "")).endswith(".sql")
-                    and str(i.get("path", "")).startswith(MIGRATIONS + "/") and ".." not in str(i.get("path"))), key=lambda i: i["name"])
+    items = sorted((i for i in (r.json() if r.status_code == 200 else []) if isinstance(i, dict) and i.get("type") == "file"
+                    and str(i.get("name", "")).endswith(".sql") and str(i.get("path", "")).startswith(MIGRATIONS + "/")
+                    and ".." not in str(i.get("path"))), key=lambda i: i["name"])
+    folder = MIGRATIONS
+    if not items:
+        items, folder = tree_sql(cl, repo, sha)
+        if not items:
+            return [], False, ""
     chosen, total = [], 0
     for i in items[:MAX_FILES]:
         if total + int(i.get("size") or 0) > MAX_BYTES:
@@ -909,7 +935,7 @@ def fetch_migrations(cl, repo, sha):
             break
         budget -= len(text.encode())
         out.append((path, text))
-    return out, len(out) < len(items)
+    return out, len(out) < len(items), folder
 
 
 def rls_check(c, repo_text, iph):
@@ -926,7 +952,7 @@ def rls_check(c, repo_text, iph):
                             (repo.lower(), sha)).fetchone()
             if hit:
                 return {**hit["result"], "cached": True}
-            files, truncated = fetch_migrations(cl, repo, sha)
+            files, truncated, folder = fetch_migrations(cl, repo, sha)
     except httpx.HTTPError:
         raise HTTPException(503, "We couldn't reach GitHub. Try again in a minute.")
     try:
@@ -934,9 +960,12 @@ def rls_check(c, repo_text, iph):
     except (TimeoutError, RuntimeError):
         raise HTTPException(422, "These migrations are too large or unusual for the quick check. The full check can still test them in the lab.")
     result = {"repo": repo, "branch": branch, "commit": sha, "files_scanned": len(files), "truncated": truncated,
-              "tables": tables, "findings": findings, "limits": LIMITS}
+              "tables": tables, "findings": findings, "limits": LIMITS, "source": folder or None}
     if not files:
-        result["note"] = f"No {MIGRATIONS}/*.sql files found on the default branch."
+        result["note"] = f"No {MIGRATIONS}/*.sql or supabase/schemas/*.sql files found on the default branch."
+    elif folder.endswith("supabase/schemas"):
+        result["note"] = (f"No migrations found, so we read your declarative schema files in {folder} instead. They show the "
+                          "access rules you intend; your live database only has them once `supabase db diff` and `db push` ran.")
     c.execute("DELETE FROM rls_cache WHERE created_at < now() - interval '1 day'")
     c.execute("INSERT INTO rls_cache (repo, sha, result) VALUES (%s, %s, %s) ON CONFLICT (repo, sha) DO UPDATE "
               "SET result = EXCLUDED.result, created_at = now()", (repo.lower(), sha, Jsonb(result)))

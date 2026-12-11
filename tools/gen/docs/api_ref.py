@@ -350,12 +350,12 @@ ep("GET", "/health", "No auth", "Whether the API and database are up, when the l
    f"curl -s {B}/health", '200 OK\n{"ok": true, "db": "ok", "worker_last_seen": "…", "queued": <int>}', extra="TRY:GET:/health")
 
 group("tools", "Free tools", "No sign-up. The RLS check reads a repo’s migrations (web version: <a href=\"/tools/rls-check\">/tools/rls-check</a>); the headers check loads one public page (web version: <a href=\"/tools/headers-check\">/tools/headers-check</a>).")
-ep("POST", "/tools/rls-check", "No auth", "Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its head commit, in filename order (at most 60 files and 2 MB; <code>truncated</code> says when it stopped early). Only tables in the <code>public</code> schema are analysed. Results are cached for 10 minutes per repo and commit.",
+ep("POST", "/tools/rls-check", "No auth", "Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its head commit, in filename order (at most 60 files and 2 MB; <code>truncated</code> says when it stopped early). With none at the root it reads the shallowest nested <code>supabase/migrations</code> up to three folders deep (monorepos), then declarative <code>supabase/schemas/*.sql</code>; <code>source</code> names the folder read. Only tables in the <code>public</code> schema are analysed. Results are cached for 10 minutes per repo and commit.",
    [("repo", "string", "Public GitHub repo.")],
    f"""curl -s -X POST {B}/tools/rls-check {JSONH} -d '{{"repo": "manra399/patchlabs-demo-app"}}'""",
    """200 OK
 {"repo": "manra399/patchlabs-demo-app", "branch": "main", "commit": "…",
- "files_scanned": 1, "truncated": false, "cached": false,
+ "files_scanned": 1, "truncated": false, "cached": false, "source": "supabase/migrations",
  "tables": [{"name": "profiles", "rls_enabled": true, "policies": […],
              "personal_columns": ["email", "phone"], "file": "supabase/migrations/…", "line": 3}],
  "findings": [{"id": "PL-001", "title": "Anyone with the public key can read personal data",
