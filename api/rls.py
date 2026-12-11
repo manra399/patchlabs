@@ -965,7 +965,8 @@ def rls_check(c, repo_text, iph):
         result["note"] = f"No {MIGRATIONS}/*.sql or supabase/schemas/*.sql files found on the default branch."
     elif folder.endswith("supabase/schemas"):
         result["note"] = (f"No migrations found, so we read your declarative schema files in {folder} instead. They show the "
-                          "access rules you intend; your live database only has them once `supabase db diff` and `db push` ran.")
+                          "access rules you intend; your hosted database has them only after the migration from supabase db diff is pushed "
+                          "with supabase db push --remote.")
     c.execute("DELETE FROM rls_cache WHERE created_at < now() - interval '1 day'")
     c.execute("INSERT INTO rls_cache (repo, sha, result) VALUES (%s, %s, %s) ON CONFLICT (repo, sha) DO UPDATE "
               "SET result = EXCLUDED.result, created_at = now()", (repo.lower(), sha, Jsonb(result)))
