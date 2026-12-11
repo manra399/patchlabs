@@ -85,6 +85,7 @@ TAGS = {
     "PL-038": (["CWE-639", "CWE-863"], "A01:2021"),   # self-join into any team via the membership table
     "PL-039": (["CWE-256", "CWE-916"], "A02:2021"),   # passwords stored or looked up in plain text
     "PL-041": (["CWE-639", "CWE-863"], "A01:2021"),   # AI document search function skips RLS (security definer)
+    "PL-045": (["CWE-284", "CWE-863"], "A01:2021"),   # realtime.messages policy with no channel check (Replay history)
     "PL-042": (["CWE-862", "CWE-639"], "A01:2021"),   # Firestore rules let the wrong people read or change data (Firebase lab)
     "PL-043": (["CWE-639", "CWE-862"], "A01:2021"),   # API route reads/changes a record by id with no sign-in check (IDOR)
     "PL-044": (["CWE-78", "CWE-829", "CWE-532"], "A08:2021"),   # GitHub Actions: pwn request, script injection, printed secrets

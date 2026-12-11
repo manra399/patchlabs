@@ -1,0 +1,211 @@
+<!--
+title: PL-045 Realtime channels open to every user, with stored messages replayable | PatchLabs findings
+description: PL-045: a Supabase realtime.messages policy with no realtime.topic() check (using (true), extension = 'broadcast', auth.uid() is not null). Since Realtime Replay went GA on 11 Dec 2026, it hands every private channel's stored messages to any user. How to check, and the fix.
+layout: marketing
+nav: findings
+head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="stylesheet" href="/assets/pages/B-findings.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"PL-045: Realtime channels open to every user, with stored messages replayable","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs">
+    <nav class="docs-nav" aria-label="Findings">
+      <details open><summary class="show-sm">All findings</summary>
+      <h2>Overview</h2>
+      <ul><li><a href="/findings">Finding index</a></li><li><a href="/learn">Guides</a></li><li><a href="/research/1-in-4">The 1-in-4 Report</a></li><li><a href="/leaking-now">Leaking right now?</a></li><li><a href="/tools/headers-check">Free headers check</a></li></ul>
+      <h2>Lab · database</h2>
+      <ul>
+        <li><a href="/findings/pl-001"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-001</span>Anonymous visitor can read personal data</a></li>
+        <li><a href="/findings/pl-002"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-002</span>Any signed-in user can read every row</a></li>
+        <li><a href="/findings/pl-003"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-003</span>RLS enabled but no policies (owner locked out)</a></li>
+        <li><a href="/findings/pl-004"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-004</span>UPDATE policy missing WITH CHECK</a></li>
+        <li><a href="/findings/pl-005"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-005</span>Always-true policy</a></li>
+        <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
+        <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
+        <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
+      </ul>
+      <h2>Code · repo</h2>
+      <ul>
+        <li><a href="/findings/pl-009"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-009</span>AI, payment or database key in the code</a></li>
+        <li><a href="/findings/pl-010"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-010</span>Service role key in client code</a></li>
+        <li><a href="/findings/pl-011"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-011</span>Key still in git history</a></li>
+        <li><a href="/findings/pl-017"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-017</span>Edge function open without sign-in while using the service key</a></li>
+        <li><a href="/findings/pl-018"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-018</span>Sign-ups need no email confirmation</a></li>
+        <li><a href="/findings/pl-019"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-019</span>Access decided by user_metadata, which users can edit</a></li>
+        <li><a href="/findings/pl-020"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-020</span>Admin check only in the browser</a></li>
+        <li><a href="/findings/pl-021"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-021</span>Payment webhook doesn't verify its signature</a></li>
+        <li><a href="/findings/pl-022"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-022</span>Edge function trusts a user id sent in the request</a></li>
+        <li><a href="/findings/pl-023"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-023</span>Dependency with a known vulnerability</a></li>
+        <li><a href="/findings/pl-024"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-024</span>User content rendered as raw HTML</a></li>
+        <li><a href="/findings/pl-025"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-025</span>Firebase rules allow anyone</a></li>
+        <li><a href="/findings/pl-026"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-026</span>Any website can call a signed-in function</a></li>
+        <li><a href="/findings/pl-037"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-037</span>Personal data sent in a request header or to an AI model API</a></li>
+        <li><a href="/findings/pl-038"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-038</span>Any signed-in user can add themselves to any team</a></li>
+        <li><a href="/findings/pl-039"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-039</span>Passwords stored or looked up in plain text</a></li>
+        <li><a href="/findings/pl-041"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-041</span>AI document search skips row level security</a></li>
+        <li><a href="/findings/pl-043"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-043</span>API route reads or changes a record by id with no sign-in check</a></li>
+        <li><a href="/findings/pl-044"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-044</span>GitHub Actions workflow can hand your secrets to a stranger</a></li>
+        <li><a href="/findings/pl-045" aria-current="page"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-045</span>Realtime channels open to every user, with stored messages replayable</a></li>
+      </ul>
+      <h2>Live · public page</h2>
+      <ul>
+        <li><a href="/findings/pl-027"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-027</span>Site doesn’t force HTTPS</a></li>
+        <li><a href="/findings/pl-028"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-028</span>TLS certificate is invalid, expired or expires within 21 days</a></li>
+        <li><a href="/findings/pl-029"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-029</span>No HSTS header, or max-age under 180 days</a></li>
+        <li><a href="/findings/pl-030"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-030</span>No Content-Security-Policy</a></li>
+        <li><a href="/findings/pl-031"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-031</span>Any site can frame the page</a></li>
+        <li><a href="/findings/pl-032"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-032</span>No X-Content-Type-Options: nosniff</a></li>
+        <li><a href="/findings/pl-033"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-033</span>Cookie set without Secure, or a session cookie without HttpOnly</a></li>
+        <li><a href="/findings/pl-034"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-034</span>Page loads scripts or styles over plain HTTP</a></li>
+        <li><a href="/findings/pl-035"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-035</span>Server headers reveal software versions</a></li>
+        <li><a href="/findings/pl-036"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-036</span>No Referrer-Policy</a></li>
+        <li><a href="/findings/pl-040"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-040</span>Third-party scripts can send your visitors’ data anywhere</a></li>
+      </ul>
+      <h2>Not tested yet · coming</h2>
+      <ul>
+        <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
+        <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
+        <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
+        <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
+        <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
+      </ul>
+      </details>
+    </nav>
+    <article class="docs-main prose finding">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/findings">Findings</a></li><li aria-current="page">PL-045</li></ol></nav>
+      <header class="f-head">
+        <div class="f-id"><span class="f-chip">PL-045</span><span class="pill sev-medium">medium (high if anon reads)</span><span class="pill plain">Code</span></div>
+        <h1>Realtime channels open to every user, with stored messages replayable</h1>
+        <p class="lede">Your realtime.messages policy never checks the channel, so any user can join anyone's private room and, since Realtime Replay, read its last 72 hours of stored messages.</p>
+        <dl class="f-facts">
+          <div><dt>Severity</dt><dd>Medium (high if anon reads)</dd></div>
+          <div><dt>Who can exploit it</dt><dd>Any signed-in user, anonymous sign-ins included; anyone with your public key when the policy names anon</dd></div>
+          <div><dt>Found by</dt><dd>the free RLS check and patchlabs-cli 0.11.7 (static, from 11 Dec 2026)</dd></div>
+          <div><dt>Lab proof</dt><dd>Lab-tested on Postgres 17 with realtime.topic() set as Realtime sets it (Realtime server not run), 11 Dec 2026; per app: file and line in the report</dd></div>
+        </dl>
+      </header>
+      
+
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <p>Supabase Realtime <em>private</em> channels (<code>private: true</code>) are guarded by row level security on one table, <code>realtime.messages</code>. When a user joins a channel, Realtime asks Postgres whether that user's SELECT policy allows the channel's topic, which the policy reads with <code>realtime.topic()</code>. Sending is decided by the INSERT policy the same way.</p>
+<p>On 11 Dec 2026 <a href="https://supabase.com/changelog/realtime-replay-ga">Realtime Replay went GA</a>: a client can send a broadcast with <code>persist: true</code>, Realtime stores it as a row in <code>realtime.messages</code> for up to 72 hours, and anyone who joins the channel with <code>replay</code> gets up to 100 stored messages first. Messages your database sends with <code>realtime.send()</code> or a <code>broadcast_changes()</code> trigger are stored there too.</p>
+<p>PL-045 means a policy on <code>realtime.messages</code> never looks at the channel: <code>using (true)</code>, <code>using (extension = 'broadcast')</code>, or <code>using (auth.uid() is not null)</code>. Every user it applies to passes for every topic, so they can join <code>dm:alice-carol</code> or <code>org:42:notifications</code> as easily as their own room, and replay what was said there. An INSERT policy with no channel check lets them store messages in any room, which everyone who joins later replays as history.</p>
+      
+
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <p>Supabase's <a href="https://supabase.com/docs/guides/realtime/broadcast">Broadcast guide</a> and its <a href="https://supabase.com/docs/guides/realtime/subscribing-to-database-changes">database-changes guide</a> show the shortest policy that works, “authenticated can receive broadcasts … <code>using (true)</code>”, with a pointer to the authorization page for anything more specific (read 11 Dec 2026). AI builders copy it to make a private channel connect. Before Replay, that leaked live traffic only to someone who joined at the right moment. Now the same policy serves the last 72 hours of every room on join. Private does not mean signed in: <a href="https://supabase.com/changelog/realtime-replay-ga">Supabase notes</a> that your policies decide who joins, including anonymous users, so an app with anonymous sign-ins is open to anyone who can call <code>signInAnonymously()</code>.</p>
+
+      <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
+      <p>Simplified from the patterns we see in AI-built apps. Synthetic: not taken from any real app.</p>
+      <div class="code">
+  <div class="code-bar"><span class="name">supabase/migrations/…_realtime.sql (vulnerable, synthetic)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- private chat on Realtime Broadcast, messages kept with persist: true</span>
+create policy "Authenticated users can receive broadcasts"
+  on realtime.messages for select to authenticated
+  using (true);<span class="c">                                    -- every channel, every user</span>
+
+create policy "Authenticated users can send"
+  on realtime.messages for insert to authenticated
+  with check (true);<span class="c">                               -- and store into any channel</span></code></pre>
+</div>
+
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <div class="code">
+  <div class="code-bar"><span class="name">check-pl-045</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c"># the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check</span>
+<span class="c"># or on your own machine, private repos included (reads the files as text, sends nothing):</span>
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+<span class="c">-- or in the SQL editor (read-only): policies on realtime.messages that never mention the topic</span>
+select policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'realtime' and tablename = 'messages'
+  and coalesce(qual, '') || coalesce(with_check, '') !~* 'topic';
+<span class="c">-- any row here is PL-045 unless it calls a helper function that checks realtime.topic() itself</span></code></pre>
+</div>
+
+      <h2 id="fix"><span class="lab" aria-hidden="true">Fix</span>The fix</h2>
+      <p>Check the channel in both policies. The simplest is a membership table keyed by topic; for one-person channels, put the user id in the topic name.</p><div class="code">
+  <div class="code-bar"><span class="name">supabase/migrations/…_fix_realtime_channels.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>- create policy "Authenticated users can receive broadcasts" on realtime.messages for select to authenticated using (true);
+- create policy "Authenticated users can send" on realtime.messages for insert to authenticated with check (true);
+<span class="add">drop policy "Authenticated users can receive broadcasts" on realtime.messages;</span>
+<span class="add">drop policy "Authenticated users can send" on realtime.messages;</span>
+<span class="add">create policy "members receive" on realtime.messages for select to authenticated</span>
+<span class="add">  using (exists (select 1 from public.room_members m</span>
+<span class="add">                 where m.topic = (select realtime.topic()) and m.user_id = (select auth.uid())));</span>
+<span class="add">create policy "members send and store" on realtime.messages for insert to authenticated</span>
+<span class="add">  with check (realtime.messages.extension in ('broadcast', 'persistence')</span>
+<span class="add">              and exists (select 1 from public.room_members m</span>
+<span class="add">                          where m.topic = (select realtime.topic()) and m.user_id = (select auth.uid())));</span>
+<span class="add">-- one channel per user instead: using ((select realtime.topic()) = 'user:' || (select auth.uid())::text)</span></code></pre>
+</div><p>Give <code>persistence</code> its own condition if only some members should write history (for example moderators of an announcements channel). Keep <code>anon</code> out of both policies unless the channel is meant to be public, like a live scoreboard. Stored messages already sitting in <code>realtime.messages</code> expire within 72 hours; delete them sooner with <code>delete from realtime.messages where topic = '…'</code> if a room held something sensitive. The <a href="/learn/supabase-realtime-security">Realtime guide</a> covers the other Realtime leak, Postgres Changes sending private rows (PL-016).</p>
+      <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
+
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
+      <div class="code">
+  <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>My Supabase Realtime policies on realtime.messages don't check the channel (for example using (true) for authenticated), so any user can join any private channel and replay its stored messages. Replace them with policies that check (select realtime.topic()): a select policy that only lets a user receive on channels they belong to (a membership table keyed by topic, or a topic that contains their user id), and an insert policy that only lets members send ('broadcast') and store ('persistence') on those channels. Keep anon out unless a channel is public on purpose, and give public channels a topic prefix such as public:. Write it as a new migration and list the channel names the app uses. Show me the exact change before you apply it, and don't change anything else.</code></pre>
+</div>
+      <p class="small">Then check again with the <a href="/tools/rls-check">free RLS check</a>, or <a href="/#check">run the full free check</a> on your repo.</p>
+
+      <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>How PatchLabs finds it</h2>
+      <div class="window">
+  <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">our Postgres 17 test · realtime.topic() set as Realtime sets it · fake rows</span></div>
+<pre class="transcript lines">
+<span class="ln"><span class="step">[BEFORE]</span>  select using (true), insert with check (true)</span>
+<span class="ln">          alice   joins dm:alice-carol → 2 stored messages</span>
+<span class="ln">          bob     joins dm:alice-carol → 2 stored messages   <span class="leak">LEAK</span></span>
+<span class="ln">          bob     stores a message in it → accepted         <span class="leak">LEAK</span></span>
+<span class="ln">          <span class="k">anon</span>    (extension-only policy) → 2 messages     <span class="leak">LEAK</span></span>
+<span class="ln"><span class="step">[FIX]</span>     membership check on realtime.topic(), members-only persistence</span>
+<span class="ln"><span class="step">[PROVE]</span>   alice   joins dm:alice-carol → 2 stored messages  <span class="ok">OK</span></span>
+<span class="ln">          bob     joins dm:alice-carol → 0                  <span class="deny">DENIED</span></span>
+<span class="ln">          <span class="k">anon</span>    joins dm:alice-carol → 0                  <span class="deny">DENIED</span></span>
+<span class="ln">          bob     stores a message in it → RLS error        <span class="deny">DENIED</span></span>
+</pre>
+  <div class="window-foot"><span>Postgres 17.11, 11 Dec 2026 · the Realtime server was not run · <a href="https://github.com/manra399/supabase-rls-labs/tree/main/11-realtime-replay-open-channels">lab and output</a></span></div>
+</div>
+      <p>The <a href="/tools/rls-check">free RLS check</a> and patchlabs-cli read every <code>create policy … on realtime.messages</code> in your migrations (and later <code>drop policy</code>). A policy is flagged when its condition has no topic check, no subquery and no helper function (we cannot see what a helper checks, so we stay quiet). High when <code>anon</code> or <code>public</code> can read, medium when any signed-in user can, medium or low for an INSERT policy that lets anyone store messages in every channel. A read policy limited to <code>presence</code>, and a send policy limited to <code>broadcast</code> (which cannot store), are not flagged. On 11 Dec 2026 we ran it on 154 public repos whose migrations create a <code>realtime.messages</code> policy (GitHub code search): 14 had at least one PL-045 hit, most of them the docs-style <code>using (true)</code>. One was Supabase's own multiplayer.dev demo, whose public channels are open on purpose. We name no other repo. It reads SQL text and never connects to your database or joins a channel.</p>
+
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <p>A channel everyone should see (a public live feed, a demo room, a scoreboard) can have an open read policy. Make it explicit: check the topic prefix, <code>using ((select realtime.topic()) like 'public:%')</code>, so a private room created later is not open too.</p>
+
+      <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated medium (high if anon reads)</h2>
+      <p>Medium by default because what leaks depends on what your channels carry; for a chat, DMs or a support inbox it is the message text of every user for the last 72 hours. High when anon can read, because no account is needed. Low for an open INSERT on its own: a user can plant messages in other rooms but not read them.</p>
+
+      
+
+      <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
+      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-016"><span class="n-big">PL-016 · coming</span><h3>Realtime sends private rows to subscribers</h3><p class="small">A table is published to Realtime and its read policy is too broad, so new rows stream to people who shouldn't see them.</p></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3><p class="small">Signing up unlocks other people's rows. If sign-up is open, that means anyone.</p></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3><p class="small">A policy that says yes to everyone. On writes, anyone can change or delete your data.</p></a></div>
+      
+
+      <div class="f-cta">
+        <p class="lab">Free check</p>
+        <h2>Does your app have PL-045?</h2>
+        <p>Paste your public repo. PatchLabs Code reads it for this and every other code finding, and the Lab rebuilds your database to test who can read what.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-f045">Public GitHub repo</label>
+            <input id="repo-f045" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-f045">Your email</label>
+            <input id="email-f045" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Reads your public repo only</span><span><a href="/tools/rls-check">Or run the free static RLS check</a></span></div>
+      </div>
+
+      <p class="small muted mt-4">Last reviewed 10 Nov 2026. Finding IDs are stable: link to them freely. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Finding%20PL-045">Tell us</a>.</p>
+      <div class="docs-pager"><a href="/findings/pl-044"><span>Previous · PL-044</span>GitHub Actions workflow can hand your secrets to a stranger</a></div>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what">What it is</a></li><li><a href="#why">Why AI builders produce it</a></li><li><a href="#example">Example</a></li><li><a href="#check">Check it yourself</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder</a></li><li><a href="#proof">The proof</a></li><li><a href="#intended">When it’s intended</a></li><li><a href="#severity">Severity</a></li><li><a href="#related">Related</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

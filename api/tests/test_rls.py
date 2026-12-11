@@ -369,3 +369,19 @@ alter table notes add constraint notes_owner foreign key (owner) references auth
     assert e["newsletter"] == {"how": "unlinked", "via": "email"}
     assert e["notes"]["how"] == "blocks"  # ALTER TABLE ... ADD CONSTRAINT ... ON DELETE RESTRICT
     assert e["tags"] is None and e["products"] is None
+
+
+def test_pl045_realtime_messages_without_channel_check():
+    def hits(sql):
+        return [(f["severity"], f["table"]) for f in rls.analyze([("m.sql", sql)])[1] if f["id"] == "PL-045"]
+    assert hits('create policy "Authenticated users can receive broadcasts" on "realtime"."messages" '
+                'for select to authenticated using ( true );') == [("medium", "realtime.messages")]
+    assert hits("create policy p on realtime.messages for select to anon using (realtime.messages.extension = 'broadcast');") \
+        == [("high", "realtime.messages")]
+    assert hits("create policy p on realtime.messages for select to authenticated "
+                "using ((select realtime.topic()) = 'room:' || (select auth.uid())::text);") == []
+    assert hits("create policy p on realtime.messages for select to authenticated using (extension = 'presence');") == []
+    assert hits("create policy p on realtime.messages for insert to anon with check (extension = 'persistence');") \
+        == [("medium", "realtime.messages")]
+    assert hits("create policy p on realtime.messages for select to authenticated using (true);"
+                "drop policy p on realtime.messages;") == []

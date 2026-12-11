@@ -2000,6 +2000,70 @@ npx firebase emulators:exec --only firestore --project demo-test "node test-rule
     related=["PL-025", "PL-001", "PL-012"],
 ))
 
+# ------------------------------------------------------------------ PL-045
+F.append(dict(
+    id="PL-045", slug="pl-045", group="data", line="code", status="live",
+    title="Realtime channels open to every user, with stored messages replayable",
+    short="Your realtime.messages policy never checks the channel, so any user can join anyone's private room and, since Realtime Replay, read its last 72 hours of stored messages.",
+    desc="PL-045: a Supabase realtime.messages policy with no realtime.topic() check (using (true), extension = 'broadcast', auth.uid() is not null). Since Realtime Replay went GA on 11 Dec 2026, it hands every private channel's stored messages to any user. How to check, and the fix.",
+    sev="medium", sevlabel="medium (high if anon reads)", who="Any signed-in user, anonymous sign-ins included; anyone with your public key when the policy names anon",
+    found="the free RLS check and patchlabs-cli 0.11.7 (static, from 11 Dec 2026)",
+    proof="Lab-tested on Postgres 17 with realtime.topic() set as Realtime sets it (Realtime server not run), 11 Dec 2026; per app: file and line in the report",
+    what="""<p>Supabase Realtime <em>private</em> channels (<code>private: true</code>) are guarded by row level security on one table, <code>realtime.messages</code>. When a user joins a channel, Realtime asks Postgres whether that user's SELECT policy allows the channel's topic, which the policy reads with <code>realtime.topic()</code>. Sending is decided by the INSERT policy the same way.</p>
+<p>On 11 Dec 2026 <a href="https://supabase.com/changelog/realtime-replay-ga">Realtime Replay went GA</a>: a client can send a broadcast with <code>persist: true</code>, Realtime stores it as a row in <code>realtime.messages</code> for up to 72 hours, and anyone who joins the channel with <code>replay</code> gets up to 100 stored messages first. Messages your database sends with <code>realtime.send()</code> or a <code>broadcast_changes()</code> trigger are stored there too.</p>
+<p>PL-045 means a policy on <code>realtime.messages</code> never looks at the channel: <code>using (true)</code>, <code>using (extension = 'broadcast')</code>, or <code>using (auth.uid() is not null)</code>. Every user it applies to passes for every topic, so they can join <code>dm:alice-carol</code> or <code>org:42:notifications</code> as easily as their own room, and replay what was said there. An INSERT policy with no channel check lets them store messages in any room, which everyone who joins later replays as history.</p>""",
+    why="""<p>Supabase's <a href="https://supabase.com/docs/guides/realtime/broadcast">Broadcast guide</a> and its <a href="https://supabase.com/docs/guides/realtime/subscribing-to-database-changes">database-changes guide</a> show the shortest policy that works, “authenticated can receive broadcasts … <code>using (true)</code>”, with a pointer to the authorization page for anything more specific (read 11 Dec 2026). AI builders copy it to make a private channel connect. Before Replay, that leaked live traffic only to someone who joined at the right moment. Now the same policy serves the last 72 hours of every room on join. Private does not mean signed in: <a href="https://supabase.com/changelog/realtime-replay-ga">Supabase notes</a> that your policies decide who joins, including anonymous users, so an app with anonymous sign-ins is open to anyone who can call <code>signInAnonymously()</code>.</p>""",
+    vuln=sql("""-- private chat on Realtime Broadcast, messages kept with persist: true
+create policy "Authenticated users can receive broadcasts"
+  on realtime.messages for select to authenticated
+  using (true);                                    -- every channel, every user
+
+create policy "Authenticated users can send"
+  on realtime.messages for insert to authenticated
+  with check (true);                               -- and store into any channel""", "supabase/migrations/…_realtime.sql (vulnerable, synthetic)"),
+    check=sql("""# the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check
+# or on your own machine, private repos included (reads the files as text, sends nothing):
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+-- or in the SQL editor (read-only): policies on realtime.messages that never mention the topic
+select policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'realtime' and tablename = 'messages'
+  and coalesce(qual, '') || coalesce(with_check, '') !~* 'topic';
+-- any row here is PL-045 unless it calls a helper function that checks realtime.topic() itself""", "check-pl-045"),
+    fix="""<p>Check the channel in both policies. The simplest is a membership table keyed by topic; for one-person channels, put the user id in the topic name.</p>""" +
+    sql("""- create policy "Authenticated users can receive broadcasts" on realtime.messages for select to authenticated using (true);
+- create policy "Authenticated users can send" on realtime.messages for insert to authenticated with check (true);
++ drop policy "Authenticated users can receive broadcasts" on realtime.messages;
++ drop policy "Authenticated users can send" on realtime.messages;
++ create policy "members receive" on realtime.messages for select to authenticated
++   using (exists (select 1 from public.room_members m
++                  where m.topic = (select realtime.topic()) and m.user_id = (select auth.uid())));
++ create policy "members send and store" on realtime.messages for insert to authenticated
++   with check (realtime.messages.extension in ('broadcast', 'persistence')
++               and exists (select 1 from public.room_members m
++                           where m.topic = (select realtime.topic()) and m.user_id = (select auth.uid())));
++ -- one channel per user instead: using ((select realtime.topic()) = 'user:' || (select auth.uid())::text)""", "supabase/migrations/…_fix_realtime_channels.sql") +
+    """<p>Give <code>persistence</code> its own condition if only some members should write history (for example moderators of an announcements channel). Keep <code>anon</code> out of both policies unless the channel is meant to be public, like a live scoreboard. Stored messages already sitting in <code>realtime.messages</code> expire within 72 hours; delete them sooner with <code>delete from realtime.messages where topic = '…'</code> if a room held something sensitive. The <a href="/learn/supabase-realtime-security">Realtime guide</a> covers the other Realtime leak, Postgres Changes sending private rows (PL-016).</p>""",
+    proof_tr=tr("our Postgres 17 test · realtime.topic() set as Realtime sets it · fake rows", [
+        "{STEP:BEFORE}  select using (true), insert with check (true)",
+        "~          alice   joins dm:alice-carol → 2 stored messages",
+        "~          bob     joins dm:alice-carol → 2 stored messages   {LEAK}",
+        "~          bob     stores a message in it → accepted         {LEAK}",
+        "~          {anon}    (extension-only policy) → 2 messages     {LEAK}",
+        "{STEP:FIX}     membership check on realtime.topic(), members-only persistence",
+        "{STEP:PROVE}   alice   joins dm:alice-carol → 2 stored messages  {OK}",
+        "~          bob     joins dm:alice-carol → 0                  {DENIED}",
+        "~          {anon}    joins dm:alice-carol → 0                  {DENIED}",
+        "~          bob     stores a message in it → RLS error        {DENIED}",
+    ], '<span>Postgres 17.11, 11 Dec 2026 · the Realtime server was not run · <a href="https://github.com/manra399/supabase-rls-labs/tree/main/11-realtime-replay-open-channels">lab and output</a></span>'),
+    proof_note="""<p>The <a href="/tools/rls-check">free RLS check</a> and patchlabs-cli read every <code>create policy … on realtime.messages</code> in your migrations (and later <code>drop policy</code>). A policy is flagged when its condition has no topic check, no subquery and no helper function (we cannot see what a helper checks, so we stay quiet). High when <code>anon</code> or <code>public</code> can read, medium when any signed-in user can, medium or low for an INSERT policy that lets anyone store messages in every channel. A read policy limited to <code>presence</code>, and a send policy limited to <code>broadcast</code> (which cannot store), are not flagged. On 11 Dec 2026 we ran it on 154 public repos whose migrations create a <code>realtime.messages</code> policy (GitHub code search): 14 had at least one PL-045 hit, most of them the docs-style <code>using (true)</code>. One was Supabase's own multiplayer.dev demo, whose public channels are open on purpose. We name no other repo. It reads SQL text and never connects to your database or joins a channel.</p>""",
+    intended="""<p>A channel everyone should see (a public live feed, a demo room, a scoreboard) can have an open read policy. Make it explicit: check the topic prefix, <code>using ((select realtime.topic()) like 'public:%')</code>, so a private room created later is not open too.</p>""",
+    sevwhy="""<p>Medium by default because what leaks depends on what your channels carry; for a chat, DMs or a support inbox it is the message text of every user for the last 72 hours. High when anon can read, because no account is needed. Low for an open INSERT on its own: a user can plant messages in other rooms but not read them.</p>""",
+    study=None, lint=None,
+    related=["PL-016", "PL-002", "PL-005"],
+))
+
 # ------------------------------------------------------------------ PL-041
 F.append(dict(
     id="PL-041", slug="pl-041", group="data", line="code", status="live",
@@ -2908,7 +2972,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}

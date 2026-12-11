@@ -135,7 +135,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/1-in-4">Research</a></li><li aria-current="page">Findings</li></ol></nav>
       <p class="lab">Finding index</p>
       <h1>Every problem we test for, with the fix and the proof.</h1>
-      <p class="lede">39 live checks with stable IDs: 9 that PatchLabs Lab proves in a database rebuilt from your migrations, 19 that PatchLabs Code finds by reading your repo, and 11 that Live posture reads from your public home page on a domain you verify. 5 more are written up but not tested yet, and are marked as coming. Each page shows vulnerable code, a way to check your own project and the fix.</p>
+      <p class="lede">40 live checks with stable IDs: 9 that PatchLabs Lab proves in a database rebuilt from your migrations, 20 that PatchLabs Code finds by reading your repo, and 11 that Live posture reads from your public home page on a domain you verify. 5 more are written up but not tested yet, and are marked as coming. Each page shows vulnerable code, a way to check your own project and the fix.</p>
       <div class="row mt-3"><a class="btn primary large" href="/#check">Check my app free</a><a class="btn secondary large" href="/learn">Read the guides</a></div>
     </div>
   </section>
@@ -164,7 +164,7 @@
           <button type="button" class="f-chipbtn" data-filter="live" aria-pressed="false">Live</button>
           <button type="button" class="f-chipbtn" data-filter="coming" aria-pressed="false">Coming</button>
         </div>
-        <p class="f-count" aria-live="polite"><span id="f-shown">44</span> of 44 shown</p>
+        <p class="f-count" aria-live="polite"><span id="f-shown">45</span> of 45 shown</p>
       </div>
       <div class="f-group">
         <p class="lab red">Live · PatchLabs Lab · who can read what in your database</p>
@@ -202,6 +202,7 @@
       <a class="f-row" href="/findings/pl-041" data-line="code" data-sev="critical" data-status="live"><span class="fid">PL-041</span><div><h3>AI document search skips row level security</h3><p>Your AI search function (match_documents) runs as its owner, so it returns every user's chunks to whoever calls it.</p></div><span class="sevcell"><span class="pill sev-critical">critical</span></span><span class="where">RLS check · lab</span><span class="go" aria-hidden="true">→</span></a>
       <a class="f-row" href="/findings/pl-043" data-line="code" data-sev="high" data-status="live"><span class="fid">PL-043</span><div><h3>API route reads or changes a record by id with no sign-in check</h3><p>Change the number in /api/orders/123 and you get someone else's order: the route loads the record by id and never checks who is asking.</p></div><span class="sevcell"><span class="pill sev-high">high</span></span><span class="where">Code · API routes</span><span class="go" aria-hidden="true">→</span></a>
       <a class="f-row" href="/findings/pl-044" data-line="code" data-sev="critical" data-status="live"><span class="fid">PL-044</span><div><h3>GitHub Actions workflow can hand your secrets to a stranger</h3><p>A pull request title, a branch name or a fork's code runs inside your CI with your deploy keys and a write token.</p></div><span class="sevcell"><span class="pill sev-critical">critical</span></span><span class="where">Code · CI workflows</span><span class="go" aria-hidden="true">→</span></a>
+      <a class="f-row" href="/findings/pl-045" data-line="code" data-sev="medium" data-status="live"><span class="fid">PL-045</span><div><h3>Realtime channels open to every user, with stored messages replayable</h3><p>Your realtime.messages policy never checks the channel, so any user can join anyone's private room and, since Realtime Replay, read its last 72 hours of stored messages.</p></div><span class="sevcell"><span class="pill sev-medium">medium</span></span><span class="where">RLS check · Realtime policies</span><span class="go" aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="f-group">
