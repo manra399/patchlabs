@@ -170,6 +170,16 @@
   <div class="wrap">
     <div class="cl">
 
+      <article class="cl-entry" id="dec-11" aria-labelledby="dec-11-h">
+        <div class="cl-date"><time datetime="2026-12-11">11 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-11-h">New Supabase projects get checked again: the scan now reads <code>config.jsonc</code>.</h2>
+          <ul class="cl-items">
+            <li id="dec-11-config-jsonc"><span class="tag fix">Fixed</span><div><h3>Edge function and email-confirmation checks read Supabase CLI 3.4’s <code>config.jsonc</code></h3><p>From Supabase CLI 3.4, <code>supabase init</code> writes <code>supabase/config.jsonc</code> instead of <code>config.toml</code>. Our checks for an <a href="/findings/pl-017">edge function open without sign-in</a> (PL-017) and for sign-ups that skip email confirmation (PL-018) only read the TOML file, so on a new project they found nothing, even for a function that uses the service key and checks no one. Now they read <code>config.toml</code>, <code>config.json</code> and <code>config.jsonc</code> (comments and trailing commas included) and, like the CLI, use the JSON file when both exist. The CLI’s new <code>withSupabase</code> function template is understood too: <code>ctx.supabaseAdmin</code> counts as the service key, and <code>auth: "user"</code> or <code>"secret"</code> counts as a caller check, while <code>"none"</code> and <code>"publishable"</code> do not, because every visitor has your publishable key. In <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> 0.11.6, the GitHub Action (<code>@v0</code>) and the lab check.</p></div></li>
+          </ul>
+        </div>
+      </article>
+
       <article class="cl-entry" id="dec-9" aria-labelledby="dec-9-h">
         <div class="cl-date"><time datetime="2026-12-09">9 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">

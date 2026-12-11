@@ -78,7 +78,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who finds the function's URL</dd></div>
-          <div><dt>Found by</dt><dd><a href="/product/code">PatchLabs Code</a>: supabase/config.toml and supabase/functions</dd></div>
+          <div><dt>Found by</dt><dd><a href="/product/code">PatchLabs Code</a>: supabase/config.toml or config.jsonc, and supabase/functions</dd></div>
           <div><dt>Lab proof</dt><dd>Not lab-proven: file and line in the report</dd></div>
         </dl>
       </header>
@@ -87,6 +87,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
       <p>Edge Functions are the right home for the service role key: it lives in a server-side secret and the browser never sees it. But the key bypasses row level security, so the function itself becomes the access rule. PL-017 means a function uses <code>SUPABASE_SERVICE_ROLE_KEY</code>, has the platform's sign-in check switched off with <code>verify_jwt = false</code> in <code>supabase/config.toml</code>, and has no check of its own on who is calling.</p>
 <p>A function's URL is not a secret. It follows a fixed pattern, <code>https://&lt;project&gt;.supabase.co/functions/v1/&lt;name&gt;</code>, and appears in your frontend bundle. Anyone can call it with whatever body they like.</p>
+<p>Since 11 Dec 2026 the check also reads <code>supabase/config.jsonc</code>, which <code>supabase init</code> writes from Supabase CLI 3.4 in place of <code>config.toml</code> (and <code>config.json</code>). As in the CLI, a JSON config wins when both files exist, so a stale <code>config.toml</code> is ignored. It also understands the CLI's new <code>withSupabase</code> function template: <code>ctx.supabaseAdmin</code> is the service key, and <code>auth: "user"</code> or <code>auth: "secret"</code> counts as checking the caller, while <code>auth: "none"</code> and <code>auth: "publishable"</code> do not, because every visitor has your publishable key.</p>
 <p>Turning <code>verify_jwt</code> back on is not the whole answer either. On projects using the legacy API keys, the public anon key is itself a valid JWT, so the platform check proves only that the caller has your public key, which every visitor does. The check that counts is inside the function: ask Supabase Auth whose token this is.</p>
       
 
