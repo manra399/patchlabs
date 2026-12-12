@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-12T21:45:00Z</updated>
+  <updated>2026-12-13T00:10:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>PL-046: your app still asks OpenAI for a model that is shut down</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-12-model-shutdowns"/>
+    <id>https://patchlabs.dev/changelog#dec-12-model-shutdowns</id>
+    <updated>2026-12-13T00:10:00Z</updated>
+    <summary>OpenAI shut down gpt-5, gpt-5-mini, gpt-5-nano, o3 and o3-pro on 11 Dec 2026 and stops gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 Jan 2027. patchlabs-cli 0.12.0 and the GitHub Action report every model id on OpenAI's list in your code or .env as PL-046, with the date and the replacement. On five open-source AI chat apps, two still named models that are already gone.</summary>
+  </entry>
   <entry>
     <title>leak-bisect.sh: find the fix attempt that opened your data</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-12-leak-bisect"/>

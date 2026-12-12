@@ -2064,6 +2064,56 @@ where schemaname = 'realtime' and tablename = 'messages'
     related=["PL-016", "PL-002", "PL-005"],
 ))
 
+# ------------------------------------------------------------------ PL-046
+F.append(dict(
+    id="PL-046", slug="pl-046", group="code", line="code", status="live",
+    title="App uses an OpenAI model that is shut down or about to be",
+    short="Your code asks OpenAI for a model on its shutdown list. After the date every request fails, and the feature stops with no deploy on your side.",
+    desc="PL-046: code or .env asks OpenAI for a retired model. gpt-5, gpt-5-mini, gpt-5-nano, o3 and o3-pro shut down on 11 Dec 2026; gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 Jan 2027. How to find every one, and the switch.",
+    sev="high", sevlabel="high, medium or low (by date)", who="Nobody attacks it: the app breaks for every user on the shutdown date",
+    found="patchlabs-cli 0.12.0 (static, from 12 Dec 2026) and the free model shutdown check",
+    proof="Dates read from OpenAI's deprecations page on 12 Dec 2026; per app: file, line and replacement in the report",
+    what="""<p>OpenAI retires models on fixed dates listed on its <a href="https://developers.openai.com/api/docs/deprecations">deprecations page</a>. After a model's shutdown date the API answers every request for it with an error, so a chat box, a summary button or an import that calls it stops working, without anyone changing your app.</p>
+<p>PL-046 means your code, or an <code>.env</code> value named like a model setting, names one of those models. On the page as read on 12 Dec 2026: <code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>gpt-5-pro</code>, <code>o3</code> and <code>o3-pro</code> <strong>shut down on 11 Dec 2026</strong>; <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> shut down on <strong>14 Jan 2027</strong>; older names such as <code>gpt-4</code>, <code>gpt-4-turbo</code> and <code>gpt-3.5-turbo</code> are already gone. The same id with an <code>openai/</code> prefix (OpenRouter, the AI SDK gateway) counts too.</p>""",
+    why="""<p>An AI builder writes whichever model was current on the day it wrote the feature, as a string in the function that calls OpenAI, and nobody reads that line again. The deprecation notice goes to the email on the OpenAI account, often the agency's or a former freelancer's, not the person running the app. The first sign is usually a user reporting that the chat answers with an error.</p>""",
+    vuln=sql("""// supabase/functions/chat/index.ts (synthetic)
+const r = await openai.chat.completions.create({
+  model: "gpt-5-mini",          // shut down 11 Dec 2026: every call now fails
+  messages,
+});
+
+# .env
+OPENAI_MODEL=gpt-4o              # shuts down 14 Jan 2027""", "the model name, hard-coded (synthetic)"),
+    check=sql("""# on your own machine, private repos included (reads the files as text, sends nothing):
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+# or paste the files that call OpenAI into the browser check (nothing is sent):
+#   https://patchlabs.dev/tools/model-shutdown-check
+
+# or a rough grep (more false alarms than the scanner):
+grep -rnoE "['\\"\\`](openai/)?(gpt-5(-mini|-nano|-pro)?|o3(-pro)?|gpt-4o(-mini)?|gpt-4\\.1(-mini)?|gpt-4|gpt-3\\.5-turbo)['\\"\\`]" \\
+  --include='*.ts' --include='*.tsx' --include='*.js' --include='*.py' --include='.env*' .""", "check-pl-046"),
+    fix="""<p>Switch to the replacement OpenAI names for that model, and read the name from one setting so the next shutdown is a one-line change.</p>""" +
+    sql("""! model: "gpt-5-mini",
++ model: Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra",
++ // replacements on OpenAI's page (12 Dec 2026): gpt-5 and o3 -> gpt-6.2-sol, gpt-5-mini -> gpt-6.1-terra,
++ // gpt-5-nano, gpt-4o, gpt-4o-mini, gpt-4.1, gpt-4.1-mini -> gpt-6-luna""", "supabase/functions/chat/index.ts") +
+    """<p>Test the feature after switching. Newer models can need different parameters (reasoning models reject some sampling settings), answer in a different format, or cost a different amount per call; check structured outputs and anything that parses the reply. Fine-tuned models stop on the same day as their base model and need retraining on the replacement. The <a href="/learn/openai-gpt-4o-shutdown-january-2027">GPT-4o shutdown guide</a> has the full dates table and a prompt for your AI builder.</p>""",
+    proof_tr=tr("patchlabs-cli 0.12.0 on a synthetic app · 12 Dec 2026", [
+        "{STEP:SCAN}    patchlabs scan .",
+        "~          high    PL-046  gpt-5-mini   shut down 11 Dec 2026   supabase/functions/chat/index.ts:6",
+        "~          high    PL-046  o3           shut down 11 Dec 2026   worker.py:4",
+        "~          medium  PL-046  gpt-4.1-mini 14 Jan 2027 (33 days)   .env.example:2",
+        "~          medium  PL-046  gpt-4o       14 Jan 2027 (33 days)   src/lib/ai.ts:4",
+        "^          not flagged: price tables ('gpt-4o': 0.0025), comparisons (m === \"gpt-4o\"), comments, tests",
+    ], '<span>Dates: <a href="https://developers.openai.com/api/docs/deprecations">OpenAI deprecations page</a>, read 12 Dec 2026 · <a href="https://github.com/manra399/patchlabs-cli/tree/main/tests/fixtures/codescan">test fixtures</a></span>'),
+    proof_note="""<p>patchlabs-cli reads JavaScript, TypeScript, Python and <code>.env</code> files as text. It flags a quoted string that is exactly a model id on OpenAI's list (or the same with <code>openai/</code>), when the line or the line above mentions a model or the file talks to OpenAI, and an <code>.env</code> value whose name says model. It skips lookup-table keys, comparisons, longer strings that only mention a model, comments and test files. A file that names more than eight retired models is a model menu, so it gets one low finding instead of one per line. We tried it on five open-source AI chat apps on 12 Dec 2026: two still name models that are already shut down, one had none. The dates ship inside the scanner, so update it when OpenAI adds a row. We cannot see a model name your app reads from a database or a dashboard setting.</p>""",
+    intended="""<p>A model picker that keeps retired models on purpose, for example to show old conversations with the model that wrote them, is fine as long as nothing sends a new request to them. Code that only compares names (<code>if (model === "gpt-4o")</code>) or prices them is not flagged.</p>""",
+    sevwhy="""<p>High once the date has passed, because the feature already fails for every user. Medium within 60 days, the usual time it takes to notice, switch, test and ship. Low further out. There is no data leak here, which is why it never goes above high.</p>""",
+    study=None, lint=None,
+    related=["PL-037", "PL-009", "PL-023"],
+))
+
 # ------------------------------------------------------------------ PL-041
 F.append(dict(
     id="PL-041", slug="pl-041", group="data", line="code", status="live",
@@ -2972,7 +3022,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
