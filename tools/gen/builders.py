@@ -35,8 +35,8 @@ PAGES = {
    └─ <span class="hl">migrations/</span>    <span class="dim">← we rebuild from here</span>
       ├─ …_init.sql
       └─ …_profiles.sql</pre>""",
-    artcap="A typical layout. Yours may differ; what matters is the <code>supabase/migrations</code> folder.",
-    works=["Your project is connected to GitHub through Lovable’s GitHub integration", "The repo is public (private repos come with our GitHub App)", "The database is Supabase, with a <code>supabase/migrations</code> folder"],
+    artcap="A typical layout. Yours may differ: a <code>supabase/migrations</code> folder in a subfolder (monorepo) or declarative schemas in <code>supabase/schemas</code> work too.",
+    works=["Your project is connected to GitHub through Lovable’s GitHub integration", "The repo is public (private repos come with our GitHub App)", "The database is Supabase, with a <code>supabase/migrations</code> folder (up to 3 folders deep) or declarative schemas in <code>supabase/schemas</code>"],
     notyet=["Private repos, until our GitHub App ships", "Database changes that exist only in Supabase and never reached a migration file", "Anything outside the database rules, such as edge functions"],
     pattern_h="The rule that says “everyone can read profiles”.",
     pattern_p="A common way a Lovable app leaks: a read policy written so the profile page works for everyone, on a table that also holds emails and phone numbers. Anyone with the app’s public key can then read every row. The fix keeps what the app needs and closes the rest.",
@@ -78,7 +78,7 @@ supabase migration list --remote
 supabase db push --remote</code></pre>
       </div>""",
     artcap="Standard Supabase CLI 3 commands; without <code>--remote</code>, CLI 3 targets your local database. Review the migration before you push it.",
-    works=["Your schema lives in <code>supabase/migrations</code> in a public GitHub repo", "Access control uses RLS with <code>auth.uid()</code> and JWT claims", "Personal data sits in tables in the <code>public</code> schema"],
+    works=["Your schema lives in a public GitHub repo, in <code>supabase/migrations</code> (root or up to 3 folders deep) or as declarative schemas in <code>supabase/schemas</code>", "Access control uses RLS with <code>auth.uid()</code> and JWT claims", "Personal data sits in tables in the <code>public</code> schema"],
     notyet=["Schema changes made only in the dashboard and never pulled into a migration", "Custom auth that doesn’t go through Supabase Auth claims", "Storage policies and edge functions, which aren’t proven in the lab"],
     pattern_h="Three ways RLS lets the wrong person in.",
     pattern_p="RLS never enabled on a table (with the default grants, it’s readable through the API). A policy that’s always true. And a policy that checks someone is signed in instead of checking the row is theirs, so one free sign-up unlocks everyone’s data. We test for the effect of all three, not just their shape.",
@@ -116,8 +116,8 @@ supabase db push --remote</code></pre>
 └─ <span class="hl">supabase/</span>
    └─ <span class="hl">migrations/</span>    <span class="dim">← what we need</span>
       └─ …_create_tables.sql</pre>""",
-    artcap="What we look for. If there’s no <code>supabase/migrations</code> folder in the repo, we can’t rebuild the database yet.",
-    works=["The project uses Supabase", "Its migrations are in <code>supabase/migrations</code> in a public GitHub repo", "Personal data lives in database tables protected by RLS"],
+    artcap="What we look for: <code>supabase/migrations</code> (root or up to 3 folders deep) or <code>supabase/schemas</code>. If the repo has neither, we can’t rebuild the database yet.",
+    works=["The project uses Supabase", "Its migrations are in <code>supabase/migrations</code> (or declarative schemas in <code>supabase/schemas</code>) in a public GitHub repo", "Personal data lives in database tables protected by RLS"],
     notyet=["Projects whose database changes aren’t in the repo as migration files", "Private repos, until our GitHub App ships", "Non-Supabase databases"],
     pattern_h="The same Supabase rules, the same ways to leak.",
     pattern_p="A Bolt app on Supabase is protected by the same row level security as any other. The usual leaks: a table with RLS switched off, a read policy that is always true, or one that lets any signed-in user read every row.",
@@ -136,7 +136,7 @@ supabase db push --remote</code></pre>
            ("Apply it to your Supabase database", "Paste the SQL into your Supabase project’s SQL editor, use <code>supabase db push --remote</code> if you work with the Supabase CLI, or ask Bolt to apply the migration. Check your platform’s docs for which applies to you."),
            ("Keep the file in the repo", "So the next change Bolt makes builds on the fixed rules."),
            ("Re-check", "Run the check again to confirm the leak is closed.")],
-    faq=[("My Bolt project doesn’t have a supabase/migrations folder.", "Then we can’t rebuild the database yet. The key scan still runs on your code and history. <a href=\"mailto:manraj@patchlabs.dev?subject=Bolt%20project\">Tell us</a> how your project is set up and we’ll see what we can do."),
+    faq=[("My Bolt project doesn’t have a supabase/migrations folder.", "If it’s in a subfolder (up to 3 deep) or you use declarative schemas in <code>supabase/schemas</code>, we read those. If the repo has neither, we can’t rebuild the database yet. The key scan still runs on your code and history. <a href=\"mailto:manraj@patchlabs.dev?subject=Bolt%20project\">Tell us</a> how your project is set up and we’ll see what we can do."),
          ("Do you need access to my Bolt account?", "No. Checks only read the public GitHub repo and never connect to your live app or database."),
          ("Will the fix break my app?", "A fix only passes if the owner can still read their own rows. The report also includes a risk note about anything that could behave differently."),
          ("Is PatchLabs part of Bolt?", "No. PatchLabs is independent and not affiliated with Bolt or StackBlitz.")]),
@@ -151,8 +151,8 @@ supabase db push --remote</code></pre>
         <div><h3>Fits: Supabase from a Replit app</h3><p class="small muted mb-0">Your app talks to Supabase, and the schema is in <code>supabase/migrations</code> in a public GitHub repo. The leak lab and the key scan both run.</p></div>
         <div><h3>Not yet: Replit’s built-in database</h3><p class="small muted mb-0">No Supabase migrations to rebuild from, so the leak lab can’t run. The key scan of your code and git history still does.</p></div>
       </div>""",
-    artcap="Not sure which you use? Look for a <code>supabase/migrations</code> folder in your repo.",
-    works=["The app uses Supabase, with its schema in <code>supabase/migrations</code>", "The code is pushed to a public GitHub repo, for example from Replit’s Git pane", "Access control uses Supabase RLS"],
+    artcap="Not sure which you use? Look for a <code>supabase/migrations</code> or <code>supabase/schemas</code> folder in your repo.",
+    works=["The app uses Supabase, with its schema in <code>supabase/migrations</code> or <code>supabase/schemas</code>", "The code is pushed to a public GitHub repo, for example from Replit’s Git pane", "Access control uses Supabase RLS"],
     notyet=["Apps on Replit’s built-in database or another backend", "Private repos, until our GitHub App ships", "API routes and server code that decide who sees what"],
     pattern_h="Where the leak lives depends on your database.",
     pattern_p="With Supabase, the browser often reads the database directly with the public key, so RLS policies decide who sees what, and that’s what we test. With a server-side database, your API routes make that decision instead. We don’t test API routes yet, so we won’t pretend to.",
@@ -193,7 +193,7 @@ supabase db push --remote</code></pre>
 }</code></pre>
       </div>""",
     artcap="Optional: add the PatchLabs MCP server so your agent can run the free RLS check and start a full check. This is Cursor’s project file; the Grok Build announcement doesn’t say it moves. <a href=\"/docs/mcp\">Setup guide</a>.",
-    works=["Your project uses Supabase with migrations in <code>supabase/migrations</code>", "The repo is public on GitHub (private repos come with our GitHub App)", "Access control uses RLS with Supabase Auth"],
+    works=["Your project uses Supabase with migrations in <code>supabase/migrations</code> (root or up to 3 folders deep) or declarative schemas in <code>supabase/schemas</code>", "The repo is public on GitHub (private repos come with our GitHub App)", "Access control uses RLS with Supabase Auth"],
     notyet=["Backends without Supabase migrations, such as an ORM on another database", "Checking a pull request before it merges (needs our GitHub App)", "API routes and server code"],
     pattern_h="A policy that looks right and still leaks.",
     pattern_p="AI assistants are good at writing a policy that makes the feature work. The typical miss: a rule that lets the signed-in user through without checking the row is theirs, or an UPDATE policy with no <code>with check</code>. The lab catches the first by reading as a stranger; the free RLS check flags the second.",

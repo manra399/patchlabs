@@ -30,7 +30,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
 └─ <span class="hl">supabase/</span>
    └─ <span class="hl">migrations/</span>    <span class="dim">← what we need</span>
       └─ …_create_tables.sql</pre>
-      <figcaption>What we look for. If there’s no <code>supabase/migrations</code> folder in the repo, we can’t rebuild the database yet.</figcaption>
+      <figcaption>What we look for: <code>supabase/migrations</code> (root or up to 3 folders deep) or <code>supabase/schemas</code>. If the repo has neither, we can’t rebuild the database yet.</figcaption>
     </figure>
   </div>
 </section>
@@ -42,7 +42,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
       <h2 id="fit-h">Check this before you paste your repo.</h2>
     </div>
     <div class="fit">
-      <div><h3>Works today when</h3><ul class="ticks compact mb-0"><li><span>The project uses Supabase</span></li><li><span>Its migrations are in <code>supabase/migrations</code> in a public GitHub repo</span></li><li><span>Personal data lives in database tables protected by RLS</span></li></ul></div>
+      <div><h3>Works today when</h3><ul class="ticks compact mb-0"><li><span>The project uses Supabase</span></li><li><span>Its migrations are in <code>supabase/migrations</code> (or declarative schemas in <code>supabase/schemas</code>) in a public GitHub repo</span></li><li><span>Personal data lives in database tables protected by RLS</span></li></ul></div>
       <div><h3>Not covered yet</h3><ul class="ticks compact mb-0"><li class="x"><span>Projects whose database changes aren’t in the repo as migration files</span></li><li class="x"><span>Private repos, until our GitHub App ships</span></li><li class="x"><span>Non-Supabase databases</span></li></ul></div>
     </div>
   </div>
@@ -91,12 +91,12 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
       <p class="lab">Questions</p>
       <h2 id="faq-h">Bolt questions.</h2>
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
-      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a><a class="link-arrow" href="/for/emergent">Emergent apps</a></div>
+      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a></div>
       <h3 class="h4 mt-4">Guides</h3>
       <ul class="small"><li><a href="/learn/bolt-replit-app-security">How to secure an app built with Bolt or Replit</a></li><li><a href="/learn/vibe-coding-security-risks">Security risks of vibe-coded apps, with data</a></li><li><a href="/learn/ai-builder-scan-vs-independent-check">Your builder’s scan vs an independent check</a></li></ul>
     </div>
     <div>
-      <details class="acc"><summary>My Bolt project doesn’t have a supabase/migrations folder.</summary><div class="acc-body"><p>Then we can’t rebuild the database yet. The key scan still runs on your code and history. <a href="mailto:manraj@patchlabs.dev?subject=Bolt%20project">Tell us</a> how your project is set up and we’ll see what we can do.</p></div></details>
+      <details class="acc"><summary>My Bolt project doesn’t have a supabase/migrations folder.</summary><div class="acc-body"><p>If it’s in a subfolder (up to 3 deep) or you use declarative schemas in <code>supabase/schemas</code>, we read those. If the repo has neither, we can’t rebuild the database yet. The key scan still runs on your code and history. <a href="mailto:manraj@patchlabs.dev?subject=Bolt%20project">Tell us</a> how your project is set up and we’ll see what we can do.</p></div></details>
       <details class="acc"><summary>Do you need access to my Bolt account?</summary><div class="acc-body"><p>No. Checks only read the public GitHub repo and never connect to your live app or database.</p></div></details>
       <details class="acc"><summary>Will the fix break my app?</summary><div class="acc-body"><p>A fix only passes if the owner can still read their own rows. The report also includes a risk note about anything that could behave differently.</p></div></details>
       <details class="acc"><summary>Is PatchLabs part of Bolt?</summary><div class="acc-body"><p>No. PatchLabs is independent and not affiliated with Bolt or StackBlitz.</p></div></details>

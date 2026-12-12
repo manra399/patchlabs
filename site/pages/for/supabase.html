@@ -47,7 +47,7 @@ supabase db push --remote</code></pre>
       <h2 id="fit-h">Check this before you paste your repo.</h2>
     </div>
     <div class="fit">
-      <div><h3>Works today when</h3><ul class="ticks compact mb-0"><li><span>Your schema lives in <code>supabase/migrations</code> in a public GitHub repo</span></li><li><span>Access control uses RLS with <code>auth.uid()</code> and JWT claims</span></li><li><span>Personal data sits in tables in the <code>public</code> schema</span></li></ul></div>
+      <div><h3>Works today when</h3><ul class="ticks compact mb-0"><li><span>Your schema lives in a public GitHub repo, in <code>supabase/migrations</code> (root or up to 3 folders deep) or as declarative schemas in <code>supabase/schemas</code></span></li><li><span>Access control uses RLS with <code>auth.uid()</code> and JWT claims</span></li><li><span>Personal data sits in tables in the <code>public</code> schema</span></li></ul></div>
       <div><h3>Not covered yet</h3><ul class="ticks compact mb-0"><li class="x"><span>Schema changes made only in the dashboard and never pulled into a migration</span></li><li class="x"><span>Custom auth that doesn’t go through Supabase Auth claims</span></li><li class="x"><span>Storage policies and edge functions, which aren’t proven in the lab</span></li></ul></div>
     </div>
   </div>
@@ -102,7 +102,7 @@ supabase db push --remote</code></pre>
       <p class="lab">Questions</p>
       <h2 id="faq-h">Supabase questions.</h2>
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
-      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a><a class="link-arrow" href="/for/emergent">Emergent apps</a></div>
+      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a></div>
       <h3 class="h4 mt-4">Guides</h3>
       <ul class="small"><li><a href="/learn/check-supabase-rls-every-table">Check RLS is on for every Supabase table</a></li><li><a href="/learn/is-supabase-anon-key-safe">Is it safe to expose the Supabase anon key?</a></li><li><a href="/learn/rls-policies-explained">Supabase RLS policies explained</a></li></ul>
     </div>

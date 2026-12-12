@@ -152,7 +152,7 @@
         <div><h3>Fits: Supabase from a Replit app</h3><p class="small muted mb-0">Your app talks to Supabase, and the schema is in <code>supabase/migrations</code> in a public GitHub repo. The leak lab and the key scan both run.</p></div>
         <div><h3>Not yet: Replit’s built-in database</h3><p class="small muted mb-0">No Supabase migrations to rebuild from, so the leak lab can’t run. The key scan of your code and git history still does.</p></div>
       </div>
-      <figcaption>Not sure which you use? Look for a <code>supabase/migrations</code> folder in your repo.</figcaption>
+      <figcaption>Not sure which you use? Look for a <code>supabase/migrations</code> or <code>supabase/schemas</code> folder in your repo.</figcaption>
     </figure>
   </div>
 </section>
@@ -164,7 +164,7 @@
       <h2 id="fit-h">Check this before you paste your repo.</h2>
     </div>
     <div class="fit">
-      <div><h3>Works today when</h3><ul class="ticks compact mb-0"><li><span>The app uses Supabase, with its schema in <code>supabase/migrations</code></span></li><li><span>The code is pushed to a public GitHub repo, for example from Replit’s Git pane</span></li><li><span>Access control uses Supabase RLS</span></li></ul></div>
+      <div><h3>Works today when</h3><ul class="ticks compact mb-0"><li><span>The app uses Supabase, with its schema in <code>supabase/migrations</code> or <code>supabase/schemas</code></span></li><li><span>The code is pushed to a public GitHub repo, for example from Replit’s Git pane</span></li><li><span>Access control uses Supabase RLS</span></li></ul></div>
       <div><h3>Not covered yet</h3><ul class="ticks compact mb-0"><li class="x"><span>Apps on Replit’s built-in database or another backend</span></li><li class="x"><span>Private repos, until our GitHub App ships</span></li><li class="x"><span>API routes and server code that decide who sees what</span></li></ul></div>
     </div>
   </div>
@@ -213,14 +213,13 @@
       <p class="lab">Questions</p>
       <h2 id="faq-h">Replit questions.</h2>
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
-      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a><a class="link-arrow" href="/for/emergent">Emergent apps</a></div>
+      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/lovable">Lovable apps</a><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a></div>
       <h3 class="h4 mt-4">Guides</h3>
       <ul class="small"><li><a href="/learn/bolt-replit-app-security">How to secure an app built with Bolt or Replit</a></li><li><a href="/learn/vibe-coding-security-risks">Security risks of vibe-coded apps, with data</a></li><li><a href="/learn/check-supabase-rls-every-table">Check RLS is on for every Supabase table</a></li></ul>
     </div>
     <div>
       <details class="acc"><summary>My Replit app uses Replit’s database. Can you check it at all?</summary><div class="acc-body"><p>The key scan runs on any public repo, so exposed AI, payment and database keys in your code and git history are still found. The leak lab needs Supabase migrations, so it can’t run on that app yet.</p></div></details>
       <details class="acc"><summary>How do I get my Repl onto GitHub?</summary><div class="acc-body"><p>Replit has Git built in, so you can connect a GitHub repo and push. Check Replit’s docs for the current steps.</p></div></details>
-      <details class="acc" id="ads"><summary>Replit Agent can now run Google Ads for my app. Should I check it first?</summary><div class="acc-body"><p>Yes, before the first paid click. Since 12 November, Replit Agent can draft and launch Google Ads campaigns for Pro users, and you approve the budget (<a href="https://replit.com/blog/replit-agent-ads-commerce" rel="noopener">Replit, 12 Nov 2026</a>). Emergent launched a similar ads agent on 3 December (<a href="https://techcrunch.com/2026/12/03/vibe-coding-startups-look-to-advertising-for-growth-but-spam-risks-loom/" rel="noopener">TechCrunch</a>). Replit’s announcement describes approval steps for spending money, not a data-access check on the app the ads send people to. Paid traffic brings strangers who sign up, poke around and open the browser’s developer tools. Ten minutes first: the free <a href="/tools/headers-check">site check</a> on your live URL, the <a href="/tools/key-check">key check</a> on your public repo, and, if the app uses Supabase, the <a href="/tools/rls-check">RLS check</a> on its migrations. Then turn the ads on.</p></div></details>
       <details class="acc"><summary>Do you need access to my Replit account?</summary><div class="acc-body"><p>No. We only read the public GitHub repo.</p></div></details>
       <details class="acc"><summary>Is PatchLabs part of Replit?</summary><div class="acc-body"><p>No. PatchLabs is independent and not affiliated with Replit.</p></div></details>
     </div>
