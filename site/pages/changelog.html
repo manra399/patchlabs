@@ -13,6 +13,10 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
+      <a href="#dec-12">12 Dec 2026</a>
+      <a href="#dec-11">11 Dec 2026</a>
+      <a href="#dec-9">9 Dec 2026</a>
+      <a href="#dec-8">8 Dec 2026</a>
       <a href="#dec-7">7 Dec 2026</a>
       <a href="#dec-6">6 Dec 2026</a>
       <a href="#dec-5">5 Dec 2026</a>
@@ -44,6 +48,16 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-12" aria-labelledby="dec-12-h">
+        <div class="cl-date"><time datetime="2026-12-12">12 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-12-h">The lab check now rebuilds declarative-schema and monorepo projects.</h2>
+          <ul class="cl-items">
+            <li id="dec-12-lab-schemas"><span class="tag fix">Fixed</span><div><h3>Lab check and fix for <code>supabase/schemas</code> and nested Supabase folders</h3><p>Yesterday the <a href="/tools/rls-check">free RLS check</a> learned to read declarative schemas and monorepo folders. The <a href="/check">lab check</a>, which rebuilds your database, seeds test rows and proves a leak before and after the fix, still rebuilt only from a root <code>supabase/migrations</code> folder, so on those projects it skipped the database. It now reads the same folders in the same order: root migrations, then the shallowest nested <code>supabase/migrations</code> up to three folders deep, then <code>supabase/schemas</code>. Every step of the proof reads the same files. Before, the re-verification step still looked only at the root folder, so a real leak in a schema-only project was marked “not reproduced”. The fix goes next to the SQL it was tested on: a new migration in the nested folder, or, for declarative schemas, a last schema file <code>zz_patchlabs_leak_fix.sql</code>, with the report telling you to run <code>supabase db diff -f patchlabs_leak_fix</code> so the migration is generated from your schemas. Tested on a schema-only test project. Its open <code>profiles</code> table returned 2 rows to anon and 2 to a stranger before the fix and 0 after, while the owner still read their own row. The checker also now runs <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> 0.11.7’s code checks.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="dec-11" aria-labelledby="dec-11-h">
         <div class="cl-date"><time datetime="2026-12-11">11 Dec 2026</time><span class="pill proven ver">shipped</span></div>
