@@ -113,6 +113,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [Supabase multi-tenant RLS: can tenant A see tenant B?](https://patchlabs.dev/learn/supabase-multi-tenant-rls)
 - [Lovable storage errors: failed uploads, size limits and the storage quota](https://patchlabs.dev/learn/lovable-supabase-storage-errors)
 - [Contact form fails with "new row violates row-level security policy": the safe fix](https://patchlabs.dev/learn/lovable-contact-form-rls-error)
+- [Lovable debugging decay: find the fix attempt that opened your data, with leak-bisect.sh](https://patchlabs.dev/learn/lovable-debugging-decay)
 - [AI document search (pgvector, match_documents) returns other users' files: five leaking setups, the proven fix, and empty results after RLS](https://patchlabs.dev/learn/supabase-pgvector-rag-leaks)
 - [Lovable sign-up errors: “Database error saving new user” fixed safely](https://patchlabs.dev/learn/lovable-authentication-errors)
 - [Did your AI-built login store passwords in plain text? How to check](https://patchlabs.dev/learn/plaintext-passwords-ai-built-login)

@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-12T11:40:00Z</updated>
+  <updated>2026-12-12T21:45:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>leak-bisect.sh: find the fix attempt that opened your data</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-12-leak-bisect"/>
+    <id>https://patchlabs.dev/changelog#dec-12-leak-bisect</id>
+    <updated>2026-12-12T21:45:00Z</updated>
+    <summary>Failed "Try to fix" attempts stay in your Supabase migrations. leak-bisect.sh replays them one file at a time in a throwaway Postgres in Docker and prints what each file opened or closed, without touching your live project. In a lab chat app it named all three failed attempts; a logged-out visitor read 2 of 2 messages and phone numbers before the cleanup and 0 after. Guide: https://patchlabs.dev/learn/lovable-debugging-decay</summary>
+  </entry>
   <entry>
     <title>Setup pages and the MCP tool list name every folder the checks read</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-12-setup-pages"/>

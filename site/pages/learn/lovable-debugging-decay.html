@@ -1,0 +1,243 @@
+<!--
+title: Lovable debugging decay: find the fix attempt that leaked your data | PatchLabs
+description: Each AI fix attempt that didn’t work is still in your database. A free script replays your Supabase migrations one by one and names the attempt that made data public. Lab-tested on Postgres 17 and 18.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lovable debugging decay: find the “Try to fix” that opened your data","description":"Each AI fix attempt that didn’t work is still in your database. A free script replays your Supabase migrations one by one and names the attempt that made data public. Lab-tested on Postgres 17 and 18.","datePublished":"2026-12-12","dateModified":"2026-12-12","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/lovable-debugging-decay"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Lovable debugging decay: find the “Try to fix” that opened your data","item":"https://patchlabs.dev/learn/lovable-debugging-decay"}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay" aria-current="page">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Debugging decay: find the fix that leaked</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Lovable debugging decay: find the “Try to fix” that opened your data</h1>
+      <p class="lede">“Debugging decay” is what builders call the loop where each “Try to fix” makes the bug harder to solve: the AI rewrites more, guesses wider, and later attempts do worse than early ones. The part nobody mentions is that the attempts that didn’t work are not thrown away. In a Lovable or Supabase app each one is a migration, and it stays in your database after the real fix lands. The usual failed attempts loosen row level security, so the app ends up working and leaking. We rebuilt that loop on Postgres 17 and 18 on 12 December 2026, and wrote a script that tells you which attempt opened what.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 12 Dec 2026</span><span>6 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>When a fix doesn’t work, the AI builder rarely undoes it. It adds the next attempt on top.</li><li>In our lab chat app, three failed attempts (an insert policy of <code>true</code>, a read policy of <code>true</code>, RLS off on profiles) stayed after the real one-line fix. The app worked, and a logged-out visitor read every message and every user’s phone number.</li><li><a href="/leak-bisect.sh">leak-bisect.sh</a> replays your <code>supabase/migrations</code> one file at a time in a throwaway Postgres in Docker and prints what each file opened or closed. It never connects to your live project.</li><li>Undo only the failed attempts, keep the real fix. After our cleanup migration the visitor read 0 rows, forged inserts failed, and the chat still showed names.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What debugging decay leaves behind</a></li><li><a href="#lab">A lab app: four fix attempts, one real fix</a></li><li><a href="#proof">What a logged-out visitor could read</a></li><li><a href="#bisect">Find the attempt that opened your data</a></li><li><a href="#undo">Undo the failed attempts, keep the real fix</a></li><li><a href="#prompt">Tell your AI builder the rule</a></li><li><a href="#limits">What the script does not see</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+
+<h2 id="what">What debugging decay leaves behind</h2>
+<p>Most decay loops in Supabase apps start with a database error: “new row violates row-level security policy”, an empty list, a blank name. The fastest way to make any of those errors go away is to make the rules looser, so that is what a model under pressure tends to try. If the loosening doesn’t fix the real cause, the error stays, and the next attempt loosens something else. When the real cause is finally found, the earlier attempts are still in the migration history and still live in the database. Nothing in the app looks wrong, because loose rules don’t break anything for the person testing it.</p>
+<p>So the question after a long fix loop isn’t “does it work now?” but “which of the attempts are still in there, and what did each one open?”.</p>
+
+<h2 id="lab">A lab app: four fix attempts, one real fix</h2>
+<p>A two-table chat app, with owner-only policies on <code>profiles</code> and <code>messages</code>. The bug: sending a message fails with a row-level security error, because the client never sends <code>user_id</code>, so it is null and fails the insert check.</p>
+<div class="code"><div class="code-bar"><span class="name">20261201090000_init.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create table public.profiles(id uuid primary key references auth.users(id), full_name text, phone text);
+alter table public.profiles enable row level security;
+create policy &quot;own profile&quot; on public.profiles for select to authenticated using (id = (select auth.uid()));
+create table public.messages(id bigserial primary key, user_id uuid not null, body text);
+alter table public.messages enable row level security;
+create policy &quot;read own messages&quot; on public.messages for select to authenticated using (user_id = (select auth.uid()));
+create policy &quot;send own messages&quot; on public.messages for insert to authenticated with check (user_id = (select auth.uid()));</code></pre></div>
+
+<p>Three attempts that didn’t fix it, then the one that did, then an unrelated feature a day later:</p>
+<div class="code"><div class="code-bar"><span class="name">20261202101500_fix_message_insert.sql (attempt 1)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- &quot;Try to fix&quot; 1: new row violates row-level security policy for table &quot;messages&quot;
+drop policy &quot;send own messages&quot; on public.messages;
+create policy &quot;Enable insert for authenticated users only&quot; on public.messages for insert to authenticated with check (true);</code></pre></div>
+
+<div class="code"><div class="code-bar"><span class="name">20261202102200_fix_messages_not_showing.sql (attempt 2)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- &quot;Try to fix&quot; 2: messages still not showing after sending
+create policy &quot;Enable read access for all users&quot; on public.messages for select using (true);</code></pre></div>
+
+<div class="code"><div class="code-bar"><span class="name">20261202103100_fix_profile_join.sql (attempt 3)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- &quot;Try to fix&quot; 3: sender names blank in the chat list
+alter table public.profiles disable row level security;</code></pre></div>
+
+<div class="code"><div class="code-bar"><span class="name">20261202104000_real_fix_user_id_default.sql (the real fix)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- The actual fix: the client never sent user_id, so it was null. Default it to the caller.
+alter table public.messages alter column user_id set default auth.uid();</code></pre></div>
+
+<p>Attempt 1 did make the error go away, but only because <code>with check (true)</code> accepts a null <code>user_id</code>; the messages then didn’t show, which led to attempt 2. The real fix is one line. Attempts 1 to 3 were never reverted.</p>
+
+<h2 id="proof">What a logged-out visitor could read</h2>
+<p>We applied all six migrations to Postgres 17.11 with Supabase’s roles and default grants, added two users (Alice and Bob) and one message each, then read as the public <code>anon</code> key and as Alice:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, Postgres 17.11, 12 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- logged-out visitor (anon key):
+   profiles rows: 2, phones: 2
+   messages rows: 2
+-- Alice signed in:
+   insert without user_id: ok
+   forged insert as Bob: ALLOWED
+   messages Alice can read: 4 (other users: 2)
+   names in chat list: Alice,Bob
+   Bob phone: +447700900002</code></pre></div>
+
+<p>Everything the user can see works. Underneath it, anyone with the public key reads every message and every phone number, and any signed-in user can post as someone else. Postgres 18.6 gave the same result line for line.</p>
+
+<h2 id="bisect">Find the attempt that opened your data</h2>
+<p>Reading forty migrations by hand after a long loop is where people give up. The script below does it for you. It starts a throwaway Postgres in Docker with Supabase’s roles and default grants, applies your migrations in order, and after each file runs a read-only catalog check: tables with RLS off that the public key can read, policies that are always true, policies that trust <code>user_metadata</code>, views without <code>security_invoker</code>, <code>SECURITY DEFINER</code> functions anyone can call, public buckets. It prints only the files that changed something.</p>
+<div class="code"><div class="code-bar"><span class="name">run from your project folder (needs Docker)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>curl -fsSLO https://patchlabs.dev/leak-bisect.sh
+less leak-bisect.sh        # read it first: it is plain bash and SQL
+bash leak-bisect.sh supabase/migrations</code></pre></div>
+
+<div class="code"><div class="code-bar"><span class="name">leak-bisect.sh on the lab app</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>== 20261202101500_fix_message_insert.sql
+  OPENED  high | Policy that is always true for authenticated (insert) | public.messages : Enable insert for authenticated users only
+== 20261202102200_fix_messages_not_showing.sql
+  OPENED  critical | Policy that is always true for everyone (read) | public.messages : Enable read access for all users
+== 20261202103100_fix_profile_join.sql
+  OPENED  critical | RLS off, readable by anyone with the public key | public.profiles
+
+== still open after all 6 migrations
+  critical | Policy that is always true for everyone (read) | public.messages : Enable read access for all users
+  critical | RLS off, readable by anyone with the public key | public.profiles
+  high | Policy that is always true for authenticated (insert) | public.messages : Enable insert for authenticated users only</code></pre></div>
+
+<p>Each <code>OPENED</code> line names the file, so you can see the attempt and its date in your history. The last block is what is still open now. Files that changed nothing about access are not printed.</p>
+
+<h2 id="undo">Undo the failed attempts, keep the real fix</h2>
+<p>Don’t revert the migrations (they already ran). Write one new migration that undoes attempts 1 to 3 and keeps what the app actually needed. Attempt 3 was trying to show sender names in the chat list, so we let signed-in users read names, and only names, with a column grant:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_undo_fix_attempts.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- Undo fix attempts 1-3; keep the real fix (user_id default) and what the chat list needs (names, not phones).
+drop policy &quot;Enable insert for authenticated users only&quot; on public.messages;
+create policy &quot;send own messages&quot; on public.messages for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy &quot;Enable read access for all users&quot; on public.messages;
+alter table public.profiles enable row level security;
+create policy &quot;signed-in users see names&quot; on public.profiles for select to authenticated using (true);
+revoke select on public.profiles from anon, authenticated;
+grant select (id, full_name) on public.profiles to authenticated;</code></pre></div>
+
+<div class="code"><div class="code-bar"><span class="name">lab output after the cleanup, Postgres 17.11</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>-- logged-out visitor (anon key):
+   denied:  permission denied for table profiles
+   messages rows: 0
+-- Alice signed in:
+   insert without user_id: ok
+   forged insert as Bob: denied:  new row violates row-level security policy for table &quot;messages&quot;
+   messages Alice can read: 3 (other users: 0)
+   names in chat list: Alice,Bob
+   Bob phone: denied:  permission denied for table profiles</code></pre></div>
+
+<p>The visitor reads nothing, a forged insert as Bob is refused, Alice reads only her own messages, and the chat list still shows names. One trade-off: the column grant also hides Alice’s own phone number from her; put private fields you show the owner in a separate owner-only table or a function.</p>
+<p>Running the script again with the cleanup added shows each attempt <code>closed</code>. It still lists the new names policy, because it is <code>using (true)</code> for signed-in users; that one is deliberate, and safe only because of the column grant the catalog check doesn’t read. Keep a note in the migration so the next reviewer knows.</p>
+<div class="code"><div class="code-bar"><span class="name">leak-bisect.sh with the cleanup migration</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>== 20261212120000_undo_fix_attempts.sql
+  OPENED  critical | Policy that is always true for authenticated (read) | public.profiles : signed-in users see names
+  closed  critical | Policy that is always true for everyone (read) | public.messages : Enable read access for all users
+  closed  critical | RLS off, readable by anyone with the public key | public.profiles
+  closed  high | Policy that is always true for authenticated (insert) | public.messages : Enable insert for authenticated users only
+
+== still open after all 7 migrations
+  critical | Policy that is always true for authenticated (read) | public.profiles : signed-in users see names</code></pre></div>
+
+
+<h2 id="prompt">Tell your AI builder the rule</h2>
+<div class="code"><div class="code-bar"><span class="name">paste into your project knowledge or rules file</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>When a database fix attempt does not solve the error, undo it in the next migration before trying something else. Never fix a row-level security error by disabling RLS, adding a policy with using (true) or with check (true), or granting to anon. Find out which column or user id the failing row has first.</code></pre></div>
+
+<p>Lovable’s own debugging guide recommends Plan mode for root causes before another fix. That stops the loop; this rule stops the loop leaving a mess behind.</p>
+
+<h2 id="limits">What the script does not see</h2>
+<ul>
+<li>Changes made in the Supabase dashboard or SQL editor are not in your migrations. If you fixed things by hand, run the catalog check on the live database instead (the query is inside the script, between the <code>AUDIT</code> markers; it only reads).</li>
+<li>Migrations that need extensions or schemas Supabase adds (pg_net, vault, cron) may print SQL errors in the throwaway database; the files still apply as far as Postgres can take them, and the count is shown next to the file name.</li>
+<li>It reads rules, not data. A policy can be wrong in ways a catalog check can’t see, such as checking the wrong column. The <a href="/learn/users-can-see-each-others-data">two-account test</a> catches those.</li>
+</ul>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://docs.lovable.dev/prompting/prompting-debugging">Lovable: debugging prompts and Plan mode</a></li>
+  <li><a href="https://kerryvaughan.substack.com/p/debugging-decay-the-hidden-reason">Kerry Vaughan: “Debugging decay”, the term and the research behind it</a></li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: row level security</a></li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: column level security</a></li>
+  <li>Lab scripts and outputs: PatchLabs research, 12 Dec 2026 (Postgres 17.11 and 18.6, Docker images postgres:17 and postgres:18)</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your app for this, free.</h2>
+        <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-l-lovable-debugging">Public GitHub repo</label>
+            <input id="repo-l-lovable-debugging" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-l-lovable-debugging">Your email</label>
+            <input id="email-l-lovable-debugging" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 12 Dec 2026. Code samples are synthetic; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20lovable-debugging-decay">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-contact-form-rls-error" rel="prev"><span>Previous guide</span>Contact form fails with “new row violates row-level security policy”</a><a class="next" href="/learn/supabase-select-returns-empty-array" rel="next"><span>Next guide</span>Supabase returns an empty array with no error</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what">What debugging decay leaves behind</a></li><li><a href="#lab">A lab app: four fix attempts, one real fix</a></li><li><a href="#proof">What a logged-out visitor could read</a></li><li><a href="#bisect">Find the attempt that opened your data</a></li><li><a href="#undo">Undo the failed attempts, keep the real fix</a></li><li><a href="#prompt">Tell your AI builder the rule</a></li><li><a href="#limits">What the script does not see</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>
