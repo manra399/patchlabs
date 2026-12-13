@@ -4,7 +4,7 @@ h1: Lovable storage errors: fix failed uploads and the storage quota without exp
 navtitle: Storage errors and the quota
 topic: supabase
 order: 14
-checked: 2026-11-24
+checked: 2026-12-13
 short: Failed uploads, “exceeded the maximum allowed size” and a full storage quota in Lovable apps, the two quick fixes that expose every file, and the fix we proved on Supabase’s own Storage server.
 lede: When uploads break in a Lovable app, it is almost always one of three things: no storage policy lets the user upload, the file is bigger than the limit, or the project has used up its storage quota. The quick fixes an AI builder tends to suggest make the error go away and open every user’s files to the internet. We ran Supabase’s own Storage server (storage-api 1.98.5) on Postgres 17 on 24 November 2026, reproduced the errors, and tested each fix with two fake users and a logged-out visitor.
 tldr: “new row violates row-level security policy” on upload means no policy on <code>storage.objects</code> allows it. It is not a quota problem. || “The object exceeded the maximum allowed size” is the per-file limit: 50 MB on the Free plan, up to 500 GB on paid plans, and lower if the bucket sets its own limit. || The storage quota is 1 GB on Free and 100 GB on Pro. It is measured as an average over the billing month, so deleting files today lowers it gradually, not at once. || Quick fix “for all using (bucket_id = …)” with no role: in our run a logged-out visitor listed, downloaded and deleted another user’s file, and a signed-in user overwrote it. A public bucket served the file to anyone who had its URL. || Deleting rows from <code>storage.objects</code> in SQL doesn’t free space. Supabase blocks it, and when forced, the file stayed on disk. Delete through the Storage API. || The fix: private bucket, files under <code>&lt;user id&gt;/</code>, four policies for <code>authenticated</code> that check the folder. Uploads worked, and the stranger and visitor got nothing.
@@ -21,6 +21,7 @@ findings: PL-007, PL-015
 <tr><td>The object exceeded the maximum allowed size</td><td>The file is over the bucket’s limit or the project’s global limit (50 MB at most on Free). <a href="#cause-2">Cause 2</a>.</td></tr>
 <tr><td>Bucket not found</td><td>The bucket name in the code doesn’t match a bucket, or the code asks for a public URL from a private bucket. Check the name; don’t make the bucket public to fix it.</td></tr>
 <tr><td>Uploads still work, but Supabase emails that you are over the storage quota</td><td>Your organisation is over its plan’s storage size. <a href="#cause-3">Cause 3</a>.</td></tr>
+<tr><td>Every request to the project returns <code>402</code>, with a reason such as <code>exceed_…_quota</code></td><td>The grace period after going over a quota has ended and Supabase has restricted the organisation. Uploading less won’t clear it. <a href="#restricted">After the grace period</a>.</td></tr>
 </tbody></table></div>
 
 <h2 id="cause-1">Cause 1: no storage policy allows the upload</h2>
@@ -37,7 +38,7 @@ alice upload: {"statusCode":"403","error":"Unauthorized",
 alice 2 MB upload: {"statusCode":"413","error":"Payload too large",
   "message":"The object exceeded the maximum allowed size"}
 [[/CODE]]
-<p>Raise the bucket’s limit under Storage settings, or compress or resize the file in the browser before upload. Nothing about this error needs a policy change. If the AI builder’s answer touches row level security, it is fixing the wrong problem.</p>
+<p>Raise the bucket’s limit under Storage settings, or compress or resize the file in the browser before upload. Supabase’s upload guide also says standard uploads suit files up to 6 MB and recommends resumable uploads for anything bigger, so a large video can fail on a flaky connection while still under the limit. Nothing about this error needs a policy change. If the AI builder’s answer touches row level security, it is fixing the wrong problem.</p>
 
 <h2 id="cause-3">Cause 3: the storage quota</h2>
 <p>The quota is the total size of every file in every bucket across your organisation: 1 GB on the Free plan, 100 GB on Pro, then $0.0213 per GB per month above that. Supabase measures it in GB-hours, so the figure it compares with your quota is the average over the billing period, not today’s size. Deleting 500 MB today lowers the month’s average a little each day, not all at once.</p>
@@ -51,6 +52,10 @@ left join storage.objects o on o.bucket_id = b.id
 group by b.id, b.public, b.file_size_limit
 order by coalesce(sum((o.metadata->>'size')::bigint), 0) desc;
 [[/CODE]]
+<h3 id="restricted">After the grace period: 402 on every request</h3>
+<p>Going over the quota doesn’t stop uploads straight away. On the Free plan, or on Pro with the spend cap on, Supabase emails your billing address and gives a grace period; its billing FAQ doesn’t say how long. If usage stays over, its Fair Use Policy applies to every project in the organisation. The FAQ lists what that can mean: projects paused, databases switched to read-only, no new projects, and a <code>402</code> status on all API requests. Supabase’s status-code article says the 402 comes with the reason, using codes like <code>exceed_db_size_quota</code> or <code>exceed_egress_quota</code>. You can still reach your data in the dashboard.</p>
+<p>According to the billing FAQ, a restriction lifts when the quota refills at the start of the next billing cycle, or straight away if you move to Pro (from Free) or turn off the spend cap (on Pro). Support can’t extend a grace period. Pausing or deleting a project stops new usage but doesn’t remove what already counted this cycle. If you turn the spend cap back on within 30 days, there’s no new grace period.</p>
+<p>When the whole app starts failing with 402, the quick fixes for causes 1 and 2 don’t apply, and changing a policy won’t help. Don’t let an AI builder change anything in <code>storage.objects</code> or your bucket settings to “fix” it.</p>
 <h3 id="sql-delete">Don’t free space by deleting rows in SQL</h3>
 <p>An AI builder will often suggest <code>delete from storage.objects where …</code>. Each row in that table only points at a file; the file itself lives in Supabase’s object store. Supabase now blocks the delete with a trigger, and our run hit it:</p>
 [[CODE lab output, 24 Nov 2026]]
@@ -182,6 +187,9 @@ Show me the migration before applying it.
   <li><a href="https://supabase.com/docs/guides/storage/security/access-control">Supabase: Storage access control (policies on storage.objects, storage.foldername)</a></li>
   <li><a href="https://supabase.com/docs/guides/storage/uploads/file-limits">Supabase: file size limits (50 MB on Free, up to 500 GB on paid plans)</a></li>
   <li><a href="https://supabase.com/docs/guides/platform/manage-your-usage/storage-size">Supabase: storage size, GB-hours and plan quotas</a></li>
+  <li><a href="https://supabase.com/docs/guides/platform/billing-faq">Supabase: billing FAQ (grace period, Fair Use Policy restrictions, how they lift), read 13 Dec 2026</a></li>
+  <li><a href="https://supabase.com/kb/troubleshooting/http-status-codes">Supabase: HTTP status codes (402 with exceed_…_quota reasons), read 13 Dec 2026</a></li>
+  <li><a href="https://supabase.com/docs/guides/storage/uploads/standard-uploads">Supabase: standard uploads (suited to files up to 6 MB)</a></li>
   <li><a href="https://supabase.com/docs/guides/storage/management/delete-objects">Supabase: delete objects through the API, not SQL (orphaned objects)</a></li>
   <li><a href="https://github.com/supabase/storage">supabase/storage: the open-source Storage server we ran (v1.98.5)</a></li>
 </ul>
