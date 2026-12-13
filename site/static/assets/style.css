@@ -930,3 +930,11 @@ sup.fn a:hover { color: var(--ink); }
 .ph-strip .ph-a { color: var(--bg); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .ph-strip .ph-x { background: none; border: 0; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; opacity: .7; }
 .ph-strip .ph-x:hover { opacity: 1; }
+
+/* Inner-page heroes (.hero, .page-hero, .t-hero): the same soft brand glow as the home page, larger serif titles. */
+.hero::after, .page-hero::after { content: ""; position: absolute; inset: 0 0 auto; height: 640px; pointer-events: none;
+  background: radial-gradient(ellipse 45% 50% at 15% 0%, color-mix(in srgb, var(--brand) 11%, transparent), transparent 70%); }
+.page-hero { position: relative; overflow: hidden; }
+.page-hero > .wrap, .hero > .wrap { position: relative; z-index: 1; }
+/* Marketing card titles in the display serif, like the home tiles (app UI cards stay Inter) */
+.sec .card > h3, .sec .card .tc-body > h3, .sec .tool-card h3, .page-hero + .sec .card h3 { font: 560 22px/1.2 var(--display); letter-spacing: -.01em; }

@@ -294,3 +294,16 @@
 .hc-next > p:not(.lab):not(.err) { color: var(--muted); max-width: 680px; }
 .hc-next .repo-form { margin-top: 18px; }
 @media (max-width: 560px) { .hc-next { padding: 22px 16px; } }
+
+/* v4 polish (13 Dec 2026): tinted, terminal-style art with no dead space; brand tags; rounder cards with brand hover */
+.tool-card { border-radius: 22px; }
+.tool-card .tc-art { height: auto; min-height: 132px; padding: 22px 24px; background: linear-gradient(180deg, var(--brand-soft), color-mix(in srgb, var(--bg-2) 60%, transparent));
+  border-bottom-color: var(--line); }
+.tool-card.t-wide .tc-art { min-height: 0; }
+.tool-card .tc-body .n-big { color: var(--brand); font: 600 11.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+.tool-card .tc-body h3 { margin-bottom: 8px; }
+@media (min-width: 900px) {
+  .card.link.tool-card.t-wide, .tool-card.t-wide { display: flex; flex-direction: row; }
+  .tool-card.t-wide .tc-art { flex: 1.1; border-bottom: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; }
+  .tool-card.t-wide .tc-body { flex: 1; justify-content: center; }
+}

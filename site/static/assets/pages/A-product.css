@@ -176,3 +176,7 @@
 
 /* Persona badge drawings on the three identity cards (site/illustrations/persona-*.svg) */
 .ident-face { width: 64px; height: 64px; margin-bottom: 12px; }
+/* how-it-works: the six-step drawing above the detailed lab diagram */
+.how-drawing { margin: 0 0 40px; padding: clamp(16px, 3vw, 32px); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, var(--brand-soft), color-mix(in srgb, var(--card) 70%, transparent)); }
+.how-tall { display: none; max-width: 420px; margin-left: auto; margin-right: auto; }
+@media (max-width: 760px) { .how-wide { display: none; } .how-tall { display: block; } }

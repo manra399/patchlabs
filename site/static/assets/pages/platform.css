@@ -590,3 +590,30 @@ a.cap-row:hover { background: var(--bg-2); }
 .h4-fit .table.compare th[scope="row"] { width: 17%; }
 .h4-fit .table.compare .us { width: 24%; }
 @media (max-width: 760px) { .h4-fit .table.compare { table-layout: auto; } .h4-fit .table.compare th[scope="row"] { width: 120px; } }
+
+/* ---------- Inner pages v4 (13 Dec 2026): product and solution heroes ----------
+   Copy across the top (left-aligned, roomy), then the drawing and the real artifact side by side on one stage. */
+.p2-hero.has-spot { padding: 64px 0 88px; }
+.p2-hero.has-spot::after { content: ""; position: absolute; inset: 0 0 auto; height: 700px; pointer-events: none;
+  background: radial-gradient(ellipse 45% 45% at 20% 0%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%); }
+.p2-hero.has-spot > .wrap { z-index: 1; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "copy copy" "spot fig"; gap: 44px 40px; align-items: stretch; }
+.p2-hero.has-spot > .wrap > div:first-child { grid-area: copy; max-width: 900px; }
+.p2-hero.has-spot h1 { font-size: clamp(42px, 5.6vw, 76px); line-height: 1.02; letter-spacing: -.02em; max-width: 15em; }
+.p2-hero.has-spot .lede { max-width: 44em; }
+.p2-hero.has-spot .p2-spot { grid-area: spot; max-width: none; margin: 0; display: grid; place-items: center; padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, var(--brand-soft), color-mix(in srgb, var(--card) 70%, transparent)); }
+.p2-hero.has-spot .p2-spot .ill { max-height: 360px; width: 100%; }
+.p2-hero.has-spot > .wrap > figure { grid-area: fig; margin: 0; align-self: center; }
+@media (max-width: 1040px) { .p2-hero.has-spot > .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "spot" "fig"; } }
+/* Kicker: a compact brand pill instead of the dark icon tile */
+.p2-kicker { gap: 10px; padding: 6px 14px 6px 6px; border: 1px solid var(--brand-line); border-radius: 999px; background: color-mix(in srgb, var(--card) 70%, transparent); }
+.p2-kicker .ico { width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; }
+.p2-kicker .ico svg { width: 16px; height: 16px; }
+.p2-kicker b { font: 600 14px/1.1 var(--sans); }
+.p2-kicker > span:last-child > span { display: none; }
+/* Product-lines strip: brand current item and tinted icons (was ink) */
+.lines-strip a { border-radius: 18px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.lines-strip a:hover { border-color: var(--brand-line); transform: translateY(-2px); }
+.lines-strip a[aria-current="page"] { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); background: var(--card); }
+.lines-strip .ico { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+.lines-strip a[aria-current="page"] .ico { background: var(--brand); color: #fff; }
