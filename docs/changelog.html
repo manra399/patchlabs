@@ -178,8 +178,9 @@
       <article class="cl-entry" id="dec-13" aria-labelledby="dec-13-h">
         <div class="cl-date"><time datetime="2026-12-13">13 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">
-          <h2 id="dec-13-h">What happens when a Supabase project stays over its storage quota.</h2>
+          <h2 id="dec-13-h">Lovable Payments: paid state users can write, and the storage quota.</h2>
           <ul class="cl-items">
+            <li id="dec-13-paid-access"><span class="tag new">New</span><div><h3>Guide: can users give themselves the paid plan?</h3><p>Lovable’s built-in payments (Paddle or Stripe) write who has paid into your database from a <code>payments-webhook</code> function. <a href="/learn/lovable-payments-paid-access">The new guide</a> shows, on Postgres 17 and 18 with PostgREST, a free user setting her own tier to <code>pro</code> and a cancelled user turning his subscription back on with one request each, and the fix that blocks both while the webhook still writes. We also read 54 public repos with that webhook: in 35 it writes paid state, and in 6 of those the committed policies let a signed-in user write it too. Lab: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/12-paid-flag-self-unlock">supabase-rls-labs/12</a>.</p></div></li>
             <li id="dec-13-storage-quota"><span class="tag fix">Updated</span><div><h3>Storage errors guide: the 402 after the grace period</h3><p>People reach the <a href="/learn/lovable-supabase-storage-errors">Lovable storage errors guide</a> by searching for the storage quota. It explained the quota but stopped at Supabase’s email. It now covers what happens next, from Supabase’s billing FAQ and status-code article read today: after a grace period of unstated length, every project in the organisation can be paused, made read-only, or answer <code>402</code> with an <code>exceed_…_quota</code> reason. It also says how the restriction lifts and why no policy change will fix it. The guide also adds Supabase’s 6 MB guidance for standard uploads.</p></div></li>
           </ul>
         </div>
