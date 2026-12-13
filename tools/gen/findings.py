@@ -2121,7 +2121,7 @@ F.append(dict(
     short="Your payment webhook writes who has paid, and a policy lets signed-in users write the same columns, so a free user can switch on the paid plan with one request.",
     desc="PL-047: a Supabase payment webhook (Lovable Payments' payments-webhook, Stripe, Paddle) writes plan, tier or subscription status with the service role, and an INSERT or UPDATE policy lets users write the same table. How to check, and the fix.",
     sev="high", sevlabel="high or critical", who="Any signed-in user, or anyone with your public key",
-    found="patchlabs-cli 0.13.0 and its GitHub Action (static, from 13 Dec 2026)",
+    found="Free RLS check, patchlabs-cli 0.13.0 and its GitHub Action (static, from 13 Dec 2026)",
     proof="Lab-proven on PostgreSQL 17.11 and 18.6 with PostgREST 12.2.12, 13 Dec 2026; per app: the table, the policy and the webhook file in the report",
     what="""<p>When someone pays, your payment provider calls a webhook: in a Lovable app with built-in payments it is the <code>payments-webhook</code> edge function, elsewhere a Stripe, Paddle, Polar or Lemon Squeezy webhook. It uses the service role to write who has paid: a row in <code>subscriptions</code>, an order's <code>payment_status</code>, or a <code>plan</code>, <code>tier</code> or <code>is_subscriber</code> column on the profile.</p>
 <p>PL-047 means one of your INSERT or UPDATE policies lets ordinary users write that same table, and nothing stops them changing the paid columns. The app's screens never offer it, but the Supabase API does: one <code>PATCH</code> with the public key and the user's own session sets <code>membership_tier</code> to <code>pro</code>, or inserts an order that is already paid.</p>""",
