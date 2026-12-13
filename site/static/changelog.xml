@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-13T12:30:00Z</updated>
+  <updated>2026-12-13T18:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>New check PL-047: users who can set their own paid status</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-13-pl-047"/>
+    <id>https://patchlabs.dev/changelog#dec-13-pl-047</id>
+    <updated>2026-12-13T18:00:00Z</updated>
+    <summary>patchlabs-cli 0.13.0 reads your payment webhook, lists the paid columns it writes, and flags insert or update policies that let users write the same table unguarded. On 54 public repos with a Lovable payments-webhook it flagged all 6 found open by hand, and 3 more.</summary>
+  </entry>
   <entry>
     <title>Guide: can users give themselves the paid plan with Lovable Payments?</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-13-paid-access"/>

@@ -2114,6 +2114,78 @@ grep -rnoE "['\\"\\`](openai/)?(gpt-5(-mini|-nano|-pro)?|o3(-pro)?|gpt-4o(-mini)
     related=["PL-037", "PL-009", "PL-023"],
 ))
 
+# ------------------------------------------------------------------ PL-047
+F.append(dict(
+    id="PL-047", slug="pl-047", group="data", line="code", status="live",
+    title="Users can set their own paid status",
+    short="Your payment webhook writes who has paid, and a policy lets signed-in users write the same columns, so a free user can switch on the paid plan with one request.",
+    desc="PL-047: a Supabase payment webhook (Lovable Payments' payments-webhook, Stripe, Paddle) writes plan, tier or subscription status with the service role, and an INSERT or UPDATE policy lets users write the same table. How to check, and the fix.",
+    sev="high", sevlabel="high or critical", who="Any signed-in user, or anyone with your public key",
+    found="patchlabs-cli 0.13.0 and its GitHub Action (static, from 13 Dec 2026)",
+    proof="Lab-proven on PostgreSQL 17.11 and 18.6 with PostgREST 12.2.12, 13 Dec 2026; per app: the table, the policy and the webhook file in the report",
+    what="""<p>When someone pays, your payment provider calls a webhook: in a Lovable app with built-in payments it is the <code>payments-webhook</code> edge function, elsewhere a Stripe, Paddle, Polar or Lemon Squeezy webhook. It uses the service role to write who has paid: a row in <code>subscriptions</code>, an order's <code>payment_status</code>, or a <code>plan</code>, <code>tier</code> or <code>is_subscriber</code> column on the profile.</p>
+<p>PL-047 means one of your INSERT or UPDATE policies lets ordinary users write that same table, and nothing stops them changing the paid columns. The app's screens never offer it, but the Supabase API does: one <code>PATCH</code> with the public key and the user's own session sets <code>membership_tier</code> to <code>pro</code>, or inserts an order that is already paid.</p>""",
+    why="""<p>The profile table gets an “users can update their own profile” policy on day one, so people can change their name and avatar. Weeks later payments are added and the paid flag goes on the same row, because that is where the app already reads it. Row level security works per row, not per column, so the old policy now covers the paid flag too. Order and booking tables have the same problem the other way round: users must be able to create them, and the insert policy checks who owns the row, not what status it starts with.</p>""",
+    vuln=sql("""-- day one: users edit their own profile
+create policy "Users update own profile" on public.profiles
+  for update to authenticated
+  using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+-- later: payments add the paid flag to the same row
+alter table public.profiles add column membership_tier text not null default 'free';
+
+-- supabase/functions/payments-webhook/index.ts (service role)
+--   await supabase.from("profiles").update({ membership_tier: "pro" }).eq("id", userId);
+-- the policy above lets the user send the same update themselves""", "a profile policy that now covers the paid flag (synthetic)"),
+    check=sql("""# on your own machine, private repos included (reads the files as text, sends nothing):
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+# or in CI:
+#   - uses: manra399/patchlabs-cli@v0
+
+# by hand, in the SQL editor: which tables your webhook writes can users insert into or update?
+select tablename, policyname, cmd, roles, with_check
+from pg_policies
+where schemaname = 'public'
+  and cmd in ('INSERT', 'UPDATE', 'ALL')
+  and tablename in ('profiles', 'subscriptions', 'orders')   -- the tables your webhook writes
+order by tablename;""", "check-pl-047"),
+    fix="""<p>Let only the webhook write paid state. The webhook uses the service role, so it keeps working after any of these.</p>""" +
+    sql("""-- 1. users may edit only the columns they own
+revoke update on public.profiles from anon, authenticated;
+grant update (display_name, avatar_url) on public.profiles to authenticated;
+
+-- 2. or keep the policy and pin the paid columns with a trigger
+create or replace function public.keep_paid_state() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if (select auth.role()) is distinct from 'service_role' then
+    new.membership_tier := old.membership_tier;
+  end if;
+  return new;
+end $$;
+create trigger keep_paid_state before update on public.profiles
+  for each row execute function public.keep_paid_state();
+
+-- 3. for orders and bookings users create: fix the starting status in WITH CHECK
+create policy "Users create own orders" on public.orders for insert to authenticated
+  with check ((select auth.uid()) = user_id and payment_status = 'pending');""", "fix-pl-047") +
+    """<p>The <a href="/learn/lovable-payments-paid-access">Lovable Payments guide</a> walks through both attacks and the fix on a real database, with a prompt for your AI builder.</p>""",
+    proof_tr=tr("supabase-rls-labs/12 · PostgreSQL 18.6 + PostgREST 12.2.12 · 13 Dec 2026", [
+        "{STEP:BEFORE}  free user   PATCH /profiles  membership_tier=pro      → 204, tier is pro   {LEAK}",
+        "{STEP:BEFORE}  cancelled   PATCH /subscriptions  status=active       → 204, active again  {LEAK}",
+        "{STEP:FIX}     trigger pins membership_tier; insert/update on subscriptions revoked",
+        "{STEP:PROVE}   free user   PATCH /profiles  membership_tier=pro      → 403                {DENIED}",
+        "{STEP:PROVE}   free user   PATCH /profiles  display_name             → 204                {OK}",
+        "{STEP:PROVE}   webhook (service role) sets tier and subscription     → 201 / 204          {OK}",
+    ], '<span>Lab: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/12-paid-flag-self-unlock">supabase-rls-labs/12-paid-flag-self-unlock</a></span>'),
+    proof_note="""<p>patchlabs-cli reads the edge functions in <code>supabase/functions</code> whose folder name says webhook, payment, billing, checkout or a provider (Stripe, Paddle, Polar, Lemon Squeezy), and that use the service role. It lists the tables and columns they write, keeps the paid ones (plan, tier, subscription status, <code>paid</code>, <code>payment_status</code>, period end, credits; plain <code>status</code> only on payment tables such as subscriptions, orders or bookings), and flags each INSERT or UPDATE policy on those tables for users or anon. It stays quiet when the table's writes are revoked, when a before trigger checks the paid columns or the caller's role (an <code>updated_at</code> trigger does not count), when WITH CHECK fixes the paid column's value, and for policies only the service role or your own admins pass. On 13 Dec 2026 we ran it on 54 public repos with a Lovable <code>payments-webhook</code>: it flagged all 6 that a hand review had found open, and 3 more. We name none of them. It reads text and never calls your app or your database.</p>""",
+    intended="""<p>Some apps let users manage their own plan on purpose, for example a free tier they can switch off. That is fine when a change that costs money still goes through checkout and only the webhook can set a paid value. If an admin dashboard sets plans by hand, its policy should check an admin role, which PL-047 already leaves out.</p>""",
+    sevwhy="""<p>High because the loss is direct: any signed-in user gets what others pay for, and in apps that pay people out (coaches, sellers) a user can mark money as paid to themselves. Critical when the policy also applies to anon, because no account is needed. It reads policies, not your data, so the report says which table and policy, not whose row.</p>""",
+    study=None, lint=None,
+    related=["PL-004", "PL-021", "PL-019"],
+))
+
 # ------------------------------------------------------------------ PL-041
 F.append(dict(
     id="PL-041", slug="pl-041", group="data", line="code", status="live",
@@ -3022,7 +3094,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names", "PL-047": "Code · webhook + SQL policies",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
