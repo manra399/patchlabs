@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 import core
 from core import db, ip_hash, parse_repo
+from paidstate import MAX_FN_BYTES, WEBHOOK_DIR, paid_columns, webhook_writes
 
 router = APIRouter()
 MIGRATIONS, MAX_FILES, MAX_BYTES, PER_IP_PER_HOUR, CACHE_MINUTES = "supabase/migrations", 60, 1_000_000, 20, 10
@@ -21,7 +22,8 @@ TITLES = {"PL-001": "Anyone with the public key can read personal data", "PL-002
           "PL-008": "Row level security is not enabled",
           "PL-014": "View skips row level security", "PL-038": "Any signed-in user can add themselves to any team",
           "PL-041": "AI document search skips row level security",
-          "PL-045": "Realtime channels open to every user, with stored messages replayable"}
+          "PL-045": "Realtime channels open to every user, with stored messages replayable",
+          "PL-047": "Users can set their own paid status"}
 RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 PERSONAL = re.compile(r"email|phone|address|dob|birth|ssn|passport", re.I)
 IDENT = r'(?:"[^"]+"|[A-Za-z_][\w$]*)'
@@ -48,6 +50,7 @@ CREATE_VIEW = re.compile(rf"^create\s+(?:or\s+replace\s+)?(?:(?:temporary|temp)\
                          rf"(?:if\s+not\s+exists\s+)?({NAME})(.*)$", F)
 ALTER_VIEW = re.compile(rf"^alter\s+(materialized\s+)?view\s+(?:if\s+exists\s+)?({NAME})\s+(.*)$", F)
 DROP_VIEW = re.compile(r"^drop\s+(?:materialized\s+)?view\s+(?:if\s+exists\s+)?", F)
+CREATE_TRIGGER = re.compile(rf"^create\s+(?:or\s+replace\s+)?(?:constraint\s+)?trigger\s+{IDENT}\s+before\s+(.*?)\s+on\s+({NAME})", F)
 GRANT_TABLE = re.compile(rf"^(grant|revoke)\s+(?:grant\s+option\s+for\s+)?((?:all|select|insert|update|delete|truncate|references|trigger)"
                          rf"(?:\s+privileges)?(?:\s*,\s*\w+)*)\s+on\s+(?:table\s+)?((?:{NAME})(?:\s*,\s*{NAME})*)\s+(?:to|from)\s+(.*)$", F)
 INVOKER_ON = re.compile(r"\bsecurity_invoker\b\s*(?:=\s*'?(?:true|on|1|yes)'?\s*)?(?=,|\)|$)", re.I)
@@ -427,8 +430,9 @@ def returned_personal(st, head, body, returns, reads, personal_cols):
     return sorted({c for t in reads for c in personal_cols.get(t, []) if re.search(rf"\b{re.escape(c)}\b", body, re.I)})
 
 
-def analyze(files):
-    """files: [(path, sql)] in migration order. Returns (tables, findings)."""
+def analyze(files, paid_writes=None):
+    """files: [(path, sql)] in migration order. paid_writes: {table: {"cols", "file", "line"}} from paidstate.webhook_writes()
+    (the payment webhook's service-role writes), for PL-047. Returns (tables, findings)."""
     tables, functions, buckets, findings, views = {}, {}, [], [], {}
     default_exec = {"public": set(DEFAULT_FN_EXEC)}
     fn_defs = {}  # (schema, name) -> function; `functions` keys by bare name, preferring public
@@ -456,7 +460,7 @@ def analyze(files):
                 vec = any(VECTOR_TYPE.match(p) for p in split_top(body or ""))
                 refs = [r for p in split_top(body or "") for r in fk_refs(p)]
                 tables[t] = {"name": t, "rls": False, "policies": {}, "columns": cols, "vector": vec, "refs": refs,
-                             "file": path, "line": line, "stmt": st}
+                             "file": path, "line": line, "stmt": st, "guard": set(), "triggers": []}
             elif (m := ALTER_TABLE.match(st)):
                 schema, t = norm(m.group(1))
                 if schema != "public" or t not in tables:
@@ -603,7 +607,17 @@ def analyze(files):
                 for nm in TRAILING_DROP.sub("", st[m.end():].rstrip()).split(","):
                     if len(nm.strip()) <= MAX_NAME:
                         views.pop(norm(nm.strip())[1], None)
+            elif (m := CREATE_TRIGGER.match(st)):
+                schema, t = norm(m.group(2))
+                fnm = re.search(rf"\bexecute\s+(?:function|procedure)\s+({NAME})\s*\(", st, re.I)
+                if schema == "public" and t in tables and re.search(r"\b(insert|update)\b", m.group(1), re.I) and fnm:
+                    tables[t]["triggers"].append(norm(fnm.group(1))[1])
             elif (m := GRANT_TABLE.match(st)):
+                if re.search(r"\b(all|insert|update)\b", m.group(2), re.I) and m.group(1).lower() == "revoke":
+                    for nm in re.findall(NAME, m.group(3)):
+                        sc, t = norm(nm)
+                        if sc == "public" and t in tables:
+                            tables[t]["guard"].add("revoke")
                 if not re.search(r"\b(all|select)\b", m.group(2), re.I):
                     continue
                 roles = {r.strip().strip('"').lower() for r in re.sub(r"\b(with\s+grant\s+option|cascade|restrict)\b", "", m.group(4),
@@ -728,6 +742,8 @@ def analyze(files):
             detail += "; personal columns: " + ", ".join(personal)
         find("PL-014", sev, name, v["file"], v["line"], v["stmt"], detail + ".")
     team_joins(tables, functions, find)
+    if paid_writes:
+        paid_state(tables, paid_writes, find, functions)
     for name, path, line, st in buckets:
         find("PL-007", "medium", None, path, line, st, f"Bucket {name or '(unnamed)'} serves its files to anyone with the link.")
     findings.sort(key=lambda x: (RANK[x["severity"]], x["id"], x["file"], x["line"]))
@@ -860,6 +876,50 @@ def isolated(fn, args, timeout):
     return value
 
 
+SERVICE_ONLY = re.compile(r"service_role", re.I)
+PLATFORM_ADMIN = re.compile(r"admin|has_role|is_staff|staff|moderator|superuser", re.I)
+TENANT_ROLE = re.compile(r"principal|owner|manager|teacher|coach|seller|vendor|member|landlord", re.I)
+PAID_PIN = re.compile(r"=\s*'[^']*'|\bis\s+(?:not\s+)?(?:null|true|false)\b|=\s*(?:true|false)\b|\bselect\b|\bnot\s+in\b|<>|!=", re.I)
+
+
+def paid_state(tables, paid_writes, find, functions):
+    """PL-047: a table the payment webhook writes paid state to also has an INSERT/UPDATE policy for users, with no
+    trigger, revoke or column grant guarding it and no WITH CHECK that pins the paid columns."""
+    for tname, w in sorted(paid_writes.items()):
+        t = tables.get(tname)
+        if not t or not t["rls"] or t["guard"]:
+            continue  # no RLS is PL-008's finding; a trigger, revoke or column grant is a guard we do not second-guess
+        cols = sorted(paid_columns(tname, w["cols"], t["columns"]) & (set(t["columns"]) | set(w["cols"])))
+        if not cols:
+            continue
+        guard_fns = [fn_body(functions[f]["stmt"]) for f in t["triggers"] if f in functions]
+        if any(re.search(r"service_role|auth\s*\.\s*role\s*\(|current_user|session_user|request\.jwt", b, re.I)
+               or any(re.search(rf"\b(?:new|old)\s*\.\s*{re.escape(c)}\b", b, re.I) for c in cols) for b in guard_fns):
+            continue  # a before trigger that looks at the paid columns or the caller's role (an updated_at trigger does not count)
+        for pname, p in sorted(t["policies"].items()):
+            if p["cmd"] not in ("insert", "update", "all") or p["roles"] <= {"service_role", "postgres", "supabase_admin"}:
+                continue
+            check = p["check"] if p["check"] is not None else p["using"]
+            if check is None or is_false(check):
+                continue
+            both = " ".join(e for e in (p["using"], p["check"]) if e)
+            if SERVICE_ONLY.search(both):
+                continue  # 'service role can manage' policies written for public that check the caller's role
+            if PLATFORM_ADMIN.search(both) and not TENANT_ROLE.search(both):
+                continue  # staff of the app itself setting paid state is how admin dashboards work
+            pinned = [c for c in cols if re.search(rf"\b{re.escape(c)}\b[^,)]*?(?:{PAID_PIN.pattern})", check, re.I)
+                      or re.search(rf"(?:{PAID_PIN.pattern})[^,(]*?\b{re.escape(c)}\b", check, re.I)]
+            if pinned:
+                continue
+            anon = bool(p["roles"] & {"anon", "public"}) and not SIGNED_IN_ONLY.search(check or "")
+            verb = {"insert": "insert", "update": "update", "all": "insert and update"}[p["cmd"]]
+            who = "anyone with the public key" if anon else "a signed-in user"
+            detail = (f"The payment webhook ({w['file']}) writes {', '.join(cols)} on {tname} with the service role, and policy "
+                      f"\"{pname}\" lets {who} {verb} rows there with nothing pinning those columns, so a free user can mark "
+                      f"themselves paid with one request to the Supabase API")
+            find("PL-047", "critical" if anon else "high", tname, p["file"], p["line"], p["stmt"], detail + ".")
+
+
 # ---- GitHub + endpoint -------------------------------------------------------------------------------------------
 
 def gh_headers(accept="application/vnd.github+json"):
@@ -938,6 +998,51 @@ def fetch_migrations(cl, repo, sha):
     return out, len(out) < len(items), folder
 
 
+FN_FILE = re.compile(r"^((?:[^/]+/){0,3})supabase/functions/([^/]+)/(.+\.(?:ts|js|mjs|tsx))$")
+MAX_FN_TOTAL = 40
+
+
+def fetch_functions(cl, repo, sha, folder):
+    """For PL-047: the code of payment-webhook-looking edge functions (supabase/functions/<name>/, name like webhook,
+    payment, stripe, paddle ...) beside the migrations folder we read. One recursive tree read plus at most MAX_FN_TOTAL
+    small raw files; {name: [(path, code)]}. Any GitHub trouble returns {} and the check runs without PL-047."""
+    prefix = folder.rsplit("supabase/", 1)[0] if folder else ""
+    try:
+        r = cl.get(f"{core.GITHUB_API}/repos/{repo}/git/trees/{sha}", params={"recursive": "1"}, headers=gh_headers())
+        if r.status_code != 200 or not isinstance(r.json(), dict):
+            return {}
+        picked, sizes = [], {}
+        for i in r.json().get("tree") or []:
+            m = FN_FILE.match(str(i.get("path", ""))) if isinstance(i, dict) and i.get("type") == "blob" else None
+            if not m or m.group(1) != prefix or ".." in i["path"] or not WEBHOOK_DIR.search(m.group(2)):
+                continue
+            size = int(i.get("size") or 0)
+            if sizes.get(m.group(2), 0) + size > MAX_FN_BYTES or "/node_modules/" in i["path"]:
+                continue
+            sizes[m.group(2)] = sizes.get(m.group(2), 0) + size
+            picked.append((m.group(2), i["path"]))
+        picked = sorted(picked)[:MAX_FN_TOTAL]
+
+        def get(item):
+            g = cl.get(f"{core.RAW_GITHUB}/{repo}/{sha}/{item[1]}", follow_redirects=True)
+            return item[0], item[1], g.text if g.status_code == 200 else ""
+
+        with ThreadPoolExecutor(8) as ex:
+            got = list(ex.map(get, picked))
+    except httpx.HTTPError:
+        return {}
+    out = {}
+    for name, path, text in got:
+        if text:
+            out.setdefault(name, []).append((path, text))
+    return out
+
+
+def analyze_repo(files, functions):
+    """analyze() with PL-047's webhook read, in the isolated child (both are regex work on untrusted text)."""
+    return analyze(files, webhook_writes(functions) if functions else None)
+
+
 def rls_check(c, repo_text, iph):
     repo = parse_repo(repo_text)
     if c.execute("SELECT count(*) AS n FROM tool_runs WHERE tool = 'rls-check' AND ip_hash = %s AND created_at > now() - interval '1 hour'",
@@ -953,10 +1058,11 @@ def rls_check(c, repo_text, iph):
             if hit:
                 return {**hit["result"], "cached": True}
             files, truncated, folder = fetch_migrations(cl, repo, sha)
+            functions = fetch_functions(cl, repo, sha, folder) if files else {}
     except httpx.HTTPError:
         raise HTTPException(503, "We couldn't reach GitHub. Try again in a minute.")
     try:
-        tables, findings = isolated(analyze, (files,), ANALYZE_TIMEOUT)
+        tables, findings = isolated(analyze_repo, (files, functions), ANALYZE_TIMEOUT)
     except (TimeoutError, RuntimeError):
         raise HTTPException(422, "These migrations are too large or unusual for the quick check. The full check can still test them in the lab.")
     result = {"repo": repo, "branch": branch, "commit": sha, "files_scanned": len(files), "truncated": truncated,

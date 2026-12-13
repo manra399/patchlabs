@@ -176,7 +176,8 @@ def test_endpoint_root_migrations_skip_tree(client):
     setup_repo({"001.sql": LEAKY})
     STATE.trees["acme/shop"] = {"supabase/schemas/a.sql": LEAKY}
     d = client.post("/tools/rls-check", json={"repo": "acme/shop"}).json()
-    assert d["source"] == "supabase/migrations" and not [c for c in STATE.calls if "/git/trees/" in c]
+    # the one tree read is for PL-047's payment-webhook functions, not for migrations
+    assert d["source"] == "supabase/migrations" and len([c for c in STATE.calls if "/git/trees/" in c]) == 1
 
 
 def test_endpoint_rate_limit_per_ip(client):

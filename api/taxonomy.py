@@ -51,6 +51,7 @@ CWE = {"CWE-78": "Improper Neutralization of Special Elements used in an OS Comm
        "CWE-1004": "Sensitive Cookie Without 'HttpOnly' Flag",
        "CWE-1021": "Improper Restriction of Rendered UI Layers or Frames",
        "CWE-829": "Inclusion of Functionality from Untrusted Control Sphere",
+       "CWE-1104": "Use of Unmaintained Third Party Components",
        "CWE-1395": "Dependency on Vulnerable Third-Party Component"}
 
 # id: (CWEs, OWASP 2021 category)
@@ -86,6 +87,8 @@ TAGS = {
     "PL-039": (["CWE-256", "CWE-916"], "A02:2021"),   # passwords stored or looked up in plain text
     "PL-041": (["CWE-639", "CWE-863"], "A01:2021"),   # AI document search function skips RLS (security definer)
     "PL-045": (["CWE-284", "CWE-863"], "A01:2021"),   # realtime.messages policy with no channel check (Replay history)
+    "PL-046": (["CWE-1104"], "A06:2021"),             # code asks OpenAI for a shut-down or retiring model
+    "PL-047": (["CWE-639", "CWE-284"], "A01:2021"),   # users can write the paid state the payment webhook sets
     "PL-042": (["CWE-862", "CWE-639"], "A01:2021"),   # Firestore rules let the wrong people read or change data (Firebase lab)
     "PL-043": (["CWE-639", "CWE-862"], "A01:2021"),   # API route reads/changes a record by id with no sign-in check (IDOR)
     "PL-044": (["CWE-78", "CWE-829", "CWE-532"], "A08:2021"),   # GitHub Actions: pwn request, script injection, printed secrets
