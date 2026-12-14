@@ -204,7 +204,26 @@
   </div>
 </section>
 
-<section class="sec band" aria-labelledby="land-h">
+<section class="sec band" id="payments" aria-labelledby="pay-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab red">If your app takes payments</p>
+      <h2 id="pay-h">Can a free user mark themselves as paid?</h2>
+      <p class="lede">Lovable’s built-in payments (Paddle or Stripe) add a <code>payments-webhook</code> function that writes who has paid into your database. If a normal “users can update own profile” rule also covers that row, a free user can switch on the paid plan with one request, without paying.</p>
+      <div class="stats mt-3" style="--cols:3">
+        <div class="stat"><b class="num">54</b><span>public repos with a payments webhook<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup></span></div>
+        <div class="stat"><b class="num">35</b><span>write paid state into the database<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup></span></div>
+        <div class="stat red"><b class="num">6</b><span>let signed-in users write it, unguarded<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup></span></div>
+      </div>
+      <ol class="footnotes" start="2" style="counter-reset: fn 1"><li id="fn2">Static read of committed code in 54 public GitHub repos with a <code>functions/payments-webhook</code> Edge Function, 13 Dec 2026. No app was contacted or tested and none is named. <a href="/learn/lovable-payments-paid-access#repos">How we counted</a>.</li></ol>
+    </div>
+    <div>
+      <ol class="steps"><li><h3>Run the free check</h3><p>Paste your public repo into the <a href="/tools/rls-check">free RLS check</a>. No sign-up. It reads your payments webhook next to your migrations and flags <a href="/findings/pl-047">PL-047</a> if users can write the columns it sets.</p></li><li><h3>Read the fix</h3><p>The <a href="/learn/lovable-payments-paid-access#fix">guide</a> has the lab-tested fix: keep paid state where only the webhook can write it, and the prompt to give Lovable’s agent.</p></li><li><h3>Check it holds</h3><p>Run the check again after the change. Your checkout and the webhook keep working; only users lose the write.</p></li></ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="land-h">
   <div class="wrap split top">
     <div>
       <p class="lab">How the fix lands</p>
@@ -224,7 +243,7 @@
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
       <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a></div>
       <h3 class="h4 mt-4">Guides</h3>
-      <ul class="small"><li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure? Six checks in 10 minutes</a></li><li><a href="/learn/lovable-authentication-errors">Sign-up fails with “Database error saving new user”: the safe fix</a></li><li><a href="/learn/lovable-supabase-storage-errors">Uploads fail or storage is full: the safe fix</a></li><li><a href="/learn/lovable-contact-form-rls-error">Contact form fails with a row-level security error: the safe fix</a></li><li><a href="/learn/is-supabase-anon-key-safe">Is it safe to expose the Supabase anon key?</a></li><li><a href="/learn/ai-builder-scan-vs-independent-check">Your builder’s scan vs an independent check</a></li></ul>
+      <ul class="small"><li><a href="/learn/lovable-payments-paid-access">Lovable Payments: can a free user unlock paid?</a></li><li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure? Six checks in 10 minutes</a></li><li><a href="/learn/lovable-authentication-errors">Sign-up fails with “Database error saving new user”: the safe fix</a></li><li><a href="/learn/lovable-supabase-storage-errors">Uploads fail or storage is full: the safe fix</a></li><li><a href="/learn/lovable-contact-form-rls-error">Contact form fails with a row-level security error: the safe fix</a></li><li><a href="/learn/is-supabase-anon-key-safe">Is it safe to expose the Supabase anon key?</a></li><li><a href="/learn/ai-builder-scan-vs-independent-check">Your builder’s scan vs an independent check</a></li></ul>
     </div>
     <div>
       <details class="acc"><summary>Isn’t Lovable’s own security scan enough?</summary><div class="acc-body"><p>Use it: it’s built in and catches common problems. It tells you a rule looks risky. We rebuild the database, test as an anonymous visitor, a signed-in stranger and the owner, and prove the fix before you apply it. They work well together. <a href="/compare">Comparisons</a>.</p></div></details>
