@@ -1,0 +1,202 @@
+<!--
+title: PL-048 Vite dev server open to the network on a Vite with CVE-2026-140097 | PatchLabs findings
+description: PL-048: Vite dev server exposed with host "::" or --host on a Vite affected by CVE-2026-140097 (GHSA-p4f5-76q4-ffq7). Lovable's template does both on Vite 5, which gets no fix. How to check, close it today and update.
+layout: marketing
+nav: findings
+head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="stylesheet" href="/assets/pages/B-findings.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"PL-048: Vite dev server open to the network on a Vite with CVE-2026-140097","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs">
+    <nav class="docs-nav" aria-label="Findings">
+      <details open><summary class="show-sm">All findings</summary>
+      <h2>Overview</h2>
+      <ul><li><a href="/findings">Finding index</a></li><li><a href="/learn">Guides</a></li><li><a href="/research/1-in-4">The 1-in-4 Report</a></li><li><a href="/leaking-now">Leaking right now?</a></li><li><a href="/tools/headers-check">Free headers check</a></li></ul>
+      <h2>Lab · database</h2>
+      <ul>
+        <li><a href="/findings/pl-001"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-001</span>Anonymous visitor can read personal data</a></li>
+        <li><a href="/findings/pl-002"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-002</span>Any signed-in user can read every row</a></li>
+        <li><a href="/findings/pl-003"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-003</span>RLS enabled but no policies (owner locked out)</a></li>
+        <li><a href="/findings/pl-004"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-004</span>UPDATE policy missing WITH CHECK</a></li>
+        <li><a href="/findings/pl-005"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-005</span>Always-true policy</a></li>
+        <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
+        <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
+        <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
+      </ul>
+      <h2>Code · repo</h2>
+      <ul>
+        <li><a href="/findings/pl-009"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-009</span>AI, payment or database key in the code</a></li>
+        <li><a href="/findings/pl-010"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-010</span>Service role key in client code</a></li>
+        <li><a href="/findings/pl-011"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-011</span>Key still in git history</a></li>
+        <li><a href="/findings/pl-017"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-017</span>Edge function open without sign-in while using the service key</a></li>
+        <li><a href="/findings/pl-018"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-018</span>Sign-ups need no email confirmation</a></li>
+        <li><a href="/findings/pl-019"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-019</span>Access decided by user_metadata, which users can edit</a></li>
+        <li><a href="/findings/pl-020"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-020</span>Admin check only in the browser</a></li>
+        <li><a href="/findings/pl-021"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-021</span>Payment webhook doesn't verify its signature</a></li>
+        <li><a href="/findings/pl-022"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-022</span>Edge function trusts a user id sent in the request</a></li>
+        <li><a href="/findings/pl-023"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-023</span>Dependency with a known vulnerability</a></li>
+        <li><a href="/findings/pl-024"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-024</span>User content rendered as raw HTML</a></li>
+        <li><a href="/findings/pl-025"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-025</span>Firebase rules allow anyone</a></li>
+        <li><a href="/findings/pl-026"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-026</span>Any website can call a signed-in function</a></li>
+        <li><a href="/findings/pl-037"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-037</span>Personal data sent in a request header or to an AI model API</a></li>
+        <li><a href="/findings/pl-038"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-038</span>Any signed-in user can add themselves to any team</a></li>
+        <li><a href="/findings/pl-039"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-039</span>Passwords stored or looked up in plain text</a></li>
+        <li><a href="/findings/pl-041"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-041</span>AI document search skips row level security</a></li>
+        <li><a href="/findings/pl-043"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-043</span>API route reads or changes a record by id with no sign-in check</a></li>
+        <li><a href="/findings/pl-044"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-044</span>GitHub Actions workflow can hand your secrets to a stranger</a></li>
+        <li><a href="/findings/pl-045"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-045</span>Realtime channels open to every user, with stored messages replayable</a></li>
+        <li><a href="/findings/pl-046"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-046</span>App uses an OpenAI model that is shut down or about to be</a></li>
+        <li><a href="/findings/pl-047"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-047</span>Users can set their own paid status</a></li>
+        <li><a href="/findings/pl-048" aria-current="page"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-048</span>Vite dev server open to the network on a Vite with CVE-2026-140097</a></li>
+      </ul>
+      <h2>Live · public page</h2>
+      <ul>
+        <li><a href="/findings/pl-027"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-027</span>Site doesn’t force HTTPS</a></li>
+        <li><a href="/findings/pl-028"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-028</span>TLS certificate is invalid, expired or expires within 21 days</a></li>
+        <li><a href="/findings/pl-029"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-029</span>No HSTS header, or max-age under 180 days</a></li>
+        <li><a href="/findings/pl-030"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-030</span>No Content-Security-Policy</a></li>
+        <li><a href="/findings/pl-031"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-031</span>Any site can frame the page</a></li>
+        <li><a href="/findings/pl-032"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-032</span>No X-Content-Type-Options: nosniff</a></li>
+        <li><a href="/findings/pl-033"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-033</span>Cookie set without Secure, or a session cookie without HttpOnly</a></li>
+        <li><a href="/findings/pl-034"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-034</span>Page loads scripts or styles over plain HTTP</a></li>
+        <li><a href="/findings/pl-035"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-035</span>Server headers reveal software versions</a></li>
+        <li><a href="/findings/pl-036"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-036</span>No Referrer-Policy</a></li>
+        <li><a href="/findings/pl-040"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-040</span>Third-party scripts can send your visitors’ data anywhere</a></li>
+      </ul>
+      <h2>Not tested yet · coming</h2>
+      <ul>
+        <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
+        <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
+        <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
+        <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
+        <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
+      </ul>
+      </details>
+    </nav>
+    <article class="docs-main prose finding">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/findings">Findings</a></li><li aria-current="page">PL-048</li></ol></nav>
+      <header class="f-head">
+        <div class="f-id"><span class="f-chip">PL-048</span><span class="pill sev-high">high</span><span class="pill plain">Code</span></div>
+        <h1>Vite dev server open to the network on a Vite with CVE-2026-140097</h1>
+        <p class="lede">Your vite.config (or dev script) makes npm run dev listen on the network, and your Vite version has CVE-2026-140097: anyone who can reach that machine can read its files and run code on it.</p>
+        <dl class="f-facts">
+          <div><dt>Severity</dt><dd>High</dd></div>
+          <div><dt>Who can exploit it</dt><dd>Anyone on the same network as a machine running npm run dev, or anyone who can reach its port</dd></div>
+          <div><dt>Found by</dt><dd>patchlabs-cli 0.14.0 and its GitHub Action (static, from 14 Dec 2026) and the free Vite dev server check</dd></div>
+          <div><dt>Lab proof</dt><dd>Version ranges from the Vite advisory GHSA-p4f5-76q4-ffq7, read 14 Dec 2026; per app: the host line, the Vite version and the lockfile it came from</dd></div>
+        </dl>
+      </header>
+      
+
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <p>CVE-2026-140097 (<a href="https://github.com/advisories/GHSA-p4f5-76q4-ffq7">GHSA-p4f5-76q4-ffq7</a>, CVSS 9.1) lets anyone who can reach a Vite dev server read any file on the machine and run code on it, with no login. It only works when the dev server listens on the network: <code>server.host</code> in <code>vite.config</code>, or <code>--host</code> on the command line.</p>
+<p>PL-048 means both halves are in your repo: the dev server is set to listen on the network (a host other than <code>localhost</code>, <code>127.0.0.1</code> or <code>::1</code>), and the Vite in your lockfile is in the advisory's ranges. Affected: every 4.x and 5.x (no fix on those lines), 6.x below 6.4.6, 7.x below 7.3.8, 8.0 and 8.1 below 8.1.7, 8.2 below 8.2.5, 8.3 below 8.3.7.</p>
+      
+
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <p>Lovable's project template sets <code>host: "::"</code> so its own preview can reach the dev server, and pins Vite 5. That is harmless inside Lovable, but the same repo cloned to a laptop and run with <code>npm run dev</code> on cafe, office or conference Wi-Fi is reachable by everyone on that network. On 14 Dec 2026 we read 243 public Lovable repos: 235 had both halves, 233 of them on Vite 5. The usual "update your packages" keeps them on Vite 5, which has no fixed release. The machine at risk usually holds the <code>.env</code> with the Supabase service-role key and the saved logins of AI coding tools.</p>
+
+      <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
+      <p>Simplified from the patterns we see in AI-built apps. Synthetic: not taken from any real app.</p>
+      <div class="code">
+  <div class="code-bar"><span class="name">the template's host setting on Vite 5 (synthetic)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">// vite.config.ts (Lovable template, synthetic)</span>
+export default defineConfig(({ mode }) =&gt; ({
+  server: {
+    host: "::",        // listens on every network interface
+    port: 8080,
+  },
+}));
+
+<span class="c">// package-lock.json</span>
+"node_modules/vite": { "version": "5.4.10" }   // 5.x: no fixed release</code></pre>
+</div>
+
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <div class="code">
+  <div class="code-bar"><span class="name">check-pl-048</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c"># on your own machine, private repos included (reads the files as text, sends nothing):</span>
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+<span class="c"># or give a public repo, or paste package.json + vite.config, in the browser check:</span>
+<span class="c">#   https://patchlabs.dev/tools/vite-check</span>
+
+<span class="c"># or by hand: the installed version, and the host setting</span>
+npx vite --version
+grep -nE "host\s*:" vite.config.* ; grep -n "\-\-host" package.json</code></pre>
+</div>
+
+      <h2 id="fix"><span class="lab" aria-hidden="true">Fix</span>The fix</h2>
+      <p>Two steps. The first works on any version today and changes nothing in the project, so Lovable's own preview keeps working; the second is the real fix.</p><div class="code">
+  <div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c"># 1. today: run the dev server on your machine only (a --host on the command line overrides the config)</span>
+npm run dev<span class="c"> -- --host 127.0.0.1</span>
+
+<span class="c"># 2. this week: move past the fix. Vite 5 has none, so the smallest jump is Vite 6</span>
+npm install -D vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0
+npm run build</code></pre>
+</div><p>On Vite 6, 7 or 8, update within your line instead (6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7). Your published site is not affected: it is built files on a host and does not run the dev server. If a dev server ran exposed on a shared network, rotate the keys in that project's <code>.env</code>. The <a href="/tools/vite-check">free Vite check</a> has the details and the survey numbers.</p>
+      <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
+
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
+      <div class="code">
+  <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>My Vite dev server listens on the network (host: "::" or another non-local host in vite.config, or vite --host in a script) and my Vite version is affected by CVE-2026-140097. Upgrade Vite past the fix: on Vite 4 or 5 move to vite@^6.4.6 with the matching React plugin (@vitejs/plugin-react-swc@^3.11.0 or @vitejs/plugin-react@^4.3.4); on 6, 7 or 8 update to 6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7 within the same line. Keep the host setting only if the hosted preview needs it. Run the build and fix anything the upgrade breaks, and list the files you changed. Show me the exact change before you apply it, and don't change anything else.</code></pre>
+</div>
+      <p class="small">Then check again with the <a href="/tools/vite-check">free Vite dev server check</a>, or <a href="/#check">run the full free check</a> on your repo.</p>
+
+      <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>How PatchLabs finds it</h2>
+      <div class="window">
+  <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">patchlabs-cli 0.14.0 on a synthetic app · 14 Dec 2026</span></div>
+<pre class="transcript lines">
+<span class="ln"><span class="step">[SCAN]</span>    patchlabs scan .</span>
+<span class="ln">          high    PL-048  vite 5.4.10  host: "::" in vite.config.ts   vite.config.ts:6</span>
+<span class="ln">          high    PL-048  vite 6.3.5   script `vite --host --port 3000`  apps/web/package.json:4</span>
+<span class="ln"><span class="dim">          not flagged: Vite 6.4.6 with host "::", host "localhost", --host 127.0.0.1, Vite 8.4</span></span>
+</pre>
+  <div class="window-foot"><span>Ranges: <a href="https://github.com/advisories/GHSA-p4f5-76q4-ffq7">GHSA-p4f5-76q4-ffq7</a>, read 14 Dec 2026 · <a href="https://github.com/manra399/patchlabs-cli/tree/main/tests/fixtures/codescan">test fixtures</a></span></div>
+</div>
+      <p>patchlabs-cli reads every <code>package.json</code> that depends on <code>vite</code>, the <code>vite.config</code> beside it and its scripts, and takes Vite's version from the nearest lockfile (npm, pnpm, yarn or bun), or from the lowest version the range allows when there is no lockfile. Nothing is run and nothing is sent. On 8 public Lovable repos sampled from our 14 Dec survey it flagged 7, all <code>host: "::"</code> on Vite 5.4.x; the eighth had its files renamed and is not a working project. A host set from an environment variable, or a dev server started some other way, is not seen. Dependency checking (PL-023) still reports the vulnerable Vite on its own, whatever the host.</p>
+
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <p>Listening on the network is fine on a fixed Vite, or inside a container or VM whose port nobody else can reach (Lovable's own preview, for example). Testing on your phone over the same Wi-Fi is a common reason for <code>--host</code>: do it on a fixed Vite, on a network you trust, and stop the server afterwards.</p>
+
+      <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>
+      <p>High, not critical: the advisory scores the bug 9.1, but it needs a running dev server someone can reach, and it does not touch your published app or its users' data directly. What it exposes is the developer's machine, which usually holds the keys that do.</p>
+
+      
+
+      <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
+      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-023"><span class="n-big">PL-023</span><h3>Dependency with a known vulnerability</h3><p class="small">A package version in your lockfile matches a published advisory in the OSV database.</p></a><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3><p class="small">The key that ignores every access rule, shipped to every visitor's browser.</p></a><a class="card link" href="/findings/pl-009"><span class="n-big">PL-009</span><h3>AI, payment or database key in the code</h3><p class="small">A secret key for an AI, payment or database service is sitting in your current code, readable by anyone who can read the repo.</p></a></div>
+      
+
+      <div class="f-cta">
+        <p class="lab">Free check</p>
+        <h2>Does your app have PL-048?</h2>
+        <p>Paste your public repo. PatchLabs Code reads it for this and every other code finding, and the Lab rebuilds your database to test who can read what.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-f048">Public GitHub repo</label>
+            <input id="repo-f048" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-f048">Your email</label>
+            <input id="email-f048" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Reads your public repo only</span><span><a href="/tools/rls-check">Or run the free static RLS check</a></span></div>
+      </div>
+
+      <p class="small muted mt-4">Last reviewed 10 Nov 2026. Finding IDs are stable: link to them freely. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Finding%20PL-048">Tell us</a>.</p>
+      <div class="docs-pager"><a href="/findings/pl-047"><span>Previous · PL-047</span>Users can set their own paid status</a></div>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what">What it is</a></li><li><a href="#why">Why AI builders produce it</a></li><li><a href="#example">Example</a></li><li><a href="#check">Check it yourself</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder</a></li><li><a href="#proof">The proof</a></li><li><a href="#intended">When it’s intended</a></li><li><a href="#severity">Severity</a></li><li><a href="#related">Related</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

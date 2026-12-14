@@ -2186,6 +2186,58 @@ create policy "Users create own orders" on public.orders for insert to authentic
     related=["PL-004", "PL-021", "PL-019"],
 ))
 
+# ------------------------------------------------------------------ PL-048
+F.append(dict(
+    id="PL-048", slug="pl-048", group="code", line="code", status="live",
+    title="Vite dev server open to the network on a Vite with CVE-2026-140097",
+    short="Your vite.config (or dev script) makes npm run dev listen on the network, and your Vite version has CVE-2026-140097: anyone who can reach that machine can read its files and run code on it.",
+    desc="PL-048: Vite dev server exposed with host \"::\" or --host on a Vite affected by CVE-2026-140097 (GHSA-p4f5-76q4-ffq7). Lovable's template does both on Vite 5, which gets no fix. How to check, close it today and update.",
+    sev="high", sevlabel="high", who="Anyone on the same network as a machine running npm run dev, or anyone who can reach its port",
+    found="patchlabs-cli 0.14.0 and its GitHub Action (static, from 14 Dec 2026) and the free Vite dev server check",
+    proof="Version ranges from the Vite advisory GHSA-p4f5-76q4-ffq7, read 14 Dec 2026; per app: the host line, the Vite version and the lockfile it came from",
+    what="""<p>CVE-2026-140097 (<a href="https://github.com/advisories/GHSA-p4f5-76q4-ffq7">GHSA-p4f5-76q4-ffq7</a>, CVSS 9.1) lets anyone who can reach a Vite dev server read any file on the machine and run code on it, with no login. It only works when the dev server listens on the network: <code>server.host</code> in <code>vite.config</code>, or <code>--host</code> on the command line.</p>
+<p>PL-048 means both halves are in your repo: the dev server is set to listen on the network (a host other than <code>localhost</code>, <code>127.0.0.1</code> or <code>::1</code>), and the Vite in your lockfile is in the advisory's ranges. Affected: every 4.x and 5.x (no fix on those lines), 6.x below 6.4.6, 7.x below 7.3.8, 8.0 and 8.1 below 8.1.7, 8.2 below 8.2.5, 8.3 below 8.3.7.</p>""",
+    why="""<p>Lovable's project template sets <code>host: "::"</code> so its own preview can reach the dev server, and pins Vite 5. That is harmless inside Lovable, but the same repo cloned to a laptop and run with <code>npm run dev</code> on cafe, office or conference Wi-Fi is reachable by everyone on that network. On 14 Dec 2026 we read 243 public Lovable repos: 235 had both halves, 233 of them on Vite 5. The usual "update your packages" keeps them on Vite 5, which has no fixed release. The machine at risk usually holds the <code>.env</code> with the Supabase service-role key and the saved logins of AI coding tools.</p>""",
+    vuln=sql("""// vite.config.ts (Lovable template, synthetic)
+export default defineConfig(({ mode }) => ({
+  server: {
+    host: "::",        // listens on every network interface
+    port: 8080,
+  },
+}));
+
+// package-lock.json
+"node_modules/vite": { "version": "5.4.10" }   // 5.x: no fixed release""", "the template's host setting on Vite 5 (synthetic)"),
+    check=sql("""# on your own machine, private repos included (reads the files as text, sends nothing):
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+# or give a public repo, or paste package.json + vite.config, in the browser check:
+#   https://patchlabs.dev/tools/vite-check
+
+# or by hand: the installed version, and the host setting
+npx vite --version
+grep -nE "host\\s*:" vite.config.* ; grep -n "\\-\\-host" package.json""", "check-pl-048"),
+    fix="""<p>Two steps. The first works on any version today and changes nothing in the project, so Lovable's own preview keeps working; the second is the real fix.</p>""" +
+    sql("""# 1. today: run the dev server on your machine only (a --host on the command line overrides the config)
+npm run dev -- --host 127.0.0.1
+
+# 2. this week: move past the fix. Vite 5 has none, so the smallest jump is Vite 6
+npm install -D vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0
+npm run build""", "terminal") +
+    """<p>On Vite 6, 7 or 8, update within your line instead (6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7). Your published site is not affected: it is built files on a host and does not run the dev server. If a dev server ran exposed on a shared network, rotate the keys in that project's <code>.env</code>. The <a href="/tools/vite-check">free Vite check</a> has the details and the survey numbers.</p>""",
+    proof_tr=tr("patchlabs-cli 0.14.0 on a synthetic app · 14 Dec 2026", [
+        "{STEP:SCAN}    patchlabs scan .",
+        "~          high    PL-048  vite 5.4.10  host: \"::\" in vite.config.ts   vite.config.ts:6",
+        "~          high    PL-048  vite 6.3.5   script `vite --host --port 3000`  apps/web/package.json:4",
+        "^          not flagged: Vite 6.4.6 with host \"::\", host \"localhost\", --host 127.0.0.1, Vite 8.4",
+    ], '<span>Ranges: <a href="https://github.com/advisories/GHSA-p4f5-76q4-ffq7">GHSA-p4f5-76q4-ffq7</a>, read 14 Dec 2026 · <a href="https://github.com/manra399/patchlabs-cli/tree/main/tests/fixtures/codescan">test fixtures</a></span>'),
+    proof_note="""<p>patchlabs-cli reads every <code>package.json</code> that depends on <code>vite</code>, the <code>vite.config</code> beside it and its scripts, and takes Vite's version from the nearest lockfile (npm, pnpm, yarn or bun), or from the lowest version the range allows when there is no lockfile. Nothing is run and nothing is sent. On 8 public Lovable repos sampled from our 14 Dec survey it flagged 7, all <code>host: "::"</code> on Vite 5.4.x; the eighth had its files renamed and is not a working project. A host set from an environment variable, or a dev server started some other way, is not seen. Dependency checking (PL-023) still reports the vulnerable Vite on its own, whatever the host.</p>""",
+    intended="""<p>Listening on the network is fine on a fixed Vite, or inside a container or VM whose port nobody else can reach (Lovable's own preview, for example). Testing on your phone over the same Wi-Fi is a common reason for <code>--host</code>: do it on a fixed Vite, on a network you trust, and stop the server afterwards.</p>""",
+    sevwhy="""<p>High, not critical: the advisory scores the bug 9.1, but it needs a running dev server someone can reach, and it does not touch your published app or its users' data directly. What it exposes is the developer's machine, which usually holds the keys that do.</p>""",
+    study=None, lint=None,
+    related=["PL-023", "PL-010", "PL-009"],
+))
+
 # ------------------------------------------------------------------ PL-041
 F.append(dict(
     id="PL-041", slug="pl-041", group="data", line="code", status="live",
@@ -3094,7 +3146,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names", "PL-047": "Code · webhook + SQL policies",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names", "PL-047": "Code · webhook + SQL policies", "PL-048": "Code · Vite dev server",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
