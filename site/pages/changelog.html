@@ -50,6 +50,16 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
   <div class="wrap">
     <div class="cl">
 
+      <article class="cl-entry" id="dec-14" aria-labelledby="dec-14-h">
+        <div class="cl-date"><time datetime="2026-12-14">14 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-14-h">Vite CVE-2026-140097: Lovable’s template leaves the dev server open.</h2>
+          <ul class="cl-items">
+            <li id="dec-14-vite-check"><span class="tag new">New</span><div><h3>Free Vite dev server check</h3><p>Attackers are now using <a href="https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7">CVE-2026-140097</a> (CVSS 9.1) to read files and run code through Vite dev servers that listen on the network. Lovable’s template sets <code>host: "::"</code>, and 235 of 243 public Lovable repos we read today are open and on an affected Vite; 233 are on Vite 5, which gets no fix. The <a href="/tools/vite-check">Vite check</a> reads a public repo’s lockfile and <code>vite.config</code> in your browser and gives the two-step fix (run with <code>--host 127.0.0.1</code> today; move to Vite 6.4.6 or later), which we tested on a Lovable project: it builds and runs on 6.4.6 unchanged.</p></div></li>
+          </ul>
+        </div>
+      </article>
+
       <article class="cl-entry" id="dec-13" aria-labelledby="dec-13-h">
         <div class="cl-date"><time datetime="2026-12-13">13 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">

@@ -1,0 +1,255 @@
+<!--
+title: Free Vite dev server check (CVE-2026-140097) for Lovable and Bolt apps | PatchLabs
+description: Is your Vite dev server open to the network and on a version hit by CVE-2026-140097, the remote code execution bug now exploited? Paste package.json and vite.config or a public repo. Free, no sign-up.
+layout: marketing
+nav: tools
+head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PatchLabs free Vite dev server check","url":"https://patchlabs.dev/tools/vite-check","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}</script>
+-->
+<main id="main" class="fc-page">
+
+<section class="hero t-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools">Tools</a></li><li aria-current="page">Free Vite dev server check</li></ol></nav>
+    <p class="lab">Free tool · runs in your browser</p>
+    <h1>Can someone on your Wi-Fi run code on your laptop through <em>npm run dev</em>?</h1>
+    <p class="lede">CVE-2026-140097 (critical, CVSS 9.1) lets anyone who can reach a Vite dev server read any file on the machine and run code on it, with no login. It only works when the dev server listens on the network, and Lovable’s project template does exactly that with <code>host: "::"</code>. Give a public repo, or paste <code>package.json</code> and <code>vite.config</code>: your browser checks the Vite version and the host setting and gives the fix.</p>
+
+    <form class="kc-form" id="vc-form" novalidate>
+      <label for="vc-repo" class="small muted">Public GitHub repo (your browser reads its files from GitHub; nothing is sent to us)</label>
+      <input class="input mt-1" id="vc-repo" autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+      <details class="mt-2" id="vc-paste-box"><summary class="small">Private repo? Paste the files instead</summary>
+        <label class="sr-only" for="vc-in">package.json, vite.config and lockfile lines</label>
+        <textarea class="input kc-in mt-1" id="vc-in" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="paste package.json, then vite.config.ts (and, if you have it, the &quot;node_modules/vite&quot; entry from package-lock.json)"></textarea>
+      </details>
+      <div class="kc-bar">
+        <button class="btn primary" type="submit" id="vc-go">Check my Vite setup <span class="arrow" aria-hidden="true">→</span></button>
+        <span class="kc-count mono small muted" id="vc-status" aria-live="polite"></span>
+      </div>
+    </form>
+    <p class="err" role="alert" id="vc-err"></p>
+    <noscript><p class="small muted mt-1">This tool runs in your browser, so it needs JavaScript. Without it: if <code>vite</code> in your lockfile is below 6.4.6 and <code>vite.config</code> sets <code>host</code>, follow the fix below.</p></noscript>
+    <div class="form-meta">
+      <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No sign-up, nothing sent to PatchLabs</span>
+      <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Reads the lockfile’s real version</span>
+      <span>Nothing to check? <button type="button" class="t-try" id="vc-demo">Try a Lovable sample</button></span>
+    </div>
+
+    <div class="rls-out" id="vc-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="count-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">What we found · 14 Dec 2026</p>
+      <h2 id="count-h" class="h-md">235 of 243 public Lovable projects have both halves of the bug.</h2>
+      <p class="muted">We read <code>package.json</code>, the lockfile and <code>vite.config</code> of 243 public GitHub repos made with Lovable (they list <code>lovable-tagger</code>) on 14 December 2026. We don’t name any of them.</p>
+      <p class="muted">233 are on Vite 5. Vite 5 gets no fix: the last 5.x release was 5.4.21 in October 2025, and the advisory’s first fixed version for everything from 4.0 up is 6.4.6. So the usual “update your packages” in Lovable leaves them open; they need a jump to Vite 6 or later.</p>
+    </div>
+    <div class="cov">
+      <div class="sev-strip" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="crit"><b>235</b><span>Open + affected</span></div>
+        <div class="crit"><b>224</b><span>host: "::"</span></div>
+        <div class="med"><b>233</b><span>On Vite 5</span></div>
+        <div class="zero"><b>0</b><span>On a fixed Vite</span></div>
+      </div>
+      <p class="small muted">Open = <code>vite.config</code> sets <code>host</code> to <code>"::"</code>, <code>"0.0.0.0"</code> or <code>true</code>, or the dev script passes <code>--host</code>. Affected = the lockfile’s Vite (240 repos had one) or the lowest version <code>package.json</code> allows is in the advisory’s ranges. The 8 not open set no host.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="who-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Who is at risk</p>
+      <h2 id="who-h">The dev server, not your published app.</h2>
+      <p>Your live site is built files on a host; it doesn’t run Vite’s dev server, so this bug doesn’t touch it. The risk is the machine where someone runs <code>npm run dev</code>: your laptop on café, office or conference Wi-Fi, a freelancer’s machine, or a cloud VM or Codespace with port 8080 open. While the server runs, the advisory says an attacker can pull any file into reach (your <code>.env</code> with the Supabase service-role key, SSH keys, the saved logins of AI coding tools) and run code as you. On 14 December The Hacker News reported attackers using it to plant a backdoor that takes Claude Code, Codex and Gemini CLI credentials.</p>
+    </div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">Vite line</th><th scope="col">Affected</th><th scope="col">Fixed in</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">4.x and 5.x</th><td>every version</td><td>no 5.x fix: move to 6.4.6 or later</td></tr>
+        <tr><th scope="row">6.x</th><td>below 6.4.6</td><td>6.4.6</td></tr>
+        <tr><th scope="row">7.x</th><td>below 7.3.8</td><td>7.3.8</td></tr>
+        <tr><th scope="row">8.0, 8.1</th><td>below 8.1.7</td><td>8.1.7</td></tr>
+        <tr><th scope="row">8.2</th><td>below 8.2.5</td><td>8.2.5</td></tr>
+        <tr><th scope="row">8.3</th><td>below 8.3.7</td><td>8.3.7 (8.4 is not affected)</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted mt-2">Source: <a href="https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7">Vite advisory GHSA-p4f5-76q4-ffq7</a> and the <a href="https://www.cve.org/CVERecord?id=CVE-2026-140097">CVE record</a>, read 14 Dec 2026. <code>vite-plus</code> is fixed in 1.5.1.</p>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="fix-h" id="fix">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">The fix</p>
+      <h2 id="fix-h" class="h-md">Two steps: close the door today, update this week.</h2>
+      <p class="muted">Step 1 works on any version and changes nothing in the project, so Lovable’s own preview keeps working. Step 2 is the real fix.</p>
+    </div>
+    <div>
+      <ol class="steps">
+        <li><p><strong>Run the dev server on your machine only.</strong> A <code>--host</code> on the command line overrides the config:</p><pre class="code"><code>npm run dev -- --host 127.0.0.1</code></pre></li>
+        <li><p><strong>Update Vite past the fix.</strong> For a Lovable project on Vite 5, the smallest jump is Vite 6, with the React plugin version that supports it (<code>lovable-tagger</code> already accepts Vite 5 to 8):</p><pre class="code"><code>npm install -D vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0
+npm run build</code></pre><p class="small muted">If you use bun: <code>bun add -d vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0</code>. Commit the lockfile so Lovable and your teammates get the same version.</p></li>
+        <li><p><strong>If the server ran on a shared network since November,</strong> treat what was on that machine as seen: rotate the keys in <code>.env</code> (Supabase service role, Stripe, OpenAI), sign out and back in to your AI coding tools, and look for a <code>/_sw_rpc</code> route or files you didn’t write in the project.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="faq-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab">Questions</p>
+      <h2 id="faq-h" class="h-md">About the Vite check</h2>
+      <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
+    </div>
+    <div>
+      <details class="acc"><summary>I only edit in Lovable. Am I affected?</summary><div class="acc-body"><p>Lovable runs the dev server for its preview on its own machines; we haven’t tested those and don’t claim anything about them. You are affected the moment you, a freelancer or a teammate clones the project and runs <code>npm run dev</code> on a network others can reach. Updating Vite (step 2) covers every copy, wherever it runs.</p></div></details>
+      <details class="acc"><summary>Why does Lovable’s template set host “::”?</summary><div class="acc-body"><p><code>"::"</code> tells the server to listen on every network address, IPv6 and IPv4, which lets a preview system or a phone on the same Wi-Fi reach it. Vite’s own default is <code>localhost</code>, which is why the advisory says only servers exposed with <code>--host</code> or <code>server.host</code> are hit.</p></div></details>
+      <details class="acc"><summary>Will Vite 6 break my app?</summary><div class="acc-body"><p>For a standard Lovable React project it usually doesn’t; most of Vite 6’s changes are in options these templates don’t set. Run <code>npm run build</code> and click through the app before you publish. Vite 6 needs Node 18, 20 or 22 or later.</p></div></details>
+      <details class="acc"><summary>What does the check read?</summary><div class="acc-body"><p>For a repo: <code>package.json</code>, <code>package-lock.json</code> or <code>bun.lock</code>, and <code>vite.config.ts</code>, <code>.js</code> or <code>.mts</code> at the repo root, fetched by your browser from GitHub. Without a lockfile it uses the lowest version your <code>package.json</code> range allows, and says so.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="final-h" id="full-check">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab green">The full check</p>
+      <h2 id="final-h">The dev server is one door. Check the database rules too, free.</h2>
+      <p class="lede">The full check scans your code and git history for keys, rebuilds your Supabase database in our lab, tests it as three identities, writes the fix and proves it works. Free for up to 5 apps, fixes included.</p>
+      <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v8.2a2 2 0 1 0 1.5 1.9V7.4c.5.4 1.2.6 2 .6h1.6a2 2 0 1 0 0-1.5H8.5c-1.1 0-2-.9-2-2V2.5M5 2.5a1.25 1.25 0 1 1 1.5 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="repo-full">Public GitHub repo</label>
+          <input id="repo-full" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+        </div>
+        <div class="in">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 4.5L8 8.75l5.5-4.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <label class="sr-only" for="email-full">Your email</label>
+          <input id="email-full" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        </div>
+        <button class="btn primary" type="submit">Check my app free <span class="arrow" aria-hidden="true">→</span></button>
+      </form>
+      <p class="err" role="alert" data-err></p>
+      <div class="form-meta"><span><a href="/tools/rls-check">Free RLS check</a></span><span><a href="/tools/key-check">Free key check</a></span><span><a href="/learn/npm-dependency-vulnerabilities">npm vulnerabilities guide</a></span><span><a href="/sample-report">See a sample proof report</a></span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // GHSA-p4f5-76q4-ffq7 / CVE-2026-140097, read 14 Dec 2026
+  var FIX = { 6: [6, 4, 6], 7: [7, 3, 8], '8.0': [8, 1, 7], '8.1': [8, 1, 7], '8.2': [8, 2, 5], '8.3': [8, 3, 7] };
+  var lt = function (a, b) { for (var i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] < b[i]; } return false; };
+  function affected(v) {
+    if (!v) return null;
+    if (v[0] < 4) return false;
+    if (v[0] === 4 || v[0] === 5) return true;
+    if (v[0] === 6 || v[0] === 7) return lt(v, FIX[v[0]]);
+    if (v[0] === 8) { var f = FIX['8.' + v[1]]; return f ? lt(v, f) : false; }
+    return false;
+  }
+  var parseV = function (s) { var m = /(\d+)\.(\d+)\.(\d+)/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : null; };
+  var target = function (v) { return !v || v[0] < 6 ? '6.4.6' : FIX[v[0] === 8 ? '8.' + v[1] : v[0]].join('.'); };
+  var SAMPLE_PKG = '{\n  "name": "vite_react_shadcn_ts",\n  "scripts": { "dev": "vite", "build": "vite build" },\n  "devDependencies": {\n    "@vitejs/plugin-react-swc": "^3.5.0",\n    "lovable-tagger": "^1.1.7",\n    "vite": "^5.4.1"\n  }\n}';
+  var SAMPLE_CFG = 'export default defineConfig(({ mode }) => ({\n  server: {\n    host: "::",\n    port: 8080,\n  },\n  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),\n}));';
+  var SAMPLE_LOCK = '"node_modules/vite": {\n  "version": "5.4.10",';
+
+  function analyse(pkgText, cfgText, lockText) {
+    var r = { notes: [] }, pkg = null;
+    try { pkg = JSON.parse(pkgText); } catch (e) { /* pasted mix: fall back to regex */ }
+    var deps = pkg ? Object.assign({}, pkg.dependencies || {}, pkg.devDependencies || {}) : {};
+    var declared = deps.vite || (/"vite"\s*:\s*"([^"]+)"/.exec(pkgText || '') || [])[1] || null;
+    var plus = deps['vite-plus'] || null;
+    var scripts = pkg ? Object.keys(pkg.scripts || {}).map(function (k) { return pkg.scripts[k]; }).join(' ') : (pkgText || '');
+    var installed = null, lt2 = lockText || '';
+    var m = /"node_modules\/vite"\s*:\s*\{[^}]*?"version"\s*:\s*"(\d+\.\d+\.\d+)/.exec(lt2) || /"vite"\s*:\s*\[\s*"vite@(\d+\.\d+\.\d+)/.exec(lt2);
+    if (m) installed = m[1];
+    r.declared = declared; r.installed = installed; r.plus = plus;
+    r.version = parseV(installed) || parseV(declared);
+    r.fromLock = !!installed;
+    r.vuln = affected(r.version);
+    var cfg = (cfgText || '').replace(/\/\/[^\n]*/g, '');
+    var hm = /host\s*:\s*(["'`]([^"'`]*)["'`]|true|false)/.exec(cfg);
+    var hostVal = hm ? (hm[2] !== undefined ? hm[2] : hm[1]) : null;
+    r.hostLine = hm ? hm[0] : null;
+    r.cliHost = /--host(?!\s*(=|\s)\s*(localhost|127\.0\.0\.1)\b)/.test(scripts);
+    r.exposed = r.cliHost || (hostVal !== null && hostVal !== 'false' && !/^(localhost|127\.0\.0\.1|::1)$/.test(hostVal));
+    r.hostVal = hostVal;
+    r.hasCfg = !!cfgText;
+    return r;
+  }
+
+  function card(sev, title, body, code) {
+    return '<article class="finding s-' + sev + '"><div class="f-top"><span class="pill sev-' + sev + '">' + sev + '</span><span class="f-id">CVE-2026-140097</span></div><h4>' + title + '</h4>' + (code ? '<pre>' + esc(code) + '</pre>' : '') + '<p class="f-detail">' + body + '</p></article>';
+  }
+
+  function render(r, where) {
+    var out = $('vc-out');
+    if (!r.version) { out.innerHTML = '<div class="callout note"><p><strong>No Vite found' + (where ? ' in ' + esc(where) : '') + '.</strong> The check needs <code>package.json</code> with <code>vite</code> in its dependencies. In a monorepo, paste the app folder’s files.</p></div>'; return; }
+    var v = r.version.join('.'), fix = target(r.version);
+    var verTxt = (r.fromLock ? 'Vite ' + v + ' (lockfile)' : 'Vite ' + v + ' (lowest allowed by “' + r.declared + '”, no lockfile read)');
+    var h = '<div class="rls-head"><div><p class="tag mb-1">Result · checked in your browser</p><h2>' +
+      (r.vuln && r.exposed ? 'Open to the network and on an affected Vite' : r.vuln ? 'Affected Vite, not exposed by config' : r.exposed ? 'Exposed, but your Vite has the fix' : 'Not affected') +
+      '</h2><ul class="t-meta"><li>' + esc(verTxt) + '</li>' + (where ? '<li>' + esc(where) + '</li>' : '') + '<li>0 bytes sent to PatchLabs</li></ul></div></div>';
+    if (r.vuln && r.exposed) {
+      h += card('high', 'Anyone who can reach this dev server can read files and run code on the machine running it',
+        'Your Vite (' + esc(v) + ') is in the affected range and the server listens on the network' + (r.hostLine ? '' : ' (the dev script passes <code>--host</code>)') + '. Run it local-only today and update to ' + esc(fix) + ' or later (<a href="#fix">the fix</a>).' + (r.version[0] < 6 ? ' Vite ' + r.version[0] + ' gets no patch, so this is a jump to Vite 6.' : ''),
+        r.hostLine ? 'vite.config: ' + r.hostLine : 'package.json scripts: --host');
+    } else if (r.vuln) {
+      h += card('low', 'Affected Vite version, but the config keeps the server on localhost',
+        'Vite ' + esc(v) + ' is in the affected range; it becomes exploitable only if someone runs it with <code>--host</code>. Update to ' + esc(fix) + ' or later when you next touch dependencies.' + (r.hasCfg ? '' : ' We didn’t read a <code>vite.config</code>, so check it for a <code>host</code> line.'), null);
+    } else {
+      h += '<div class="callout note"><p><strong>Vite ' + esc(v) + ' has the fix' + (r.exposed ? '. The server still listens on the network, so anything else it serves is visible to your Wi-Fi; prefer <code>--host 127.0.0.1</code> when you don’t need it.' : '.') + '</strong>' + (r.fromLock ? '' : ' This is from the version range, not a lockfile: make sure the installed version matches (<code>npx vite --version</code>).') + '</p></div>';
+    }
+    if (r.plus) h += '<p class="small muted mt-2"><code>vite-plus</code> ' + esc(r.plus) + ' found: it is fixed in 1.5.1.</p>';
+    if (r.vuln) h += '<div class="callout limit mt-3"><p><strong>Fix with your AI builder or a terminal.</strong></p><pre class="mt-2 fc-prompt">npm run dev -- --host 127.0.0.1\nnpm install -D vite@^' + esc(fix) + (r.version[0] < 6 ? ' @vitejs/plugin-react-swc@^3.11.0' : '') + '\nnpm run build</pre></div>';
+    h += '<div class="row mt-3"><a class="btn primary" href="#full-check">Check my whole app free</a><a class="link-arrow" href="#fix">Read the fix</a></div>';
+    out.innerHTML = h;
+  }
+
+  function raw(repo, path) {
+    return fetch('https://raw.githubusercontent.com/' + repo + '/HEAD/' + path).then(function (res) { return res.ok ? res.text() : null; }, function () { return null; });
+  }
+  function first(repo, paths) {
+    var i = 0;
+    return (function next() { if (i >= paths.length) return Promise.resolve(null); return raw(repo, paths[i++]).then(function (t) { return t || next(); }); })();
+  }
+
+  var form = $('vc-form'), err = $('vc-err'), status = $('vc-status');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); err.textContent = '';
+    var pasted = $('vc-in').value.trim(), repoIn = $('vc-repo').value.trim();
+    if (!repoIn && pasted) {
+      var cfgAt = pasted.search(/defineConfig|export default|server\s*:/);
+      render(analyse(cfgAt > 0 ? pasted.slice(0, cfgAt) : pasted, cfgAt >= 0 ? pasted.slice(cfgAt) : '', pasted), 'pasted text');
+      return;
+    }
+    var m = /(?:github\.com[/:])?([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/#?].*)?$/.exec(repoIn);
+    if (!m) { err.textContent = 'Give a public repo as github.com/owner/name, or paste the files.'; $('vc-repo').focus(); return; }
+    var repo = m[1] + '/' + m[2];
+    status.textContent = 'Reading ' + repo + ' from GitHub…';
+    Promise.all([raw(repo, 'package.json'), first(repo, ['package-lock.json', 'bun.lock']), first(repo, ['vite.config.ts', 'vite.config.js', 'vite.config.mts', 'vite.config.mjs'])]).then(function (f) {
+      status.textContent = '';
+      if (!f[0]) { err.textContent = 'Couldn’t read package.json from ' + repo + '. Is the repo public? For a private repo, paste the files instead.'; $('vc-paste-box').open = true; return; }
+      render(analyse(f[0], f[2] || '', f[1] || ''), repo);
+      $('vc-out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+  $('vc-demo').addEventListener('click', function () {
+    $('vc-repo').value = ''; $('vc-paste-box').open = true;
+    $('vc-in').value = SAMPLE_PKG + '\n\n' + SAMPLE_LOCK + '\n\n' + SAMPLE_CFG;
+    render(analyse(SAMPLE_PKG, SAMPLE_CFG, SAMPLE_LOCK), 'Lovable template sample');
+  });
+  if (/[?&]sample\b/.test(location.search)) $('vc-demo').click();
+  var qr = /[?&]repo=([^&#]+)/.exec(location.search);
+  if (qr) { $('vc-repo').value = decodeURIComponent(qr[1]); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit')); }
+})();
+</script>

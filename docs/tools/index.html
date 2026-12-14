@@ -2,7 +2,7 @@
 <html lang="en-GB" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free security tools for AI-built apps | PatchLabs</title>
@@ -263,6 +263,18 @@ ChatGPT, Claude, Perplexity get a title only</div>
           <div class="tc-foot"><span>runs in your browser</span><span class="link-arrow">Check it</span></div>
         </div>
       </a>
+      <a class="card link tool-card" href="/tools/vite-check">
+<div class="tc-art" aria-hidden="true"><span class="d">$ vite-check you/your-app</span>
+<span class="d">vite 5.4.10 (lockfile) · host: "::"</span>
+<span class="r">high</span>     CVE-2026-140097, dev server open
+<span class="d">fix</span>      --host 127.0.0.1, then vite 6.4.6</div>
+        <div class="tc-body">
+          <span class="n-big">NO SIGN-UP · NOTHING SENT TO US</span>
+          <h3>Free Vite dev server check</h3>
+          <p>Lovable’s template opens the dev server to your network, and Vite below 6.4.6 lets anyone who reaches it run code (CVE-2026-140097, now exploited). Give a public repo or paste <code>package.json</code>: your browser checks both and gives the fix.</p>
+          <div class="tc-foot"><span>runs in your browser</span><span class="link-arrow">Check it</span></div>
+        </div>
+      </a>
       <a class="card link tool-card" href="/tools/model-shutdown-check">
 <div class="tc-art" aria-hidden="true"><span class="d">$ model-check lib/ai.ts .env</span>
 <span class="d">26 lines · 0 bytes sent</span>
@@ -422,6 +434,7 @@ ChatGPT, Claude, Perplexity get a title only</div>
         <li><a href="/tools/firebase-rules-check">Free Firebase rules check</a></li>
         <li><a href="/tools/edge-function-check">Free Edge Function check</a></li>
         <li><a href="/tools/chat-render-check">Free AI chat check</a></li>
+        <li><a href="/tools/vite-check">Free Vite dev server check</a></li>
         <li><a href="/tools/model-shutdown-check">Free model shutdown check</a></li>
         <li><a href="/status">Status</a></li>
         <li><a href="/support">Support</a></li>
