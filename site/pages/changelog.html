@@ -50,6 +50,16 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
   <div class="wrap">
     <div class="cl">
 
+      <article class="cl-entry" id="dec-15" aria-labelledby="dec-15-h">
+        <div class="cl-date"><time datetime="2026-12-15">15 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-15-h">Your coding agent can run the Vite check.</h2>
+          <ul class="cl-items">
+            <li id="dec-15-mcp-vite-check"><span class="tag new">New</span><div><h3>MCP tool vite_check</h3><p>The free <a href="/docs/mcp">PatchLabs MCP server</a> (no account, no key) has a fifth open tool, <code>vite_check</code>. Give it a public GitHub repo and it reads the root <code>package.json</code>, <code>vite.config</code> and lockfile (npm, Bun, pnpm or Yarn), then says whether the dev server is open to <a href="/findings/pl-048">CVE-2026-140097</a> and what to change. Ask Claude Code, Cursor or ChatGPT “is my Vite dev server safe on café Wi-Fi?” and it can check. On 12 public Lovable repos it flagged the 7 that use Vite, all on 5.4.x with <code>host: "::"</code>. The same check is on the web as the <a href="/tools/vite-check">free Vite check</a>, and as <code>POST /tools/vite-check</code> on the API.</p></div></li>
+          </ul>
+        </div>
+      </article>
+
       <article class="cl-entry" id="dec-14" aria-labelledby="dec-14-h">
         <div class="cl-date"><time datetime="2026-12-14">14 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">

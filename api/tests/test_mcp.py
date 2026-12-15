@@ -31,14 +31,14 @@ def test_initialize_and_list(client):
     tools = rpc(client, "tools/list", mid="abc")
     assert tools["id"] == "abc"
     names = [t["name"] for t in tools["result"]["tools"]]
-    assert names == ["rls_check", "headers_check", "start_check", "get_check", "list_apps", "list_checks", "run_check"]
+    assert names == ["rls_check", "headers_check", "vite_check", "start_check", "get_check", "list_apps", "list_checks", "run_check"]
     for t in tools["result"]["tools"]:
         assert t["description"] and t["inputSchema"]["type"] == "object"
         a = t["annotations"]
         assert a["title"] == t["title"] and a["destructiveHint"] is False
         assert set(a) == {"title", "readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"}
     read_only = {t["name"] for t in tools["result"]["tools"] if t["annotations"]["readOnlyHint"]}
-    assert read_only == {"rls_check", "headers_check", "get_check", "list_apps", "list_checks"}
+    assert read_only == {"rls_check", "headers_check", "vite_check", "get_check", "list_apps", "list_checks"}
     assert rpc(client, "initialize", {"protocolVersion": "2025-11-25"})["result"]["protocolVersion"] == "2025-11-25"
     assert rpc(client, "ping")["result"] == {}
 
@@ -139,7 +139,7 @@ def test_public_endpoint_has_only_open_tools(client):
     assert "X-API-Key" not in init["instructions"] and "rls_check" in init["instructions"]
     tools = prpc("tools/list")["result"]["tools"]
     names = [t["name"] for t in tools]
-    assert names == ["rls_check", "headers_check", "start_check", "get_check"]
+    assert names == ["rls_check", "headers_check", "vite_check", "start_check", "get_check"]
     # no pointer to tools this endpoint does not serve (Glama's tool-quality review flagged a phantom run_check)
     text = json.dumps(tools)
     assert "run_check" not in text and "list_apps" not in text and "id=" in text
@@ -172,9 +172,9 @@ def test_modern_protocol(client):
     assert res["capabilities"] == {"tools": {"listChanged": False}, "prompts": {"listChanged": False}} and res["ttlMs"] > 0 and res["cacheScope"] == "public"
     assert res["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "patchlabs"
     tl = mrpc(client, "tools/list").json()["result"]
-    assert tl["resultType"] == "complete" and tl["cacheScope"] == "public" and len(tl["tools"]) == 7
+    assert tl["resultType"] == "complete" and tl["cacheScope"] == "public" and len(tl["tools"]) == 8
     assert [t["name"] for t in mrpc(client, "tools/list", path="/mcp/public").json()["result"]["tools"]] == list(
-        ("rls_check", "headers_check", "start_check", "get_check"))
+        ("rls_check", "headers_check", "vite_check", "start_check", "get_check"))
     add_repo("acme/shop")
     STATE.migrations["acme/shop"] = {"001.sql": "create table people (id int, email text);"}
     call_ = mrpc(client, "tools/call", {"name": "rls_check", "arguments": {"repo": "acme/shop"}}).json()["result"]

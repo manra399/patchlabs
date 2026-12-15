@@ -7,7 +7,7 @@
     "url": "https://github.com/manra399/patchlabs",
     "source": "github"
   },
-  "version": "3.2.0",
+  "version": "3.3.0",
   "remotes": [
     {
       "type": "streamable-http",

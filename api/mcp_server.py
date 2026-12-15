@@ -1,6 +1,6 @@
 """Remote MCP server at POST /mcp: JSON-RPC 2.0 over Streamable HTTP, stateless, plain JSON responses.
-Tools: rls_check, headers_check, start_check, get_check (open); list_apps, list_checks, run_check (need an X-API-Key header).
-POST /mcp/public serves only the four open tools, for clients that connect without auth.
+Tools: rls_check, headers_check, vite_check, start_check, get_check (open); list_apps, list_checks, run_check (need an X-API-Key header).
+POST /mcp/public serves only the five open tools, for clients that connect without auth.
 
 Dual-era (spec "Versioning and Compatibility", 2026-07-28):
 - modern 2026-07-28: no handshake; every request carries _meta io.modelcontextprotocol/protocolVersion + clientCapabilities,
@@ -18,7 +18,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-import core, monitor, posture, rls
+import core, monitor, posture, rls, vitecheck
 from core import ORIGINS, ip_hash, pool
 
 router = APIRouter()
@@ -26,7 +26,7 @@ MODERN = ("2026-07-28",)
 LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")  # newest first: initialize falls back to LEGACY[0]
 SUPPORTED = MODERN + LEGACY
 PROTOCOLS = LEGACY  # kept for older imports
-VERSION = "3.2.0"  # matches server.json and the GitHub release
+VERSION = "3.3.0"  # matches server.json and the GitHub release
 SERVER_INFO = {"name": "patchlabs", "title": "PatchLabs", "version": VERSION, "websiteUrl": "https://patchlabs.dev",
                "icons": [{"src": "https://patchlabs.dev/assets/patchlabs-logo-400.png", "mimeType": "image/png", "sizes": ["400x400"]}]}
 M_VERSION, M_CAPS, M_SERVER = ("io.modelcontextprotocol/protocolVersion", "io.modelcontextprotocol/clientCapabilities",
@@ -38,6 +38,7 @@ MAX_BODY, MAX_BATCH = 256 * 1024, 20
 PUBLIC_ORIGINS = ("https://chatgpt.com", "https://chat.openai.com", "https://platform.openai.com", "https://claude.ai")
 INSTRUCTIONS = ("PatchLabs finds personal-data leaks in Supabase / Lovable apps. rls_check is a static scan (no sign-up) of a public repo's "
                 "migrations. headers_check grades a public site's HTTPS, certificate, security headers and cookies from one page load. "
+                "vite_check says whether a public repo's Vite dev server is open to CVE-2026-140097. "
                 "start_check asks for the full lab check (the owner proves they own the repo with a one-line file) and get_check reads it. list_apps, "
                 "list_checks and run_check work on a workspace's monitored apps and need the workspace API key in the X-API-Key header.")
 
@@ -113,6 +114,22 @@ TOOLS = [
          "leaks use rls_check instead.\n"
          "Errors (isError true, with a sentence): invalid address; IP addresses, local or private names, or addresses with a "
          "login or port; site unreachable over https; more than 10 checks an hour from one network.")},
+    {"name": "vite_check", "title": "Vite dev server check", "annotations": {"title": "Vite dev server check", **hints(True, True, True)},
+     "inputSchema": schema({"repo": REPO}, ["repo"]),
+     "outputSchema": out({"repo": S, "branch": S, "commit": S, "facts": OBJ, "findings": FINDINGS, "limits": S, "advisory": S,
+                          "tool": S, "note": S}, ["repo", "facts", "findings"]),
+     "description": (
+         "Static check of a public GitHub repo for CVE-2026-140097 (GHSA-p4f5-76q4-ffq7, CVSS 9.1): a Vite dev server that "
+         "listens on the network lets anyone who can reach it read files on the machine and run code. Reads only the root "
+         "package.json, vite.config.* and lockfile (package-lock.json, bun.lock, pnpm-lock.yaml or yarn.lock) on the default "
+         "branch. No sign-up. Returns facts (Vite version and where it came from, whether host/--host opens the dev server) and "
+         "finding PL-048 when both hold, with the fix: --host 127.0.0.1 today, Vite 6.4.6 or later this week (4.x and 5.x get "
+         "no fix). Lovable's template sets host '::', so most Lovable projects on Vite 5 are flagged. The published site is "
+         "not affected; the machine running npm run dev is. It never connects to the app or a dev server.\n"
+         "Use when: the user runs a Vite, Lovable or Bolt project and asks about the Vite CVE, or whether npm run dev is safe on "
+         "shared Wi-Fi or a cloud dev box. Monorepo sub-folders are not read (patchlabs-cli reads them).\n"
+         "Errors (isError true, with a sentence): repo not found or not public; GitHub not answering; more than 20 checks an "
+         "hour from one network.")},
     {"name": "start_check", "title": "Request a full leak check", "annotations": {"title": "Request a full leak check", **hints(False, False, True)},
      "inputSchema": schema({"repo": REPO, "email": {"type": "string", "description": "The user's own email address, where the "
                                                                                      "verification code and report go. Ask for it; never invent one"}},
@@ -173,8 +190,8 @@ TOOLS = [
          "check already queued or running for this app; the plan's monthly runs used up.")},
 ]
 BY_NAME = {t["name"]: t for t in TOOLS}
-# /mcp/public: the four tools that need no key, for clients that only support no-auth servers (the Claude connector directory).
-PUBLIC = ("rls_check", "headers_check", "start_check", "get_check")
+# /mcp/public: the five tools that need no key, for clients that only support no-auth servers (the Claude connector directory).
+PUBLIC = ("rls_check", "headers_check", "vite_check", "start_check", "get_check")
 
 
 FIX_PR_TEXT = """You are working in the user's own copy of the GitHub repo {repo}. Goal: turn a PatchLabs leak check into a pull request that
@@ -247,6 +264,8 @@ def call_tool(name, args, request, c):
         return rls.rls_check(c, str(args["repo"]), ip_hash(request))
     if name == "headers_check":
         return posture.headers_check(posture.HeadersCheck(url=str(args["url"])), request, c)
+    if name == "vite_check":
+        return vitecheck.vite_check(c, str(args["repo"]), ip_hash(request))
     if name == "start_check":
         return main.create_check(main.NewCheck(repo=str(args["repo"]), email=str(args["email"])), request, c)
     if name == "get_check":
