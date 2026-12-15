@@ -212,6 +212,7 @@
 
 /* long inline code (file paths) wraps on these pages instead of overflowing on phones */
 #main p code, #main li code, #main dd code, #main .t-meta, #main figcaption code { white-space: normal; overflow-wrap: anywhere; }
+#main pre code { white-space: inherit; overflow-wrap: normal; }  /* command blocks keep their line breaks (the li rule above joined them) */
 
 /* calculator: running total pinned to the bottom of the screen on narrow layouts, while the inputs scroll */
 .calc-mini { display: none; }

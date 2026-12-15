@@ -64,6 +64,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
       <p class="lab">Who is at risk</p>
       <h2 id="who-h">The dev server, not your published app.</h2>
       <p>Your live site is built files on a host; it doesn’t run Vite’s dev server, so this bug doesn’t touch it. The risk is the machine where someone runs <code>npm run dev</code>: your laptop on café, office or conference Wi-Fi, a freelancer’s machine, or a cloud VM or Codespace with port 8080 open. While the server runs, the advisory says an attacker can pull any file into reach (your <code>.env</code> with the Supabase service-role key, SSH keys, the saved logins of AI coding tools) and run code as you. On 14 December The Hacker News reported attackers using it to plant a backdoor that takes Claude Code, Codex and Gemini CLI credentials.</p>
+      <div class="callout limit mt-3" id="kev"><p><strong>Update 15 Dec 2026: now on the US government’s list of exploited bugs.</strong> CISA added CVE-2026-140097 to its <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=CVE-2026-140097">Known Exploited Vulnerabilities catalog</a> on 11 December. Help Net Security reports implants seen from 15 November, mass scanning from 5 December, and a second backdoor (found by Lupovis on 12 December) that hides on <code>/_sw_rpc</code> inside your own dev server, adds the attacker’s key to <code>~/.ssh/authorized_keys</code>, then takes your SSH keys, <code>.env</code> files and the logins of Claude Code, Codex, Gemini CLI and other coding agents. If your dev server was reachable from a network, do step 3 below.</p></div>
     </div>
     <div class="table-wrap"><table class="table">
       <thead><tr><th scope="col">Vite line</th><th scope="col">Affected</th><th scope="col">Fixed in</th></tr></thead>
@@ -76,7 +77,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
         <tr><th scope="row">8.3</th><td>below 8.3.7</td><td>8.3.7 (8.4 is not affected)</td></tr>
       </tbody>
     </table></div>
-    <p class="small muted mt-2">Source: <a href="https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7">Vite advisory GHSA-p4f5-76q4-ffq7</a> and the <a href="https://www.cve.org/CVERecord?id=CVE-2026-140097">CVE record</a>, read 14 Dec 2026. <code>vite-plus</code> is fixed in 1.5.1.</p>
+    <p class="small muted mt-2">Source: <a href="https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7">Vite advisory GHSA-p4f5-76q4-ffq7</a> and the <a href="https://www.cve.org/CVERecord?id=CVE-2026-140097">CVE record</a>, read 14 Dec 2026; <a href="https://www.helpnetsecurity.com/2026/12/15/cve-2026-140097-vite-dev-server-vulnerability-exploited/">Help Net Security, 15 Dec 2026</a> and the CISA KEV entry, read 15 Dec 2026. <code>vite-plus</code> is fixed in 1.5.1.</p>
   </div>
 </section>
 
@@ -89,10 +90,11 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
     </div>
     <div>
       <ol class="steps">
-        <li><p><strong>Run the dev server on your machine only.</strong> A <code>--host</code> on the command line overrides the config:</p><pre class="code"><code>npm run dev -- --host 127.0.0.1</code></pre></li>
-        <li><p><strong>Update Vite past the fix.</strong> For a Lovable project on Vite 5, the smallest jump is Vite 6, with the React plugin version that supports it (<code>lovable-tagger</code> already accepts Vite 5 to 8):</p><pre class="code"><code>npm install -D vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0
-npm run build</code></pre><p class="small muted">If you use bun: <code>bun add -d vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0</code>. Commit the lockfile so Lovable and your teammates get the same version.</p></li>
-        <li><p><strong>If the server ran on a shared network since November,</strong> treat what was on that machine as seen: rotate the keys in <code>.env</code> (Supabase service role, Stripe, OpenAI), sign out and back in to your AI coding tools, and look for a <code>/_sw_rpc</code> route or files you didn’t write in the project.</p></li>
+        <li><p><strong>Run the dev server on your machine only.</strong> A <code>--host</code> on the command line overrides the config:</p><div class="code"><pre><code>npm run dev -- --host 127.0.0.1</code></pre></div></li>
+        <li><p><strong>Update Vite past the fix.</strong> For a Lovable project on Vite 5, the smallest jump is Vite 6, with the React plugin version that supports it (<code>lovable-tagger</code> already accepts Vite 5 to 8):</p><div class="code"><pre><code>npm install -D vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0
+npm run build</code></pre></div><p class="small muted">If you use bun: <code>bun add -d vite@^6.4.6 @vitejs/plugin-react-swc@^3.11.0</code>. Commit the lockfile so Lovable and your teammates get the same version.</p></li>
+        <li><p><strong>If the server ran on a shared network since November,</strong> treat what was on that machine as seen: rotate the keys in <code>.env</code> (Supabase service role, Stripe, OpenAI), sign out and back in to your AI coding tools, and look for a <code>/_sw_rpc</code> route or files you didn’t write in the project.</p><p class="small mt-2"><strong>Two quick looks on that machine</strong> (they only read):</p><div class="code"><pre><code>cat ~/.ssh/authorized_keys     # any key you didn’t add? remove it
+ls -la /tmp/.ls1a 2>/dev/null  # a stager reported on 19 Nov</code></pre></div><p class="small muted">If either shows something, treat the machine as taken over: rotate every key it held, not only the project’s.</p></li>
       </ol>
     </div>
   </div>
