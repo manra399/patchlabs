@@ -93,7 +93,7 @@ os.environ.update(
     EMAIL_OUTBOX=OUTBOX, AUTH_PER_IP_PER_HOUR="100000", AUTH_POW_BITS="6", AUTH_MIN_WAIT_S="0", AUTH_NEW_EMAILS_PER_HOUR="1000", FOUNDER_EMAIL="manraj@patchlabs.dev", WATCHDOG_EVERY="0",
     CORS_ORIGINS="https://patchlabs.dev,https://www.patchlabs.dev",
     RECEIPT_PRIVATE_KEY="AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",  # bytes 0..31, test only
-    PATCHLABS_DEV="1", POSTURE_EVERY="0")
+    PATCHLABS_DEV="1", POSTURE_EVERY="0", REQUIRE_DB="1")  # tests fail loudly instead of falling back to no-database mode
 sys.path.insert(0, API_DIR)
 
 W = {"Authorization": "Bearer worker-test-token"}

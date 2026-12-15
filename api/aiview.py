@@ -18,7 +18,7 @@ from urllib.robotparser import RobotFileParser
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-import posture
+import core, posture
 from core import db, ip_hash
 
 router = APIRouter()
@@ -257,11 +257,7 @@ def ai_view(body: AIView, request: Request, c=Depends(db)):
     except ValueError as e:
         raise HTTPException(422, str(e))
     iph = ip_hash(request)
-    if c.execute("SELECT count(*) AS n FROM tool_runs WHERE tool = %s AND ip_hash = %s AND created_at > now() - interval '1 hour'",
-                 (TOOL, iph)).fetchone()["n"] >= PER_IP_PER_HOUR:
-        raise HTTPException(429, f"That's {PER_IP_PER_HOUR} checks this hour from your network. Try again later.")
-    c.execute("INSERT INTO tool_runs (tool, ip_hash, repo) VALUES (%s, %s, %s)", (TOOL, iph, urlsplit(site).hostname))
-    c.commit()
+    core.tool_gate(c, TOOL, iph, urlsplit(site).hostname, PER_IP_PER_HOUR)
     try:
         return inspect(site)
     except posture.Unreachable as e:

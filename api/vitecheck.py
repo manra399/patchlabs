@@ -148,11 +148,7 @@ def analyze(files):
 
 def vite_check(c, repo_text, iph):
     repo = parse_repo(repo_text)
-    if c.execute("SELECT count(*) AS n FROM tool_runs WHERE tool = 'vite-check' AND ip_hash = %s AND created_at > now() - interval '1 hour'",
-                 (iph,)).fetchone()["n"] >= PER_IP_PER_HOUR:
-        raise HTTPException(429, f"That's {PER_IP_PER_HOUR} checks this hour from your network. Try again later.")
-    c.execute("INSERT INTO tool_runs (tool, ip_hash, repo) VALUES ('vite-check', %s, %s)", (iph, repo))
-    c.commit()
+    core.tool_gate(c, "vite-check", iph, repo, PER_IP_PER_HOUR)
     try:
         with httpx.Client(timeout=10) as cl:
             repo, branch, sha = resolve(cl, repo)

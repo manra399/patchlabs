@@ -1,5 +1,5 @@
 """Shared pieces for the PatchLabs API: config, database pool, email, GitHub lookups, auth, plans and webhooks."""
-import hashlib, hmac, html, ipaddress, json, os, re, secrets, smtplib, socket, ssl, time, uuid
+import contextlib, hashlib, hmac, html, ipaddress, json, os, re, secrets, smtplib, socket, ssl, threading, time, uuid
 from email.message import EmailMessage
 from urllib.parse import urlsplit
 
@@ -30,10 +30,87 @@ FINISHED = ("done", "no_leaks", "needs_review")
 
 pool = ConnectionPool(DATABASE_URL, min_size=0, max_size=5, kwargs={"row_factory": dict_row}, open=False)
 
+# No-database mode (15 Dec 2026: the Postgres server was deleted and the API would not start at all). If the database cannot
+# be reached at startup, the API still serves the free stateless checks (RLS, Vite, headers, their MCP tools) with in-memory
+# rate limits and cache; everything that needs stored data answers 503 with DB_DOWN_MESSAGE.
+DB_DOWN = False
+DB_DOWN_MESSAGE = ("Accounts, sign-in and lab checks are paused while we move our database. The free RLS, Vite and headers "
+                   "checks still work.")
 
-def db():
+
+class DatabaseUnavailable(Exception):
+    pass
+
+
+class NoDB:
+    """Stands in for a connection in no-database mode: any use raises DatabaseUnavailable (answered as 503)."""
+    def __getattr__(self, name):
+        raise DatabaseUnavailable(DB_DOWN_MESSAGE)
+
+
+NO_DB = NoDB()
+
+
+@contextlib.contextmanager
+def connect():
+    if DB_DOWN:
+        yield NO_DB
+        return
     with pool.connection() as c:
         yield c
+
+
+def db():
+    with connect() as c:
+        yield c
+
+
+_mem_lock = threading.Lock()
+_mem_runs = {}   # (tool, ip_hash) -> [timestamps] for the free tools' hourly limit in no-database mode
+_mem_cache = {}  # (repo, sha) -> (time, result)
+
+
+def tool_gate(c, tool, iph, repo, limit):
+    """Count a free-tool run and refuse past `limit` per network per hour (tool_runs table, or memory in no-database mode)."""
+    msg = f"That's {limit} checks this hour from your network. Try again later."
+    if isinstance(c, NoDB):
+        now = time.time()
+        with _mem_lock:
+            if len(_mem_runs) > 50000:
+                _mem_runs.clear()
+            runs = [t for t in _mem_runs.get((tool, iph), []) if t > now - 3600]
+            if len(runs) >= limit:
+                raise HTTPException(429, msg)
+            _mem_runs[(tool, iph)] = runs + [now]
+        return
+    if c.execute("SELECT count(*) AS n FROM tool_runs WHERE tool = %s AND ip_hash = %s AND created_at > now() - interval '1 hour'",
+                 (tool, iph)).fetchone()["n"] >= limit:
+        raise HTTPException(429, msg)
+    c.execute("INSERT INTO tool_runs (tool, ip_hash, repo) VALUES (%s, %s, %s)", (tool, iph, repo))
+    c.commit()  # the request counts even if the work below fails
+
+
+def cache_get(c, repo, sha, minutes):
+    if isinstance(c, NoDB):
+        with _mem_lock:
+            hit = _mem_cache.get((repo, sha))
+        return hit[1] if hit and hit[0] > time.time() - minutes * 60 else None
+    row = c.execute(f"SELECT result FROM rls_cache WHERE repo = %s AND sha = %s AND created_at > now() - interval '{int(minutes)} minutes'",
+                    (repo, sha)).fetchone()
+    return row["result"] if row else None
+
+
+def cache_put(c, repo, sha, result):
+    if isinstance(c, NoDB):
+        with _mem_lock:
+            if len(_mem_cache) > 500:
+                _mem_cache.clear()
+            _mem_cache[(repo, sha)] = (time.time(), result)
+        return
+    from psycopg.types.json import Jsonb
+    c.execute("DELETE FROM rls_cache WHERE created_at < now() - interval '1 day'")
+    c.execute("INSERT INTO rls_cache (repo, sha, result) VALUES (%s, %s, %s) ON CONFLICT (repo, sha) DO UPDATE "
+              "SET result = EXCLUDED.result, created_at = now()", (repo, sha, Jsonb(result)))
 
 
 def event(c, check_id, kind, detail=None):

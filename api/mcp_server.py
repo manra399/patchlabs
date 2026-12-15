@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 import core, monitor, posture, rls, vitecheck
-from core import ORIGINS, ip_hash, pool
+from core import ORIGINS, ip_hash
 
 router = APIRouter()
 MODERN = ("2026-07-28",)
@@ -316,6 +316,8 @@ def call(mid, params, request, c, public):
         return text_result(call_tool(name, args, request, c)), None
     except HTTPException as e:
         return text_result(str(e.detail), True), None
+    except core.DatabaseUnavailable as e:
+        return text_result(str(e), True), None
     except ValidationError as e:
         return text_result("; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()), True), None
 
@@ -415,7 +417,7 @@ def handle(raw, request, public=False):
         return JSONResponse(error(None, -32600, "Invalid Request"))
     if isinstance(msg, list) and len(msg) > MAX_BATCH:
         return JSONResponse(error(None, -32600, f"Batches are limited to {MAX_BATCH} requests"))
-    with pool.connection() as c:
+    with core.connect() as c:
         if isinstance(msg, list):
             out_ = [r for r, _ in (one(m, request, c, public, batched=True) for m in msg) if r is not None]
             status = 200

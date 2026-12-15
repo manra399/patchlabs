@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
-from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 import core
@@ -1045,18 +1044,13 @@ def analyze_repo(files, functions):
 
 def rls_check(c, repo_text, iph):
     repo = parse_repo(repo_text)
-    if c.execute("SELECT count(*) AS n FROM tool_runs WHERE tool = 'rls-check' AND ip_hash = %s AND created_at > now() - interval '1 hour'",
-                 (iph,)).fetchone()["n"] >= PER_IP_PER_HOUR:
-        raise HTTPException(429, f"That's {PER_IP_PER_HOUR} checks this hour from your network. Try again later.")
-    c.execute("INSERT INTO tool_runs (tool, ip_hash, repo) VALUES ('rls-check', %s, %s)", (iph, repo))
-    c.commit()  # the request counts even if GitHub fails below
+    core.tool_gate(c, "rls-check", iph, repo, PER_IP_PER_HOUR)  # the request counts even if GitHub fails below
     try:
         with httpx.Client(timeout=10) as cl:
             repo, branch, sha = resolve(cl, repo)
-            hit = c.execute(f"SELECT result FROM rls_cache WHERE repo = %s AND sha = %s AND created_at > now() - interval '{CACHE_MINUTES} minutes'",
-                            (repo.lower(), sha)).fetchone()
+            hit = core.cache_get(c, repo.lower(), sha, CACHE_MINUTES)
             if hit:
-                return {**hit["result"], "cached": True}
+                return {**hit, "cached": True}
             files, truncated, folder = fetch_migrations(cl, repo, sha)
             functions = fetch_functions(cl, repo, sha, folder) if files else {}
     except httpx.HTTPError:
@@ -1073,9 +1067,7 @@ def rls_check(c, repo_text, iph):
         result["note"] = (f"No migrations found, so we read your declarative schema files in {folder} instead. They show the "
                           "access rules you intend; your hosted database has them only after the migration from supabase db diff is pushed "
                           "with supabase db push --remote.")
-    c.execute("DELETE FROM rls_cache WHERE created_at < now() - interval '1 day'")
-    c.execute("INSERT INTO rls_cache (repo, sha, result) VALUES (%s, %s, %s) ON CONFLICT (repo, sha) DO UPDATE "
-              "SET result = EXCLUDED.result, created_at = now()", (repo.lower(), sha, Jsonb(result)))
+    core.cache_put(c, repo.lower(), sha, result)
     return {**result, "cached": False}
 
 

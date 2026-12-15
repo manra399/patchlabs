@@ -11,12 +11,12 @@ import os, re, secrets, uuid
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-import accounts, aiview, audit, interest, mcp_server, monitor, posture, receipts, rls, support, taxonomy, vitecheck, watchdog
+import accounts, aiview, audit, core, interest, mcp_server, monitor, posture, receipts, rls, support, taxonomy, vitecheck, watchdog
 from core import (ADMIN_TOKEN, EMAIL_RE, FOUNDER_EMAIL, ORIGINS, SITE_URL, VERIFY_FILE, WORKER_TOKEN, bearer, clean_report, db, event, ip_hash, mail, notify,
                   parse_repo, pool, repo_has_code, repo_lookup, scrub, send_email, verify_info)  # noqa: F401 (send_email re-exported)
 
@@ -25,17 +25,25 @@ MAX_PER_IP_PER_DAY = 10
 DAILY_BUDGET_USD = float(os.environ.get("DAILY_BUDGET_USD", "25"))  # fix-agent spend per UTC day before new checks pause
 POSTURE_EVERY = int(os.environ.get("POSTURE_EVERY", "600"))  # seconds between live posture sweeps; 0 turns them off
 WATCHDOG_EVERY = int(os.environ.get("WATCHDOG_EVERY", "300"))  # seconds between worker-stall checks (watchdog.py); 0 turns it off
+DB_START_TIMEOUT = float(os.environ.get("DB_START_TIMEOUT", "20"))  # seconds to reach the database at startup
 SCHEMA = os.environ.get("SCHEMA_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "schema.sql"))
 
 
 @asynccontextmanager
 async def lifespan(_):
     pool.open()
-    with pool.connection() as c:
-        c.execute(open(SCHEMA).read())
-    if POSTURE_EVERY > 0:
+    try:
+        with pool.connection(timeout=DB_START_TIMEOUT) as c:
+            c.execute(open(SCHEMA).read())
+    except Exception as e:  # noqa: BLE001 (any failure to reach or set up the database)
+        if os.environ.get("REQUIRE_DB") == "1":
+            raise
+        core.DB_DOWN = True
+        pool.close()  # stop background reconnect attempts; a restart picks the database up again
+        print(f"database unavailable, serving the free checks only: {e!r}"[:500], flush=True)
+    if not core.DB_DOWN and POSTURE_EVERY > 0:
         posture.start_loop(POSTURE_EVERY)
-    if WATCHDOG_EVERY > 0:
+    if not core.DB_DOWN and WATCHDOG_EVERY > 0:
         watchdog.start_loop(WATCHDOG_EVERY)
     yield
     posture.stop_loop()
@@ -105,8 +113,16 @@ def public_view(row, events):
     return out
 
 
+@app.exception_handler(core.DatabaseUnavailable)
+async def database_unavailable(_, e):
+    return JSONResponse({"detail": str(e)}, status_code=503)
+
+
 @app.get("/health")
 def health(c=Depends(db)):
+    if core.DB_DOWN:  # 503 so uptime checks still alert; the body says what works
+        return JSONResponse({"ok": False, "db": "down", "serving": ["rls-check", "vite-check", "headers-check", "ai-view", "mcp/public"]},
+                            status_code=503)
     c.execute("SELECT 1")
     hb = c.execute("SELECT updated_at FROM kv WHERE key = 'worker_heartbeat'").fetchone()
     q = c.execute("SELECT count(*) AS n FROM checks WHERE status = 'queued'").fetchone()

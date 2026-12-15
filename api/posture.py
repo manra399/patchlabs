@@ -16,6 +16,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 import alerts, audit, core, monitor, taxonomy
+import core
 from core import SITE_URL, current_user, db, ip_hash, mail, pool
 
 router = APIRouter()
@@ -651,11 +652,7 @@ def headers_check(body: HeadersCheck, request: Request, c=Depends(db)):
     except ValueError as e:
         raise bad_url(e)
     iph = ip_hash(request)
-    if c.execute("SELECT count(*) AS n FROM tool_runs WHERE tool = 'headers-check' AND ip_hash = %s AND created_at > now() - interval '1 hour'",
-                 (iph,)).fetchone()["n"] >= TOOL_PER_IP_PER_HOUR:
-        raise HTTPException(429, f"That's {TOOL_PER_IP_PER_HOUR} checks this hour from your network. Try again later.")
-    c.execute("INSERT INTO tool_runs (tool, ip_hash, repo) VALUES ('headers-check', %s, %s)", (iph, urlsplit(site).hostname))
-    c.commit()  # count the attempt even if loading the page fails
+    core.tool_gate(c, "headers-check", iph, urlsplit(site).hostname, TOOL_PER_IP_PER_HOUR)  # counts even if loading the page fails
     try:
         return inspect(site)
     except Unreachable as e:
