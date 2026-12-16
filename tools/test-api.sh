@@ -15,5 +15,5 @@ for _ in $(seq 1 60); do
 done
 
 docker run --rm --network "$ID" -v "$ROOT:/src:ro" -w /src \
-  -e DATABASE_URL="postgresql://postgres:test@$ID-db:5432/patchlabs" -e PYTHONDONTWRITEBYTECODE=1 -e PIP_ROOT_USER_ACTION=ignore \
+  -e DATABASE_URL="postgresql://postgres:test@$ID-db:5432/patchlabs" -e DB_SCHEMA="${DB_SCHEMA:-}" -e PYTHONDONTWRITEBYTECODE=1 -e PIP_ROOT_USER_ACTION=ignore \
   python:3.13-slim sh -c 'pip install -q --disable-pip-version-check -r api/requirements-dev.txt && python -m pytest -p no:cacheprovider api/tests "$@"' sh "$@"

@@ -34,7 +34,20 @@ async def lifespan(_):
     pool.open()
     try:
         with pool.connection(timeout=DB_START_TIMEOUT) as c:
+            if core.DB_SCHEMA:  # our own schema, closed to Supabase's API roles (see core.DB_SCHEMA)
+                c.execute(f"CREATE SCHEMA IF NOT EXISTS {core.DB_SCHEMA}")
+                c.execute(f"SET search_path TO {core.DB_SCHEMA}")
             c.execute(open(SCHEMA).read())
+            if core.DB_SCHEMA:
+                c.execute(f"""DO $$ DECLARE r text; BEGIN
+                  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+                    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+                      EXECUTE format('REVOKE ALL ON SCHEMA {core.DB_SCHEMA} FROM %I', r);
+                      EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA {core.DB_SCHEMA} FROM %I', r);
+                      EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA {core.DB_SCHEMA} FROM %I', r);
+                      EXECUTE format('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA {core.DB_SCHEMA} FROM %I', r);
+                    END IF;
+                  END LOOP; END $$""")
     except Exception as e:  # noqa: BLE001 (any failure to reach or set up the database)
         if os.environ.get("REQUIRE_DB") == "1":
             raise

@@ -28,7 +28,24 @@ VERIFY_FILE = "patchlabs-verify.txt"
 EMAIL_RE = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 FINISHED = ("done", "no_leaks", "needs_review")
 
-pool = ConnectionPool(DATABASE_URL, min_size=0, max_size=5, kwargs={"row_factory": dict_row}, open=False)
+# DB_SCHEMA (e.g. "patchlabs") keeps every table out of `public`. On Supabase, `public` is published through its REST API to
+# anyone holding the project's anon key, so our own tables must never live there. Each pooled connection sets the
+# search_path; the transaction pooler (port 6543) can't keep prepared statements, so they are off there.
+DB_SCHEMA = os.environ.get("DB_SCHEMA", "").strip()
+if DB_SCHEMA and not re.fullmatch(r"[a-z_][a-z0-9_]{0,40}", DB_SCHEMA):
+    raise RuntimeError("DB_SCHEMA must be a plain lower-case identifier")
+
+
+def _configure(conn):
+    if DB_SCHEMA:
+        conn.execute(f"SET search_path TO {DB_SCHEMA}")
+        conn.commit()
+
+
+_pool_kwargs = {"row_factory": dict_row}
+if ":6543/" in DATABASE_URL:
+    _pool_kwargs["prepare_threshold"] = None
+pool = ConnectionPool(DATABASE_URL, min_size=0, max_size=5, kwargs=_pool_kwargs, configure=_configure, open=False)
 
 # No-database mode (15 Dec 2026: the Postgres server was deleted and the API would not start at all). If the database cannot
 # be reached at startup, the API still serves the free stateless checks (RLS, Vite, headers, their MCP tools) with in-memory
