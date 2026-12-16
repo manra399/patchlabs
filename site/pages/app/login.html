@@ -172,10 +172,31 @@ head: <meta name="robots" content="noindex"><link rel="stylesheet" href="/assets
       lede: 'Sign in with the email address the invite was sent to' + (inviteEmail ? ' (<b class="ink">' + esc(inviteEmail) + '</b>)' : '') + '. We’ll email you a one-time link, and you’ll join the workspace as soon as you open it.' });
   }
 
+  // While our database is offline (/health says db "down"), sign-in links can't be sent. Say so before anyone types an
+  // email, and point to the checks that still work with no account. Disappears by itself once /health reports the database.
+  function paused() {
+    view.innerHTML = '<div class="panel"><p class="lab">Sign in</p><h1>Accounts are paused for a few days</h1>' +
+      '<p class="muted">We’re moving our database, so sign-in, saved apps and lab checks are off until that’s done.</p>' +
+      '<div class="callout note"><p><b class="ink">The free checks still work, with no account:</b></p><ul class="mb-0">' +
+      '<li><a href="/tools/rls-check">RLS check</a>: paste a public repo, see which tables strangers can read</li>' +
+      '<li><a href="/tools/vite-check">Vite check</a>: is the dev server open to CVE-2026-140097</li>' +
+      '<li><a href="/tools/headers-check">Headers check</a>: grade a live site’s HTTPS, headers and cookies</li></ul></div>' +
+      '<div class="row"><a class="btn primary" href="/tools/rls-check">Run the free RLS check</a><button class="btn ghost" type="button" id="tryanyway">Try signing in anyway</button></div></div>';
+    $('tryanyway').addEventListener('click', function () { form(); });
+  }
+  async function start() {
+    try {
+      var r = await Promise.race([api('/health', { auth: false, raw: true }), sleep(4000).then(function () { return null; })]);
+      var h = r ? await r.json().catch(function () { return {}; }) : {};
+      if (h && h.db === 'down') { paused(); return; }
+    } catch (e) {}
+    form();
+  }
+
   if (token) confirmLink();
   else if (invite && session.get()) acceptInvite();
   else if (invite) inviteForm();
   else if (session.get()) go(next || '/app/');
-  else form();
+  else start();
 })();
 </script>
