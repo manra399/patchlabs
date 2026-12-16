@@ -46,6 +46,8 @@ console.log(error ?? data)   // rows from other users here = a leak
 [[/CODE]]
 <p>If you see rows that are not yours, the table needs a policy that ties each row to <code>auth.uid()</code>. <a href="/learn/users-can-see-each-others-data">Users can see each other’s data</a> walks through the fix, and <a href="/learn/check-supabase-rls-every-table">RLS on every table</a> has the SQL to list every table with RLS off.</p>
 
+<p>For the named free scanners in each kind, what each checks and what it asks for, see <a href="/compare/free-supabase-security-scanners">free Supabase security scanners compared</a>.</p>
+
 <h2 id="when-paid">When is a free scan not enough?</h2>
 <p>When the app holds data you would have to report if it leaked: customer records, health or financial details, or a client’s data you built the app for. Then you want the fix proven, not only the finding listed. PatchLabs is free for up to 5 apps, including the fixes: it rebuilds the database from your migrations in a disposable copy, tests it as a visitor, a signed-in stranger and the owner, writes the fix as a migration, and re-tests it before your engineer approves it. It never connects to your live database.</p>
 

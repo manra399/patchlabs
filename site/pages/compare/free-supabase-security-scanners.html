@@ -1,0 +1,137 @@
+<!--
+title: Free Supabase security scanners compared (Dec 2026) | PatchLabs
+description: Eleven free ways to check a Supabase, Lovable or vibe-coded app: what each scanner reads, what it checks, what is free without sign-up and what it asks for. Checked 16 Dec 2026.
+layout: marketing
+head: <link rel="stylesheet" href="/assets/pages/C-commercial.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://patchlabs.dev/compare/"},{"@type":"ListItem","position":3,"name":"Free Supabase security scanners","item":"https://patchlabs.dev/compare/free-supabase-security-scanners"}]},{"@type":"TechArticle","headline":"Free Supabase security scanners compared (Dec 2026)","description":"Eleven ways to check a Supabase, Lovable or vibe-coded app for free: what each reads, what it checks, what is free and what it asks for.","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is there a free Supabase security scanner?","acceptedAnswer":{"@type":"Answer","text":"Yes, several. Supabase’s own Security Advisor is built into every project and lists tables with RLS off, always-true policies and functions anyone can call. From outside, LaunchGuard, Vibeproof, SupaExplorer and VibeMastery offer a free scan of a live URL with no sign-up, as their sites described it on 16 Dec 2026. PatchLabs’ free RLS check reads the migrations in a public GitHub repo, with no sign-up and no key."}},{"@type":"Question","name":"Which kind of scanner should I use first?","acceptedAnswer":{"@type":"Answer","text":"The ones you already have: Supabase’s Security Advisor and your app builder’s own scan. Then add one outside view (a URL scanner shows what a stranger can reach) and one inside view (a migrations check shows which rule causes it). Each kind misses things the other sees."}},{"@type":"Question","name":"Should I give a scanner my service_role key or database password?","acceptedAnswer":{"@type":"Answer","text":"No. None of the free scanners on this page asks for the service_role key, as their pages read on 16 Dec 2026. The anon or publishable key is public by design, so a tool asking for it learns nothing secret. The service_role key bypasses every RLS rule and should never be pasted into a website."}},{"@type":"Question","name":"Do free scanners fix the problem?","acceptedAnswer":{"@type":"Answer","text":"Most give a fix prompt or SQL to paste. Lovable’s security view can apply some fixes itself, and CheckVibe says its AutoFix opens a pull request. Few say they prove the fix works. PatchLabs’ paid lab check rebuilds the database from your migrations, applies the fix and re-tests it as a visitor, a stranger and the owner before your engineer approves it; it is free for up to 5 apps."}}]}]}</script>
+-->
+<main id="main">
+
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/compare/">Compare</a></li><li aria-current="page">Free Supabase security scanners</li></ol></nav>
+    <p class="lab">Free scanners compared</p>
+    <h1>Free Supabase security scanners, compared.</h1>
+    <p class="lede">The free options fall into three kinds: checks built into Supabase and your app builder, scanners that look at your live site from outside, and checks that read your code and migrations. Run one of each. Below are eleven, what each reads, what it checks and what it is free for, as each described itself on 16 Dec 2026. We make one of them.</p>
+    <div class="meta-line"><span>Last checked 16 Dec 2026</span><span>Sources at the end</span><span>We make PatchLabs</span></div>
+  </div>
+</section>
+
+<section class="sec tight" aria-label="Short answer">
+  <div class="wrap">
+    <div class="verdict">
+      <div>
+        <p class="who">Short answer</p>
+        <h2>One from each side.</h2>
+        <ul class="ticks">
+          <li><b>Built in, run first:</b> Supabase’s Security Advisor and your builder’s own scan (Lovable’s security view)</li>
+          <li><b>From outside, no sign-up:</b> a URL scanner such as LaunchGuard, Vibeproof or SupaExplorer shows what a stranger can reach on the live site</li>
+          <li><b>From the code, no sign-up:</b> the PatchLabs RLS check reads your <code>supabase/migrations</code> and names the rule that leaks, with the SQL fix</li>
+          <li><b>Never</b> paste a <code>service_role</code> key or database password into any of them</li>
+        </ul>
+      </div>
+      <div>
+        <p class="who">Where PatchLabs falls short</p>
+        <h2>Said plainly.</h2>
+        <ul class="ticks">
+          <li>The free RLS check reads public repos only; private repos need the GitHub App, which is coming</li>
+          <li>It reads migrations, not your live database, so a policy changed only in the Supabase dashboard is invisible to it</li>
+          <li>It does not crawl your live site the way a URL scanner does</li>
+          <li>The lab check that proves fixes needs the repo owner to commit a one-line file first</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" aria-labelledby="named-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Side by side</p>
+      <h2 id="named-h">Eleven free checks, as they describe themselves.</h2>
+    </div>
+    <div class="table-wrap">
+      <table class="table compare">
+        <caption class="sr-only">Free Supabase and vibe-coded app security scanners compared</caption>
+        <thead><tr><th scope="col">Tool</th><th scope="col">How it checks</th><th scope="col">What it says it checks</th><th scope="col">Free part</th><th scope="col">Paid</th></tr></thead>
+        <tbody>
+          <tr class="us-row"><th scope="row">PatchLabs (us)</th><td class="us">Reads a public GitHub repo’s <code>supabase/migrations</code>; never connects to your database</td><td class="us">RLS off, policies open to anyone or any signed-in user, always-true policies, exposed <code>SECURITY DEFINER</code> functions, public buckets, views that skip RLS; SQL fix per finding</td><td class="us">Yes: RLS check, headers check, key check, open-source CLI and MCP server</td><td class="us">Free for up to 5 apps, with lab-proven fixes</td></tr>
+          <tr><th scope="row">Supabase Security Advisor</th><td>Runs inside your project (Studio, CLI, MCP, API)</td><td>RLS disabled, RLS on with no policies, always-true policies, policies using user_metadata, security-definer views and functions callable by anon</td><td>Built into the Supabase dashboard, CLI and MCP</td><td>n/a</td></tr>
+          <tr><th scope="row">Lovable security view</th><td>Inside your Lovable project, after each change and before publish</td><td>Database rules (RLS), public MCP tool access, vulnerable dependencies; on-demand code review</td><td>Checks free; 10 free fixes (each returns after 24 hours), then credits</td><td>Security center on Business and Enterprise plans</td></tr>
+          <tr><th scope="row">LaunchGuard</th><td>Scans the live URL from outside, no login</td><td>Database access rules, leaked keys and .env, public storage buckets, unprotected endpoints</td><td>Yes, up to 10 pages, no sign-up</td><td>Deep scan from $29; Shield $39/month</td></tr>
+          <tr><th scope="row">Vibeproof</th><td>Live URL, or a public GitHub repo including git history</td><td>Exposed keys (checks whether they still work), open databases, .env and .git leaks, libraries, headers and TLS</td><td>Yes, no account</td><td>Deep scan $39 per scan</td></tr>
+          <tr><th scope="row">SupaExplorer</th><td>URL scanner, Chrome extension, and a project audit that connects to your project</td><td>Exposed Supabase URL and keys plus 12+ other services’ keys, RLS status and public readability per table</td><td>Yes for detection, no sign-up for basic scans</td><td>From $9/month</td></tr>
+          <tr><th scope="row">Firmis Labs</th><td>Its Supabase scanner takes your project URL and anon key; says read-only and nothing stored</td><td>RLS policies, public tables, storage buckets, auth config, API exposure</td><td>Yes, no account</td><td>Pro $49/month</td></tr>
+          <tr><th scope="row">VibeMastery</th><td>Passive look at a live URL; results by email</td><td>Browser-visible leaks, RLS-related exposure, keys</td><td>Yes, needs an email address</td><td>A paid course ($199)</td></tr>
+          <tr><th scope="row">VibeEval</th><td>Live URL, optionally signed in with a token or login you provide</td><td>Open Supabase tables, leaked frontend credentials, cross-account access, exposed routes</td><td>Free token leak checker, no sign-up; full scans after a trial that needs a card</td><td>From $25/month</td></tr>
+          <tr><th scope="row">Vibe App Scanner</th><td>Live URL, GitHub repo or ZIP, desktop app</td><td>Keys in JS bundles, possible missing RLS, Firebase rules, headers, auth flaws</td><td>No free tier; 7-day trial, sign-in and card</td><td>From $29/month</td></tr>
+          <tr><th scope="row">CheckVibe</th><td>Live URL, GitHub App, Supabase connection</td><td>100+ live checks incl. secrets, headers, CORS, CSP, Supabase RLS; code and dependency scans with a repo</td><td>First scan free; full findings and fixes paid</td><td>Prices not on its home page</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted mt-2">Read from each tool’s public pages on 16 Dec 2026; we did not test or sign up for any of them. “Not stated” means the page does not say. Prices change; check the tool’s own site.</p>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="pick-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab">Which to pick</p>
+      <h2 id="pick-h">Match the scanner to the question.</h2>
+    </div>
+    <ol class="flow">
+      <li><h3>“Can a stranger read my users’ data right now?”</h3><p>A URL scanner from outside, plus the stranger test in <a href="/learn/free-security-scan-vibe-coded-app#self-test">our guide</a>: sign up as a second user and query another user’s rows.</p><span class="when">today</span></li>
+      <li><h3>“Which rule is wrong, and what is the fix?”</h3><p>Supabase’s Security Advisor in your dashboard, and the <a href="/tools/rls-check">PatchLabs RLS check</a> on your repo’s migrations. Both give SQL per finding.</p><span class="when">today</span></li>
+      <li><h3>“Did a key leak?”</h3><p>The free <a href="/tools/key-check">key check</a> or a repo scan that reads git history, such as Vibeproof’s or the open-source <a href="/tools/cli">patchlabs CLI</a>.</p><span class="when">today</span></li>
+      <li><h3>“Prove the fix works before I ship it.”</h3><p>A scan only lists findings. PatchLabs rebuilds the database from your migrations, applies the fix and re-tests it as a visitor, a stranger and the owner. Free for up to 5 apps.</p><span class="when">before launch</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="faq-h">
+  <div class="wrap narrow">
+    <div class="sec-head">
+      <p class="lab">FAQ</p>
+      <h2 id="faq-h">Asked about free Supabase scanners.</h2>
+    </div>
+    <div>
+      <details class="acc"><summary>Is there a free Supabase security scanner?</summary><div class="acc-body"><p>Yes, several. Supabase’s own Security Advisor is built into every project and lists tables with RLS off, always-true policies and functions anyone can call. From outside, LaunchGuard, Vibeproof, SupaExplorer and VibeMastery offer a free scan of a live URL with no sign-up, as their sites described it on 16 Dec 2026. PatchLabs’ free RLS check reads the migrations in a public GitHub repo, with no sign-up and no key.</p></div></details>
+      <details class="acc"><summary>Which kind of scanner should I use first?</summary><div class="acc-body"><p>The ones you already have: Supabase’s Security Advisor and your app builder’s own scan. Then add one outside view (a URL scanner shows what a stranger can reach) and one inside view (a migrations check shows which rule causes it). Each kind misses things the other sees.</p></div></details>
+      <details class="acc"><summary>Should I give a scanner my service_role key or database password?</summary><div class="acc-body"><p>No. None of the free scanners on this page asks for the service_role key, as their pages read on 16 Dec 2026. The anon or publishable key is public by design, so a tool asking for it learns nothing secret. The service_role key bypasses every RLS rule and should never be pasted into a website.</p></div></details>
+      <details class="acc"><summary>Do free scanners fix the problem?</summary><div class="acc-body"><p>Most give a fix prompt or SQL to paste. Lovable’s security view can apply some fixes itself, and CheckVibe says its AutoFix opens a pull request. Few say they prove the fix works. PatchLabs’ paid lab check rebuilds the database from your migrations, applies the fix and re-tests it as a visitor, a stranger and the owner before your engineer approves it; it is free for up to 5 apps.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="src-h">
+  <div class="wrap narrow">
+    <p class="lab">Sources</p>
+    <h2 id="src-h" class="h-md">Where these facts come from.</h2>
+    <ul class="sources">
+      <li><span><a href="/tools/rls-check">PatchLabs free RLS check</a> · what it reads and flags; <a href="/pricing">pricing</a></span><span class="when">ours</span></li>
+      <li><span><a href="https://supabase.com/docs/guides/database/database-advisors" rel="noopener">Supabase docs: database advisors</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://docs.lovable.dev/features/security" rel="noopener">Lovable docs: security</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://launchguard.dev" rel="noopener">LaunchGuard home page</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://vibeproof.sh" rel="noopener">Vibeproof home page and FAQ</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://supaexplorer.com" rel="noopener">SupaExplorer home page</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://firmislabs.com/supabase-scanner" rel="noopener">Firmis Labs Supabase scanner</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://vibemastery.io/free-scan" rel="noopener">VibeMastery free scan</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://vibe-eval.com" rel="noopener">VibeEval home page</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://vibeappscanner.com" rel="noopener">Vibe App Scanner home page</a></span><span class="when">checked 16 Dec 2026</span></li>
+      <li><span><a href="https://checkvibe.dev" rel="noopener">CheckVibe home page</a></span><span class="when">checked 16 Dec 2026</span></li>
+    </ul>
+    <div class="indep"><p class="lab">Independent</p><p class="mb-0"><b>PatchLabs is not affiliated with Supabase, Lovable or any tool named here.</b> Names are used only to identify them. Facts were read from each tool’s public pages on 16 Dec 2026 and may have changed since. If something here is wrong, <a href="mailto:manraj@patchlabs.dev?subject=Scanner%20comparison">tell us</a> and we will fix it.</p></div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cta-cmpr">
+  <div class="wrap">
+    <div class="cta-panel">
+      <p class="lab">Free check</p>
+      <h2 id="cta-cmpr">Check your migrations now. No sign-up.</h2>
+      <p class="lede">Paste a public GitHub repo. The free RLS check reads <code>supabase/migrations</code> and flags rules that let strangers read or change data, with the SQL fix for each.</p>
+      <p><a class="btn primary" href="/tools/rls-check">Open the free RLS check <span class="arrow" aria-hidden="true">→</span></a></p>
+      <div class="form-meta"><span><a href="/learn/free-security-scan-vibe-coded-app">Five free scans, in order</a></span><span><a href="/compare/supabase-security-advisor">vs Supabase Security Advisor</a></span><span><a href="/compare/url-scanners">vs URL scanners</a></span></div>
+    </div>
+  </div>
+</section>
+</main>
