@@ -185,6 +185,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [vs Opviva (scans, fix pull requests, monitoring)](https://patchlabs.dev/compare/opviva)
 - [vs Vercel Security Review and Deep Scans](https://patchlabs.dev/compare/vercel-security-review)
 - [vs Strix (AI pentest agents)](https://patchlabs.dev/compare/strix)
+- [vs 0security (open-source AI security agent, fix PR per finding)](https://patchlabs.dev/compare/0security)
 - [vs AWS Continuum (code vulnerabilities, fix pull requests)](https://patchlabs.dev/compare/aws-continuum)
 - [vs an AI-app rescue agency (published prices, when to hire people)](https://patchlabs.dev/compare/rescue-agencies)
 - [vs a manual pentest](https://patchlabs.dev/compare/manual-pentest)

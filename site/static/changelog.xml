@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-15T18:30:00Z</updated>
+  <updated>2026-12-16T13:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Comparison: PatchLabs vs 0security</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-compare-0security"/>
+    <id>https://patchlabs.dev/changelog#dec-16-compare-0security</id>
+    <updated>2026-12-16T13:00:00Z</updated>
+    <summary>0security is an open-source AI security agent that reviews code, AI agent setups and dependencies and opens one fix PR per finding, checked by your tests; its Supabase skill confirms RLS findings against the project's API. The new comparison at https://patchlabs.dev/compare/0security says when each fits.</summary>
+  </entry>
   <entry>
     <title>Vite check: CISA exploited-bug listing and two compromise checks</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-15-vite-kev"/>
