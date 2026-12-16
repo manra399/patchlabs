@@ -295,4 +295,12 @@
     var hdr = d.querySelector('header'); if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(bar, hdr.nextSibling); else d.body.insertBefore(bar, d.body.firstChild);
     bar.querySelector('.ph-x').addEventListener('click', function () { bar.remove(); });
   })();
+
+  /* ---- anonymous page count (api/metrics.py, explained on /legal/cookies#changes): path + referring host, nothing else ---- */
+  try {
+    if (navigator.sendBeacon && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+      var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      navigator.sendBeacon('https://api.patchlabs.dev/t', new Blob([JSON.stringify({ p: location.pathname, r: ref })], { type: 'text/plain' }));
+    }
+  } catch (e) {}
 })();

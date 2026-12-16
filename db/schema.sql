@@ -380,3 +380,13 @@ ALTER TABLE interest ADD COLUMN IF NOT EXISTS builders text;        -- e.g. "lov
 ALTER TABLE interest ADD COLUMN IF NOT EXISTS first_repo text;      -- first app to check, owner/repo or URL
 ALTER TABLE interest ADD COLUMN IF NOT EXISTS will_pay boolean;     -- happy to pay the founding price after the free month
 ALTER TABLE checks ADD COLUMN IF NOT EXISTS ref text;            -- referral tag from ?ref= or a badge's proof page (growth inbox, 5 Dec)
+
+-- Cookieless page counts from the website (api/metrics.py): one counter per day, page and referring site.
+-- No IP, cookie or user agent is stored.
+CREATE TABLE IF NOT EXISTS page_views (
+    day   date NOT NULL,
+    path  text NOT NULL,
+    ref   text NOT NULL,
+    n     integer NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, path, ref)
+);
