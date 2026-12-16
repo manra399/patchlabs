@@ -127,10 +127,10 @@ def canonical_links(html, hubs):
 def lastmods():
     """Last commit date of each page source, so sitemap <lastmod> changes only when that page changes. A lastmod that
     moves on every deploy for every URL teaches Bing and Google to ignore it. Uncommitted or new pages get today."""
-    dates, today = {}, datetime.date.today().isoformat()
+    dates, today = {}, datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
     try:
         import subprocess
-        out = subprocess.run(["git", "log", "--format=@%cs", "--name-only", "--", "site/pages"], cwd=ROOT,
+        out = subprocess.run(["git", "log", "--format=@%cI", "--name-only", "--", "site/pages"], cwd=ROOT,
                              capture_output=True, text=True, timeout=60).stdout
         cur = None
         for line in out.splitlines():
