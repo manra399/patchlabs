@@ -1,0 +1,58 @@
+title: How to security-scan a vibe-coded app for free (Dec 2026)
+description: Five free scans for a Lovable, Bolt, Replit or Cursor app on Supabase: what each one catches, what it misses, and the order to run them in.
+h1: How do I security-scan a vibe-coded app for free?
+navtitle: Free security scans, in order
+topic: launch
+order: 3
+short: Five free scans for an AI-built app on Supabase, what each catches and misses, and the order to run them in.
+lede: Run five free scans, in this order: your app builder’s own scan, Supabase’s Security Advisor, a check of your database rules in <code>supabase/migrations</code>, a secrets and dependency scan of the repo, and a headers check of the live site. No single free scanner covers all five, and none of them proves that a fix works.
+tldr: Most leaks in AI-built apps are database rules, not code: in our lab study, 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data (24 Nov 2026 re-check). || Builder scans and Supabase’s Security Advisor are free and catch a lot. Run them first. || A rules check reads your migrations, so it sees what a visitor and a signed-in stranger can reach, table by table. || Scan the full git history for keys, not only the current files. || A clean scan is not proof. Proof is a test that a stranger cannot read the data after the fix.
+findings: PL-008, PL-005, PL-001, PL-010
+cta: rls
+checked: 2026-12-16
+---
+<h2 id="order">Which free scans should I run, and in what order?</h2>
+<p>Start with what your platform already gives you, then add the checks it cannot do. Each step below takes minutes and needs no paid account.</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Step</th><th scope="col">Free scan</th><th scope="col">Catches</th><th scope="col">Misses</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>Your builder’s security scan (Lovable’s security view, and the equivalent in Bolt or Replit)</td><td>Common setup mistakes the builder knows how to spot in its own projects</td><td>Anything outside the platform’s templates; it is the platform checking itself</td></tr>
+<tr><th scope="row">2</th><td>Supabase Security Advisor (dashboard, Advisors)</td><td>Tables with RLS off, views that skip RLS, functions with no fixed <code>search_path</code>, and other database lints</td><td>Whether a policy that exists is actually right, for example <code>using (true)</code> on a table of user data</td></tr>
+<tr><th scope="row">3</th><td>A rules check of <code>supabase/migrations</code> (the free <a href="/tools/rls-check">PatchLabs RLS check</a>, no sign-up)</td><td>Policies open to anyone or to any signed-in user, always-true policies, <code>SECURITY DEFINER</code> functions anyone can call, public buckets, views that skip RLS, with the SQL fix for each</td><td>Changes made only in the dashboard, because it reads the repo and never connects to your database</td></tr>
+<tr><th scope="row">4</th><td>A secrets and dependency scan of the repo (gitleaks or the open-source <a href="/tools/cli">patchlabs CLI</a> for keys; <code>npm audit</code> or OSV-Scanner for packages)</td><td>Service role keys, API keys in code and in old commits; packages with known vulnerabilities</td><td>Who can read which rows in the database</td></tr>
+<tr><th scope="row">5</th><td>A headers check of the live site (the free <a href="/tools/headers-check">headers check</a> or Mozilla’s HTTP Observatory)</td><td>HTTPS, certificate, security headers, cookie flags</td><td>Data access entirely: headers do not protect a table with no rules</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="why-database">Why does the database scan matter most?</h2>
+<p>A Supabase app sends requests from the browser with a public key. What that key can read is decided by the row level security (RLS) policies on each table, not by your code. So the most common serious leak in an AI-built app is a table whose rules let a visitor, or any signed-in user, read rows that belong to someone else.</p>
+<p>That is what our lab study found. We rebuilt 318 public Lovable and Supabase apps from their own migrations. On the 24 Nov 2026 re-check, 97 (31%) let the wrong people read personal data: 65 to anyone holding the public key and 32 to any signed-in user. The method and the per-table counts are in <a href="/learn/lovable-apps-expose-data-study">the study write-up</a>.</p>
+<p>Steps 2 and 3 are the ones that look at this. Step 2 tells you where RLS is missing. Step 3 also flags rules that exist but are too open.</p>
+
+<h2 id="what-scans-miss">What do free scans miss?</h2>
+<p>Three things, and they are the ones that cause real incidents.</p>
+<ul>
+<li><b>Whether a fix works.</b> A scanner reports a finding. It does not show that, after your change, a stranger can no longer read the table and the owner still can. That needs a test against a copy of the database as each kind of user.</li>
+<li><b>Logic spread across tables.</b> A policy can look fine on its own and still leak through a view, a function or a join to a table that is open.</li>
+<li><b>Dashboard drift.</b> If someone changed a policy in the Supabase dashboard and not in a migration, a repo scan cannot see it. Run the Security Advisor too, and export the dashboard change into a migration.</li>
+</ul>
+
+<h2 id="self-test">How can I test it myself, as a stranger?</h2>
+<p>Sign up as a second, throwaway user in your own app. Then, in the browser console on your site, query a table that holds other people’s data with the same client your app uses:</p>
+[[CODE stranger-test.js]]
+// Run on your own app, signed in as a second test user
+const { data, error } = await supabase.from('profiles').select('*').limit(5)
+console.log(error ?? data)   // rows from other users here = a leak
+[[/CODE]]
+<p>If you see rows that are not yours, the table needs a policy that ties each row to <code>auth.uid()</code>. <a href="/learn/users-can-see-each-others-data">Users can see each other’s data</a> walks through the fix, and <a href="/learn/check-supabase-rls-every-table">RLS on every table</a> has the SQL to list every table with RLS off.</p>
+
+<h2 id="when-paid">When is a free scan not enough?</h2>
+<p>When the app holds data you would have to report if it leaked: customer records, health or financial details, or a client’s data you built the app for. Then you want the fix proven, not only the finding listed. PatchLabs is free for up to 5 apps, including the fixes: it rebuilds the database from your migrations in a disposable copy, tests it as a visitor, a signed-in stranger and the owner, writes the fix as a migration, and re-tests it before your engineer approves it. It never connects to your live database.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is Lovable’s security scan enough?</h3>
+<p>It is a good first step and it is free. It is the platform checking its own projects, so add Supabase’s Security Advisor and a rules check. See <a href="/learn/ai-builder-scan-vs-independent-check">your builder’s scan vs an independent check</a>.</p>
+<h3>Is there a free Supabase security scanner?</h3>
+<p>Yes. Supabase’s own Security Advisor is free in the dashboard. The PatchLabs RLS check is free with no sign-up and reads the migrations in a public GitHub repo. The open-source patchlabs CLI runs the same static checks locally or in CI.</p>
+<h3>Do I need to give a scanner my database password or service role key?</h3>
+<p>No. None of the scans above needs it, and you should not paste a service role key into any website. A rules check reads your migrations; the stranger test uses your public key and a test account.</p>

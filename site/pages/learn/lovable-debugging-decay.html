@@ -27,8 +27,11 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
 <li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
 <li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
 <li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
 <li><a href="/learn/lovable-debugging-decay" aria-current="page">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,8 +48,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
 <li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
-<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
 </ul>
@@ -56,6 +59,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
 <li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
 <li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
@@ -64,6 +68,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
 <li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
 <li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
@@ -71,6 +76,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
 <li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
 </ul>
 </details></nav>
     <article class="docs-main prose guide">
@@ -78,11 +85,10 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Supabase database</p>
       <h1>Lovable debugging decay: find the “Try to fix” that opened your data</h1>
       <p class="lede">“Debugging decay” is what builders call the loop where each “Try to fix” makes the bug harder to solve: the AI rewrites more, guesses wider, and later attempts do worse than early ones. The part nobody mentions is that the attempts that didn’t work are not thrown away. In a Lovable or Supabase app each one is a migration, and it stays in your database after the real fix lands. The usual failed attempts loosen row level security, so the app ends up working and leaking. We rebuilt that loop on Postgres 17 and 18 on 12 December 2026, and wrote a script that tells you which attempt opened what.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 12 Dec 2026</span><span>6 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 12 Dec 2026</span><span>5 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>When a fix doesn’t work, the AI builder rarely undoes it. It adds the next attempt on top.</li><li>In our lab chat app, three failed attempts (an insert policy of <code>true</code>, a read policy of <code>true</code>, RLS off on profiles) stayed after the real one-line fix. The app worked, and a logged-out visitor read every message and every user’s phone number.</li><li><a href="/leak-bisect.sh">leak-bisect.sh</a> replays your <code>supabase/migrations</code> one file at a time in a throwaway Postgres in Docker and prints what each file opened or closed. It never connects to your live project.</li><li>Undo only the failed attempts, keep the real fix. After our cleanup migration the visitor read 0 rows, forged inserts failed, and the chat still showed names.</li></ul></div>
       <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What debugging decay leaves behind</a></li><li><a href="#lab">A lab app: four fix attempts, one real fix</a></li><li><a href="#proof">What a logged-out visitor could read</a></li><li><a href="#bisect">Find the attempt that opened your data</a></li><li><a href="#undo">Undo the failed attempts, keep the real fix</a></li><li><a href="#prompt">Tell your AI builder the rule</a></li><li><a href="#limits">What the script does not see</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
-
-<h2 id="what">What debugging decay leaves behind</h2>
+      <h2 id="what">What debugging decay leaves behind</h2>
 <p>Most decay loops in Supabase apps start with a database error: “new row violates row-level security policy”, an empty list, a blank name. The fastest way to make any of those errors go away is to make the rules looser, so that is what a model under pressure tends to try. If the loosening doesn’t fix the real cause, the error stays, and the next attempt loosens something else. When the real cause is finally found, the earlier attempts are still in the migration history and still live in the database. Nothing in the app looks wrong, because loose rules don’t break anything for the person testing it.</p>
 <p>So the question after a long fix loop isn’t “does it work now?” but “which of the attempts are still in there, and what did each one open?”.</p>
 
@@ -233,7 +239,7 @@ grant select (id, full_name) on public.profiles to authenticated;</code></pre></
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 12 Dec 2026. Code samples are synthetic; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20lovable-debugging-decay">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-contact-form-rls-error" rel="prev"><span>Previous guide</span>Contact form fails with “new row violates row-level security policy”</a><a class="next" href="/learn/supabase-select-returns-empty-array" rel="next"><span>Next guide</span>Supabase returns an empty array with no error</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-contact-form-rls-error" rel="prev"><span>Previous guide</span>Contact form fails with “new row violates row-level security policy”: fix it without exposing every submission</a><a class="next" href="/learn/supabase-permission-denied-new-table" rel="next"><span>Next guide</span>Lovable app broke on a new table? “Permission denied” (42501) and the fix that keeps it private</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>

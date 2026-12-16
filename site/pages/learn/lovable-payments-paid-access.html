@@ -3,7 +3,7 @@ title: Lovable Payments: can users give themselves the paid plan? | PatchLabs
 description: Lovable’s built-in payments write who has paid into your database. If users can update that row too, they can unlock the paid plan themselves. Lab-tested fix, plus what 54 public repos do.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lovable Payments: can a signed-in user give themselves the paid plan?","description":"Lovable’s built-in payments write who has paid into your database. If users can update that row too, they can unlock the paid plan themselves. Lab-tested fix, plus what 54 public repos do.","datePublished":"2026-12-13","dateModified":"2026-12-13","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/lovable-payments-paid-access"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Lovable Payments: can a signed-in user give themselves the paid plan?","item":"https://patchlabs.dev/learn/lovable-payments-paid-access"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Lovable Payments verify webhooks?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lovable’s docs say your app checks each delivery with a signing secret Lovable manages. That protects the webhook, not your tables: a user who can update their own subscription row never needs the webhook."}},{"@type":"Question","name":"Can a user really become premium from the browser console?","acceptedAnswer":{"@type":"Answer","text":"If a policy lets them update or insert the row the paywall reads, yes. In our lab one PATCH with the user’s own login set membership_tier to pro, and one POST created an active subscription until 2099."}},{"@type":"Question","name":"Is it enough to hide the upgrade button?","acceptedAnswer":{"@type":"Answer","text":"No. The Supabase API is reachable with the public anon key and any user’s login, whatever the screens show. The rule has to be in the database."}},{"@type":"Question","name":"Where should paid state live, profiles or a subscriptions table?","acceptedAnswer":{"@type":"Answer","text":"Either works if users can’t write it. A separate subscriptions table with only a select policy is simplest. On profiles, guard every paid column with a trigger."}}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lovable Payments: can a signed-in user give themselves the paid plan?","description":"Lovable’s built-in payments write who has paid into your database. If users can update that row too, they can unlock the paid plan themselves. Lab-tested fix, plus what 54 public repos do.","datePublished":"2026-12-13","dateModified":"2026-12-13","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/lovable-payments-paid-access"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Lovable Payments: can a signed-in user give themselves the paid plan?","item":"https://patchlabs.dev/learn/lovable-payments-paid-access"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does Lovable Payments verify webhooks?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lovable’s docs say your app checks each delivery with a signing secret Lovable manages. That protects the webhook, not your tables: a user who can update their own subscription row never needs the webhook."}},{"@type":"Question","name":"Can a user really become premium from the browser console?","acceptedAnswer":{"@type":"Answer","text":"If a policy lets them update or insert the row the paywall reads, yes. In our lab one PATCH with the user’s own login set membership_tier to pro , and one POST created an active subscription until 2099."}},{"@type":"Question","name":"Is it enough to hide the upgrade button?","acceptedAnswer":{"@type":"Answer","text":"No. The Supabase API is reachable with the public anon key and any user’s login, whatever the screens show. The rule has to be in the database."}},{"@type":"Question","name":"Where should paid state live, profiles or a subscriptions table?","acceptedAnswer":{"@type":"Answer","text":"Either works if users can’t write it. A separate subscriptions table with only a select policy is simplest, because there is no “update own row” policy to work around. On profiles , guard every paid column with a trigger."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -27,8 +27,11 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
 <li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
 <li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
 <li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,8 +48,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
 <li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
-<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/lovable-payments-paid-access" aria-current="page">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
 </ul>
@@ -56,6 +59,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
 <li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
 <li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
@@ -64,6 +68,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
 <li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
 <li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
@@ -71,6 +76,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
 <li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
 </ul>
 </details></nav>
     <article class="docs-main prose guide">
@@ -78,10 +85,9 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Auth and server code</p>
       <h1>Lovable Payments: can a signed-in user give themselves the paid plan?</h1>
       <p class="lede">With Lovable’s built-in payments (Paddle or Stripe), a webhook function writes who has paid into your database, and your app unlocks features from that. If the same table also lets users update their own row, or insert their own subscription, any free user can switch on the paid plan with one request from the browser. Users should only read paid state; only the webhook should write it.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 13 Dec 2026</span><span>5 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 13 Dec 2026</span><span>6 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In our lab a free user set <code>membership_tier</code> to <code>pro</code> on her own profile with one PATCH, under a normal “users can update own profile” policy.</li><li>With owner insert and update policies on <code>subscriptions</code>, a free user created an <code>active</code> subscription until 2099, and a user who had cancelled switched his back on. The app’s paywall check said yes to both.</li><li>We read 54 public repos with a <code>payments-webhook</code> function. In 35 it writes paid state; in 6 of those the committed migrations also let a signed-in user write it, with nothing guarding it.</li><li>The fix: no insert or update for <code>authenticated</code> on payment tables, and a trigger that blocks paid columns on <code>profiles</code>. The webhook, which uses the service role, still wrote both.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#how">Where Lovable Payments keeps “has paid”</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#repos">What public repos look like</a></li><li><a href="#fix">The fix</a></li><li><a href="#verify">How to check your app</a></li><li><a href="#prompt">Ask Lovable to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li></ol></nav>
-
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#how">Where Lovable Payments keeps “has paid”</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#repos">What public repos look like</a></li><li><a href="#fix">The fix</a></li><li><a href="#verify">How to check your app</a></li><li><a href="#prompt">Ask Lovable to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related guides</a></li></ol></nav>
       <h2 id="how">Where Lovable Payments keeps “has paid”</h2>
 <p>Lovable’s payments docs describe two webhook endpoints per environment. One is your app’s own handler, an Edge Function at <code>…/functions/v1/payments-webhook</code>, which “keeps subscription data current and unlocks features after purchases”. It checks each delivery against a signing secret Lovable manages, then writes with the service role, which skips row level security.</p>
 <p>Where it writes depends on what Lovable generated for your app. In the repos we read it was usually a <code>subscriptions</code> table (user, provider subscription id, price, status, period end), sometimes a <code>purchases</code> or <code>orders</code> table, and sometimes a column on <code>profiles</code> such as <code>membership_tier</code> or <code>is_premium</code>. The paywall then reads that row.</p>
@@ -196,6 +202,7 @@ where not tgisinternal and tgrelid::regclass::text ~* '(profiles|subscri|purchas
       <h2 id="related-findings" class="l-rel-h">Related guides</h2>
       <p>The same gap, other columns.</p>
       <div class="grid g3 not-prose l-rel"><a class="card link" href="/learn/supabase-lock-column-rls"><span class="n-big">Guide</span><h3>Lock one column (price, status)</h3></a><a class="card link" href="/learn/supabase-users-make-themselves-admin"><span class="n-big">Guide</span><h3>Users making themselves admin</h3></a><a class="card link" href="/learn/stripe-webhook-supabase-edge-function"><span class="n-big">Guide</span><h3>Stripe webhooks in Edge Functions</h3></a></div>
+      
       <div class="f-cta l-cta">
         <p class="lab">Free check</p>
         <h2>Check your migrations for this, free.</h2>
@@ -210,11 +217,11 @@ where not tgisinternal and tgrelid::regclass::text ~* '(profiles|subscri|purchas
         <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 13 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20lovable-payments-paid-access">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/stripe-webhook-supabase-edge-function" rel="prev"><span>Previous guide</span>Verify Stripe webhook signatures in a Supabase Edge Function</a><a class="next" href="/learn/ai-chat-output-xss" rel="next"><span>Next guide</span>Your AI chat’s replies are untrusted input</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/secure-supabase-edge-functions" rel="prev"><span>Previous guide</span>How to secure Supabase Edge Functions</a><a class="next" href="/learn/stripe-webhook-supabase-edge-function" rel="next"><span>Next guide</span>Verify Stripe webhook signatures in a Supabase Edge Function</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#how">Where Lovable Payments keeps “has paid”</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#repos">What public repos look like</a></li><li><a href="#fix">The fix</a></li><li><a href="#verify">How to check your app</a></li><li><a href="#prompt">Ask Lovable to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li></ul>
+      <ul><li><a href="#how">Where Lovable Payments keeps “has paid”</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#repos">What public repos look like</a></li><li><a href="#fix">The fix</a></li><li><a href="#verify">How to check your app</a></li><li><a href="#prompt">Ask Lovable to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related guides</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

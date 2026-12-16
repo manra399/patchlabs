@@ -18,6 +18,8 @@ Meta keys (one per line, `key: value`):
                "chat" for the free in-browser AI chat rendering check (/tools/chat-render-check),
                "models" for the free in-browser OpenAI model shutdown check (/tools/model-shutdown-check),
                "rls" for the free migrations RLS check as a GET form (/tools/rls-check?repo=…)
+  [[CTA]]      optional line in the body: what follows it is this guide's own call to action (replaces the standard one)
+  footnote     optional sentence for the "Written by" line, in place of the standard synthetic-samples note
   checked      optional ISO date the guide's facts were last checked, when newer than UPDATED (e.g. 2026-11-11)
 Body: <h2 id="…"> sections (they become the table of contents), <h3> allowed. Use the site's .code / .callout / .table
 components. Code blocks: [[CODE name]] … [[/CODE]] is escaped and wrapped for you.
@@ -267,6 +269,11 @@ def page(g, guides, ft):
         <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
         {form("l-" + g["slug"][:18], '<span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span>')}
       </div>"""
+    if "\n[[CTA]]\n" in g["body"]:
+        # a guide-specific call to action: everything after the [[CTA]] line replaces the standard one
+        g = dict(g)
+        g["body"], cta = g["body"].split("\n[[CTA]]\n", 1)
+        cta = cta.strip()
     return f"""<!--
 title: {g["title"]} | PatchLabs
 description: {g["description"]}
@@ -288,7 +295,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       {g["body"].strip()}
       {related}
       {cta}
-      <p class="small muted mt-4">Written by {AUTHOR}. Last checked {upd}. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20{g["slug"]}">Tell us</a>.</p>
+      <p class="small muted mt-4">Written by {AUTHOR}. Last checked {upd}. {g.get("footnote", "Code samples are synthetic and run against your own project; nothing here names a real app.")} Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20{g["slug"]}">Tell us</a>.</p>
       {pager}
     </article>
     <aside class="toc" aria-label="On this page">

@@ -1,0 +1,139 @@
+title: Lovable Payments: can users give themselves the paid plan?
+description: Lovable’s built-in payments write who has paid into your database. If users can update that row too, they can unlock the paid plan themselves. Lab-tested fix, plus what 54 public repos do.
+h1: Lovable Payments: can a signed-in user give themselves the paid plan?
+navtitle: Lovable Payments: paid access
+topic: server
+order: 3
+short: Lovable’s built-in payments write who has paid into your database. If users can update that row too, they can unlock the paid plan themselves. Lab-tested fix, plus what 54 public repos do.
+lede: With Lovable’s built-in payments (Paddle or Stripe), a webhook function writes who has paid into your database, and your app unlocks features from that. If the same table also lets users update their own row, or insert their own subscription, any free user can switch on the paid plan with one request from the browser. Users should only read paid state; only the webhook should write it.
+tldr: In our lab a free user set <code>membership_tier</code> to <code>pro</code> on her own profile with one PATCH, under a normal “users can update own profile” policy. || With owner insert and update policies on <code>subscriptions</code>, a free user created an <code>active</code> subscription until 2099, and a user who had cancelled switched his back on. The app’s paywall check said yes to both. || We read 54 public repos with a <code>payments-webhook</code> function. In 35 it writes paid state; in 6 of those the committed migrations also let a signed-in user write it, with nothing guarding it. || The fix: no insert or update for <code>authenticated</code> on payment tables, and a trigger that blocks paid columns on <code>profiles</code>. The webhook, which uses the service role, still wrote both.
+checked: 2026-12-13
+---
+<h2 id="how">Where Lovable Payments keeps “has paid”</h2>
+<p>Lovable’s payments docs describe two webhook endpoints per environment. One is your app’s own handler, an Edge Function at <code>…/functions/v1/payments-webhook</code>, which “keeps subscription data current and unlocks features after purchases”. It checks each delivery against a signing secret Lovable manages, then writes with the service role, which skips row level security.</p>
+<p>Where it writes depends on what Lovable generated for your app. In the repos we read it was usually a <code>subscriptions</code> table (user, provider subscription id, price, status, period end), sometimes a <code>purchases</code> or <code>orders</code> table, and sometimes a column on <code>profiles</code> such as <code>membership_tier</code> or <code>is_premium</code>. The paywall then reads that row.</p>
+<p>The signature check stops a stranger faking a webhook. It does nothing about the other door into the same table: the public API that your app’s own users reach with the anon key and their login. Row level security on that door asks “is this row yours?”, and for your own subscription the answer is yes.</p>
+
+<h2 id="lab">What we saw in the lab</h2>
+<div class="code"><div class="code-bar"><span class="name">lab output, 13 Dec 2026 (Postgres 17.11 and 18.6, PostgREST 12.2.12)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- profiles: "Users can update own profile" (using + with check auth.uid() = id)</span>
+paywall: alice tier=free
+Alice (free) PATCH /profiles membership_tier=pro:     [HTTP 204, rows: 1]
+paywall: alice tier=pro
+
+<span class="c">-- subscriptions: "Users can insert own subscription", "Users can update own subscription"</span>
+Alice POST /subscriptions status=active until 2099:   [HTTP 201, rows: 1]
+Bob (canceled 3 days ago) PATCH his row to active:    [HTTP 204, rows: 1]
+paywall: alice active_sub=t; bob active_sub=t
+Bob tries Alice's row (RLS row check still works):    [HTTP 204, rows: 0]</code></pre></div>
+<p>From the browser console of the live app that is <code>supabase.from('profiles').update({ membership_tier: 'pro' }).eq('id', user.id)</code>. Nothing is charged, no webhook fires, and Paddle or Stripe never hears about it, so the Payments tab shows no sale while the user has the paid features.</p>
+
+<h2 id="repos">What public repos look like</h2>
+<p>We searched GitHub for public repos with a <code>functions/payments-webhook</code> Edge Function, the name Lovable’s built-in payments uses, and found 54 on 13 Dec 2026. We read each webhook to see which tables and columns it writes, then replayed the repo’s <code>supabase/migrations</code> in order (later drops applied) to see who else may write them. This is a static read of committed code: we didn’t contact or test any of the apps, and we don’t name them.</p>
+<div class="table-wrap"><table class="table">
+<thead><tr><th>54 repos with a payments-webhook function</th><th>Repos</th></tr></thead>
+<tbody>
+<tr><td>Webhook writes paid state (subscriptions, payments, orders, bookings, or a plan/tier/subscriber column)</td><td>35</td></tr>
+<tr><td>… and no insert or update policy for users on those tables</td><td>24</td></tr>
+<tr><td>… users can write, but a guard holds (column grant, a WITH CHECK that keeps status unchanged, insert only as <code>pending</code>, cancel only)</td><td>4</td></tr>
+<tr><td>… users can write the paid state with nothing guarding it</td><td>6</td></tr>
+<tr><td>… unclear (policies for a custom role)</td><td>1</td></tr>
+</tbody></table></div>
+<p>The good news first: most generated <code>subscriptions</code> tables had exactly what you want, a select-own policy and writes only from the service role. The six open ones were all variations on the gap in our lab:</p>
+<ul>
+<li>a plan, tier or subscriber flag on <code>profiles</code> under an “update own profile” policy, sometimes with a WITH CHECK that guards <code>role</code> but not the paid column;</li>
+<li>a tenant-wide “manage our workspace” policy (<code>for all</code>) on the table that holds the workspace’s subscription tier, so any member can raise it;</li>
+<li>an insert policy on orders or bookings that checks whose row it is but not <code>payment_status</code>, so a user can create a row that is already paid.</li>
+</ul>
+<p>Two of the four guarded repos used exactly the fixes below: a column grant on <code>profiles</code>, and a WITH CHECK that compares <code>status</code> with the stored value.</p>
+
+<h2 id="fix">The fix</h2>
+<p>Paid state has one writer: the webhook. Users can read their own row so the app can show their plan; they can’t insert, update or delete it.</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_lock_payment_state.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- 1. Payment tables: read own, never write from the app</span>
+drop policy if exists "Users can insert own subscription" on public.subscriptions;
+drop policy if exists "Users can update own subscription" on public.subscriptions;
+revoke insert, update, delete on public.subscriptions from anon, authenticated;
+<span class="c">-- keep (or add) the read policy:</span>
+<span class="c">-- create policy "Users can view own subscription" on public.subscriptions</span>
+<span class="c">--   for select to authenticated using ((select auth.uid()) = user_id);</span>
+
+<span class="c">-- 2. Paid columns on profiles: users keep editing their name, not their plan</span>
+create function public.profiles_lock_paid_columns() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if current_user in ('anon', 'authenticated')
+     and new.membership_tier is distinct from old.membership_tier then
+    raise exception 'membership_tier is set by the payments webhook only' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+create trigger profiles_lock_paid_columns before update on public.profiles
+for each row execute function public.profiles_lock_paid_columns();</code></pre></div>
+<p>Repeat step 1 for <code>purchases</code>, <code>orders</code>, <code>credits</code> or any table the webhook writes. Add every paid column (<code>is_premium</code>, <code>plan</code>, <code>credits</code>, <code>subscription_status</code>) to the trigger. The trigger checks <code>current_user</code>, so the webhook (service role), the dashboard and your other triggers can still set it.</p>
+<div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Alice PATCH membership_tier=pro:    {"code":"42501","message":"membership_tier is set by the payments webhook only"} [HTTP 403]
+Alice PATCH display_name:           [HTTP 204, rows: 1]
+Alice POST /subscriptions active:   {"code":"42501","message":"permission denied for table subscriptions"} [HTTP 403]
+Bob PATCH his canceled row active:  {"code":"42501","message":"permission denied for table subscriptions"} [HTTP 403]
+webhook (service_role) upserts Alice's subscription: [HTTP 201, rows: 1]
+webhook (service_role) sets Alice's tier=pro:        [HTTP 204, rows: 1]
+paywall: alice tier=pro active_sub=t; bob active_sub=f</code></pre></div>
+<p>If your checkout page writes a “pending” row from the browser before sending the user to Paddle or Stripe, move that into a server function too. A row the browser can create is a row the browser can create as <code>active</code>.</p>
+
+<h2 id="verify">How to check your app</h2>
+<p>Read-only, in the Supabase SQL editor: which policies let signed-in users write to tables that hold payment state, and is anything guarding them?</p>
+<div class="code"><div class="code-bar"><span class="name">payment-state-check.sql (read-only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select tablename, cmd, policyname, roles
+from pg_policies
+where schemaname = 'public'
+  and cmd in ('INSERT', 'UPDATE', 'ALL')
+  and roles &amp;&amp; array['authenticated', 'anon', 'public']::name[]
+  and (tablename ~* '(subscri|purchase|order|payment|credit|billing|entitle|plan)'
+       or tablename in ('profiles', 'users', 'accounts'))
+order by 1, 2;
+
+select tgrelid::regclass as table_name, tgname
+from pg_trigger
+where not tgisinternal and tgrelid::regclass::text ~* '(profiles|subscri|purchase|order|credit)';</code></pre></div>
+<p>Any payment table in the first list is a problem. <code>profiles</code> in the first list is fine only if a trigger from the second list guards its paid columns, or if paid state doesn’t live on <code>profiles</code> at all. Then test for real: sign in as a free user on the published app, open the browser console and try the update. It must fail.</p>
+
+<h2 id="prompt">Ask Lovable to fix it</h2>
+<div class="code"><div class="code-bar"><span class="name">Prompt for Lovable</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>Payment state in my app must only be written by the payments-webhook function (service role). List every table and column the webhook writes. For each such table, drop any insert, update or delete policy for authenticated or anon, revoke insert, update, delete from anon and authenticated, and keep a select policy so users can read only their own rows. Where a paid column lives on profiles (plan, tier, is_premium, credits), add a BEFORE UPDATE trigger with search_path = '' that raises errcode 42501 when anon or authenticated change it. If any page writes payment rows from the browser, move that into a server function. Do not change the webhook's signature check. Show me the migration before applying it.</code></pre></div>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Does Lovable Payments verify webhooks?</h3>
+<p>Yes. Lovable’s docs say your app checks each delivery with a signing secret Lovable manages. That protects the webhook, not your tables: a user who can update their own subscription row never needs the webhook.</p>
+<h3>Can a user really become premium from the browser console?</h3>
+<p>If a policy lets them update or insert the row the paywall reads, yes. In our lab one PATCH with the user’s own login set <code>membership_tier</code> to <code>pro</code>, and one POST created an active subscription until 2099.</p>
+<h3>Is it enough to hide the upgrade button?</h3>
+<p>No. The Supabase API is reachable with the public anon key and any user’s login, whatever the screens show. The rule has to be in the database.</p>
+<h3>Where should paid state live, profiles or a subscriptions table?</h3>
+<p>Either works if users can’t write it. A separate <code>subscriptions</code> table with only a select policy is simplest, because there is no “update own row” policy to work around. On <code>profiles</code>, guard every paid column with a trigger.</p>
+
+<h2 id="sources">Sources and lab</h2>
+<ul>
+  <li><a href="https://docs.lovable.dev/features/payments">Lovable: Add payments to your app</a>, read 13 Dec 2026: Paddle and Stripe, the app’s <code>payments-webhook</code> endpoint that “keeps subscription data current and unlocks features after purchases”, and the signing secret Lovable manages.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/column-level-security">Supabase: Column Level Security</a>: an owner policy allows updating every column of the row.</li>
+  <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as two signed-in users and the service role, 13 Dec 2026. Synthetic data only; same results on both versions. Script and full output: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/12-paid-flag-self-unlock">supabase-rls-labs/12-paid-flag-self-unlock</a>.</li>
+  <li>Static read: 54 public GitHub repos with a <code>functions/payments-webhook</code> Edge Function, found by GitHub code search and read on 13 Dec 2026. Webhook code plus <code>supabase/migrations</code> replayed in file order. No app was contacted or tested; repos are not named.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related guides</h2>
+      <p>The same gap, other columns.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/learn/supabase-lock-column-rls"><span class="n-big">Guide</span><h3>Lock one column (price, status)</h3></a><a class="card link" href="/learn/supabase-users-make-themselves-admin"><span class="n-big">Guide</span><h3>Users making themselves admin</h3></a><a class="card link" href="/learn/stripe-webhook-supabase-edge-function"><span class="n-big">Guide</span><h3>Stripe webhooks in Edge Functions</h3></a></div>
+[[CTA]]
+<div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-lovable-payments-pa">Public GitHub repo</label>
+            <input id="rls-lovable-payments-pa" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>

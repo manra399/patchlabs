@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-16T15:00:00Z</updated>
+  <updated>2026-12-16T16:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Guide: free security scans for a vibe-coded app</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-free-scans"/>
+    <id>https://patchlabs.dev/changelog#dec-16-free-scans</id>
+    <updated>2026-12-16T16:00:00Z</updated>
+    <summary>Five free scans for an AI-built app on Supabase, in order: the builder's scan, Supabase's Security Advisor, a rules check of the migrations, a secrets and dependency scan, and a headers check, with what each catches and misses. Eight guides missing from the guides index are now listed.</summary>
+  </entry>
   <entry>
     <title>Anonymous page counts</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-page-counts"/>

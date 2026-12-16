@@ -25,6 +25,15 @@ import datetime, os, re, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, OUT = os.path.join(ROOT, "site"), os.path.join(ROOT, "docs")
 BASE = "https://patchlabs.dev"
+# One entity everywhere: every JSON-LD Organization named PatchLabs gets the same @id, alternate name and profiles, so
+# search engines and AI assistants join them into one PatchLabs (and keep it apart from patchlabs.tech and others).
+ORG = {"@id": BASE + "/#organization", "alternateName": ["patchlabs.dev", "PatchLabs.dev"], "sameAs": [
+    "https://www.linkedin.com/company/patchlabsdev",
+    "https://github.com/manra399/patchlabs",
+    "https://github.com/manra399/patchlabs-cli",
+    "https://github.com/manra399/supabase-rls-labs",
+    "https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs",
+    "https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]}
 
 
 def partial(name):
@@ -74,6 +83,70 @@ def render(rel, text):
     return html, in_sitemap
 
 
+def hub_dirs():
+    """URL paths of folders that have an index page (/learn, /findings, ...). GitHub Pages answers /learn with a 301 to
+    /learn/, so links are rewritten to the slash form: crawlers then reach the hubs, and every page they list, directly."""
+    pages, hubs = os.path.join(SITE, "pages"), set()
+    for d, _, files in os.walk(pages):
+        if "index.html" in files and d != pages:
+            hubs.add("/" + os.path.relpath(d, pages).replace(os.sep, "/"))
+    return hubs
+
+
+def entity(html):
+    """Merge ORG into every PatchLabs Organization node in the page's JSON-LD."""
+    import json
+
+    def fix(n):
+        if isinstance(n, dict):
+            if n.get("@type") == "Organization" and n.get("name") == "PatchLabs":
+                n.update({k: v for k, v in ORG.items() if k != "sameAs"})
+                n["sameAs"] = ORG["sameAs"] + [u for u in n.get("sameAs", []) if u not in ORG["sameAs"]]
+            for v in n.values():
+                fix(v)
+        elif isinstance(n, list):
+            for v in n:
+                fix(v)
+        return n
+
+    def rep(m):
+        try:
+            data = fix(json.loads(m.group(2)))
+        except ValueError:
+            return m.group(0)
+        return m.group(1) + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + m.group(3)
+
+    return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', rep, html, flags=re.S)
+
+
+def canonical_links(html, hubs):
+    pat = r'(href="(?:https://patchlabs\.dev)?)(' + "|".join(re.escape(h) for h in sorted(hubs, key=len, reverse=True)) + r')(["#?])'
+    return re.sub(pat, lambda m: m.group(1) + m.group(2) + "/" + m.group(3), html) if hubs else html
+
+
+def lastmods():
+    """Last commit date of each page source, so sitemap <lastmod> changes only when that page changes. A lastmod that
+    moves on every deploy for every URL teaches Bing and Google to ignore it. Uncommitted or new pages get today."""
+    dates, today = {}, datetime.date.today().isoformat()
+    try:
+        import subprocess
+        out = subprocess.run(["git", "log", "--format=@%cs", "--name-only", "--", "site/pages"], cwd=ROOT,
+                             capture_output=True, text=True, timeout=60).stdout
+        cur = None
+        for line in out.splitlines():
+            if line.startswith("@"):
+                cur = line[1:]
+            elif line.strip() and line not in dates:
+                dates[line] = cur
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "site/pages"], cwd=ROOT,
+                               capture_output=True, text=True, timeout=60).stdout
+        for line in dirty.splitlines():
+            dates[line[3:].strip().strip('"')] = today
+    except Exception:
+        pass
+    return dates, today
+
+
 def build():
     keep = {"CNAME", ".nojekyll"}
     for name in os.listdir(OUT) if os.path.isdir(OUT) else []:
@@ -86,21 +159,23 @@ def build():
     if os.path.isdir(static):
         shutil.copytree(static, OUT, dirs_exist_ok=True)
     pages, sitemap = os.path.join(SITE, "pages"), []
+    hubs, (dates, today) = hub_dirs(), lastmods()
     for d, _, files in os.walk(pages):
         for f in sorted(files):
             if not f.endswith(".html"):
                 continue
             rel = os.path.relpath(os.path.join(d, f), pages)
             html, in_sitemap = render(rel, open(os.path.join(d, f)).read())
+            html = entity(canonical_links(html, hubs))
             dest = os.path.join(OUT, rel)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             open(dest, "w").write(html)
             if in_sitemap:
-                sitemap.append(BASE + url_for(rel))
-    today = datetime.date.today().isoformat()
+                src = "site/pages/" + rel.replace(os.sep, "/")
+                sitemap.append((BASE + url_for(rel), dates.get(src, today)))
     open(os.path.join(OUT, "sitemap.xml"), "w").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in sorted(sitemap)) + "</urlset>\n")
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{m}</lastmod></url>\n" for u, m in sorted(sitemap)) + "</urlset>\n")
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     return len(sitemap)
 

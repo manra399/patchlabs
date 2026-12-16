@@ -27,11 +27,11 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
 <li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
 <li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
 <li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
-<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
-<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table" aria-current="page">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -43,13 +43,15 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
 <li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
-<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
@@ -57,21 +59,25 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
-<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
 </ul>
 <h2>Launch and other stacks</h2><ul>
 <li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
 <li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
 <li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
 <li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
 <li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
 </ul>
 </details></nav>
     <article class="docs-main prose guide">
@@ -79,11 +85,10 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Supabase database</p>
       <h1>Lovable app broke on a new table? “Permission denied” (42501) and the fix that keeps it private</h1>
       <p class="lede">Since 30 October 2026, a table you or your AI builder adds to an existing Supabase project is invisible to the app until someone grants access. The app calls it and gets <code>42501 permission denied for table</code>. Three quick fixes make the error go away. In our lab, all three made the data readable by anyone. Here is what happens, a read-only check, and the fix that works without opening anything.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 2 Dec 2026</span><span>7 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 2 Dec 2026</span><span>6 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>From 30 Oct 2026, new tables in <code>public</code> get no grants for <code>anon</code> or <code>authenticated</code> on existing Supabase projects (<a href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">Supabase changelog</a>). Old tables keep working.</li><li>Granting to <code>anon</code> on a table with RLS off, as the error hint suggests, let a logged-out visitor read every row in our lab.</li><li><code>grant all on all tables in schema public</code> also opened a table that had been locked on purpose, and let a visitor delete every row.</li><li>Putting the old default back reopens every table you create later.</li><li>The fix: RLS on, a grant for only what the screen needs, and a policy. Read-only check below.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What changed on 30 October</a></li><li><a href="#symptoms">Is this your error?</a></li><li><a href="#quick">The three quick fixes, tested</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix that keeps the data private</a></li><li><a href="#agent">Stop your AI builder doing it again</a></li><li><a href="#other">Other reasons the connection breaks</a></li><li><a href="#sources">Sources and lab</a></li></ol></nav>
-
-<h2 id="what">What changed on 30 October</h2>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what">What changed on 30 October</a></li><li><a href="#symptoms">Is this your error?</a></li><li><a href="#quick">The three quick fixes, tested</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix that keeps the data private</a></li><li><a href="#agent">Stop your AI builder doing it again</a></li><li><a href="#other">Other reasons the connection breaks</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="what">What changed on 30 October</h2>
 <p>Supabase used to grant <code>select</code>, <code>insert</code>, <code>update</code> and <code>delete</code> on every new table in the <code>public</code> schema to the <code>anon</code> and <code>authenticated</code> roles, the roles your app uses through <code>supabase-js</code>. Any table appeared in the app the moment it was created, protected or not.</p>
 <p>That changed in steps: optional from 28 April, the default for new projects from 30 May, and applied to all existing projects on 30 October 2026. Now a new table needs an explicit <code>grant</code> before the app can see it. Supabase says existing tables “keep their current grants and stay reachable”, so only tables created after the switch are affected. Their reason is the one this site is built around: agents and AI builders create tables without a human reviewing them, and the old default exposed tables nobody had protected.</p>
 <p>So if your Lovable, Bolt or Grok Build app was fine until you added a feature last week, and that feature’s screen now fails, this is the likely cause.</p>
@@ -235,11 +240,11 @@ add the grant for that table only and tell me which role and privilege you added
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 2 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-permission-denied-new-table">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-app-due-diligence" rel="prev"><span>Previous guide</span>Due diligence on a Lovable app</a><a class="next" href="/learn/is-my-lovable-app-secure" rel="next"><span>Next guide</span>Is my Lovable app secure? How to check in 10 minutes</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-debugging-decay" rel="prev"><span>Previous guide</span>Lovable debugging decay: find the “Try to fix” that opened your data</a><a class="next" href="/learn/supabase-pgvector-rag-leaks" rel="next"><span>Next guide</span>Your AI document search can return other users’ files. Fix match_documents in Supabase</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#what">What changed on 30 October</a></li><li><a href="#symptoms">Is this your error?</a></li><li><a href="#quick">The three quick fixes, tested</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix that keeps the data private</a></li><li><a href="#agent">Stop your AI builder doing it again</a></li><li><a href="#other">Other reasons the connection breaks</a></li><li><a href="#sources">Sources and lab</a></li></ul>
+      <ul><li><a href="#what">What changed on 30 October</a></li><li><a href="#symptoms">Is this your error?</a></li><li><a href="#quick">The three quick fixes, tested</a></li><li><a href="#check">Check your project (read-only)</a></li><li><a href="#fix">The fix that keeps the data private</a></li><li><a href="#agent">Stop your AI builder doing it again</a></li><li><a href="#other">Other reasons the connection breaks</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

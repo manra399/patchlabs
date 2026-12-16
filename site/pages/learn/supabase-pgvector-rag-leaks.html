@@ -27,11 +27,11 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
 <li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
 <li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
 <li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
-<li><a href="/learn/supabase-pgvector-rag-leaks" aria-current="page">AI document search (pgvector)</a></li>
-<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks" aria-current="page">AI document search (pgvector)</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -43,13 +43,15 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
 <li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
-<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
@@ -57,21 +59,25 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
-<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
 </ul>
 <h2>Launch and other stacks</h2><ul>
 <li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
 <li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
 <li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
 <li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
 <li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
 </ul>
 </details></nav>
     <article class="docs-main prose guide">
@@ -198,7 +204,7 @@ Show me the migration and the diff before applying anything.</code></pre></div>
   <li><a href="https://supabase.com/docs/guides/database/functions">Supabase docs: database functions</a>, security definer and invoker (read 30 Nov 2026)</li>
   <li>Our lab scripts and raw output: Postgres 17, pgvector 0.8.7, PostgREST 12.2.12, synthetic data, run 30 Nov 2026.</li>
 </ul>
-
+      
       <div class="f-cta l-cta">
         <p class="lab">Free check</p>
         <h2>Is your documents table open? Check the migrations.</h2>
@@ -207,7 +213,7 @@ Show me the migration and the diff before applying anything.</code></pre></div>
         <div class="form-meta"><span>Free, no sign-up</span><span>Public repos only</span><span><a href="/tools/edge-function-check">Or check an Edge Function</a></span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 30 Nov 2026. The test database is synthetic; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-pgvector-rag-leaks">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/lovable-contact-form-rls-error" rel="prev"><span>Previous guide</span>Contact form fails with a row-level security error</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-permission-denied-new-table" rel="prev"><span>Previous guide</span>Lovable app broke on a new table? “Permission denied” (42501) and the fix that keeps it private</a><a class="next" href="/learn/supabase-select-returns-empty-array" rel="next"><span>Next guide</span>Supabase returns an empty array with no error. Why, and what’s the safe fix?</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
