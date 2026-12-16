@@ -205,6 +205,14 @@
 
   /* ---- free check forms: form[data-check-form] with inputs name=repo, name=email; error goes in [data-err] ---- */
   $$('form[data-check-form]').forEach(function (f) {
+    // weekly watch (api/watch.py): the finished check is re-run every week and changes are emailed; ticked by default, one-click stop in every email
+    var watchBox = f.parentNode.querySelector('.watch-opt input');
+    if (!watchBox) {
+      var opt = d.createElement('label'); opt.className = 'watch-opt';
+      watchBox = d.createElement('input'); watchBox.type = 'checkbox'; watchBox.checked = true; watchBox.name = 'watch';
+      opt.append(watchBox, ' Re-check it every week and email me what changes (free, stop any time)');
+      f.insertAdjacentElement('afterend', opt);
+    }
     f.addEventListener('submit', async function (e) {
       if (typeof window.api !== 'function') return; // no API helper: let the browser follow the form's action
       e.preventDefault();
@@ -212,7 +220,7 @@
       var label = btn.innerHTML;
       btn.disabled = true; btn.textContent = 'Starting…'; if (errEl) errEl.textContent = '';
       try {
-        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef() } });
+        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef(), watch: !!watchBox.checked } });
         location.href = '/check?id=' + encodeURIComponent(r.id);
       } catch (x) {
         if (errEl) errEl.textContent = x.message; else window.toast(x.message, 'err');

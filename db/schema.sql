@@ -390,3 +390,6 @@ CREATE TABLE IF NOT EXISTS page_views (
     n     integer NOT NULL DEFAULT 0,
     PRIMARY KEY (day, path, ref)
 );
+
+-- Free checks join weekly Watch when they finish, unless the person unticked it (api/watch.py, 16 Dec 2026).
+ALTER TABLE checks ADD COLUMN IF NOT EXISTS watch boolean NOT NULL DEFAULT true;

@@ -15,6 +15,13 @@
     <summary>Five free scans for an AI-built app on Supabase, in order: the builder's scan, Supabase's Security Advisor, a rules check of the migrations, a secrets and dependency scan, and a headers check, with what each catches and misses. Eight guides missing from the guides index are now listed.</summary>
   </entry>
   <entry>
+    <title>Every free check keeps watching</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-weekly-watch"/>
+    <id>https://patchlabs.dev/changelog#dec-16-weekly-watch</id>
+    <updated>2026-12-16T16:00:00Z</updated>
+    <summary>Run a free check and PatchLabs now re-checks the app every week and emails what is new, fixed or still open, with no sign-up. Untick the box for a single report; every email has a one-click stop link.</summary>
+  </entry>
+  <entry>
     <title>Anonymous page counts</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-page-counts"/>
     <id>https://patchlabs.dev/changelog#dec-16-page-counts</id>

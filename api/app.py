@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-import accounts, aiview, audit, core, interest, mcp_server, metrics, monitor, posture, receipts, rls, support, taxonomy, vitecheck, watchdog
+import accounts, aiview, audit, core, interest, mcp_server, metrics, monitor, watch, posture, receipts, rls, support, taxonomy, vitecheck, watchdog
 from core import (ADMIN_TOKEN, EMAIL_RE, FOUNDER_EMAIL, ORIGINS, SITE_URL, VERIFY_FILE, WORKER_TOKEN, bearer, clean_report, db, event, ip_hash, mail, notify,
                   parse_repo, pool, repo_has_code, repo_lookup, scrub, send_email, verify_info)  # noqa: F401 (send_email re-exported)
 
@@ -94,6 +94,7 @@ app.include_router(posture.router)
 app.include_router(aiview.router)
 app.include_router(interest.router)
 app.include_router(metrics.router)
+app.include_router(watch.router)
 app.include_router(vitecheck.router)
 
 
@@ -101,6 +102,7 @@ class NewCheck(BaseModel):
     email: str = Field(max_length=254, pattern=EMAIL_RE)
     repo: str = Field(max_length=200)
     ref: str | None = Field(None, max_length=200)  # who sent them: ?ref= on any page, or badge-<app> from a proof page
+    watch: bool = True  # re-check weekly once it finishes (the form's "re-check weekly" box); see watch.py
 
 
 REF_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
@@ -166,8 +168,8 @@ def create_check(body: NewCheck, request: Request, c=Depends(db)):
         raise HTTPException(429, "Too many requests today. Email manraj@patchlabs.dev and we'll help.")
     repo, branch = repo_lookup(repo)
     cid, code = uuid.uuid4(), "patchlabs-" + secrets.token_hex(8)
-    c.execute("INSERT INTO checks (id, email, repo, verify_code, ip_hash, branch, ref) VALUES (%s, %s, %s, %s, %s, %s, %s)",
-              (cid, email, repo, code, iph, branch, clean_ref(body.ref)))
+    c.execute("INSERT INTO checks (id, email, repo, verify_code, ip_hash, branch, ref, watch) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+              (cid, email, repo, code, iph, branch, clean_ref(body.ref), body.watch))
     event(c, cid, "requested", repo)
     link = f"{SITE_URL}/check?id={cid}"
     notify(c, cid, email, f"Your PatchLabs leak check for {repo}",
@@ -283,9 +285,11 @@ def result(cid: str, body: Result, c=Depends(db)):
     elif body.status != "failed":
         headline = {"done": "we found leaks and a tested fix is ready", "needs_review": "we found leaks; a person is reviewing the fix",
                     "no_leaks": "we found no data leaks"}[body.status]
+        a = watch.enroll(c, row) if row.get("watch", True) else None
+        extra = "\n\n".join(watch.watch_lines(a)) + "\n\n" if a else ""
         notify(c, cid, row["email"], f"Your PatchLabs leak check for {row['repo']} is ready",
                f"Your check of {row['repo']} has finished: {headline}.\n\nSee the report and the fix here:\n"
-               f"{SITE_URL}/check?id={cid}\n\nPatchLabs")
+               f"{SITE_URL}/check?id={cid}\n\n{extra}PatchLabs")
     return {"ok": True}
 
 

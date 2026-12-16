@@ -938,3 +938,10 @@ sup.fn a:hover { color: var(--ink); }
 .page-hero > .wrap, .hero > .wrap { position: relative; z-index: 1; }
 /* Marketing card titles in the display serif, like the home tiles (app UI cards stay Inter) */
 .sec .card > h3, .sec .card .tc-body > h3, .sec .tool-card h3, .page-hero + .sec .card h3 { font: 560 22px/1.2 var(--display); letter-spacing: -.01em; }
+
+/* Weekly-watch opt-in under every free-check form (added by site.js) */
+.watch-opt { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 14px; color: var(--muted); cursor: pointer; }
+.watch-opt input { width: 16px; height: 16px; accent-color: var(--brand); flex: none; }
+.h4-hero .watch-opt, .cta-panel .watch-opt { justify-content: center; }
+.cta-panel .watch-opt { color: rgba(255,255,255,.85); }
+.cta-panel .watch-opt input { accent-color: #fff; }

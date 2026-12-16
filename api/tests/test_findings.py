@@ -80,7 +80,8 @@ def test_first_seen_days_open_and_fixed_at(client):
 
 def test_anonymous_check_gets_tags_only(client):
     add_repo("acme/anon")
-    cid = client.post("/checks", json={"email": "x@example.com", "repo": "acme/anon"}).json()["id"]
+    # watch off: a watched free check joins an app (watch.py) and then gets the app's history fields too
+    cid = client.post("/checks", json={"email": "x@example.com", "repo": "acme/anon", "watch": False}).json()["id"]
     sql("UPDATE checks SET status = 'queued', verified_at = now() WHERE id = %s", (cid,))
     claim(client)
     finish_with(client, cid, [PROFILES, {"id": "PL-999", "title": "unknown"}, "not a dict"])

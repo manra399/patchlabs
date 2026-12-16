@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
-import alerts, audit, posture, taxonomy
+import alerts, audit, posture, taxonomy, watch
 from core import (FINISHED, NEXT_AT, SITE_URL, VERIFY_FILE, api_key, as_uuid, clean_text, client_apps, current_user, db, event, leaking,
                   limits, may_see_app, membership, notify, parse_repo, recent, record, repo_has_code, repo_lookup, require, scrub, usage,
                   verify_info)
@@ -165,7 +165,7 @@ def recipients(c, wid, aid):
 
 
 def notify_app_check(c, cid):
-    k = c.execute("SELECT k.id, k.status, k.summary, a.id AS app_id, a.repo, a.client_label, a.workspace_id, w.webhook_url, "
+    k = c.execute("SELECT k.id, k.status, k.summary, a.id AS app_id, a.repo, a.client_label, a.schedule, a.workspace_id, w.webhook_url, "
                   "w.webhook_secret, w.webhook_format, w.id AS wid "
                   "FROM checks k JOIN apps a ON a.id = k.app_id JOIN workspaces w ON w.id = a.workspace_id WHERE k.id = %s",
                   (cid,)).fetchone()
@@ -185,7 +185,10 @@ def notify_app_check(c, cid):
             lines.append("Still leaking: " + ", ".join(d["still_leaking"]))
         if d["suppressed"]:
             lines.append("Marked as intended by your team (no alert): " + ", ".join(d["suppressed"]))
-        lines += [f"See the report and the fix:\n{url}", f"Manage this app:\n{SITE_URL}/app/app?id={k['app_id']}", "PatchLabs"]
+        lines += [f"See the report and the fix:\n{url}", f"Manage this app:\n{SITE_URL}/app/app?id={k['app_id']}"]
+        if k["schedule"] != "off":
+            lines.append(f"Stop the {k['schedule']} checks for this app: {watch.stop_url(k['app_id'])}")
+        lines.append("PatchLabs")
         for email in recipients(c, k["workspace_id"], k["app_id"]):
             notify(c, cid, email, subject, "\n\n".join(lines))
     if k["webhook_url"]:
