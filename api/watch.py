@@ -56,7 +56,8 @@ def enroll(c, check):
 def watch_lines(a):
     return [f"Weekly watch is on for {a['repo']}: we'll re-check it every week and email you what's new, what's fixed and "
             "what's still open. No sign-up needed. To see all your apps, sign in with this email at " + f"{SITE_URL}/app/login",
-            f"Stop the weekly checks for this app: {stop_url(a['id'])}"]
+            f"Stop the weekly checks for this app: {stop_url(a['id'])}",
+            "Weekly Supabase security tips: https://www.linkedin.com/company/patchlabsdev"]
 
 
 PAGE = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"

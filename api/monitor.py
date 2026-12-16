@@ -188,7 +188,7 @@ def notify_app_check(c, cid):
         lines += [f"See the report and the fix:\n{url}", f"Manage this app:\n{SITE_URL}/app/app?id={k['app_id']}"]
         if k["schedule"] != "off":
             lines.append(f"Stop the {k['schedule']} checks for this app: {watch.stop_url(k['app_id'])}")
-        lines.append("PatchLabs")
+        lines.append("Weekly Supabase security tips: https://www.linkedin.com/company/patchlabsdev\n\nPatchLabs")
         for email in recipients(c, k["workspace_id"], k["app_id"]):
             notify(c, cid, email, subject, "\n\n".join(lines))
     if k["webhook_url"]:
