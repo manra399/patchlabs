@@ -326,7 +326,7 @@ order by table_name, column_name;""", "check-pl-004.sql"),
         "~          {stranger} set full_name",
         "~            on owner's row → 0 rows {DENIED}",
     ], '<span class="pill plain">test SQL in the report</span><span>Illustrative output · fake rows</span>'),
-    proof_note="""<p>Be clear about what is automatic. The lab's three-identity proof covers <strong>reads</strong> on every check. For write findings like this one, the report includes the test above as SQL for your engineer to run in the lab or a branch database; it is not yet part of the automatic proof.</p>""" +
+    proof_note="""<p>Be clear about what is automatic. The lab's three-identity proof covers <strong>reads</strong> on every check. For write findings like this one, the report includes the test above as SQL for your engineer to run in the lab or a branch database; it is not yet part of the automatic proof. The one exception is privilege columns (<code>role</code>, <code>is_admin</code>, <code>tier</code> and similar): since 16 Dec 2026 the lab tests those writes automatically as <a href="/findings/pl-013">PL-013</a>.</p>""" +
     sql("""begin;
 set local role authenticated;
 select set_config('request.jwt.claims',
@@ -741,7 +741,8 @@ echo "!.env.example" >> .gitignore""", "the change"),
 
 # ================================================================== v3 findings (10 Nov 2026)
 # line: "lab" or "code". status: "live" (PatchLabs tests for it today) or "coming" (educational page only).
-# Lab checks PL-012..016 and PL-019 are not built this round (V3.md status update): keep them "coming" until they ship.
+# Lab checks PL-012, PL-014, PL-016 and PL-019 are not built yet (V3.md status update): keep them "coming" until they ship.
+# PL-013 (lab/escalation.py) and PL-015 (lab/storage_probe.py on the real storage-api) went live 16 Dec 2026.
 
 COMING_LAB = """<p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>"""
 
@@ -813,12 +814,13 @@ rollback;""", "check-pl-012.sql"),
 
 # ------------------------------------------------------------------ PL-013
 F.append(dict(
-    id="PL-013", slug="pl-013", group="data", line="lab", status="coming",
+    id="PL-013", slug="pl-013", group="data", line="lab", status="live",
     title="Users can make themselves admin",
     short="A role column or roles table that users can write to. One request turns a normal account into an admin.",
-    desc="PL-013: users can give themselves the admin role in a Supabase app through a role column or roles table they can write to. How to check, the fix, and why it's critical.",
-    sev="critical", who="Anyone who signs up", found="Not tested yet: coming to PatchLabs Lab",
-    proof="Coming",
+    desc="PL-013: users can give themselves the admin role in a Supabase app through a role column or roles table they can write to. How PatchLabs Lab tests it, how to check, the fix, and why it's critical.",
+    sev="critical", sevlabel="critical (high if it opens nothing yet)", who="Anyone who signs up",
+    found="PatchLabs Lab (from 16 Dec 2026)",
+    proof="Lab-proven per app, and every fix is re-tested the same way",
     what="""<p>Many apps keep each user's role in the database: a <code>role</code> column on <code>profiles</code>, or a separate <code>user_roles</code> table read by a helper such as <code>has_role()</code>. Every admin policy then trusts that value. PL-013 means a normal user can write it.</p>
 <p>Two shapes are common. In the first, users may update their own profile row and nothing limits which columns they change, so <code>update profiles set role = 'admin'</code> on their own row succeeds (the policy shape is <a href="/findings/pl-004">PL-004</a>). In the second, the roles table has an insert policy like <code>with check (auth.uid() = user_id)</code>, meant as "users can create their own role row", which also lets a user insert the row <em>(their id, 'admin')</em>.</p>""",
     why="""<p>AI builders are good at producing a roles table, a <code>has_role</code> function and admin policies, which looks like a complete design. The write side gets less attention. The sign-up flow needs to create a role row, the quickest way to allow that is to let users insert their own, and nobody constrains the value. Profile edit forms add a generic "users can update own profile" policy that covers every column, including <code>role</code>.</p>""",
@@ -884,7 +886,22 @@ rollback;""", "try-pl-013.sql"),
     """<p>For a role column on <code>profiles</code>, limit which columns users may change. The column grant is what blocks the role change:</p>""" +
     sql("""revoke update on public.profiles from authenticated;
 grant update (full_name, avatar_url) on public.profiles to authenticated;""", "variant: role column on profiles"),
-    proof_tr=None, proof_note=COMING_LAB,
+    proof_tr=tr("lab proof · public.profiles.role", [
+        "{STEP:BEFORE}  {stranger} set own role = 'admin' → stuck   {LEAK}",
+        "~          then reads +1 invoices, +1 profiles  {LEAK}",
+        "{STEP:AFTER}   {stranger} set own role         → denied  {DENIED}",
+        "~          {owner} edits own full_name     → 1 row   {OK}",
+    ], '<span class="pill plain">automatic, per app</span><span>From our deliberately insecure demo app · fake rows</span>'),
+    proof_note="""<p>The lab rebuilds your database from <code>supabase/migrations</code> in a disposable Postgres with no network. Then, for every table that has an owner column and a privilege-like column (<code>role</code>, <code>roles</code>, <code>is_admin</code>, <code>is_staff</code>, <code>tier</code>, <code>permissions</code> and similar):</p>
+<ul>
+<li>A fake victim gets rows everywhere. A fake signed-in stranger gets an ordinary row (<code>false</code>, <code>'user'</code> or a non-admin enum label).</li>
+<li>As the stranger, it runs what your app would let them send: an update of that column on their own row, and for roles tables such as <code>user_roles</code> an insert of their own row, with admin-like values (<code>true</code>, <code>'admin'</code>, an admin enum label).</li>
+<li>It counts as proven only if the value is still there when the database owner reads the row back. A guard trigger, a <code>WITH CHECK</code>, a column grant or a policy that refuses it all count as refused.</li>
+<li>The report says what the new privilege opened: how many more rows of other people's data the stranger could then read.</li>
+</ul>
+<p>Every attempt runs inside a transaction that is rolled back. Nothing touches your live project.</p>
+<p>The same test runs again after the fix on every privilege column, not only the ones found. A fix fails if anyone can still promote themselves, or if owners can no longer edit their own name or phone. So a fix that gates reads on <code>is_admin()</code> while users can still write <code>role</code> never passes.</p>
+<p>Limits: numeric role ids, and privileges stored in other shapes (JSON settings, <code>user_metadata</code>, which is <a href="/findings/pl-019">PL-019</a>), are not tried.</p>""",
     intended="""<p>Never for roles that unlock other people's data. A user choosing a harmless account type at sign-up ("buyer" or "seller") can be fine if neither type grants access to anything extra. Constrain the values so "admin" can't sneak in: <code>with check (auth.uid() = user_id and role in ('buyer', 'seller'))</code>.</p>""",
     sevwhy="""<p>Critical. An admin role usually unlocks every admin policy and every admin screen at once, and getting it needs only a free account and one request.</p>""",
     study=None, lint=None,
@@ -948,12 +965,13 @@ rollback;""", "check-pl-014.sql"),
 
 # ------------------------------------------------------------------ PL-015
 F.append(dict(
-    id="PL-015", slug="pl-015", group="data", line="lab", status="coming",
+    id="PL-015", slug="pl-015", group="data", line="lab", status="live",
     title="Stored files readable or writable by anyone",
     short="The bucket is private, but its storage policies let anyone read, upload, replace or delete other people's files.",
-    desc="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How to check, the per-user folder fix, and how it differs from a public bucket.",
-    sev="high", who="Anyone the policy applies to, often anon", found="Not tested yet: coming to PatchLabs Lab",
-    proof="Coming",
+    desc="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How PatchLabs Lab tests it on the real Storage API, how to check, the per-user folder fix, and how it differs from a public bucket.",
+    sev="high", who="Anyone the policy applies to, often anon",
+    found="PatchLabs Lab, on the real Storage server (from 16 Dec 2026)",
+    proof="Lab-proven per app: what a visitor and a stranger did to a victim's file",
     what="""<p>Supabase Storage keeps a row for every file in <code>storage.objects</code>, and row level security policies on that table decide who can download, list, upload, replace and delete files through the Storage API. PL-015 means one of those policies checks only the bucket, for example <code>using (bucket_id = 'documents')</code>, so it covers every file in the bucket and, with no <code>to</code> clause, logged-out visitors as well.</p>
 <p>This is different from <a href="/findings/pl-007">PL-007</a>. A public bucket serves files by URL to anyone, without checking the read policy. A private bucket with a broad read policy is just as open to anyone who asks the API, and a broad insert, update or delete policy is worse: anyone can upload into your bucket, replace another user's file, or delete it.</p>""",
     why="""<p>Uploading is where builders meet their first storage error, "new row violates row-level security policy". The quick fix is one policy per command that names only the bucket. The safer per-user folder pattern needs the upload path to start with the user's id, which means changing the upload code too, so it gets skipped.</p>""",
@@ -994,7 +1012,20 @@ rollback;""", "check-pl-015.sql"),
 +   using (bucket_id = 'documents'
 +     and (storage.foldername(name))[1] = (select auth.uid())::text);""", "supabase/migrations/…_fix_storage.sql") +
     """<p>The code change that goes with it: upload to <code>`${user.id}/${file.name}`</code>, and show files with <code>createSignedUrl(path, 60)</code>. Replacing a file with <code>upsert: true</code> also needs matching select and update policies.</p>""",
-    proof_tr=None, proof_note=COMING_LAB,
+    proof_tr=tr("storage lab · bucket receipts", [
+        "{STEP:BEFORE}  victim file in users/<victim id>/",
+        "~          {anon}      download, list   → refused  {DENIED}",
+        "~          {stranger}  download, list   → worked   {LEAK}",
+        "{STEP:AFTER}   {stranger}  download, list   → refused  {DENIED}",
+    ], '<span class="pill plain">before: automatic, per app</span><span>After: the same lab re-run on the fixed copy · demo app, fake files</span>'),
+    proof_note="""<p>The lab runs Supabase's own Storage server (<code>supabase/storage-api</code>) against your rebuilt database, on a private Docker network with no route out. For every bucket your migrations create:</p>
+<ul>
+<li>A fake victim's file is uploaded with the service key. Then an anonymous visitor and a signed-in stranger try to download it (by public URL and through the API), list it, overwrite it (upload with upsert, and update), delete it, and plant a file in the victim's folder.</li>
+<li>Each write is checked and the victim file restored. Only what actually happened to the victim's file counts; planting a new file is noted but not counted.</li>
+<li>The victim file goes where your app keeps it. That means <code>&lt;user id&gt;/…</code>, plus the folder layout your own upload code uses (for example <code>users/${user.id}/${file.name}</code>) and any fixed folder names your bucket's policies check, up to four layouts in all.</li>
+</ul>
+<p>Since 16 Dec 2026 this catches a policy that checks the wrong folder, such as <code>(storage.foldername(name))[1] = 'users'</code>, which lets every signed-in user read every file under <code>users/</code>. An earlier version tried only <code>&lt;user id&gt;/…</code> and missed it.</p>
+<p>Limits: the report proves who can do what to each bucket. The fix may include storage policy changes, but the automatic re-test after a fix does not cover storage yet. Paths built from values other than the user's id (an organisation id, say) are tried with the user's id in their place.</p>""",
     intended="""<p>Public reads of public assets, such as avatars or product photos, are fine: use a public bucket or a read policy limited to that bucket. Anonymous uploads are rarely intended. If a public form must accept files, limit the bucket's file size and allowed file types in its settings, and never let the public read that bucket back.</p>""",
     sevwhy="""<p>High. Reading other people's files often means ID documents, invoices or contracts, and write access lets anyone replace a file your users will download and trust.</p>""",
     study=None, lint=None,

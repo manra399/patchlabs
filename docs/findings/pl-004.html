@@ -145,6 +145,8 @@
         <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
         <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
         <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
+        <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
       </ul>
       <h2>Code · repo</h2>
@@ -190,9 +192,7 @@
       <h2>Not tested yet · coming</h2>
       <ul>
         <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
-        <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
         <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
-        <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
       </ul>
       </details>
@@ -292,7 +292,7 @@ order by table_name, column_name;</code></pre>
 </pre>
   <div class="window-foot"><span class="pill plain">test SQL in the report</span><span>Illustrative output · fake rows</span></div>
 </div>
-      <p>Be clear about what is automatic. The lab's three-identity proof covers <strong>reads</strong> on every check. For write findings like this one, the report includes the test above as SQL for your engineer to run in the lab or a branch database; it is not yet part of the automatic proof.</p><div class="code">
+      <p>Be clear about what is automatic. The lab's three-identity proof covers <strong>reads</strong> on every check. For write findings like this one, the report includes the test above as SQL for your engineer to run in the lab or a branch database; it is not yet part of the automatic proof. The one exception is privilege columns (<code>role</code>, <code>is_admin</code>, <code>tier</code> and similar): since 16 Dec 2026 the lab tests those writes automatically as <a href="/findings/pl-013">PL-013</a>.</p><div class="code">
   <div class="code-bar"><span class="name">write-test-pl-004.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>begin;
 set local role authenticated;

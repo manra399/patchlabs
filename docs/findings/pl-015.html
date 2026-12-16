@@ -6,12 +6,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PL-015 Stored files readable or writable by anyone | PatchLabs findings</title>
-<meta name="description" content="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How to check, the per-user folder fix, and how it differs from a public bucket.">
+<meta name="description" content="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How PatchLabs Lab tests it on the real Storage API, how to check, the per-user folder fix, and how it differs from a public bucket.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-015">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
 <meta property="og:title" content="PL-015 Stored files readable or writable by anyone | PatchLabs findings">
-<meta property="og:description" content="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How to check, the per-user folder fix, and how it differs from a public bucket.">
+<meta property="og:description" content="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How PatchLabs Lab tests it on the real Storage API, how to check, the per-user folder fix, and how it differs from a public bucket.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-015">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PL-015 Stored files readable or writable by anyone | PatchLabs findings">
-<meta name="twitter:description" content="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How to check, the per-user folder fix, and how it differs from a public bucket.">
+<meta name="twitter:description" content="PL-015: storage.objects policies in a Supabase app let anyone read, upload or delete files in a bucket. How PatchLabs Lab tests it on the real Storage API, how to check, the per-user folder fix, and how it differs from a public bucket.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)">
@@ -145,6 +145,8 @@
         <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
         <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
         <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
+        <li><a href="/findings/pl-015" aria-current="page"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
       </ul>
       <h2>Code · repo</h2>
@@ -190,27 +192,25 @@
       <h2>Not tested yet · coming</h2>
       <ul>
         <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
-        <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
         <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
-        <li><a href="/findings/pl-015" aria-current="page"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
       </ul>
       </details>
     </nav>
-    <article class="docs-main prose finding is-coming">
+    <article class="docs-main prose finding">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/findings/">Findings</a></li><li aria-current="page">PL-015</li></ol></nav>
       <header class="f-head">
-        <div class="f-id"><span class="f-chip">PL-015</span><span class="pill sev-high">high</span><span class="pill pending">coming · not tested yet</span></div>
+        <div class="f-id"><span class="f-chip">PL-015</span><span class="pill sev-high">high</span><span class="pill plain">Lab</span></div>
         <h1>Stored files readable or writable by anyone</h1>
         <p class="lede">The bucket is private, but its storage policies let anyone read, upload, replace or delete other people's files.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone the policy applies to, often anon</dd></div>
-          <div><dt>Found by</dt><dd>Not tested yet: coming to PatchLabs Lab</dd></div>
-          <div><dt>Status</dt><dd>Coming</dd></div>
+          <div><dt>Found by</dt><dd><a href="/product/lab">PatchLabs Lab</a>, on the real Storage server (from 16 Dec 2026)</dd></div>
+          <div><dt>Lab proof</dt><dd>Lab-proven per app: what a visitor and a stranger did to a victim's file</dd></div>
         </dl>
       </header>
-      <div class="callout limit"><p><strong>PatchLabs does not test for this yet (coming).</strong> This page explains the problem, how to check your own project and how to fix it. The Lab’s live checks today are PL-001 to PL-008; this one is not part of any report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
+      
 
       <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
       <p>Supabase Storage keeps a row for every file in <code>storage.objects</code>, and row level security policies on that table decide who can download, list, upload, replace and delete files through the Storage API. PL-015 means one of those policies checks only the bucket, for example <code>using (bucket_id = 'documents')</code>, so it covers every file in the bucket and, with no <code>to</code> clause, logged-out visitors as well.</p>
@@ -270,7 +270,7 @@ rollback;</code></pre>
 <span class="add">  using (bucket_id = 'documents'</span>
 <span class="add">    and (storage.foldername(name))[1] = (select auth.uid())::text);</span></code></pre>
 </div><p>The code change that goes with it: upload to <code>`${user.id}/${file.name}`</code>, and show files with <code>createSignedUrl(path, 60)</code>. Replacing a file with <code>upsert: true</code> also needs matching select and update policies.</p>
-      <p class="small muted">PatchLabs doesn’t write this fix yet. Review the SQL with your engineer and add it as a new migration.</p>
+      <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
       <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
@@ -278,11 +278,27 @@ rollback;</code></pre>
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>My Supabase storage bucket is private, but its storage policies let users read, upload, replace or delete other people's files. Rewrite the storage.objects policies so each user can only access files under a folder named with their own user id (for example (storage.foldername(name))[1] = auth.uid()::text). Write it as a new migration. Show me the exact change before you apply it, and don't change anything else.</code></pre>
 </div>
-      <p class="small muted">PatchLabs doesn’t test for this yet, so have your engineer review the change.</p>
+      <p class="small">Then check again with the <a href="/tools/rls-check">free RLS check</a>, or <a href="/#check">run the full free check</a> on your repo.</p>
 
-      <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>How PatchLabs will test it</h2>
-      
-      <p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>
+      <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>The proof it runs</h2>
+      <div class="window">
+  <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">storage lab · bucket receipts</span></div>
+<pre class="transcript lines">
+<span class="ln"><span class="step">[BEFORE]</span>  victim file in users/&lt;victim id&gt;/</span>
+<span class="ln">          <span class="k">anon</span>      download, list   → refused  <span class="deny">DENIED</span></span>
+<span class="ln">          <span class="k">stranger</span>  download, list   → worked   <span class="leak">LEAK</span></span>
+<span class="ln"><span class="step">[AFTER]</span>   <span class="k">stranger</span>  download, list   → refused  <span class="deny">DENIED</span></span>
+</pre>
+  <div class="window-foot"><span class="pill plain">before: automatic, per app</span><span>After: the same lab re-run on the fixed copy · demo app, fake files</span></div>
+</div>
+      <p>The lab runs Supabase's own Storage server (<code>supabase/storage-api</code>) against your rebuilt database, on a private Docker network with no route out. For every bucket your migrations create:</p>
+<ul>
+<li>A fake victim's file is uploaded with the service key. Then an anonymous visitor and a signed-in stranger try to download it (by public URL and through the API), list it, overwrite it (upload with upsert, and update), delete it, and plant a file in the victim's folder.</li>
+<li>Each write is checked and the victim file restored. Only what actually happened to the victim's file counts; planting a new file is noted but not counted.</li>
+<li>The victim file goes where your app keeps it. That means <code>&lt;user id&gt;/…</code>, plus the folder layout your own upload code uses (for example <code>users/${user.id}/${file.name}</code>) and any fixed folder names your bucket's policies check, up to four layouts in all.</li>
+</ul>
+<p>Since 16 Dec 2026 this catches a policy that checks the wrong folder, such as <code>(storage.foldername(name))[1] = 'users'</code>, which lets every signed-in user read every file under <code>users/</code>. An earlier version tried only <code>&lt;user id&gt;/…</code> and missed it.</p>
+<p>Limits: the report proves who can do what to each bucket. The fix may include storage policy changes, but the automatic re-test after a fix does not cover storage yet. Paths built from values other than the user's id (an organisation id, say) are tried with the user's id in their place.</p>
 
       <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
       <p>Public reads of public assets, such as avatars or product photos, are fine: use a public bucket or a read policy limited to that bucket. Anonymous uploads are rarely intended. If a public form must accept files, limit the bucket's file size and allowed file types in its settings, and never let the public read that bucket back.</p>
@@ -298,8 +314,8 @@ rollback;</code></pre>
 
       <div class="f-cta">
         <p class="lab">Free check</p>
-        <h2>Check what PatchLabs does test today</h2>
-        <p>This check is coming. Today’s free check rebuilds your database from your migrations, tests it as a visitor, a stranger and the owner (PL-001 to PL-008), and reads your repo for keys and risky code.</p>
+        <h2>Does your app have PL-015?</h2>
+        <p>Paste your public repo. We rebuild the database from your migrations, test it as a visitor, a stranger and the owner, and hand you the proven fix.</p>
         <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
           <div class="in">
             <label class="sr-only" for="repo-f015">Public GitHub repo</label>
@@ -320,7 +336,7 @@ rollback;</code></pre>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#what">What it is</a></li><li><a href="#why">Why AI builders produce it</a></li><li><a href="#example">Example</a></li><li><a href="#check">Check it yourself</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder</a></li><li><a href="#proof">How we test it</a></li><li><a href="#intended">When it’s intended</a></li><li><a href="#severity">Severity</a></li><li><a href="#related">Related</a></li></ul>
+      <ul><li><a href="#what">What it is</a></li><li><a href="#why">Why AI builders produce it</a></li><li><a href="#example">Example</a></li><li><a href="#check">Check it yourself</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder</a></li><li><a href="#proof">The proof</a></li><li><a href="#intended">When it’s intended</a></li><li><a href="#severity">Severity</a></li><li><a href="#related">Related</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

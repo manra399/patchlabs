@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-16T16:00:00Z</updated>
+  <updated>2026-12-16T18:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Lab: users making themselves admin, and stored files</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-lab-admin-storage"/>
+    <id>https://patchlabs.dev/changelog#dec-16-lab-admin-storage</id>
+    <updated>2026-12-16T18:00:00Z</updated>
+    <summary>Two Lab checks are live. PL-013: a signed-in stranger tries to give themselves a role, admin flag or paid tier in the rebuilt database; proven when the value sticks, with what it then opened, and every fix is re-tested the same way. PL-015: on the real Supabase Storage server, a visitor and a stranger try to download, list, overwrite and delete another user's file, stored where the app's own upload code puts it.</summary>
+  </entry>
   <entry>
     <title>Guide: free security scans for a vibe-coded app</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-16-free-scans"/>
