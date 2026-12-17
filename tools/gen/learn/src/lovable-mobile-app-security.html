@@ -1,0 +1,69 @@
+title: Lovable mobile app security: what to check before you submit to the App Store
+description: Lovable now builds iPhone and Android apps that share your web app's database. What that changes for data exposure, store privacy answers and keys in the bundle.
+h1: Lovable mobile app security: what to check before you submit to the App Store
+navtitle: Lovable mobile app security
+topic: supabase
+order: 7
+short: Lovable's mobile apps share the web app's database and accounts. What to check, and what the app bundle exposes, before store review.
+lede: A Lovable mobile app is not a separate, safer thing: Lovable's docs say the app and the website share one database and one set of user accounts. So a mobile app is only as private as the database rules behind your web app, and the app file itself, which anyone can download, carries whatever public keys you put in it.
+tldr: The mobile app reads the same database as your web app, so fix database rules first, then build the app. || Anything in an Expo variable starting EXPO_PUBLIC_ ends up readable inside the app file. Public keys are fine there; secret keys are not. || The store privacy form is a list of claims about your data. Check each claim against your tables before you submit it.
+findings: PL-001, PL-002, PL-008, PL-010
+checked: 2026-12-17
+---
+<h2 id="what">What did Lovable launch?</h2>
+<p>On 17 Dec 2026 Lovable announced native iPhone and Android apps built from the same project as your web app. Per Lovable’s blog and docs (the feature is marked beta), the apps use Expo and React Native, run against the project’s existing backend (Lovable Cloud by default, or your own Supabase project), and Lovable prepares the store listing, including privacy details and a test account for the reviewer. The first prompt that adds a mobile app is free until 31 Dec 2026, up to 20 credits; the offer terms differ slightly between the blog and the docs.</p>
+<p>None of that changes where your users’ data lives. It adds a second front door to the same database.</p>
+
+<h2 id="shared">Why does a shared database matter?</h2>
+<p>If the mobile app and the website share one database and accounts, every row-level security (RLS) rule, or the lack of one, applies to both. An app built with a mobile screen on top of a table that lets any signed-in user read every row leaks the same rows from the phone and from a script. Fixing the screen does nothing. Fix the rules in the database.</p>
+<p>In the PatchLabs lab study (Nov 2026) of 318 public Lovable and Supabase apps, 97 (31%) let the wrong people read personal data on our 24 Nov 2026 re-check. The study covers web apps. We have not measured mobile apps, and we do not claim they are better or worse. The point is only that they inherit whatever the database does.</p>
+
+<h2 id="bundle">What does the app file expose?</h2>
+<p>A phone app is a file that anyone can download and open. Expo’s docs say variables named <code>EXPO_PUBLIC_…</code> are copied into the JavaScript bundle when the app is built, and that sensitive values such as private keys must not use that prefix, because anyone running the app can read them in plain text.</p>
+<p>For a Supabase backend, that sorts your keys into two groups:</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Value</th><th scope="col">In the app file?</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Project URL and <code>anon</code> (publishable) key</th><td>Expected</td><td>Built to be public. What it can read is decided by RLS.</td></tr>
+<tr><th scope="row"><code>service_role</code> key</th><td>Never</td><td>Bypasses RLS. Anyone who unpacks the app owns your database.</td></tr>
+<tr><th scope="row">Payment, email or AI provider secret keys</th><td>Never</td><td>Call them from a server or Edge Function that checks who is asking.</td></tr>
+</tbody></table></div>
+<p>The free <a href="/tools/key-check">key check</a> runs in your browser and tells you which kind of key a string is, without uploading it. If a secret key has been in the app, in the web code or in git history, rotate it. Removing it from the latest build is not enough, because old builds stay installed on phones.</p>
+
+<h2 id="privacy">What about the store privacy form?</h2>
+<p>Lovable says it prepares the privacy details for the listing. Treat that as a draft of claims you are making to Apple and Google about your users’ data. Before you submit, check each one against your tables:</p>
+<ul>
+<li><strong>What you collect.</strong> List the tables that hold personal data (email, name, location, messages, photos) and confirm each is in your answers.</li>
+<li><strong>Who can read it.</strong> For each of those tables, test as a logged-out visitor and as a signed-in stranger. If either can read someone else’s rows, the form is wrong however it is worded.</li>
+<li><strong>Storage buckets.</strong> Profile photos and uploads sit in buckets with their own rules. A public bucket means anyone with a link can fetch the file.</li>
+<li><strong>Reviewer test account.</strong> A test account created for the store reviewer is a real account on your real backend. Give it no admin role and no real person’s data.</li>
+</ul>
+
+<h2 id="steps">What is the order of work?</h2>
+<ol>
+<li>Run the checks in <a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a> against the database the mobile app will use. Fix RLS first.</li>
+<li>Search the project and its git history for secret keys. Move any to a server function.</li>
+<li>Build the mobile app. Re-read the <code>.env</code> and app config for <code>EXPO_PUBLIC_</code> names and confirm each value is one you would print on a billboard.</li>
+<li>Fill in the store privacy answers from the tables you tested, not from memory.</li>
+<li>After release, re-check when you add a table. New tables ship without RLS unless you turn it on.</li>
+</ol>
+<p>A free first look at a public repo is the <a href="/tools/rls-check">RLS check</a>, which reads the migrations without running anything. For a check that rebuilds the database in a lab and tests it as a stranger, see <a href="/pricing">pricing</a>; it is free for up to five apps.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is a Lovable mobile app more secure than the web app?</h3>
+<p>Not by itself. Lovable’s docs say both share one database and one set of accounts, so the same rules protect or fail to protect both.</p>
+<h3>Can people read the keys inside my mobile app?</h3>
+<p>Yes. The app is a downloadable file, and Expo’s docs say values in <code>EXPO_PUBLIC_</code> variables are readable in plain text from it. Only put keys there that are meant to be public, such as the Supabase <code>anon</code> key.</p>
+<h3>Does passing App Store review mean my data is protected?</h3>
+<p>No. Review checks the app against store guidelines. It does not test who can read your database.</p>
+<h3>Do I need a Supabase project of my own?</h3>
+<p>No. Lovable Cloud is the default backend. The checks here apply either way, because they test the database rules, not the hosting choice.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://lovable.dev/blog/native-mobile-apps-in-lovable">Lovable blog: native mobile apps in Lovable</a> (17 Dec 2026, checked 17 Dec 2026)</li>
+<li><a href="https://docs.lovable.dev/features/mobile-apps">Lovable docs: mobile apps (beta)</a> (checked 17 Dec 2026)</li>
+<li><a href="https://docs.expo.dev/guides/environment-variables/">Expo docs: environment variables</a> (checked 17 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase docs: API keys</a> (checked 17 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 17 Dec 2026)</li>
+</ul>
