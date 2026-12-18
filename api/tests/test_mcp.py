@@ -307,3 +307,13 @@ def test_fix_as_pull_request_prompt(client):
     assert ok.status_code == 200 and ok.json()["result"]["messages"]
     bad = mrpc(client, "prompts/get", {"name": "fix_as_pull_request", "arguments": {"repo": "acme/shop"}})
     assert bad.status_code == 400 and bad.json()["error"]["code"] == -32020
+
+
+def test_server_card_matches_server_json(client):
+    card = client.get("/mcp/server-card").json()
+    reg = json.load(open(os.path.join(ROOT, "server.json")))
+    for k in ("name", "title", "description", "version", "websiteUrl", "repository"):
+        assert card[k] == reg[k], k
+    assert len(card["description"]) <= 100
+    assert [r["url"] for r in card["remotes"]] == [r["url"] for r in reg["remotes"]]
+    assert client.get("/mcp/public/server-card").json() == card

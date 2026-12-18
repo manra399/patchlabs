@@ -1,0 +1,17 @@
+{
+  "version": "0.1-draft",
+  "publisher": {"name": "PatchLabs", "url": "https://patchlabs.dev"},
+  "entries": [
+    {
+      "type": "application/mcp-server-card+json",
+      "name": "PatchLabs",
+      "description": "Finds personal-data leaks in Supabase/Lovable apps: free RLS and headers checks, proven fixes.",
+      "url": "https://api.patchlabs.dev/mcp/server-card"
+    },
+    {
+      "type": "text/plain",
+      "name": "llms.txt",
+      "url": "https://patchlabs.dev/llms.txt"
+    }
+  ]
+}

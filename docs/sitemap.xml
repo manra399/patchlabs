@@ -9,7 +9,7 @@
   <url><loc>https://patchlabs.dev/compare/aws-continuum</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/free-supabase-security-scanners</loc><lastmod>2026-12-16T13:58:03Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/keybrum</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/compare/lovable-security-scan</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/compare/lovable-security-scan</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/manual-pentest</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/opviva</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/rescue-agencies</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
@@ -38,16 +38,16 @@
   <url><loc>https://patchlabs.dev/docs/webhooks</loc><lastmod>2026-11-16T05:18:22Z</lastmod></url>
   <url><loc>https://patchlabs.dev/early-access</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-001</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-002</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-001</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-002</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-003</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-004</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-005</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-006</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-007</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-008</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-008</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-009</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-010</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-010</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-011</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-012</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-013</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
@@ -96,7 +96,7 @@
   <url><loc>https://patchlabs.dev/integrations</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
   <url><loc>https://patchlabs.dev/leaking-now</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/ai-builder-scan-vs-independent-check</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/ai-builder-scan-vs-independent-check</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-chat-output-xss</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-coding-agent-key-egress</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/bolt-replit-app-security</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
@@ -108,11 +108,11 @@
   <url><loc>https://patchlabs.dev/learn/firebase-security-rules-basics</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/first-hour-after-a-leak</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/free-security-scan-vibe-coded-app</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/is-my-lovable-app-secure</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/is-my-lovable-app-secure</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-supabase-anon-key-safe</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-using-true-safe-supabase</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-app-due-diligence</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/lovable-apps-expose-data-study</loc><lastmod>2026-12-18T12:35:09+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/lovable-apps-expose-data-study</loc><lastmod>2026-12-18T12:35:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-authentication-errors</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-contact-form-rls-error</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-debugging-decay</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
@@ -159,7 +159,7 @@
   <url><loc>https://patchlabs.dev/learn/vibe-coded-app-security-checklist</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/vibe-coding-security-risks</loc><lastmod>2026-12-17T23:13:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/legal/acceptable-use</loc><lastmod>2026-11-10T09:16:58Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/legal/cookies</loc><lastmod>2026-12-16T11:22:35Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/legal/cookies</loc><lastmod>2026-12-18T12:48:00+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/legal/disclosure-policy</loc><lastmod>2026-11-10T09:16:58Z</lastmod></url>
   <url><loc>https://patchlabs.dev/legal/dpa</loc><lastmod>2026-11-25T20:53:53Z</lastmod></url>
   <url><loc>https://patchlabs.dev/legal/privacy</loc><lastmod>2026-12-16T14:51:47Z</lastmod></url>

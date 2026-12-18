@@ -308,6 +308,9 @@
   try {
     if (navigator.sendBeacon && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
       var ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+      // AI apps often send no referrer but tag links (utm_source=chatgpt.com; Google AI features use googsrc=ai-uk):
+      // count those under that source name, still with nothing that identifies the visitor
+      if (!ref || ref === location.hostname) { try { var q = new URLSearchParams(location.search); ref = (q.get('utm_source') || (q.get('googsrc') ? 'google-' + q.get('googsrc') : '') || ref).toLowerCase().slice(0, 60); } catch (e) {} }
       navigator.sendBeacon('https://api.patchlabs.dev/t', new Blob([JSON.stringify({ p: location.pathname, r: ref })], { type: 'text/plain' }));
     }
   } catch (e) {}

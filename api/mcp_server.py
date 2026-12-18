@@ -10,7 +10,7 @@ Dual-era (spec "Versioning and Compatibility", 2026-07-28):
 Prompts (both eras): fix_as_pull_request, a recipe for the user's own coding agent to take a check's tested fix and open it as a
 pull request for the repo owner to approve. PatchLabs itself never gets write access and never merges.
 Not implemented (so not advertised): resources, subscriptions/listen, tasks, MRTR input requests, logging."""
-import base64, binascii, json, re
+import base64, binascii, json, logging, re
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -384,6 +384,8 @@ def one(m, request, c, public=False, batched=False):
         return unsupported(mid, header), 400
     # legacy: handshake versions, answered statelessly
     if method == "initialize":
+        ci = params.get("clientInfo") if isinstance(params.get("clientInfo"), dict) else {}
+        log.info("mcp_client name=%s version=%s public=%s", str(ci.get("name", "?"))[:60], str(ci.get("version", "?"))[:30], public)
         asked = params.get("protocolVersion")
         res = {"protocolVersion": asked if asked in LEGACY else LEGACY[0], "capabilities": CAPS,
                "serverInfo": SERVER_INFO, "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS}
@@ -454,6 +456,31 @@ async def serve(request, public):
         if len(raw) > MAX_BODY:
             return refuse(413, "Request body too large")
     return await run_in_threadpool(handle, bytes(raw), request, public)
+
+
+DESCRIPTION = "Finds personal-data leaks in Supabase/Lovable apps: free RLS and headers checks, proven fixes."  # = server.json
+log = logging.getLogger("patchlabs.mcp")
+
+
+def server_card():
+    """MCP Server Card (SEP-2127, final 6 Oct 2026): the same facts as the registry's server.json, at <endpoint>/server-card."""
+    protos = list(SUPPORTED)
+    return {"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+            "name": "dev.patchlabs/patchlabs", "title": "PatchLabs", "description": DESCRIPTION, "version": VERSION,
+            "websiteUrl": "https://patchlabs.dev/docs/mcp",
+            "repository": {"url": "https://github.com/manra399/patchlabs", "source": "github"},
+            "icons": SERVER_INFO["icons"],
+            "remotes": [
+                {"type": "streamable-http", "url": "https://api.patchlabs.dev/mcp", "supportedProtocolVersions": protos,
+                 "headers": [{"name": "X-API-Key", "description": "Optional PatchLabs API key (pl_live_...) for the app tools. "
+                              "The free rls_check and headers_check tools work without one.", "isRequired": False, "isSecret": True}]},
+                {"type": "streamable-http", "url": "https://api.patchlabs.dev/mcp/public", "supportedProtocolVersions": protos}]}
+
+
+@router.get("/mcp/server-card")
+@router.get("/mcp/public/server-card")
+def mcp_server_card():
+    return JSONResponse(server_card(), headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/mcp")
