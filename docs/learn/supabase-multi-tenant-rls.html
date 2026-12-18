@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Supabase multi-tenant RLS: can tenant A see tenant B? | PatchLabs</title>
+<title>Supabase multi-tenant RLS best practice: can tenant A see tenant B? | PatchLabs</title>
 <meta name="description" content="How to test tenant isolation in a Supabase app built with Lovable, Cursor or Claude Code, the members-table hole we proved on Postgres 17, and the fix.">
 <link rel="canonical" href="https://patchlabs.dev/learn/supabase-multi-tenant-rls">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="Supabase multi-tenant RLS: can tenant A see tenant B? | PatchLabs">
+<meta property="og:title" content="Supabase multi-tenant RLS best practice: can tenant A see tenant B? | PatchLabs">
 <meta property="og:description" content="How to test tenant isolation in a Supabase app built with Lovable, Cursor or Claude Code, the members-table hole we proved on Postgres 17, and the fix.">
 <meta property="og:url" content="https://patchlabs.dev/learn/supabase-multi-tenant-rls">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Supabase multi-tenant RLS: can tenant A see tenant B? | PatchLabs">
+<meta name="twitter:title" content="Supabase multi-tenant RLS best practice: can tenant A see tenant B? | PatchLabs">
 <meta name="twitter:description" content="How to test tenant isolation in a Supabase app built with Lovable, Cursor or Claude Code, the members-table hole we proved on Postgres 17, and the fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -314,7 +314,7 @@ revoke execute on function public.create_team(text) from anon;</code></pre></div
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 17 Nov 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-multi-tenant-rls">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-security-definer-functions" rel="prev"><span>Previous guide</span>Supabase SECURITY DEFINER functions: when rpc() skips RLS</a><a class="next" href="/learn/plaintext-passwords-ai-built-login" rel="next"><span>Next guide</span>Did your AI-built login store passwords in plain text?</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-security-definer-functions" rel="prev"><span>Previous guide</span>Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS</a><a class="next" href="/learn/plaintext-passwords-ai-built-login" rel="next"><span>Next guide</span>Did your AI-built login store passwords in plain text?</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>

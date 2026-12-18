@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Supabase SECURITY DEFINER functions: when rpc() skips RLS | PatchLabs</title>
+<title>Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS | PatchLabs</title>
 <meta name="description" content="Why a security definer function in Supabase bypasses row level security and is callable by anyone by default, how to find them, and the grants that close it.">
 <link rel="canonical" href="https://patchlabs.dev/learn/supabase-security-definer-functions">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="Supabase SECURITY DEFINER functions: when rpc() skips RLS | PatchLabs">
+<meta property="og:title" content="Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS | PatchLabs">
 <meta property="og:description" content="Why a security definer function in Supabase bypasses row level security and is callable by anyone by default, how to find them, and the grants that close it.">
 <meta property="og:url" content="https://patchlabs.dev/learn/supabase-security-definer-functions">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Supabase SECURITY DEFINER functions: when rpc() skips RLS | PatchLabs">
+<meta name="twitter:title" content="Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS | PatchLabs">
 <meta name="twitter:description" content="Why a security definer function in Supabase bypasses row level security and is callable by anyone by default, how to find them, and the grants that close it.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase SECURITY DEFINER functions: when rpc() skips RLS","description":"Why a security definer function in Supabase bypasses row level security and is callable by anyone by default, how to find them, and the grants that close it.","datePublished":"2026-11-13","dateModified":"2026-11-13","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-security-definer-functions"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase SECURITY DEFINER functions: when rpc() skips RLS","item":"https://patchlabs.dev/learn/supabase-security-definer-functions"}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS","description":"Why a security definer function in Supabase bypasses row level security and is callable by anyone by default, how to find them, and the grants that close it.","datePublished":"2026-11-13","dateModified":"2026-11-13","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-security-definer-functions"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS","item":"https://patchlabs.dev/learn/supabase-security-definer-functions"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -208,7 +208,7 @@
     <article class="docs-main prose guide">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn/">Learn</a></li><li aria-current="page">SECURITY DEFINER functions</li></ol></nav>
       <p class="lab">Supabase database</p>
-      <h1>Supabase SECURITY DEFINER functions: when rpc() skips RLS</h1>
+      <h1>Supabase SECURITY DEFINER functions: the security risk when rpc() skips RLS</h1>
       <p class="lede">A <code>security definer</code> function runs with the rights of the role that created it, which in Supabase is usually a role that RLS doesn’t apply to. Postgres lets everyone execute a new function, Supabase also grants it to <code>anon</code>, and every function in <code>public</code> is served at <code>/rest/v1/rpc/&lt;name&gt;</code>. Put together, one helper written for a policy or an AI-generated migration can hand any visitor rows your policies were built to hide.</p>
       <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 13 Nov 2026</span><span>6 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Postgres grants <code>EXECUTE</code> on new functions to <code>PUBLIC</code>, and Supabase also grants new functions in <code>public</code> to <code>anon</code> and <code>authenticated</code>.</li><li>So <code>revoke … from anon</code> alone leaves the <code>PUBLIC</code> grant, and <code>revoke … from public</code> alone leaves the <code>anon</code> grant. Revoke both.</li><li>Pin the search path: <code>set search_path = ''</code> and schema-qualify every name inside.</li><li>Better still: switch to <code>security invoker</code>, or move helpers to a schema the API doesn’t expose.</li></ul></div>
@@ -382,7 +382,7 @@ alter default privileges in schema public revoke execute on functions from anon;
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 13 Nov 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-security-definer-functions">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/check-supabase-rls-every-table" rel="prev"><span>Previous guide</span>How to check row level security is on for every Supabase table</a><a class="next" href="/learn/supabase-multi-tenant-rls" rel="next"><span>Next guide</span>Supabase multi-tenant apps: how to test that one customer can’t see another’s data</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/check-supabase-rls-every-table" rel="prev"><span>Previous guide</span>How to check Supabase RLS is working on every table</a><a class="next" href="/learn/supabase-multi-tenant-rls" rel="next"><span>Next guide</span>Supabase multi-tenant apps: how to test that one customer can’t see another’s data</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>

@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to secure a Lovable app's Supabase database | PatchLabs</title>
+<title>Lovable app leaking data? How to fix and secure its Supabase database | PatchLabs</title>
 <meta name="description" content="Step by step: find tables anyone can read in a Lovable app's Supabase database, fix the policies with a migration, test as a stranger, and check keys, storage and functions.">
 <link rel="canonical" href="https://patchlabs.dev/learn/secure-lovable-supabase-app">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="How to secure a Lovable app's Supabase database | PatchLabs">
+<meta property="og:title" content="Lovable app leaking data? How to fix and secure its Supabase database | PatchLabs">
 <meta property="og:description" content="Step by step: find tables anyone can read in a Lovable app's Supabase database, fix the policies with a migration, test as a stranger, and check keys, storage and functions.">
 <meta property="og:url" content="https://patchlabs.dev/learn/secure-lovable-supabase-app">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How to secure a Lovable app's Supabase database | PatchLabs">
+<meta name="twitter:title" content="Lovable app leaking data? How to fix and secure its Supabase database | PatchLabs">
 <meta name="twitter:description" content="Step by step: find tables anyone can read in a Lovable app's Supabase database, fix the policies with a migration, test as a stranger, and check keys, storage and functions.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to secure a Lovable app’s Supabase database","description":"Step by step: find tables anyone can read in a Lovable app's Supabase database, fix the policies with a migration, test as a stranger, and check keys, storage and functions.","datePublished":"2026-11-10","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/secure-lovable-supabase-app"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to secure a Lovable app’s Supabase database","item":"https://patchlabs.dev/learn/secure-lovable-supabase-app"}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Lovable app leaking data? How to fix and secure its Supabase database","description":"Step by step: find tables anyone can read in a Lovable app's Supabase database, fix the policies with a migration, test as a stranger, and check keys, storage and functions.","datePublished":"2026-11-10","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/secure-lovable-supabase-app"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Lovable app leaking data? How to fix and secure its Supabase database","item":"https://patchlabs.dev/learn/secure-lovable-supabase-app"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -208,7 +208,7 @@
     <article class="docs-main prose guide">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn/">Learn</a></li><li aria-current="page">Secure a Lovable app’s database</li></ol></nav>
       <p class="lab">Supabase database</p>
-      <h1>How to secure a Lovable app’s Supabase database</h1>
+      <h1>Lovable app leaking data? How to fix and secure its Supabase database</h1>
       <p class="lede">To secure a Lovable app’s Supabase database, make sure every table has row level security on, replace any policy that lets everyone read (<code>using (true)</code>) with one that checks the row’s owner, then test each table as a logged-out visitor and as a second signed-up user. This guide walks through each step with SQL you can run, plus the keys, storage and functions that sit around the database.</p>
       <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 10 Nov 2026</span><span>4 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>The Supabase key in your Lovable app’s frontend is public. Policies decide what it can read, so the policies are your security.</li><li>Run two queries: tables with RLS off, and read policies that never mention <code>auth.uid()</code>. Those are your leak candidates.</li><li>Fix with owner-only policies in a new migration, then test as anon, a stranger and the owner.</li><li>Then check the rest: no service role key in the code, private files in private buckets, Edge Functions that check who is calling.</li></ul></div>
