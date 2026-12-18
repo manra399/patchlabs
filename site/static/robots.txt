@@ -20,6 +20,10 @@ User-agent: Bingbot
 User-agent: DuckAssistBot
 User-agent: Amazonbot
 User-agent: MistralAI-User
+User-agent: MistralAI-Index
+User-agent: meta-webindexer
+User-agent: Applebot
+User-agent: Claude-Agent
 Allow: /
 Disallow: /app/
 Disallow: /admin
