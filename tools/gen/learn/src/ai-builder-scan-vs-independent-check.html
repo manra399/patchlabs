@@ -8,10 +8,10 @@ short: Run your builder’s scan and Supabase’s Security Advisor, then add an 
 lede: Run your builder’s security scan. It is quick and useful. An independent check adds what a scan does not set out to do: it rebuilds your database, queries it as an outsider, and re-tests the fix. Lovable’s own docs say its scans cannot guarantee complete security, and suggest an additional professional review for sensitive data.
 tldr: Builder scans and Supabase’s Security Advisor are fast, free or included, and worth running on every change. || A scan reads configuration against rules. It does not tell you which rows a stranger actually gets back, and its docs say some findings may be intentional. || An independent check rebuilds the database in a copy, queries it as an anonymous visitor, a signed-in stranger and the owner, and re-tests the fix as the same three people. || Use both. They answer different questions.
 findings: PL-001, PL-002, PL-003, PL-004, PL-005, PL-008
-checked: 2026-11-11
+checked: 2026-12-18
 ---
 <h2 id="good">What do builder and database scans do well?</h2>
-<p><strong>Lovable’s scans.</strong> Lovable’s docs say the Quick scan runs when you open the publish dialog and finishes in seconds, reviewing database access rules, npm dependency vulnerabilities and MCP servers exposed without authentication. The Deep scan reviews all application code and is started on demand. Auto-fix can resolve a few eligible Critical Quick scan findings. Optional integrations add Wiz and Aikido. See <a href="/compare/lovable-security-scan">PatchLabs vs Lovable’s scan</a>.</p>
+<p><strong>Lovable’s scans.</strong> Lovable’s docs say its automatic checks run after each change Lovable makes and before you publish, covering database security, public tool access (MCP) and vulnerable dependencies. Its advanced checks read all of your app’s code, take 3 to 15 minutes and are started on demand (or scheduled on Enterprise). Auto-fix can resolve up to three automatic-check findings per build request. Optional integrations add Wiz and Aikido. See <a href="/compare/lovable-security-scan">PatchLabs vs Lovable’s scan</a>.</p>
 <p><strong>Supabase’s Security Advisor.</strong> Supabase describes advisors as deterministic checks that ship with the platform. The Security Advisor flags tables without RLS, always-true policies, policies that reference <code>user_metadata</code>, views that bypass RLS and unsafe functions. You can run it in the dashboard, with <code>supabase db advisors</code>, or through the MCP server. It reads your live project, so it sees changes made in the dashboard. See <a href="/compare/supabase-security-advisor">PatchLabs vs the Advisor</a>.</p>
 <p>Both are sensible first checks. Run them after every round of changes.</p>
 
@@ -19,7 +19,7 @@ checked: 2026-11-11
 <ul>
   <li><strong>Intent.</strong> Supabase’s docs say some findings may be intentional, and that an always-true policy may be correct on a public read-only table. Only you know which tables are meant to be public.</li>
   <li><strong>Behaviour.</strong> A lint reads configuration. It does not run the query as a stranger and show which rows come back. Supabase notes that its sensitive-column check matches name patterns, so it can miss data with other names.</li>
-  <li><strong>The fix.</strong> Lovable’s auto-fix covers a few Quick scan findings and does not apply to Deep scan findings. The Security overview page does not describe testing a fix as different users. We checked on 11 Nov 2026.</li>
+  <li><strong>The fix.</strong> Lovable’s auto-fix covers automatic-check findings and does not handle findings from the advanced checks. The security pages do not describe testing a fix as different users. We checked on 18 Dec 2026.</li>
 </ul>
 <p>None of this is a criticism. A scan inside a tool is built to be fast and broad. Depth on one question is a different job.</p>
 
@@ -38,14 +38,14 @@ checked: 2026-11-11
 <thead><tr><th scope="col"></th><th scope="col">Lovable security scan</th><th scope="col">Supabase Security Advisor</th><th scope="col">PatchLabs</th></tr></thead>
 <tbody>
 <tr><th scope="row">Runs</th><td>Inside Lovable</td><td>Inside Supabase (dashboard, CLI, MCP)</td><td>On a copy built from your repo</td></tr>
-<tr><th scope="row">Reads</th><td>Database access rules and settings, dependencies, MCP servers. Deep scan: all app code</td><td>Your live project’s database</td><td>Your migrations, code and full git history</td></tr>
+<tr><th scope="row">Reads</th><td>Database access rules and settings, dependencies, MCP tool access. Advanced checks: all app code</td><td>Your live project’s database</td><td>Your migrations, code and full git history</td></tr>
 <tr><th scope="row">Decides by</th><td>A fixed set of checks</td><td>Deterministic lints</td><td>Real queries as anon, stranger and owner on fake rows</td></tr>
-<tr><th scope="row">The fix</th><td>Auto-fix for a few eligible Quick scan findings</td><td>Docs suggest SQL; you apply it</td><td>Writes a migration, re-tests as all three, waits for your engineer</td></tr>
+<tr><th scope="row">The fix</th><td>Auto-fix for up to three automatic-check findings per request</td><td>Docs suggest SQL; you apply it</td><td>Writes a migration, re-tests as all three, waits for your engineer</td></tr>
 <tr><th scope="row">Live database</th><td>Database checks run on a connected project</td><td>Reads your live project</td><td>Never touched</td></tr>
 <tr><th scope="row">Result</th><td>Findings marked Critical, Warning or Info</td><td>Lint results</td><td>Findings plus an Ed25519-signed receipt</td></tr>
 </tbody>
 </table></div>
-<p>Facts about Lovable and Supabase are from their public docs, read on 11 Nov 2026. They can change, so check their docs.</p>
+<p>Facts about Lovable are from its public docs, read on 18 Dec 2026; facts about Supabase from its docs, read on 11 Nov 2026. They can change, so check their docs.</p>
 
 <h2 id="which">Which should I use, and what are the limits?</h2>
 <p>Use all of them. Run the builder scan and the Advisor on every change, because they take seconds. Run an independent check before launch and then on a schedule, especially if the app holds personal data.</p>
@@ -65,8 +65,9 @@ checked: 2026-11-11
 
 <h2 id="sources">Sources</h2>
 <ul>
-<li><a href="https://docs.lovable.dev/features/security">Lovable docs: Security overview</a> (checked 11 Nov 2026)</li>
-<li><a href="https://docs.lovable.dev/integrations/supabase">Lovable docs: Connect to Supabase</a> (checked 11 Nov 2026)</li>
+<li><a href="https://docs.lovable.dev/features/security">Lovable docs: Security overview</a> (checked 18 Dec 2026)</li>
+<li><a href="https://docs.lovable.dev/features/security-view">Lovable docs: Security view</a> (checked 18 Dec 2026)</li>
+<li><a href="https://docs.lovable.dev/integrations/supabase">Lovable docs: Connect to Supabase</a> (checked 18 Dec 2026)</li>
 <li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase docs: database advisors</a> (checked 11 Nov 2026)</li>
 <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 11 Nov 2026)</li>
 </ul>

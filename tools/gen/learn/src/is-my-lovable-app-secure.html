@@ -29,7 +29,7 @@ checked: 2026-11-28
 </table></div>
 
 <h2 id="step-1">Step 1: What does Lovable’s own scan say? (2 minutes)</h2>
-<p>Open the Security view in your project. Lovable’s docs say the Quick scan runs when you open the publish dialog and finishes in seconds. It reviews your database access rules and settings, npm dependency vulnerabilities and MCP servers exposed without authentication. The Deep scan reviews all application code and is started by you. Findings are marked Critical, Warning or Info. Fix the Critical ones first.</p>
+<p>Open the Security view in your project. Lovable’s docs say its automatic checks run after each change Lovable makes and before you publish. They cover database security, public tool access (MCP) and vulnerable dependencies. Press Run checks on the Security check card to also run the advanced checks, which read all of your app’s code (3 to 15 minutes). Fix the critical findings first (Lovable docs, read 18 Dec 2026).</p>
 <p>Lovable’s docs say the scans cannot guarantee complete security and suggest an additional professional review for sensitive data. That is why steps 2 to 6 exist.</p>
 
 <h2 id="step-2">Step 2: What does Supabase’s Security Advisor say? (1 minute)</h2>
@@ -92,7 +92,7 @@ git log --all --oneline -S"service_role"
 <h3>Is Lovable safe for a production app?</h3>
 <p>Lovable generates the code, and the app’s security depends on its database rules, keys and sign-up settings. Lovable’s docs say its scans cannot guarantee complete security, so check the six items above before real users arrive.</p>
 <h3>Does Lovable’s security scan guarantee my app is secure?</h3>
-<p>No, and Lovable’s docs say so. The Quick scan runs a fixed set of checks in seconds. The Deep scan reads all application code. Neither is a substitute for testing who can read your tables as an outsider.</p>
+<p>No, and Lovable’s docs say so. The automatic checks run a fixed set of checks on every change. The advanced checks read all of your app’s code. Neither is a substitute for testing who can read your tables as an outsider.</p>
 <h3>How do I know if my Lovable app’s database is public?</h3>
 <p>Run the <code>anon</code> test in step 4 on every table that holds personal data. If it returns rows, anyone with your public key can read them. About 20% of the apps in the PatchLabs study (65 of 318, re-checked 24 Nov 2026) were readable that way.</p>
 <h3>What should I check before buying a Lovable app?</h3>
