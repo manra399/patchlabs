@@ -203,6 +203,7 @@
         <div class="f-id"><span class="f-chip">PL-037</span><span class="pill sev-medium">medium</span><span class="pill plain">Code</span></div>
         <h1>Personal data sent in a request header or to an AI model API</h1>
         <p class="lede">A user's email, phone or ID number goes into a request header or an AI prompt, so it is copied into logs and vendor storage you don't control.</p>
+        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-037 is the check for “Personal data sent in a request header or to an AI model API”. Who can exploit it: everyone who can read your CDN, host, APM or AI provider logs, and anyone who breaches them. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Everyone who can read your CDN, host, APM or AI provider logs, and anyone who breaches them</dd></div>

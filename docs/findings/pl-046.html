@@ -203,6 +203,7 @@
         <div class="f-id"><span class="f-chip">PL-046</span><span class="pill sev-high">high, medium or low (by date)</span><span class="pill plain">Code</span></div>
         <h1>App uses an OpenAI model that is shut down or about to be</h1>
         <p class="lede">Your code asks OpenAI for a model on its shutdown list. After the date every request fails, and the feature stops with no deploy on your side.</p>
+        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-046 is the check for “App uses an OpenAI model that is shut down or about to be”. Who can exploit it: nobody attacks it: the app breaks for every user on the shutdown date. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High, medium or low (by date)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Nobody attacks it: the app breaks for every user on the shutdown date</dd></div>
