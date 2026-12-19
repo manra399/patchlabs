@@ -3108,6 +3108,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">{f["id"]}</span><span class="pill {pill_cls}">{esc(sevlabel)}</span>{status_pill}</div>
         <h1>{esc(f["title"])}</h1>
         <p class="lede">{esc(f["short"])}</p>
+        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? {esc(f["id"])} is the check for “{esc(f["title"])}”. Who can exploit it: {esc(f["who"].rstrip(".")[0].lower() + f["who"].rstrip(".")[1:])}. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>{esc(sevlabel[0].upper() + sevlabel[1:])}</dd></div>
           <div><dt>Who can exploit it</dt><dd>{esc(f["who"])}</dd></div>

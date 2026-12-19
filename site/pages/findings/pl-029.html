@@ -79,6 +79,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-029</span><span class="pill sev-low">low</span><span class="pill plain">Live posture</span></div>
         <h1>No HSTS header, or max-age under 180 days</h1>
         <p class="lede">Browsers aren’t told to use HTTPS only, so a visitor’s first request can still go out over plain HTTP.</p>
+        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-029 is the check for “No HSTS header, or max-age under 180 days”. Who can exploit it: someone on the visitor’s network, before the redirect happens. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Someone on the visitor’s network, before the redirect happens</dd></div>
