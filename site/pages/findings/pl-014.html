@@ -89,13 +89,13 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       <div class="callout limit"><p><strong>Flagged from your SQL, not yet proven in the Lab.</strong> Since 15 Nov 2026 the free <a href="/tools/rls-check">RLS check</a> and the open-source patchlabs-cli flag this by reading your migration files. The Lab test that confirms a real read as a visitor is not built yet, so this finding is not part of a paid report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>A Postgres view is a saved query. By default it runs with the privileges of the view's <strong>owner</strong>, not the person querying it. In Supabase, views created by migrations or the SQL editor are owned by <code>postgres</code>, which usually owns the tables too, and a table's owner is not subject to that table's row level security (unless the table uses <code>force row level security</code>). So the view returns every row, whatever your policies say.</p>
 <p>Views in the <code>public</code> schema are served by the API just like tables. If <code>anon</code> or <code>authenticated</code> can select from the view, one request to <code>/rest/v1/&lt;view name&gt;</code> skips your careful owner-only policy. Postgres 15 added the fix: <code>security_invoker = true</code> makes the view run as the caller, so the table's policies apply again.</p>
 <p>Materialized views are stricter still: they store their results and support neither row level security nor <code>security_invoker</code>, so they must be kept away from the API roles entirely.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Views are how AI builders join tables for a dashboard ("orders with the customer's name") or hide a column. The request is about the shape of the data, and the generated view is correct SQL. Nothing in that SQL says it changes <em>who</em> the query runs as.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -116,7 +116,7 @@ create view public.order_summaries as
 grant select on public.order_summaries to anon, authenticated;</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-014.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. Views in public that run as their owner, and who can read them</span>
@@ -146,7 +146,7 @@ rollback;</code></pre>
 </div><p>With <code>security_invoker</code> on, the caller needs read access to the underlying tables and every table's policies apply, so a signed-in user now sees only their own orders, joined to their own profile. For new views, write it in from the start: <code>create view public.x with (security_invoker = true) as …</code>. For a materialized view, <code>revoke select … from anon, authenticated</code> and serve it through a function that filters by <code>auth.uid()</code>, or move it to a schema the API doesn't expose.</p>
       <p class="small muted">PatchLabs doesn’t write this fix yet. Review the SQL with your engineer and add it as a new migration.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -158,7 +158,7 @@ rollback;</code></pre>
       
       <p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>An owner-rights view can be a deliberate way to publish a safe subset: listing counts per city, or the public columns of profiles. That is fine when the view selects only data meant for everyone, and worth a comment in the migration saying so, because Supabase's linter will keep flagging it.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high (critical with personal data)</h2>

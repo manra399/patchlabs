@@ -89,12 +89,12 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>AI document search (“chat with your files”, a support bot over your help centre, RAG) on Supabase stores text chunks and their embeddings in a table with a <code>vector</code> column, then calls a function such as <code>match_documents()</code> to find the closest chunks. The function is what your app calls with <code>supabase.rpc()</code>, so it is a public API endpoint.</p>
 <p>PL-041 means that function is <code>security definer</code>: it runs as the user who created it, which skips every row level security policy on the table. If its query does not filter by <code>auth.uid()</code> itself, it returns the closest chunks from every user. A <code>filter</code> argument (for example <code>metadata @&gt; filter</code>) does not help: the caller sends it and can send <code>{}</code>.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The table is usually created first with row level security on and an owner-only policy. Then search returns nothing (often because the chunks were written by a background job with the service key and no owner, or because an HNSW index returns too few rows once a policy filters them). Asked to make the chatbot find documents again, an AI builder often adds <code>security definer</code> “so the function can read the table”. Search works, and the person testing only ever sees their own files, so nothing looks wrong.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -116,7 +116,7 @@ begin
 end; $$;</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-041</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check</span>
@@ -148,7 +148,7 @@ where a.attnum &gt; 0;
 </div><p>If chunks are written by an Edge Function or a background job with the service key, set <code>user_id</code> from the verified token, not from the request body. If owner-only search returns too few rows on a large table with an HNSW index, add <code>set hnsw.iterative_scan = relaxed_order</code> to the function (pgvector 0.8+) instead of going back to <code>security definer</code>. The <a href="/learn/supabase-pgvector-rag-leaks">pgvector guide</a> covers the other ways this leaks (RLS off, <code>using (true)</code>, the service key in an Edge Function).</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -174,7 +174,7 @@ where a.attnum &gt; 0;
 </div>
       <p>The <a href="/tools/rls-check">free RLS check</a> finds tables with a <code>vector</code>, <code>halfvec</code> or <code>sparsevec</code> column (in <code>create table</code> or a later <code>add column</code>), whose rows belong to someone (an owner or team column, or a policy that checks the caller). It flags a <code>security definer</code> function that runs a similarity search (<code>&lt;=&gt;</code>, <code>&lt;#&gt;</code>, <code>&lt;-&gt;</code>) on one of them and never checks <code>auth.uid()</code> in its body. <code>auth.uid()</code> used only as a parameter default (<code>p_user_id uuid default auth.uid()</code>) does not count, because the caller can pass any id. Critical if anon can call it (Supabase grants that by default), high if execute was revoked from anon only, not flagged if only the service role can call it. Shared knowledge bases with no owner column are not flagged. On 30 Nov 2026 it ran on Supabase's chatgpt-your-files example (clean; flagged once <code>security definer</code> was added) and on six public repos with a <code>security definer</code> <code>match_documents</code>: four had locked it down or scoped it, one used it for shared reference data, and one took the user id from the caller. It reads SQL text and never connects to your database.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A search over content that is public on purpose (your public docs, a product catalogue) can run as its owner. That is fine when no row in the table belongs to a user. Say so in a migration comment, and keep user uploads in a separate table.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated critical (high if signed-in only)</h2>

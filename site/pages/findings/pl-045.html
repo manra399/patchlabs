@@ -89,13 +89,13 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Supabase Realtime <em>private</em> channels (<code>private: true</code>) are guarded by row level security on one table, <code>realtime.messages</code>. When a user joins a channel, Realtime asks Postgres whether that user's SELECT policy allows the channel's topic, which the policy reads with <code>realtime.topic()</code>. Sending is decided by the INSERT policy the same way.</p>
 <p>On 11 Dec 2026 <a href="https://supabase.com/changelog/realtime-replay-ga">Realtime Replay went GA</a>: a client can send a broadcast with <code>persist: true</code>, Realtime stores it as a row in <code>realtime.messages</code> for up to 72 hours, and anyone who joins the channel with <code>replay</code> gets up to 100 stored messages first. Messages your database sends with <code>realtime.send()</code> or a <code>broadcast_changes()</code> trigger are stored there too.</p>
 <p>PL-045 means a policy on <code>realtime.messages</code> never looks at the channel: <code>using (true)</code>, <code>using (extension = 'broadcast')</code>, or <code>using (auth.uid() is not null)</code>. Every user it applies to passes for every topic, so they can join <code>dm:alice-carol</code> or <code>org:42:notifications</code> as easily as their own room, and replay what was said there. An INSERT policy with no channel check lets them store messages in any room, which everyone who joins later replays as history.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Supabase's <a href="https://supabase.com/docs/guides/realtime/broadcast">Broadcast guide</a> and its <a href="https://supabase.com/docs/guides/realtime/subscribing-to-database-changes">database-changes guide</a> show the shortest policy that works, “authenticated can receive broadcasts … <code>using (true)</code>”, with a pointer to the authorization page for anything more specific (read 11 Dec 2026). AI builders copy it to make a private channel connect. Before Replay, that leaked live traffic only to someone who joined at the right moment. Now the same policy serves the last 72 hours of every room on join. Private does not mean signed in: <a href="https://supabase.com/changelog/realtime-replay-ga">Supabase notes</a> that your policies decide who joins, including anonymous users, so an app with anonymous sign-ins is open to anyone who can call <code>signInAnonymously()</code>.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -112,7 +112,7 @@ create policy "Authenticated users can send"
   with check (true);<span class="c">                               -- and store into any channel</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-045</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># the free RLS check reads supabase/migrations in a public repo: patchlabs.dev/tools/rls-check</span>
@@ -145,7 +145,7 @@ where schemaname = 'realtime' and tablename = 'messages'
 </div><p>Give <code>persistence</code> its own condition if only some members should write history (for example moderators of an announcements channel). Keep <code>anon</code> out of both policies unless the channel is meant to be public, like a live scoreboard. Stored messages already sitting in <code>realtime.messages</code> expire within 72 hours; delete them sooner with <code>delete from realtime.messages where topic = '…'</code> if a room held something sensitive. The <a href="/learn/supabase-realtime-security">Realtime guide</a> covers the other Realtime leak, Postgres Changes sending private rows (PL-016).</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -172,7 +172,7 @@ where schemaname = 'realtime' and tablename = 'messages'
 </div>
       <p>The <a href="/tools/rls-check">free RLS check</a> and patchlabs-cli read every <code>create policy … on realtime.messages</code> in your migrations (and later <code>drop policy</code>). A policy is flagged when its condition has no topic check, no subquery and no helper function (we cannot see what a helper checks, so we stay quiet). High when <code>anon</code> or <code>public</code> can read, medium when any signed-in user can, medium or low for an INSERT policy that lets anyone store messages in every channel. A read policy limited to <code>presence</code>, and a send policy limited to <code>broadcast</code> (which cannot store), are not flagged. On 11 Dec 2026 we ran it on 154 public repos whose migrations create a <code>realtime.messages</code> policy (GitHub code search): 14 had at least one PL-045 hit, most of them the docs-style <code>using (true)</code>. One was Supabase's own multiplayer.dev demo, whose public channels are open on purpose. We name no other repo. It reads SQL text and never connects to your database or joins a channel.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A channel everyone should see (a public live feed, a demo room, a scoreboard) can have an open read policy. Make it explicit: check the topic prefix, <code>using ((select realtime.topic()) like 'public:%')</code>, so a private room created later is not open too.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated medium (high if anon reads)</h2>

@@ -2989,7 +2989,7 @@ def page(f):
     toc_html = "".join(f'<li><a href="#{a}">{b}</a></li>' for a, b in toc)
     study = (f'<div class="callout note"><p>{f["study"]}</p></div>' if f["study"] else "")
     lint = (f'<h2 id="lint"><span class="lab" aria-hidden="true">Map</span>Supabase linter</h2>\n{f["lint"]}' if f["lint"] else "")
-    why = (f'<h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>\n      {f["why"]}' if f.get("why") else "")
+    why = (f'<h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>\n      {f["why"]}' if f.get("why") else "")
     sevwhy = (f'<h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated {esc(sevlabel)}</h2>\n      {f["sevwhy"]}' if f.get("sevwhy") else "")
     rel = "".join(
         f'<a class="card link" href="/findings/{BY[r]["slug"]}"><span class="n-big">{r}{" · coming" if BY[r]["status"] == "coming" else ""}</span><h3>{esc(BY[r]["title"])}</h3><p class="small">{esc(BY[r]["short"])}</p></a>'
@@ -3118,7 +3118,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       {status_box}
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       {f["what"]}
       {study}
 
@@ -3127,20 +3127,20 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       {example_h}
       {f["vuln"]}
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       {f["check"]}{KEYCHECK_NOTE if f["id"] in KEYCHECK_IDS else FIREBASE_NOTE if f["id"] == "PL-025" else EDGE_NOTE if f["id"] in EDGE_IDS else CHAT_NOTE if f["id"] == "PL-024" else ""}
 
       <h2 id="fix"><span class="lab" aria-hidden="true">Fix</span>{fix_h}</h2>
       {f["fix"]}
       {fix_note}
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       {prompt_block}
 
       <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>{proof_h}</h2>
       {proof_block}
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       {f["intended"]}
 
       {sevwhy}

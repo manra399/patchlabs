@@ -89,12 +89,12 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Some servers announce themselves in every response: <code>Server: nginx/1.18.0</code>, <code>X-Powered-By: PHP/8.1.2</code>. PL-035 means a header like that carries a version number. On its own it exposes nothing, but it turns “is this server out of date?” into a lookup: anyone can match the version against published advisories without sending a single probe.</p>
 <p>A bare product name such as <code>Server: Vercel</code> or <code>Server: cloudflare</code> is not reported; the finding is about versions.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>These headers are on by default in many servers and frameworks, and nobody asks a generator to turn them off. They show up most on apps that moved from a managed host to a self-hosted server or container.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Observe</span>What we see</h2>
@@ -107,7 +107,7 @@ server: nginx/1.18.0 (Ubuntu)
 x-powered-by: PHP/8.1.2</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-035.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>curl -sI https://your-app.com | grep -iE '^(server|x-powered-by|x-aspnet-version|x-generator):'</code></pre>
@@ -145,7 +145,7 @@ server_tokens off;   # Server: nginx, without the version</code></pre>
 </div>
       <p class="small muted">Live posture findings come with the header or setting to change. PatchLabs never changes your hosting or your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -166,7 +166,7 @@ server_tokens off;   # Server: nginx, without the version</code></pre>
 </div>
       <p>Live posture reads the <code>Server</code> and <code>X-Powered-By</code> style headers from the final response of its one page load and reports them when they contain a version number. It doesn’t look the versions up or probe for the bugs they might have.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Harmless on a managed platform that names itself without a version. On your own server there is no reason to publish the version.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated info</h2>

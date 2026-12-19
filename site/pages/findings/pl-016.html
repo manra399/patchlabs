@@ -89,13 +89,13 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       <div class="callout limit"><p><strong>PatchLabs does not test for this yet (coming).</strong> This page explains the problem, how to check your own project and how to fix it. The Lab’s live checks today are PL-001 to PL-008; this one is not part of any report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Supabase Realtime can stream every insert, update and delete on a table to subscribed browsers ("Postgres Changes"). A table takes part when it is in the <code>supabase_realtime</code> publication, which is what the dashboard's Realtime switch does. Before sending a change, Realtime checks whether each subscriber may read that row under the table's <code>SELECT</code> policies, using the subscriber's own token.</p>
 <p>So a stream is exactly as private as the read policy. PL-016 means a published table holds private rows and its read policy lets the wrong people through (<a href="/findings/pl-001">PL-001</a> or <a href="/findings/pl-002">PL-002</a>), or row level security is off (<a href="/findings/pl-008">PL-008</a>). Then anyone can open a channel with your public key and receive new messages, orders or bookings as they happen, without ever querying the table.</p>
 <p>Delete events are a special case: Postgres can't check a policy against a row that no longer exists, so they go to every subscriber, and when row level security is on they carry only the primary key. Broadcast and Presence channels have their own authorization and aren't covered here.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Chat, notifications and live dashboards are popular requests, and the fix for "messages don't update live" is to switch Realtime on for the table. The read policy was usually written earlier and loosely, often <code>to authenticated using (true)</code>, because during development every user was the same test account.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -127,7 +127,7 @@ supabase
   .subscribe();</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-016.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. Tables published to Realtime, and whether RLS is on</span>
@@ -158,7 +158,7 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
 </div><p class="small muted">A client-side <code>filter: 'recipient_id=eq.' + user.id</code> on the subscription saves bandwidth, but it is not security: the subscriber writes the filter.</p>
       <p class="small muted">PatchLabs doesn’t write this fix yet. Review the SQL with your engineer and add it as a new migration.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -170,7 +170,7 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
       
       <p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A public feed or a live scoreboard: if the rows are meant to be public, so is their stream. The question is always the read policy.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>

@@ -89,12 +89,12 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Firebase apps talk to Firestore straight from the browser or phone, so your <code>firestore.rules</code> file is the only thing deciding who can read and change each document. PL-042 means the PatchLabs lab ran <strong>your own rules</strong> in Google's Firestore emulator, seeded a fake document for one user, and then a logged-out visitor or a different signed-in user was able to read it, list it, change it, or write a new document pretending to be that user.</p>
 <p>The lab never connects to your real Firebase project. It reads <code>firestore.rules</code> and the collection names your code uses from the repo, and everything it reads or writes is fake.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The common causes: the rules from Firebase's “test mode” (<code>allow read, write: if request.time &lt; timestamp.date(...)</code>), which open every collection until a date; a catch-all <code>match /{document=**}</code> with <code>if request.auth != null</code>, which lets any account read every user's data; and per-collection rules that check that someone is signed in but never compare <code>request.auth.uid</code> with the document's owner. AI app builders often write the last one, because it makes the app work on the first try.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -111,7 +111,7 @@ service cloud.firestore {
 }</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-042</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># PatchLabs runs your rules in the emulator for you: paste your repo at patchlabs.dev</span>
@@ -136,7 +136,7 @@ npx firebase emulators:exec --only firestore --project demo-test "node test-rule
 </div><p>Deploy with <code>firebase deploy --only firestore:rules</code>, then re-run the check. Collections that really are public (a product catalogue, published posts) can keep <code>allow read: if true</code>, but never <code>write</code>.</p>
       <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -160,7 +160,7 @@ npx firebase emulators:exec --only firestore --project demo-test "node test-rule
 </div>
       <p>The lab runs your committed <code>firestore.rules</code> with three people: a logged-out visitor, a signed-in stranger and the owner. It tests the collections named in your rules and in your code (<code>collection(db, "...")</code>, <code>.collection("...")</code>). Only what the emulator actually returned is reported. Rules that exist only in the Firebase console and not in the repo can't be tested.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Collections that are public on purpose (a catalogue, published posts) are listed as readable but marked as likely intended when their name doesn't suggest personal data. Say so and they stay off your report.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated critical (high if signed-in only)</h2>

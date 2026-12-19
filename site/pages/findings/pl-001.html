@@ -89,7 +89,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Every Supabase app ships a public key (the <code>anon</code> key) inside its web pages. That is by design: the key is meant to be public, and row level security (RLS) policies decide what it can read. PL-001 means a table holding personal data, such as emails, phone numbers, addresses or dates of birth, has a read policy that lets the <code>anon</code> role through without checking who is asking.</p>
 <p>Nobody needs to break in. Anyone who opens your site can copy the key from the page and ask the database for every row. The usual cause is a policy written as <code>using (true)</code> with no <code>to</code> clause, which applies to every role, including logged-out visitors.</p>
       <div class="callout note"><p>In our lab study, 65 of 318 rebuilt apps (20%) let anyone with the public key read personal data, through this pattern or <a href="/findings/pl-008">PL-008</a> (PatchLabs lab study, n=318, Nov 2026, re-checked 24 Nov 2026).</p></div>
@@ -114,7 +114,7 @@ create policy "Profiles are viewable by everyone"
   using (true);</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <p>Run these in the Supabase SQL editor of your own project. The second query reads the table exactly as a logged-out visitor would, inside a transaction that is rolled back, so nothing changes.</p><div class="code">
   <div class="code-bar"><span class="name">check-pl-001.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. Read policies that apply to logged-out visitors and don't check the user</span>
@@ -151,7 +151,7 @@ grant select (id, full_name) on public.profiles to anon;
 </div><p class="small muted">Signed-in users are a separate question. If anyone can sign up, see <a href="/findings/pl-002">PL-002</a>.</p>
       <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -175,7 +175,7 @@ grant select (id, full_name) on public.profiles to anon;
 </div>
       <p>This is the check every PatchLabs fix must pass. The lab rebuilds your database from <code>supabase/migrations</code>, seeds fake rows for two users, then reads each flagged table as the anonymous visitor, a signed-in stranger and the owner. A fix only counts as proven when the visitor and the stranger read neither the private rows nor the personal columns, and the owner still reads their own row, personal columns included.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Some public data is meant to be public. A shop's own phone number, a venue's address or a business's contact email on its listing page are not anyone's private data. In our fix study, 4 of 24 flagged apps (about 1 in 6) turned out to be exactly this, and the agents spotted it themselves (n=24, 5 Nov 2026).</p>
 <p>When the fix agent judges a table to be public by design, the report says so, explains why, and asks you to confirm in plain English with a recommended answer. If you confirm, the table is remembered as intended and won't alert again.</p>
 

@@ -89,12 +89,12 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Most apps that are not on Supabase row level security decide access in their own server code. A route such as <code>GET /api/orders/[id]</code> is supposed to return an order only to the person who placed it. PL-043 means the handler takes the id from the URL, query string or body, reads or changes the record in the database, and nothing in the handler, its route definition or the project's middleware checks who is signed in. Anyone can walk through ids and read, change or delete other people's records. It is the most common web security bug, listed first by OWASP as broken access control (often called IDOR).</p>
 <p>PatchLabs reads Next.js route handlers and <code>pages/api</code>, Express-style routers (including handlers defined in another file), FastAPI and Flask. It counts a sign-in check in the handler, middleware in the route definition (<code>app.get('/x/:id', requireAuth, ...)</code>), a path-prefix <code>app.use('/api', auth)</code> and a Next.js <code>middleware.ts</code> that calls your auth library.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>“Add an endpoint that returns an order by id” produces exactly this: the shortest working handler. Auth is often added to the pages a user sees, so the app looks protected, while the API underneath answers anyone. A second common case is a route that checks someone is signed in but then loads the record by id alone, so any account can read every account's data; add the owner to the query to close it.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -108,7 +108,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 }</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-043</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># the free, open-source scanner (reads your code as text, sends nothing)</span>
@@ -133,7 +133,7 @@ curl -i https://your-app.example/api/orders/&lt;an id that belongs to account A&
 </div><p>In Express, put your auth middleware in the route (<code>router.get('/orders/:id', requireAuth, ...)</code>) and filter by <code>req.user.id</code>. In FastAPI, add <code>user = Depends(get_current_user)</code> and filter by <code>owner_id == user.id</code>. Return 404 rather than 403 for other users' ids, so ids can't be probed.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -145,7 +145,7 @@ curl -i https://your-app.example/api/orders/&lt;an id that belongs to account A&
       
       <p>This is a static read of your route handlers, not a test against your running app, so it can miss auth done in a helper with an unusual name or a gateway in front of the app, and it can flag a route that is protected somewhere it does not read. It errs on the side of silence: routes for webhooks, auth callbacks, health checks and public paths are skipped. Tell us if a flagged route is public on purpose and it stays off your report.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Some routes really are public by id: a published blog post, a shared link with an unguessable token, a public product page. If the record holds nothing private, say so and the finding is closed.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>

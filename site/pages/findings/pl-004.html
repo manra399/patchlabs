@@ -89,7 +89,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>An UPDATE policy answers two questions. <code>USING</code> decides which rows you may change. <code>WITH CHECK</code> decides what a row may look like afterwards. Leave out <code>WITH CHECK</code> and Postgres reuses the <code>USING</code> rule for the new row.</p>
 <p>That fallback is safe for the owner column when <code>USING</code> is a strict ownership test. It is not enough when the row carries columns the user should never set themselves (<code>role</code>, <code>plan</code>, <code>credits</code>, <code>is_verified</code>), or when <code>USING</code> is broader than what a changed row should be allowed to be. Then a user edits their own row and makes themselves an admin.</p>
       
@@ -115,7 +115,7 @@ create policy "Users can update own profile"
 <span class="c">--   update profiles set role = 'admin' where id = auth.uid();</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-004.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. UPDATE (and ALL) policies with no WITH CHECK</span>
@@ -149,7 +149,7 @@ order by table_name, column_name;</code></pre>
 </div>
       <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -180,7 +180,7 @@ update public.profiles set role = 'admin' where id = '&lt;your user id&gt;';
 rollback;</code></pre>
 </div>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A missing <code>WITH CHECK</code> is harmless when <code>USING</code> is a strict ownership test and every column on the row is one the user is allowed to set. Many tables are like that, so treat this as a prompt to look, not proof of a hole. The report says which columns signed-in users can change, so you can decide quickly.</p>
 
       

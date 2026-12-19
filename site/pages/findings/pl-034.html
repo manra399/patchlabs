@@ -89,12 +89,12 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Mixed content is an HTTPS page that loads part of itself over plain <code>http://</code>. PL-034 covers the parts that can take over the page: <code>&lt;script src="http://…"&gt;</code> and stylesheets (<code>&lt;link rel="stylesheet" href="http://…"&gt;</code>). Whoever controls the network can replace that file, and a replaced script runs with full access to your page, including the signed-in session.</p>
 <p>Modern browsers block these loads outright, so in practice the usual symptom is a broken feature: a widget, a font or an analytics tag that silently never loads, with a “Mixed Content” error in the console.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>An old embed snippet copied from a provider’s documentation, a CDN URL written with <code>http://</code>, or a template from years ago. A generator pastes what it was given, and local development over <code>http://localhost</code> raises no error.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Observe</span>What we see</h2>
@@ -106,7 +106,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
 &lt;script src="http://cdn.example.net/widget/1.4/widget.js"&gt;&lt;/script&gt;</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-034.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># script and stylesheet URLs that start with http://</span>
@@ -157,7 +157,7 @@ curl -s https://your-app.com | grep -oiE '&lt;(script|link)[^&gt;]+(src|href)="h
 </div>
       <p class="small muted">Live posture findings come with the header or setting to change. PatchLabs never changes your hosting or your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -177,7 +177,7 @@ curl -s https://your-app.com | grep -oiE '&lt;(script|link)[^&gt;]+(src|href)="h
 </div>
       <p>Live posture reads the HTML of your home page from its one page load and lists <code>&lt;script&gt;</code> and stylesheet URLs that start with <code>http://</code>. It doesn’t download those files, run the page’s JavaScript or look at other pages, so scripts your app adds later are not seen: the console check above covers them.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Never for scripts or styles on an HTTPS page. Plain-HTTP images are a smaller problem and are not part of this finding, but fix them while you are there.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated medium</h2>

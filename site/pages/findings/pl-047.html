@@ -89,12 +89,12 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>When someone pays, your payment provider calls a webhook: in a Lovable app with built-in payments it is the <code>payments-webhook</code> edge function, elsewhere a Stripe, Paddle, Polar or Lemon Squeezy webhook. It uses the service role to write who has paid: a row in <code>subscriptions</code>, an order's <code>payment_status</code>, or a <code>plan</code>, <code>tier</code> or <code>is_subscriber</code> column on the profile.</p>
 <p>PL-047 means one of your INSERT or UPDATE policies lets ordinary users write that same table, and nothing stops them changing the paid columns. The app's screens never offer it, but the Supabase API does: one <code>PATCH</code> with the public key and the user's own session sets <code>membership_tier</code> to <code>pro</code>, or inserts an order that is already paid.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The profile table gets an “users can update their own profile” policy on day one, so people can change their name and avatar. Weeks later payments are added and the paid flag goes on the same row, because that is where the app already reads it. Row level security works per row, not per column, so the old policy now covers the paid flag too. Order and booking tables have the same problem the other way round: users must be able to create them, and the insert policy checks who owns the row, not what status it starts with.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -114,7 +114,7 @@ alter table public.profiles add column membership_tier text not null default 'fr
 <span class="c">-- the policy above lets the user send the same update themselves</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-047</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># on your own machine, private repos included (reads the files as text, sends nothing):</span>
@@ -157,7 +157,7 @@ create policy "Users create own orders" on public.orders for insert to authentic
 </div><p>The <a href="/learn/lovable-payments-paid-access">Lovable Payments guide</a> walks through both attacks and the fix on a real database, with a prompt for your AI builder.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -180,7 +180,7 @@ create policy "Users create own orders" on public.orders for insert to authentic
 </div>
       <p>patchlabs-cli reads the edge functions in <code>supabase/functions</code> whose folder name says webhook, payment, billing, checkout or a provider (Stripe, Paddle, Polar, Lemon Squeezy), and that use the service role. It lists the tables and columns they write, keeps the paid ones (plan, tier, subscription status, <code>paid</code>, <code>payment_status</code>, period end, credits; plain <code>status</code> only on payment tables such as subscriptions, orders or bookings), and flags each INSERT or UPDATE policy on those tables for users or anon. It stays quiet when the table's writes are revoked, when a before trigger checks the paid columns or the caller's role (an <code>updated_at</code> trigger does not count), when WITH CHECK fixes the paid column's value, and for policies only the service role or your own admins pass. On 13 Dec 2026 we ran it on 54 public repos with a Lovable <code>payments-webhook</code>: it flagged all 6 that a hand review had found open, and 3 more. We name none of them. It reads text and never calls your app or your database.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Some apps let users manage their own plan on purpose, for example a free tier they can switch off. That is fine when a change that costs money still goes through checkout and only the webhook can set a paid value. If an admin dashboard sets plans by hand, its policy should check an admin role, which PL-047 already leaves out.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high or critical</h2>
