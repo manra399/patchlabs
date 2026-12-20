@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>By default, any website can show your page inside an <code>&lt;iframe&gt;</code>. Clickjacking uses that: the attacker’s page loads yours, makes it transparent, and lines up a button the visitor thinks is theirs (“Claim your prize”) over a button in your app (“Delete account”, “Make public”, “Approve”). The visitor is signed in to your app, so the click counts.</p>
 <p>PL-031 means your page sends neither <code>Content-Security-Policy: frame-ancestors …</code> nor <code>X-Frame-Options</code>, the two headers that tell browsers who may frame it.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Framing protection is a header, so it sits outside the code a generator writes. It also gets left out on purpose sometimes, because the builder’s own preview shows the app in a frame, and a header that blocks framing would break the preview.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Observe</span>What we see</h2>
@@ -231,7 +231,7 @@ content-type: text/html; charset=utf-8
 <span class="c"># no x-frame-options, and no content-security-policy with frame-ancestors</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-031.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>curl -sI https://your-app.com | grep -iE 'x-frame-options|content-security-policy'
@@ -287,7 +287,7 @@ Content-Security-Policy: frame-ancestors 'none'</code></pre>
 </div>
       <p class="small muted">Live posture findings come with the header or setting to change. PatchLabs never changes your hosting or your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -307,7 +307,7 @@ Content-Security-Policy: frame-ancestors 'none'</code></pre>
 </div>
       <p>Live posture reads both headers from the final response of its one page load. Either one passes: <code>X-Frame-Options</code> of <code>DENY</code> or <code>SAMEORIGIN</code>, or a <code>frame-ancestors</code> directive in an enforced <code>Content-Security-Policy</code>. It never frames your page itself.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Embeddable widgets, such as a booking form other sites put in an iframe, need framing. Allow the sites that embed you by name (<code>frame-ancestors https://partner.example</code>) rather than everyone, and keep account and admin pages unframeable.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated low</h2>

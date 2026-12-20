@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>When a visitor follows a link or your page loads a file from another site, the browser can send a <code>Referer</code> header saying which page they came from. <code>Referrer-Policy</code> controls how much of that URL is shared. PL-036 means your page doesn’t set one.</p>
 <p>Current browsers default to <code>strict-origin-when-cross-origin</code>, which sends only your domain to other sites, so the risk is small. Setting it yourself makes that behaviour explicit, covers older browsers, and matters most for apps that put tokens or personal details in URLs, such as reset links, invite codes or search pages.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The browser default is reasonable, so nothing visibly breaks without it, and it lives with the other hosting headers that generated projects leave out.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Observe</span>What we see</h2>
@@ -231,7 +231,7 @@ content-type: text/html; charset=utf-8
 <span class="c"># no referrer-policy line</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-036.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>curl -sI https://your-app.com | grep -i referrer-policy
@@ -283,7 +283,7 @@ content-type: text/html; charset=utf-8
 </div>
       <p class="small muted">Live posture findings come with the header or setting to change. PatchLabs never changes your hosting or your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -303,7 +303,7 @@ content-type: text/html; charset=utf-8
 </div>
       <p>Live posture reads the <code>Referrer-Policy</code> header from the final response of its one page load, and the HTML for a <code>&lt;meta name="referrer"&gt;</code> tag. Either one passes.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Relying on the browser default is a reasonable choice for a site with no secrets in its URLs. Setting the header costs one line, so it is listed.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated info</h2>

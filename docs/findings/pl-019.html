@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Every Supabase user has two metadata objects. <code>user_metadata</code> (stored as <code>raw_user_meta_data</code>) is for profile details, and the user can set it: at sign-up through <code>options.data</code>, and at any time with <code>supabase.auth.updateUser({ data: … })</code>. <code>app_metadata</code> (<code>raw_app_meta_data</code>) can only be changed with the service role key, from a server.</p>
 <p>Both appear in the user's access token, so a policy can read either through <code>auth.jwt()</code>. PL-019 means something decides access from <code>user_metadata</code>: a policy such as <code>(auth.jwt() -&gt; 'user_metadata' -&gt;&gt; 'role') = 'admin'</code>, a sign-up trigger that copies <code>raw_user_meta_data -&gt;&gt; 'role'</code> into a role column, or frontend code that shows admin screens when <code>user.user_metadata.role === 'admin'</code>. Any user can give themselves that value.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Sign-up forms collect a name and sometimes an account type, and the natural place for extra sign-up fields is <code>options.data</code>, which lands in <code>user_metadata</code>. When roles come up later, a role is already sitting there, readable from both the token and the frontend, so it gets used.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -247,7 +247,7 @@ $$;
 <span class="c">--   await supabase.auth.refreshSession()  -- the new token says admin</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-019.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. Policies that read user_metadata</span>
@@ -281,7 +281,7 @@ await admin.auth.admin.updateUserById(userId, {
 </div>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -303,7 +303,7 @@ await admin.auth.admin.updateUserById(userId, {
 </div>
       <p>PatchLabs Code reads your SQL (policies, triggers and functions in your migrations) and your app code, and flags any place where a role, admin flag, plan or credit balance is read from <code>user_metadata</code>. Role and admin checks are rated critical; plans and credits high. The report gives the file and line. A Lab test that signs a stranger in with an edited <code>user_metadata</code> and re-reads your tables is coming; until then this is a code finding, not a lab proof.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p><code>user_metadata</code> is the right place for display details the user owns: name, avatar URL, preferred language. It is never the right place for anything that grants access, a plan or credits.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated critical (high for plans and credits)</h2>

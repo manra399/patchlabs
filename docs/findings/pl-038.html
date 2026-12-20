@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Multi-tenant apps (teams, organisations, workspaces, clinics, stores) usually scope data with one rule: “you can see this row if you are a member of its team”. In Supabase that is a policy like <code>team_id in (select team_id from team_members where user_id = auth.uid())</code>. The rule is only as strong as the <code>team_members</code> table behind it.</p>
 <p>PL-038 means that table has an INSERT or UPDATE policy that only checks “the row is mine”, for example <code>with check (user_id = auth.uid())</code>. Any signed-in user can then insert <code>(their id, your team id)</code>, or change the team id on their own row, and every policy that asks “is the caller a member?” now says yes. Team ids are not secrets: they appear in URLs, invite links and API responses.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The first time a builder wires up “create a team” or “accept an invite”, the insert into <code>team_members</code> fails with “new row violates row-level security policy”. The quickest policy that makes the error go away is <code>with check (user_id = auth.uid())</code>. It reads as safe (users can only add <em>themselves</em>) and nothing in testing breaks, because the only person testing is already in every team.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -237,7 +237,7 @@ create policy "Users can join" on public.team_members
   with check (user_id = (select auth.uid()));</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-038</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># the free, open-source scanner (reads the SQL files as text, sends nothing)</span>
@@ -266,7 +266,7 @@ where schemaname = 'public'
 </div><p>Creating a team needs its first admin row, so do that in one <code>security definer</code> function (<code>create_team(name)</code>) that inserts the team and the caller as admin together. Accepting an invite goes through another (<code>accept_invite(token)</code>) that checks the token, its email and its expiry. If the table has an UPDATE policy, drop it or add a <code>with check</code> that keeps <code>team_id</code> and <code>role</code> unchanged. The <a href="/learn/supabase-multi-tenant-rls">multi-tenant guide</a> has the full set.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -290,7 +290,7 @@ where schemaname = 'public'
 </div>
       <p>patchlabs-cli finds the membership tables your other policies rely on (directly, or through a helper function such as <code>is_member()</code>), then reads that table's INSERT, UPDATE and ALL policies. It flags a policy whose check is only “the row is mine” and passes one that checks a role, an invite, a subquery or a helper function. It ran clean on six open-source Supabase SaaS starters, including basejump and makerkit, which add members through functions. The <a href="/tools/rls-check">free RLS check</a> runs the same rule on a public repo, no sign-up. It reads SQL text and never connects to your database.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A few apps really are open to anyone: a public community where joining a space is the point. That is fine when every row behind the membership check is meant for anyone who signs up. Say so in a migration comment, because the same pattern on a table that guards customer data is a breach.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high (critical with personal data)</h2>

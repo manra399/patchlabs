@@ -213,14 +213,14 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Edge Functions are the right home for the service role key: it lives in a server-side secret and the browser never sees it. But the key bypasses row level security, so the function itself becomes the access rule. PL-017 means a function uses <code>SUPABASE_SERVICE_ROLE_KEY</code>, has the platform's sign-in check switched off with <code>verify_jwt = false</code> in <code>supabase/config.toml</code>, and has no check of its own on who is calling.</p>
 <p>A function's URL is not a secret. It follows a fixed pattern, <code>https://&lt;project&gt;.supabase.co/functions/v1/&lt;name&gt;</code>, and appears in your frontend bundle. Anyone can call it with whatever body they like.</p>
 <p>Since 11 Dec 2026 the check also reads <code>supabase/config.jsonc</code>, which <code>supabase init</code> writes from Supabase CLI 3.4 in place of <code>config.toml</code> (and <code>config.json</code>). As in the CLI, a JSON config wins when both files exist, so a stale <code>config.toml</code> is ignored. It also understands the CLI's new <code>withSupabase</code> function template: <code>ctx.supabaseAdmin</code> is the service key, and <code>auth: "user"</code> or <code>auth: "secret"</code> counts as checking the caller, while <code>auth: "none"</code> and <code>auth: "publishable"</code> do not, because every visitor has your publishable key.</p>
 <p>Turning <code>verify_jwt</code> back on is not the whole answer either. On projects using the legacy API keys, the public anon key is itself a valid JWT, so the platform check proves only that the caller has your public key, which every visitor does. The check that counts is inside the function: ask Supabase Auth whose token this is.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The service key makes things work: the function reads every table without fighting policies. JWT verification gets switched off when a call from a webhook, a cron job or a not-yet-signed-in page fails with a 401. The generated function handles the happy path, a call from your own app, and nothing tests a call from anywhere else.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -246,7 +246,7 @@ Deno.serve(async (req) =&gt; {
 verify_jwt = false</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-017.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># 1. Functions with the platform sign-in check switched off</span>
@@ -286,7 +286,7 @@ Deno.serve(async (req) =&gt; {
 </div><p>Then set <code>verify_jwt = true</code> for the function again, unless it must accept calls without a Supabase session (a webhook, a cron job). Those need their own proof of origin: a verified signature (<a href="/findings/pl-021">PL-021</a>) or a shared secret header. For admin-only functions, check the role after <code>getUser</code>, from <code>app_metadata</code> or a roles table.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -309,7 +309,7 @@ Deno.serve(async (req) =&gt; {
 </div>
       <p>PatchLabs Code reads your repo; it never calls your functions. It flags a function when three things line up: <code>verify_jwt = false</code> for it in <code>supabase/config.toml</code>, the service role key used in its files, and no caller check of its own (such as <code>auth.getUser</code>, a webhook signature check or a secret header). A function with <code>verify_jwt = false</code> that does check its caller, or doesn't use the service key, is listed as information, not as this finding. The report gives the file and line; a re-check confirms it's gone.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Functions that must be callable without a Supabase session are normal: payment webhooks, cron jobs, a public contact form. They are fine when something else proves the caller (a signature, a secret header), or when the function only does something harmless for anyone. A public function that only returns public data shouldn't need the service key at all.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>

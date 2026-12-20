@@ -213,13 +213,13 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Some keys are meant to be public: the Supabase anon or publishable key, Stripe's <code>pk_live_…</code> publishable key, a Firebase web config. Others are secrets that act as your account: an OpenAI (<code>sk-proj-…</code>) or Anthropic (<code>sk-ant-…</code>) API key, a Stripe secret key (<code>sk_live_…</code>) or restricted key (<code>rk_live_…</code>), a database connection string with its password in it. PL-009 means one of those secrets is in the current code of your repo, in a source file or a committed <code>.env</code>.</p>
 <p>Anyone who can read the repo can use it: run AI requests on your bill, read or refund payments, or connect straight to your database. If the key is also used in frontend code, it ships in your JavaScript bundle and every visitor to your site has it too, public repo or not.</p>
 <p>Two neighbours: a Supabase service role or secret key is <a href="/findings/pl-010">PL-010</a>, because it bypasses every access rule; a key that has been removed from the code but is still in old commits is <a href="/findings/pl-011">PL-011</a>.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>"Add an AI chat" or "take payments" is one prompt, and the quickest working version puts the key where the code runs. In a Vite or React app that is the browser, often through a <code>VITE_</code> variable, which the build copies into the bundle on purpose. A committed <code>.env</code> file does the rest when it isn't in <code>.gitignore</code>.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -239,7 +239,7 @@ STRIPE_SECRET_KEY=sk_live_••••••••••••
 DATABASE_URL=postgresql://postgres:••••••@db.xyz.supabase.co:5432/postgres</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-009.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># 1. Secret-shaped strings in the current code</span>
@@ -275,7 +275,7 @@ echo "!.env.example" &gt;&gt; .gitignore</code></pre>
 </div>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -298,7 +298,7 @@ echo "!.env.example" &gt;&gt; .gitignore</code></pre>
 </div>
       <p>The key scan reads every file in the current code (and, for <a href="/findings/pl-011">PL-011</a>, the full history). It never uses a key it finds, so it can't tell you whether the key still works. The report shows each key masked, with its file and line, the kind of key and where to rotate it. The re-check confirms the key is gone from the current code; only you can confirm it was revoked.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Publishable keys (Supabase anon or publishable, Stripe <code>pk_…</code>, a Firebase web config), test-mode keys such as <code>sk_test_…</code>, and placeholders in <code>.env.example</code> are fine to commit. The report shows the file for every key it finds, so these are quick to tell apart.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high (depends on the key)</h2>

@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Supabase Storage keeps a row for every file in <code>storage.objects</code>, and row level security policies on that table decide who can download, list, upload, replace and delete files through the Storage API. PL-015 means one of those policies checks only the bucket, for example <code>using (bucket_id = 'documents')</code>, so it covers every file in the bucket and, with no <code>to</code> clause, logged-out visitors as well.</p>
 <p>This is different from <a href="/findings/pl-007">PL-007</a>. A public bucket serves files by URL to anyone, without checking the read policy. A private bucket with a broad read policy is just as open to anyone who asks the API, and a broad insert, update or delete policy is worse: anyone can upload into your bucket, replace another user's file, or delete it.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Uploading is where builders meet their first storage error, "new row violates row-level security policy". The quick fix is one policy per command that names only the bucket. The safer per-user folder pattern needs the upload path to start with the user's id, which means changing the upload code too, so it gets skipped.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -236,7 +236,7 @@ create policy "Allow deletes" on storage.objects
   for delete using (bucket_id = 'documents');</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-015.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. Every policy on storage.objects, ones that never mention the user first</span>
@@ -273,7 +273,7 @@ rollback;</code></pre>
 </div><p>The code change that goes with it: upload to <code>`${user.id}/${file.name}`</code>, and show files with <code>createSignedUrl(path, 60)</code>. Replacing a file with <code>upsert: true</code> also needs matching select and update policies.</p>
       <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -301,7 +301,7 @@ rollback;</code></pre>
 <p>Since 16 Dec 2026 this catches a policy that checks the wrong folder, such as <code>(storage.foldername(name))[1] = 'users'</code>, which lets every signed-in user read every file under <code>users/</code>. An earlier version tried only <code>&lt;user id&gt;/…</code> and missed it.</p>
 <p>Limits: the report proves who can do what to each bucket. The fix may include storage policy changes, but the automatic re-test after a fix does not cover storage yet. Paths built from values other than the user's id (an organisation id, say) are tried with the user's id in their place.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Public reads of public assets, such as avatars or product photos, are fine: use a public bucket or a read policy limited to that bucket. Anonymous uploads are rarely intended. If a public form must accept files, limit the bucket's file size and allowed file types in its settings, and never let the public read that bucket back.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>

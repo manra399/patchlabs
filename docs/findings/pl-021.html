@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>A payment webhook tells your app that money moved: "checkout completed, give this user the Pro plan". Payment providers sign every webhook with a secret only you and they know; Stripe puts the signature in the <code>Stripe-Signature</code> header. PL-021 means the handler reads the event from the body and acts on it without checking that signature. Anyone who knows the URL can then post a hand-written <code>checkout.session.completed</code> event and upgrade any account, add credits or mark orders paid.</p>
 <p>Webhook functions have to accept calls without a Supabase sign-in, because the provider has no user token, so they normally run with <code>verify_jwt = false</code>. That is correct, but it leaves the signature as the only thing between the URL and your database.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>The generated handler parses JSON and switches on <code>event.type</code>, which is how simplified webhook examples look. Verifying needs the <em>raw</em> request body, so code that calls <code>req.json()</code> first can't verify at all. And Node examples use <code>constructEvent</code>, while in an Edge Function Stripe's library needs <code>constructEventAsync</code> with its Web Crypto provider; when the copied version errors, deleting the check gets the function deploying.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -244,7 +244,7 @@ Deno.serve(async (req) =&gt; {
 });</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-021.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># Webhook handlers that never verify a signature</span>
@@ -298,7 +298,7 @@ Deno.serve(async (req) =&gt; {
 </div><p>Store <code>STRIPE_WEBHOOK_SECRET</code> (it starts <code>whsec_</code>) with <code>supabase secrets set</code>. Stripe can deliver the same event more than once, so record <code>event.id</code> and skip events you've already handled. Lemon Squeezy and Paddle sign their webhooks too; verify with their documented method before acting.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -319,7 +319,7 @@ Deno.serve(async (req) =&gt; {
 </div>
       <p>PatchLabs Code looks for payment webhook handlers (Stripe, Lemon Squeezy and Paddle) in Edge Functions and API routes, and flags those that read the request body without a signature check. It never sends events to your app. The report gives the file and line where the body is read.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Never, for payments. If a provider really doesn't sign its webhooks, treat the webhook as a hint only: fetch the payment from the provider's API with your secret key and act on what the API says.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>

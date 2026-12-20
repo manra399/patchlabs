@@ -213,13 +213,13 @@
       </header>
       <div class="callout limit"><p><strong>PatchLabs does not test for this yet (coming).</strong> This page explains the problem, how to check your own project and how to fix it. The Lab’s live checks today are PL-001 to PL-008; this one is not part of any report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Row level security has separate rules for reading, adding, changing and deleting rows. PL-012 means the rule for changing (<code>UPDATE</code>) or deleting (<code>DELETE</code>) checks only that the caller is signed in, for example <code>to authenticated using (true)</code> or <code>using (auth.uid() is not null)</code>, and never compares the row's owner with the caller. If your app has open sign-up, a stranger creates an account and edits or deletes other people's posts, bookings or orders.</p>
 <p>Postgres also applies your <code>SELECT</code> policies when an update or delete filters on a column (<code>.eq('id', …)</code> in supabase-js), so in practice the stranger also needs to be able to see the row. Many apps make rows readable to every signed-in user on purpose (a feed, a marketplace, a directory), and that combination is what makes this exploitable.</p>
 <p>Two neighbours: in <a href="/findings/pl-005">PL-005</a> the policy is always-true for every role, including logged-out visitors; in <a href="/findings/pl-004">PL-004</a> users change their <em>own</em> rows in ways they shouldn't.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>When an app shows "new row violates row-level security policy", the shortest change that makes the error go away is a policy that only asks "is the user signed in?". It reads as careful, because it mentions authentication, and it works in a demo where the only user is the builder. The difference only shows up with a second account, and most people never test with one.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -245,7 +245,7 @@ create policy "Signed-in users can delete posts"
   using (auth.uid() is not null);</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <p>Run these in the SQL editor of your own project. The second block acts as a brand-new user who owns nothing, inside a transaction that is rolled back.</p><div class="code">
   <div class="code-bar"><span class="name">check-pl-012.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. UPDATE and DELETE policies that never compare the row with the caller</span>
@@ -282,7 +282,7 @@ rollback;</code></pre>
 </div><p class="small muted">If moderators must delete any post, add a separate delete policy for them using a role helper such as <code>public.has_role('moderator')</code> (see <a href="/findings/pl-020">PL-020</a>), rather than widening the author policy.</p>
       <p class="small muted">PatchLabs doesn’t write this fix yet. Review the SQL with your engineer and add it as a new migration.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -294,7 +294,7 @@ rollback;</code></pre>
       
       <p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Shared editing is real: a team document, a project board, a wiki. Even then the rule is "members of this team", not "anyone signed in", so scope the policy to the membership table your app already has. A table where literally every account may edit every row is rare: a public wiki where accounts are approved by hand is the usual example.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated critical</h2>

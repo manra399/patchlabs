@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>React escapes text by default: <code>{comment.body}</code> shows <code>&lt;script&gt;</code> as harmless characters. <code>dangerouslySetInnerHTML</code>, <code>element.innerHTML</code> and Markdown libraries that output raw HTML switch that protection off. PL-024 means content someone else wrote, such as a comment, a bio, a listing description or a chat message, reaches one of those without being sanitised.</p>
 <p>A user can then post HTML that runs JavaScript in every viewer's browser (cross-site scripting). In a Supabase app this matters more than usual: supabase-js keeps the session in <code>localStorage</code> by default, and any script running on your page can read it and act as the viewer, including an admin who opens the content to moderate it.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Asked to "support formatting" or "render Markdown", the shortest route is to convert to HTML and insert it. The name <code>dangerouslySetInnerHTML</code> is a warning, but the code works and test content is always friendly.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -237,7 +237,7 @@ export function Comment({ body }: { body: string }) {
 <span class="c">//   &lt;img src=x onerror="alert(document.domain)"&gt;</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-024.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># Places that insert HTML</span>
@@ -263,7 +263,7 @@ export function Comment({ body }: { body: string }) {
 </div><p>Simpler still, skip HTML: render plain text as <code>{body}</code>, or use <code>react-markdown</code>, which builds React elements and doesn't render raw HTML unless you add <code>rehype-raw</code>.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -284,7 +284,7 @@ export function Comment({ body }: { body: string }) {
 </div>
       <p>PatchLabs Code flags raw-HTML insertion points whose input isn't passed through a sanitiser. It doesn't run your app or post content. The report gives the file and line; you decide whether that input can come from another user.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>HTML you control is fine: a static string, or content from your own CMS written by staff. Sanitising it anyway costs little and protects you if that changes.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated medium</h2>

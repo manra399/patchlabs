@@ -78,6 +78,19 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
           <input class="input" id="ea-repo" name="first_repo" maxlength="200" placeholder="github.com/your-studio/client-app" autocomplete="off">
         </div>
         <div class="field">
+          <label for="ea-found">How did you find PatchLabs? <span class="hint">(optional)</span></label>
+          <select class="input" id="ea-found" name="found">
+            <option value="">Choose one</option><option value="chatgpt">ChatGPT</option><option value="claude">Claude</option>
+            <option value="google-ai">Google AI answer (AI Overview, Gemini)</option><option value="perplexity">Perplexity</option>
+            <option value="copilot">Copilot</option><option value="google">Google search</option><option value="linkedin">LinkedIn</option>
+            <option value="github">GitHub or an MCP directory</option><option value="friend">A friend or colleague</option><option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field" id="ea-asked-f" hidden>
+          <label for="ea-asked">What did you ask it? <span class="hint">(optional, helps us answer it better)</span></label>
+          <input class="input" id="ea-asked" name="asked" maxlength="120" autocomplete="off" placeholder="e.g. is my Lovable app secure">
+        </div>
+        <div class="field">
           <label for="ea-note">Anything else we should know? <span class="hint">(optional)</span></label>
           <textarea class="input" id="ea-note" name="note" maxlength="2000" placeholder="e.g. we hand over 5 Lovable apps a month and want each checked before launch"></textarea>
         </div>
@@ -149,6 +162,17 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     }
   }).catch(function () {});
 
+  // "How did you find us" rides in source (no schema change): "<referrer path> | found: chatgpt | asked: <words>"
+  var ai = { chatgpt: 1, claude: 1, 'google-ai': 1, perplexity: 1, copilot: 1, google: 1, other: 1 };
+  $('#ea-found').addEventListener('change', function () { $('#ea-asked-f').hidden = !ai[this.value]; });
+  function sourceLine() {
+    var parts = [(document.referrer || '').replace(/^https?:\/\/[^/]+/, '').slice(0, 60)], f = $('#ea-found').value,
+        q = $('#ea-asked-f').hidden ? '' : $('#ea-asked').value.trim().replace(/\s+/g, ' ');
+    if (f) parts.push('found: ' + f);
+    if (q) parts.push('asked: ' + q);
+    return parts.filter(Boolean).join(' | ').slice(0, 200) || null;
+  }
+
   $('#ea-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var err = $('#ea-err'), go = $('#ea-go'), email = $('#ea-email').value.trim();
@@ -160,7 +184,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
                  builders: all('.ea-builders input:checked').map(function (x) { return x.value; }).join(' ') || null,
                  first_repo: v('#ea-repo'), will_pay: $('#ea-pay-f').hidden ? null : $('#ea-pay').checked,
                  note: v('#ea-note'), website: v('#ea-website'),
-                 source: (document.referrer || '').replace(/^https?:\/\/[^/]+/, '').slice(0, 200) || null };
+                 source: sourceLine() };
     go.disabled = true; go.textContent = 'Sending…';
     fetch(base + '/early-access', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })

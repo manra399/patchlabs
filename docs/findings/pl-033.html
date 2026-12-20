@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Two flags decide who can get hold of a cookie. <strong>Secure</strong>: only sent over HTTPS, never over plain HTTP. <strong>HttpOnly</strong>: invisible to JavaScript, so an injected script can’t read it. PL-033 means a cookie set by your home page has no <code>Secure</code>, or a cookie whose name marks it as a session (such as <code>session</code>, <code>sid</code>, <code>auth</code> or <code>token</code>) has no <code>HttpOnly</code>. The report names the cookie and the missing flag.</p>
 <p>For a session cookie, each missing flag is a separate way to lose the session: over the network, or to a script. <code>SameSite</code> isn’t part of this finding: browsers treat a cookie without it as <code>Lax</code>, which already keeps it out of most requests other websites trigger. Setting <code>SameSite=Lax</code> explicitly is still good practice.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Plain supabase-js keeps the session in <code>localStorage</code>, so many AI-built apps set no cookies at all and pass this check. Cookies appear when the app moves to server rendering or <code>@supabase/ssr</code>, or adds a server framework, and each library has its own defaults. Code written for <code>localhost</code> often leaves out <code>Secure</code> because it breaks plain-HTTP development.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Observe</span>What we see</h2>
@@ -231,7 +231,7 @@ set-cookie: session=eyJ…; Path=/
 <span class="c"># no Secure, no HttpOnly</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-033.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>curl -sI https://your-app.com | grep -i '^set-cookie'
@@ -284,7 +284,7 @@ app.use(session({ secret, cookie: { httpOnly: true, secure: true, sameSite: 'lax
 </div>
       <p class="small muted">Live posture findings come with the header or setting to change. PatchLabs never changes your hosting or your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -304,7 +304,7 @@ app.use(session({ secret, cookie: { httpOnly: true, secure: true, sameSite: 'lax
 </div>
       <p>Live posture reads the <code>Set-Cookie</code> headers on the responses of its one signed-out page load. It records each cookie’s name and flags, never its value, and never signs in. Every cookie needs <code>Secure</code>; <code>HttpOnly</code> is expected when the name looks like a session (it contains sess, auth, token, sid, jwt, login or remember). Several failing cookies count as one failed check in the grade. Cookies your app only sets after sign-in aren’t covered: check those in DevTools as above.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A cookie that JavaScript must read, such as a theme or language preference, or the <code>@supabase/ssr</code> session cookie, can’t be <code>HttpOnly</code>. That is a deliberate trade, and the report says which flag is missing so you can judge it. <code>Secure</code> has no such trade-off on a live site.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated medium</h2>

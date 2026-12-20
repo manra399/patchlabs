@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Every <code>&lt;script src&gt;</code> from another site (analytics, A/B testing, chat widgets, tag managers) runs with the same power as your own code: it can read what visitors type into your forms and send it wherever it likes. PL-040 means your home page loads at least one such script and your <code>Content-Security-Policy</code> doesn’t say where scripts may send data, through <code>connect-src</code> (fetch, XHR, WebSocket, beacons) and <code>img-src</code> (image requests), directly or through <code>default-src</code>.</p>
 <p>If one of those vendors is compromised, the injected code arrives from a host you trust. On 16 November 2026 that happened to Optimizely: an attacker wrote code into customers’ <em>Project JavaScript</em>, and at least 178 organisations served it to their visitors from Optimizely’s own CDN, with card skimming, wallet-address swapping and iPhone exploit delivery. Read the full story in <a href="/learn/third-party-script-compromise-optimizely">our guide</a>.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Builders add analytics and widgets by pasting a snippet, and AI tools do the same when asked to “add tracking”. A Content-Security-Policy is a hosting header that generated projects rarely set, and when one is added it often lists only <code>script-src</code>, which decides what may load, not where loaded code may send data.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Observe</span>What we see</h2>
@@ -232,7 +232,7 @@
 <span class="c"># response headers: no content-security-policy, or one without connect-src / img-src / default-src</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <p>List the scripts your page loads from other sites, then look at the policy:</p><div class="code">
   <div class="code-bar"><span class="name">check-pl-040.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># scripts in the HTML (tag managers add more at runtime: check DevTools → Network → JS too)</span>
@@ -287,7 +287,7 @@ curl -sI https://your-app.com | grep -i content-security-policy</code></pre>
 </div>
       <p class="small muted">Live posture findings come with the header or setting to change. PatchLabs never changes your hosting or your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -307,7 +307,7 @@ curl -sI https://your-app.com | grep -i content-security-policy</code></pre>
 </div>
       <p>Live posture reads the <code>&lt;script src&gt;</code> tags in your home page’s HTML and counts those on another site (a CDN on your own domain, such as <code>static.your-app.com</code>, doesn’t count). It passes if the header or meta policy limits both <code>connect-src</code> and <code>img-src</code>, directly or through <code>default-src</code>, without <code>*</code> or a bare scheme like <code>https:</code>. Scripts that a tag manager adds later aren’t visible to one page load. If a host had a public compromise in the last 90 days, the finding names it and rises to medium.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A page with no forms and no signed-in users carries less risk, though a hijacked script can still redirect visitors or serve them malware.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated low</h2>

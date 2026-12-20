@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Two habits put personal data where your database rules don't reach. The first is a request header that carries it, such as <code>"X-User-Email": user.email</code>. Headers can be written to CDN, proxy, load balancer and APM logs, which are kept for weeks or months and read by more people and vendors than your database.</p>
 <p>The second is a prompt that carries it: <code>`Patient ${patient.full_name}, born ${patient.date_of_birth}`</code>, or <code>JSON.stringify(profile)</code> sent as a message. The AI provider keeps prompts for abuse monitoring, and gateways, tracing and eval tools in between often keep them too. PL-037 flags both.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Both are the fastest fix that works. “The server doesn’t know who’s calling” becomes a header; “the model needs context” becomes the whole record pasted in. Nothing breaks, so nobody looks again.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -240,7 +240,7 @@ const completion = await openai.chat.completions.create({
 });</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-037.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># the free, open-source scanner (reads the repo as text, sends nothing)</span>
@@ -271,7 +271,7 @@ const completion = await openai.chat.completions.create({
 </div><p>Then check your AI provider’s retention and training settings for your account, and whether your tracing tool stores prompt text. The <a href="/learn/personal-data-headers-ai-prompts">guide</a> walks through both, with the Uber and Fireworks AI breach as the example of what a vendor copy costs.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -291,7 +291,7 @@ const completion = await openai.chat.completions.create({
 </div>
       <p>PatchLabs Code reads the headers your code sets and the lines around each AI model call. ID, health, card and bank fields are high, contact fields medium. Opaque ids, <code>example.com</code> addresses, commented-out lines and code that reads the model’s answer are not flagged. It never calls your app or the model.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Some features need a personal detail, such as an assistant that drafts an email to a named customer. That can be fine when it is a decision: write down which fields go, check the provider’s retention terms, say so in your privacy notice, and keep the fields out of tracing.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated medium</h2>

@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>OpenAI retires models on fixed dates listed on its <a href="https://developers.openai.com/api/docs/deprecations">deprecations page</a>. After a model's shutdown date the API answers every request for it with an error, so a chat box, a summary button or an import that calls it stops working, without anyone changing your app.</p>
 <p>PL-046 means your code, or an <code>.env</code> value named like a model setting, names one of those models. On the page as read on 12 Dec 2026: <code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>gpt-5-pro</code>, <code>o3</code> and <code>o3-pro</code> <strong>shut down on 11 Dec 2026</strong>; <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> shut down on <strong>14 Jan 2027</strong>; older names such as <code>gpt-4</code>, <code>gpt-4-turbo</code> and <code>gpt-3.5-turbo</code> are already gone. The same id with an <code>openai/</code> prefix (OpenRouter, the AI SDK gateway) counts too.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>An AI builder writes whichever model was current on the day it wrote the feature, as a string in the function that calls OpenAI, and nobody reads that line again. The deprecation notice goes to the email on the OpenAI account, often the agency's or a former freelancer's, not the person running the app. The first sign is usually a user reporting that the chat answers with an error.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -235,7 +235,7 @@ const r = await openai.chat.completions.create({
 OPENAI_MODEL=gpt-4o              # shuts down 14 Jan 2027</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-046</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># on your own machine, private repos included (reads the files as text, sends nothing):</span>
@@ -259,7 +259,7 @@ grep -rnoE "['\"\`](openai/)?(gpt-5(-mini|-nano|-pro)?|o3(-pro)?|gpt-4o(-mini)?|
 </div><p>Test the feature after switching. Newer models can need different parameters (reasoning models reject some sampling settings), answer in a different format, or cost a different amount per call; check structured outputs and anything that parses the reply. Fine-tuned models stop on the same day as their base model and need retraining on the replacement. The <a href="/learn/openai-gpt-4o-shutdown-january-2027">GPT-4o shutdown guide</a> has the full dates table and a prompt for your AI builder.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -282,7 +282,7 @@ grep -rnoE "['\"\`](openai/)?(gpt-5(-mini|-nano|-pro)?|o3(-pro)?|gpt-4o(-mini)?|
 </div>
       <p>patchlabs-cli reads JavaScript, TypeScript, Python and <code>.env</code> files as text. It flags a quoted string that is exactly a model id on OpenAI's list (or the same with <code>openai/</code>), when the line or the line above mentions a model or the file talks to OpenAI, and an <code>.env</code> value whose name says model. It skips lookup-table keys, comparisons, longer strings that only mention a model, comments and test files. A file that names more than eight retired models is a model menu, so it gets one low finding instead of one per line. We tried it on five open-source AI chat apps on 12 Dec 2026: two still name models that are already shut down, one had none. The dates ship inside the scanner, so update it when OpenAI adds a row. We cannot see a model name your app reads from a database or a dashboard setting.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>A model picker that keeps retired models on purpose, for example to show old conversations with the model that wrote them, is fine as long as nothing sends a new request to them. Code that only compares names (<code>if (model === "gpt-4o")</code>) or prices them is not flagged.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high, medium or low (by date)</h2>

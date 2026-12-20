@@ -213,12 +213,12 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>A route guard such as <code>if (!isAdmin) return &lt;Navigate to="/" /&gt;</code> decides what the app <em>shows</em>. It does not decide what the database <em>returns</em>. Everything in the browser, including the admin check and the Supabase client, is under the user's control: they can run the same queries from the console or with curl, using the public key from your bundle and their own session.</p>
 <p>PL-020 means admin access is decided in frontend code: comparing the signed-in email with a hard-coded address, reading <code>user_metadata.role</code> (<a href="/findings/pl-019">PL-019</a>), or checking a password stored in a <code>VITE_</code> variable. Whether that is a hole depends on the database. If the tables behind the admin page have their own admin-only rules, the guard is just good manners. If they don't, every user can read and change what the admin page manages.</p>
       
 
-      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why AI builders produce it</h2>
+      <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
       <p>Ask for an admin dashboard and you get a protected route and a page, which looks finished: a normal user who opens the link is sent away. Enforcing it in the database needs a roles model and policies, which the request never mentioned.</p>
 
       <h2 id="example"><span class="lab red" aria-hidden="true">Exploit</span>Example of vulnerable code</h2>
@@ -245,7 +245,7 @@ export default function Admin() {
 <span class="c">--   for select to authenticated using (true);</span></code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <p>Sign in to your app as a normal test user, copy that user's access token (in the browser's local storage, under the key starting <code>sb-</code> and ending <code>-auth-token</code>, field <code>access_token</code>), and ask for the admin data directly:</p><div class="code">
   <div class="code-bar"><span class="name">check-pl-020.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>curl "https://&lt;project&gt;.supabase.co/rest/v1/orders?select=*&amp;limit=5" \
@@ -284,7 +284,7 @@ grant execute on function public.has_role(text) to authenticated;
 </div><p>In the app, decide whether to show the page from the same source: <code>const { data: isAdmin } = await supabase.rpc('has_role', { _role: 'admin' })</code>. The roles table itself must not be writable by users (<a href="/findings/pl-013">PL-013</a>).</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -306,7 +306,7 @@ grant execute on function public.has_role(text) to authenticated;
 </div>
       <p>PatchLabs Code flags admin gates decided in the browser, with the file and line. Whether the data behind the page is open is a database question, and the Lab answers it for reads: if a signed-in stranger can read those tables, the same report shows <a href="/findings/pl-002">PL-002</a> with the lab proof.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Hiding admin screens from non-admins is good practice; it is only a problem when it is the only control. If every table the page touches already has an admin-only rule in the database, the guard is just presentation and there is nothing to fix.</p>
 
       <h2 id="severity"><span class="lab" aria-hidden="true">Rate</span>Why it’s rated high</h2>

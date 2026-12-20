@@ -213,7 +213,7 @@
       </header>
       
 
-      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What it is</h2>
+      <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p><code>using (true)</code> or <code>with check (true)</code> means the policy approves every row for every role it applies to. How bad that is depends on the command:</p>
 <ul><li><strong>UPDATE, DELETE or ALL:</strong> anyone it applies to can change or wipe every row. With no <code>to</code> clause, that includes logged-out visitors. This is the high-severity case.</li>
 <li><strong>INSERT:</strong> anyone can add rows. Fine for a contact form, a problem for an orders or roles table.</li>
@@ -236,7 +236,7 @@ create policy "Enable delete for all users"
   using (true);</code></pre>
 </div>
 
-      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>Check it yourself</h2>
+      <h2 id="check"><span class="lab" aria-hidden="true">Check</span>How do I check if my app has it?</h2>
       <div class="code">
   <div class="code-bar"><span class="name">check-pl-005.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- Every always-true policy, most dangerous commands first</span>
@@ -268,7 +268,7 @@ order by case cmd when 'ALL' then 0 when 'DELETE' then 1
 </div>
       <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
-      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>Ask your AI builder to fix it</h2>
+      <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -290,7 +290,7 @@ order by case cmd when 'ALL' then 0 when 'DELETE' then 1
 </div>
       <p>Reads by the anonymous visitor, a signed-in stranger and the owner are proven automatically on every check. For write policies, the report includes the update and delete tests as SQL for your engineer to run; they are not yet part of the automatic proof.</p>
 
-      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When the pattern is intended</h2>
+      <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Always-true is correct in two common cases:</p>
 <ul><li><code>select ... using (true)</code> on data meant for everyone: products, blog posts, opening hours.</li>
 <li><code>insert ... with check (true)</code> on a contact form or waitlist, as long as nothing lets the public read those rows back.</li></ul>
