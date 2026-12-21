@@ -138,6 +138,7 @@
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
+      <a href="#dec-21">21 Dec 2026</a>
       <a href="#dec-16">16 Dec 2026</a>
       <a href="#dec-15">15 Dec 2026</a>
       <a href="#dec-14">14 Dec 2026</a>
@@ -177,6 +178,16 @@
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-21" aria-labelledby="dec-21-h">
+        <div class="cl-date"><time datetime="2026-12-21">21 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-21-h">One optional question: how did you find PatchLabs?</h2>
+          <ul class="cl-items">
+            <li id="dec-21-how-found"><span class="tag new">Improved</span><div><h3>“How did you find PatchLabs?”, optional, counted anonymously</h3><p>After a <a href="/tools/rls-check">free check</a> result, one row of buttons asks where you heard of us (ChatGPT, Claude, Google, a friend and so on). In <a href="/tools/cli">patchlabs-cli 0.14.1</a>, the first <code>patchlabs scan</code> in a terminal asks the same once, and never again; Enter skips it. It is never asked in CI, in a pipe, with <code>--json</code> or <code>--offline</code>, or with <code>PATCHLABS_NO_ASK=1</code>. Only a chosen answer is sent, as a daily total per answer with nothing that identifies you or your code. The <a href="/legal/cookies#changes">cookie notice</a> says what is kept.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="dec-16" aria-labelledby="dec-16-h">
         <div class="cl-date"><time datetime="2026-12-16">16 Dec 2026</time><span class="pill proven ver">shipped</span></div>
