@@ -943,5 +943,8 @@ sup.fn a:hover { color: var(--ink); }
 .watch-opt { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 14px; color: var(--muted); cursor: pointer; }
 .watch-opt input { width: 16px; height: 16px; accent-color: var(--brand); flex: none; }
 .h4-hero .watch-opt, .cta-panel .watch-opt { justify-content: center; }
+.found-ask { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-2); font-size: 14px; }
+.found-ask p { margin: 0 0 10px; }
+.found-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .cta-panel .watch-opt { color: rgba(255,255,255,.85); }
 .cta-panel .watch-opt input { accent-color: #fff; }

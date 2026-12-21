@@ -304,6 +304,27 @@
     bar.querySelector('.ph-x').addEventListener('click', function () { bar.remove(); });
   })();
 
+  /* ---- "How did you find PatchLabs?" after a free check result: plFound(el, tool) appends one optional row of one-tap
+     answers; a tap sends the anonymous counter (below) path /found/<answer> with ref tool-<tool>. No text, no storage. ---- */
+  window.plFound = function (el, tool) {
+    if (!el || el.querySelector('.found-ask')) return;
+    var opts = [['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['google-ai', 'Google AI answer'], ['perplexity', 'Perplexity'], ['copilot', 'Copilot'],
+                ['google', 'Google search'], ['github', 'GitHub or MCP list'], ['linkedin', 'LinkedIn'], ['friend', 'A friend'], ['other', 'Other']];
+    var box = d.createElement('div'); box.className = 'found-ask';
+    box.innerHTML = '<p>How did you find PatchLabs? <span class="muted">Optional, one tap, counted anonymously.</span></p><div class="found-opts">' +
+      opts.map(function (o) { return '<button type="button" class="btn small" data-found="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-found]'); if (!b) return;
+      try {
+        if (navigator.sendBeacon && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+          navigator.sendBeacon('https://api.patchlabs.dev/t', new Blob([JSON.stringify({ p: '/found/' + b.getAttribute('data-found'), r: 'tool-' + tool })], { type: 'text/plain' }));
+      } catch (x) {}
+      box.innerHTML = '<p>Thanks. That helps us answer the questions people ask AI assistants about app security.</p>';
+      box.setAttribute('role', 'status');
+    });
+    el.appendChild(box);
+  };
+
   /* ---- anonymous page count (api/metrics.py, explained on /legal/cookies#changes): path + referring host, nothing else ---- */
   try {
     if (navigator.sendBeacon && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {

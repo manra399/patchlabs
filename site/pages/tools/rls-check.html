@@ -347,6 +347,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
     $('rls-copy').onclick = function () { copyText(location.href).then(function () { toast('Link copied', 'ok'); }, function () { toast('Copy failed. Copy the address bar instead.', 'err'); }); };
     $('rls-again').onclick = function () { run(r.repo); };
     var full = $('repo-full'); if (full && !full.value) full.value = r.repo;
+    if (window.plFound) window.plFound(out, 'rls-check');
   }
 
   function renderError(e, repo) {
