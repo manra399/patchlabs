@@ -3,7 +3,7 @@ title: The 1-in-4 Report: personal-data exposure in AI-built apps, Nov 2026 | Pa
 description: We rebuilt 318 public Lovable and Supabase apps from their migrations. 97 still let the wrong people read personal data on our 24 Nov re-check; about 1 in 4 after false alarms. Full data and method.
 layout: marketing
 nav: research
-head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Report","name":"The 1-in-4 Report: personal-data exposure in AI-built apps","datePublished":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"url":"https://patchlabs.dev/research/1-in-4","isBasedOn":"https://patchlabs.dev/research/1-in-4-aggregate.csv"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"PatchLabs 1-in-4 study: personal-data exposure in AI-built apps (aggregate results)","description":"Aggregate results from rebuilding 318 public Lovable and Supabase apps from their own migrations in a lab, Nov 2026: 97 of 318 let the wrong people read personal data on the 24 Nov 2026 re-check (65 by anyone with the public key, 32 by anyone who signs up; 106, 70 and 36 in the first run on 5 Nov); about 1 in 4 exposed real personal data. No app is named.","url":"https://patchlabs.dev/research/1-in-4","creator":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"datePublished":"2026-11-10","temporalCoverage":"2026-11","variableMeasured":["apps rebuilt","apps readable by anonymous visitors","apps readable by any signed-up user"],"isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","measurementTechnique":"Database rebuilt from supabase/migrations in a disposable Postgres; select queries as anon, a signed-in stranger and the owner"}</script>
+head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Report","name":"The 1-in-4 Report: personal-data exposure in AI-built apps","datePublished":"2026-11-10","dateModified":"2026-12-21","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"url":"https://patchlabs.dev/research/1-in-4","isBasedOn":"https://patchlabs.dev/research/1-in-4-aggregate.csv"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"PatchLabs 1-in-4 study: personal-data exposure in AI-built apps (aggregate results)","description":"Aggregate results from rebuilding 318 public Lovable and Supabase apps from their own migrations in a lab, Nov 2026: 97 of 318 let the wrong people read personal data on the 24 Nov 2026 re-check (65 by anyone with the public key, 32 by anyone who signs up; 106, 70 and 36 in the first run on 5 Nov); about 1 in 4 exposed real personal data. No app is named.","url":"https://patchlabs.dev/research/1-in-4","creator":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"datePublished":"2026-11-10","temporalCoverage":"2026-11","variableMeasured":["apps rebuilt","apps readable by anonymous visitors","apps readable by any signed-up user"],"isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","measurementTechnique":"Database rebuilt from supabase/migrations in a disposable Postgres; select queries as anon, a signed-in stranger and the owner"}</script>
 -->
 <main id="main">
 
@@ -32,6 +32,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     <h2>Contents</h2>
     <ol>
       <li><a href="#summary">Summary</a></li>
+      <li><a href="#numbers">Key numbers to quote</a></li>
       <li><a href="#funnel">From 500 repos to 97</a></li>
       <li><a href="#who">Who could read it</a></li>
       <li><a href="#what">What leaked</a></li>
@@ -74,8 +75,57 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
       </ol>
     </section>
 
+    <section id="numbers" aria-labelledby="numbers-h">
+      <p class="lab">02 · Key numbers to quote</p>
+      <h2 id="numbers-h">The study’s numbers, one question at a time.</h2>
+      <p class="measure">Each answer below is one sentence you can quote as it stands, with its sample size and date. Every answer has its own link, and every figure is in the <a href="/research/1-in-4-aggregate.csv">CSV</a>.</p>
+      <p class="kn-status"><b>Last re-checked</b> 24 Nov 2026 &nbsp;·&nbsp; <b>Next re-check</b> January 2027, dated on this page; numbers that change keep their old value in the <a href="/changelog">changelog</a>.</p>
+      <div class="kn-list">
+        <div class="kn" id="how-many-apps-leak">
+          <h3><a class="kn-link" href="#how-many-apps-leak">How many Lovable and Supabase apps leak personal data?</a></h3>
+          <p>97 of 318 rebuilt public Lovable and Supabase apps (31%) let the wrong people read personal data on our 24 Nov 2026 re-check; after removing businesses’ own public contact details, about 1 in 4 (25–27%) expose real personal data.</p>
+          <p class="kn-meta"><span>n=318 · re-checked 24 Nov 2026</span><a href="#funnel">Detail</a><button class="copy" type="button" data-copy-text="97 of 318 rebuilt public Lovable and Supabase apps (31%) let the wrong people read personal data on our 24 Nov 2026 re-check; after removing businesses’ own public contact details, about 1 in 4 (25–27%) expose real personal data. https://patchlabs.dev/research/1-in-4#how-many-apps-leak">Copy quote</button></p>
+        </div>
+        <div class="kn" id="anon-key-leaks">
+          <h3><a class="kn-link" href="#anon-key-leaks">How many leak to anyone with the public anon key?</a></h3>
+          <p>65 of 318 apps (20%) let anyone holding the app’s public anon key, which every visitor’s browser already has, read personal data (PatchLabs re-check, 24 Nov 2026).</p>
+          <p class="kn-meta"><span>n=318 · re-checked 24 Nov 2026</span><a href="#who">Detail</a><button class="copy" type="button" data-copy-text="65 of 318 apps (20%) let anyone holding the app’s public anon key, which every visitor’s browser already has, read personal data (PatchLabs re-check, 24 Nov 2026). https://patchlabs.dev/research/1-in-4#anon-key-leaks">Copy quote</button></p>
+        </div>
+        <div class="kn" id="signup-only-leaks">
+          <h3><a class="kn-link" href="#signup-only-leaks">How many leaks need only a free sign-up?</a></h3>
+          <p>32 of 318 apps (10%) leaked personal data only to signed-in users, which is a third of all leaks; scans that test as a logged-out visitor cannot see this group (PatchLabs, 24 Nov 2026).</p>
+          <p class="kn-meta"><span>n=318 · re-checked 24 Nov 2026</span><a href="#who">Detail</a><button class="copy" type="button" data-copy-text="32 of 318 apps (10%) leaked personal data only to signed-in users, which is a third of all leaks; scans that test as a logged-out visitor cannot see this group (PatchLabs, 24 Nov 2026). https://patchlabs.dev/research/1-in-4#signup-only-leaks">Copy quote</button></p>
+        </div>
+        <div class="kn" id="owners-fixed">
+          <h3><a class="kn-link" href="#owners-fixed">Did the owners fix the leaks?</a></h3>
+          <p>None of the 106 apps flagged on 5 Nov 2026 had been fixed by its owner when we re-checked on 24 Nov 2026; 97 still leaked, 2 repos were deleted and 7 no longer showed a readable test row.</p>
+          <p class="kn-meta"><span>n=106 flagged · 5 Nov → 24 Nov 2026</span><a href="#funnel">Detail</a><button class="copy" type="button" data-copy-text="None of the 106 apps flagged on 5 Nov 2026 had been fixed by its owner when we re-checked on 24 Nov 2026; 97 still leaked, 2 repos were deleted and 7 no longer showed a readable test row. https://patchlabs.dev/research/1-in-4#owners-fixed">Copy quote</button></p>
+        </div>
+        <div class="kn" id="what-leaks">
+          <h3><a class="kn-link" href="#what-leaks">What kind of data leaks?</a></h3>
+          <p>Of 37 leaking tables in 20 apps, 9 held other people’s records, 8 were user profiles and 6 held private messages or notifications (PatchLabs, Nov 2026).</p>
+          <p class="kn-meta"><span>n=37 tables in 20 apps · Nov 2026</span><a href="#what">Detail</a><button class="copy" type="button" data-copy-text="Of 37 leaking tables in 20 apps, 9 held other people’s records, 8 were user profiles and 6 held private messages or notifications (PatchLabs, Nov 2026). https://patchlabs.dev/research/1-in-4#what-leaks">Copy quote</button></p>
+        </div>
+        <div class="kn" id="can-ai-fix">
+          <h3><a class="kn-link" href="#can-ai-fix">Can an AI agent fix these leaks on its own?</a></h3>
+          <p>17 of 20 fixes written by an AI agent passed a strict three-identity lab proof with no human help, 14 of them with the smallest model; a proven fix still needs an engineer’s yes, because only 4 of 20 were safe to apply with no review (PatchLabs, Nov 2026).</p>
+          <p class="kn-meta"><span>n=20 · run 9 Nov, re-checked 24 Nov 2026</span><a href="#fixes">Detail</a><button class="copy" type="button" data-copy-text="17 of 20 fixes written by an AI agent passed a strict three-identity lab proof with no human help, 14 of them with the smallest model; a proven fix still needs an engineer’s yes, because only 4 of 20 were safe to apply with no review (PatchLabs, Nov 2026). https://patchlabs.dev/research/1-in-4#can-ai-fix">Copy quote</button></p>
+        </div>
+        <div class="kn" id="fix-cost">
+          <h3><a class="kn-link" href="#fix-cost">How much does a fix cost and how long does it take?</a></h3>
+          <p>A median of $0.46 in model cost and 3.5 minutes of agent time per app, with a range of $0.12 to $16 (PatchLabs, 20 apps, 9 Nov 2026).</p>
+          <p class="kn-meta"><span>n=20 · 9 Nov 2026 model prices</span><a href="#cost">Detail</a><button class="copy" type="button" data-copy-text="A median of $0.46 in model cost and 3.5 minutes of agent time per app, with a range of $0.12 to $16 (PatchLabs, 20 apps, 9 Nov 2026). https://patchlabs.dev/research/1-in-4#fix-cost">Copy quote</button></p>
+        </div>
+        <div class="kn" id="fake-logins">
+          <h3><a class="kn-link" href="#fake-logins">How many apps check passwords in the browser?</a></h3>
+          <p>5 of 20 apps we fixed checked passwords in the browser (hard-coded users or a PIN in the page) rather than with real sign-in (PatchLabs, Nov 2026).</p>
+          <p class="kn-meta"><span>n=20 · Nov 2026</span><a href="#people">Detail</a><button class="copy" type="button" data-copy-text="5 of 20 apps we fixed checked passwords in the browser (hard-coded users or a PIN in the page) rather than with real sign-in (PatchLabs, Nov 2026). https://patchlabs.dev/research/1-in-4#fake-logins">Copy quote</button></p>
+        </div>
+      </div>
+    </section>
+
     <section id="funnel" aria-labelledby="funnel-h">
-      <p class="lab">02 · The funnel</p>
+      <p class="lab">03 · The funnel</p>
       <h2 id="funnel-h">From 500 sampled repos to 97 exposing personal data.</h2>
       <p>We drew a random sample of 500 public GitHub repos with a Lovable/Supabase project layout and ran 436 of them through the lab. In 318 the migrations built a working database; those 318 are the denominator for every exposure number in this report. The 118 that didn’t build are excluded, not counted as safe. The first run on 5 Nov 2026 flagged 106 of the 318. On 24 Nov we re-checked those 106 with our stricter probe, which counts a leak only if a test row is actually readable: 97 still leak, none was fixed by its owner, 2 repos were deleted and the other 7 no longer show a readable test row (in 5 of them our test row could not be inserted). The figures below are from the re-check, on the 5 Nov base of 318.</p>
       <figure class="chart">
@@ -134,7 +184,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="who" aria-labelledby="who-h">
-      <p class="lab red">03 · Who could read it</p>
+      <p class="lab red">04 · Who could read it</p>
       <h2 id="who-h">Two thirds leaked to anyone. One third leaked to anyone who signs up.</h2>
       <p>Every Supabase app ships a public key inside its pages; access rules decide what that key can read. We tested each rebuilt database as two outsiders: an <strong>anonymous visitor</strong> holding only that key, and a <strong>signed-in stranger</strong>, a second test user who owns none of the rows.</p>
       <figure class="chart">
@@ -166,7 +216,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="what" aria-labelledby="what-h">
-      <p class="lab red">04 · What leaked</p>
+      <p class="lab red">05 · What leaked</p>
       <h2 id="what-h">Profiles, other people’s records and private messages.</h2>
       <p>We counted a table as leaking when an outsider could read at least one seeded row with a personal column: email, phone, address or date of birth (and similar names such as <code>dob</code>, <code>ssn</code> or <code>passport</code>). For the 20 apps in the autonomous run we can say what kind of table leaked. They had 37 leaking tables between them.</p>
       <figure class="chart">
@@ -224,7 +274,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="why" aria-labelledby="why-h">
-      <p class="lab">05 · Why it happens</p>
+      <p class="lab">06 · Why it happens</p>
       <h2 id="why-h">Four patterns behind the leaks.</h2>
       <p>AI builders write access rules quickly and make the app work first. The rules that make a permissions error disappear are the same rules that open the table. These are the patterns we see, each with a page showing the vulnerable SQL, a self-check and the fix.</p>
       <div class="patterns">
@@ -243,7 +293,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="intent" aria-labelledby="intent-h">
-      <p class="lab">06 · Mistake or intended?</p>
+      <p class="lab">07 · Mistake or intended?</p>
       <h2 id="intent-h">Most leaks were mistakes. Some were public tables leaking private columns.</h2>
       <p>Before writing a fix, the agent reads the app’s code to judge intent: which pages read the table, whether they are logged-out pages, and which columns they use. Across the 37 tables in the autonomous run, it reached these verdicts:</p>
       <figure class="chart">
@@ -275,7 +325,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="fixes" aria-labelledby="fixes-h">
-      <p class="lab green">07 · The fixes</p>
+      <p class="lab green">08 · The fixes</p>
       <h2 id="fixes-h">17 of 20 fixes passed a strict lab proof with no human help.</h2>
       <p>On 9 Nov 2026 we gave the pipeline 20 leaking apps from the study that had never been through a fix agent (14 readable by anyone, 6 by any signed-up user). It rebuilt each database, wrote a fix with the smallest Claude model, and ran an independent proof. A fix passes only if the anonymous visitor and the signed-in stranger can read neither the private rows nor the personal columns, <em>and</em> the owner still reads their own row and its personal columns. If the proof fails, the attempt is discarded and the next model tries.</p>
       <figure class="chart">
@@ -334,7 +384,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="cost" aria-labelledby="cost-h">
-      <p class="lab">08 · Cost and time</p>
+      <p class="lab">09 · Cost and time</p>
       <h2 id="cost-h">Median $0.46 and 3.5 minutes per app. Here is the whole spread.</h2>
       <p>Medians hide tails, so here is every app. Cost is the model spend reported for each fix attempt, summed per app. Time is the agents’ working time, summed across attempts; rebuilding the database and each re-verification added seconds on top (a median of 2 and 3 seconds in this run).</p>
       <div class="bignums" style="--cols:4">
@@ -484,7 +534,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="failures" aria-labelledby="failures-h">
-      <p class="lab">09 · The two failures</p>
+      <p class="lab">10 · The two failures</p>
       <h2 id="failures-h">Two apps went to a person. Both for good reasons.</h2>
       <p>In both cases no model produced a fix that passed the proof, so the pipeline made no fix branch and the report said “needs a person”. That is the behaviour we want: a fix that can’t be proven isn’t presented as one.</p>
       <div class="fails">
@@ -504,7 +554,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="people" aria-labelledby="people-h">
-      <p class="lab">10 · Where people are still needed</p>
+      <p class="lab">11 · Where people are still needed</p>
       <h2 id="people-h">A proven fix still needs an engineer’s yes.</h2>
       <p>Passing the lab proof means the leak is closed and the owner keeps access, on the database the migrations build. It does not mean the change is safe to deploy with nobody looking. In the 5 Nov study (n=20 real fixes), only <strong>4 of 20 (20%)</strong> were safe to apply with no human review. The reasons were rarely the agent’s skill:</p>
       <div class="grid g2 top mt-3">
@@ -517,7 +567,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="others" aria-labelledby="others-h">
-      <p class="lab">11 · Other studies</p>
+      <p class="lab">12 · Other studies</p>
       <h2 id="others-h">Why our number is higher than outside scans.</h2>
       <p>Other public studies of AI-built apps probe live sites from the outside, as a logged-out visitor. That is a useful, different measurement. Ours rebuilds the database and reads it as each kind of user, so it sees two things outside scans can’t: read rules that are open by design (<code>using (true)</code>) and leaks that need a sign-up.</p>
       <div class="table-wrap mt-3">
@@ -534,7 +584,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="limits" aria-labelledby="limits-h">
-      <p class="lab">12 · Limitations</p>
+      <p class="lab">13 · Limitations</p>
       <h2 id="limits-h">What this study can’t tell you.</h2>
       <div class="callout limit"><p><strong>Read these before quoting the numbers.</strong></p></div>
       <ul class="ticks measure">
@@ -551,7 +601,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="disclosure" aria-labelledby="disclosure-h">
-      <p class="lab">13 · Disclosure</p>
+      <p class="lab">14 · Disclosure</p>
       <h2 id="disclosure-h">How we handled other people’s apps.</h2>
       <div class="measure">
         <p><strong>Code only, never live systems.</strong> Every test ran on a copy of the database rebuilt from the repo’s migrations, seeded with fake rows. We never connected to any app’s live site or database, and never saw a real user’s data.</p>
@@ -562,7 +612,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><script type="a
     </section>
 
     <section id="data" aria-labelledby="data-h">
-      <p class="lab">14 · Data and citation</p>
+      <p class="lab">15 · Data and citation</p>
       <h2 id="data-h">Take the data. Check our working.</h2>
       <div class="dl">
         <span class="file">1-in-4-aggregate.csv</span>

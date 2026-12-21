@@ -201,3 +201,17 @@
 .finding .lint dt { overflow-wrap: anywhere; }
 .hour .body > .tabs { max-width: 860px; }
 @media (max-width: 900px) { .f-row { align-items: start; } .f-row .fid { padding-top: 3px; } }
+
+/* ---------- Key numbers to quote (one citable answer per headline number) ---------- */
+.kn-status { font: 500 12.5px/1.6 var(--mono); color: var(--muted); margin: 18px 0 0; }
+.kn-status b { color: var(--ink); font-weight: 600; }
+.kn-list { margin: 28px 0 0; border-top: 1px solid var(--ink); }
+.kn { padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 24px); }
+.kn h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.35; }
+.kn h3 .kn-link { color: var(--ink); text-decoration: none; }
+.kn h3 .kn-link:hover { text-decoration: underline; }
+.kn p { margin: 0; }
+.kn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 12px 0 0 !important; font: 500 12px/1.5 var(--mono); color: var(--muted); }
+.kn-meta .copy { margin-left: auto; }
+.kn:target { background: var(--bg-2); box-shadow: -12px 0 0 var(--bg-2), 12px 0 0 var(--bg-2); }
+@media (max-width: 640px) { .kn-meta .copy { margin-left: 0; } }

@@ -60,7 +60,7 @@ PatchLabs runs a free remote MCP server. Any MCP client can use it with no accou
 - [Leaking right now?](https://patchlabs.dev/leaking-now): what to do in the next hour
 
 ## Research
-- [The 1-in-4 study](https://patchlabs.dev/research/1-in-4): 318 rebuilt apps, exact counts
+- [The 1-in-4 study](https://patchlabs.dev/research/1-in-4): 318 rebuilt apps, exact counts; one quotable answer per number at https://patchlabs.dev/research/1-in-4#numbers
 - [Press kit](https://patchlabs.dev/press): dated numbers with sample sizes, quotable lines, press release, citation, CC BY 4.0
 - [AI-answer panel](https://patchlabs.dev/research/ai-answer-panel): who Google AI Overviews cite for 15 Supabase/Lovable security questions, weekly, raw CSV
 - [Methodology](https://patchlabs.dev/research/methodology): selection, definitions, judging, costs, limits
