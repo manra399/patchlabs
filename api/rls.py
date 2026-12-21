@@ -5,10 +5,10 @@ from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-import core
+import agentview, core
 from core import db, ip_hash, parse_repo
 from paidstate import MAX_FN_BYTES, WEBHOOK_DIR, paid_columns, webhook_writes
 
@@ -1078,3 +1078,8 @@ class RlsCheck(BaseModel):
 @router.post("/tools/rls-check")
 def rls_check_endpoint(body: RlsCheck, request: Request, c=Depends(db)):
     return rls_check(c, body.repo, ip_hash(request))
+
+
+@router.get("/tools/rls-check")
+def rls_check_get(request: Request, repo: str = Query(max_length=200), format: str = "json", c=Depends(db)):
+    return agentview.respond("rls-check", repo, rls_check(c, repo, ip_hash(request)), format)

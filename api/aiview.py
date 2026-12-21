@@ -15,10 +15,10 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-import core, posture
+import agentview, core, posture
 from core import db, ip_hash
 
 router = APIRouter()
@@ -252,8 +252,17 @@ def inspect(site):
 
 @router.post("/tools/ai-view")
 def ai_view(body: AIView, request: Request, c=Depends(db)):
+    return run_ai_view(c, body.url, request)
+
+
+@router.get("/tools/ai-view")
+def ai_view_get(request: Request, url: str = Query(max_length=300), format: str = "json", c=Depends(db)):
+    return agentview.respond("ai-view", url, run_ai_view(c, url, request), format)
+
+
+def run_ai_view(c, url, request):
     try:
-        site = posture.origin(body.url, schemes=("https", "http"))
+        site = posture.origin(url, schemes=("https", "http"))
     except ValueError as e:
         raise HTTPException(422, str(e))
     iph = ip_hash(request)

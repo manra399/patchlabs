@@ -448,3 +448,14 @@ def test_meta_csp_counts_and_two_part_suffixes():
     assert pl040({}, body=meta + SCRIPTS) is None
     assert pl040({}, host="shop.example.co.uk", body='<script src="https://cdn.example.co.uk/a.js"></script>') is None
     assert pl040({}, host="shop.example.co.uk", body='<script src="https://other.co.uk/a.js"></script>')["evidence"].count("other.co.uk") == 1
+
+
+def test_headers_tool_get_for_agents(client, net):
+    site(net, "shop.example.com", headers={"server": "Vercel"})
+    r = client.get("/tools/headers-check", params={"url": "shop.example.com"})
+    assert r.status_code == 200, r.text
+    assert r.json()["grade"] == "C" and r.json()["share_url"] == "https://patchlabs.dev/tools/headers-check?url=shop.example.com"
+    m = client.get("/tools/headers-check", params={"url": "https://shop.example.com", "format": "md"})
+    assert m.status_code == 200 and m.text.startswith("# Free security headers check: https://shop.example.com")
+    assert "- Grade: C" in m.text and "## Findings" in m.text and "- Fix:" in m.text
+    assert client.get("/tools/headers-check", params={"url": "https://localhost"}).status_code == 422

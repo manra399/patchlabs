@@ -164,6 +164,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
       <p class="lab">For engineers</p>
       <h2 id="api-h" class="h-md">Run it from your terminal or CI.</h2>
       <p class="muted">The same check is a public endpoint: the grade, each issue with its fix, and for each crawler whether robots.txt allows it, the HTTP status and the word count it got. 10 requests per network per hour; 422 for an address it won’t check, 502 when the page can’t be loaded, both with a sentence saying why.</p>
+      <p class="small muted">Agents with only a fetch tool: <code>GET https://api.patchlabs.dev/tools/ai-view?url=your-app.com&amp;format=md</code> returns the result as Markdown (drop <code>format=md</code> for JSON), with a shareable result link.</p>
     </div>
     <div>
       <div class="code dark">

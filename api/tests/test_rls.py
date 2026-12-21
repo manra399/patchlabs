@@ -412,3 +412,18 @@ def test_pl045_realtime_messages_without_channel_check():
         == [("medium", "realtime.messages")]
     assert hits("create policy p on realtime.messages for select to authenticated using (true);"
                 "drop policy p on realtime.messages;") == []
+
+
+def test_endpoint_get_for_agents(client):
+    setup_repo({"20240101_init.sql": LEAKY, "20240102_funcs.sql": FUNCS})
+    r = client.get("/tools/rls-check", params={"repo": "acme/shop"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["repo"] == "acme/shop" and d["share_url"] == "https://patchlabs.dev/tools/rls-check?repo=acme/shop"
+    assert {f["id"] for f in d["findings"]} == {f"PL-00{i}" for i in range(1, 9)}
+    m = client.get("/tools/rls-check", params={"repo": "acme/shop", "format": "md"})
+    assert m.status_code == 200 and m.headers["content-type"].startswith("text/markdown")
+    t = m.text
+    assert t.startswith("# Free Supabase RLS check: acme/shop") and f"- Findings: {len(d['findings'])}" in t
+    assert "https://patchlabs.dev/findings/pl-001" in t and "profiles" in t
+    assert client.get("/tools/rls-check").status_code == 422  # repo is required

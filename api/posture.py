@@ -11,11 +11,11 @@ from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-import alerts, audit, core, monitor, taxonomy
+import agentview, alerts, audit, core, monitor, taxonomy
 import core
 from core import SITE_URL, current_user, db, ip_hash, mail, pool
 
@@ -647,8 +647,17 @@ class HeadersCheck(BaseModel):
 
 @router.post("/tools/headers-check")
 def headers_check(body: HeadersCheck, request: Request, c=Depends(db)):
+    return run_headers_check(c, body.url, request)
+
+
+@router.get("/tools/headers-check")
+def headers_check_get(request: Request, url: str = Query(max_length=300), format: str = "json", c=Depends(db)):
+    return agentview.respond("headers-check", url, run_headers_check(c, url, request), format)
+
+
+def run_headers_check(c, url, request):
     try:
-        site = origin(body.url, schemes=("https", "http"))
+        site = origin(url, schemes=("https", "http"))
     except ValueError as e:
         raise bad_url(e)
     iph = ip_hash(request)

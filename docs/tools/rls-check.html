@@ -281,6 +281,7 @@
       <ul class="ticks small">
         <li><span>Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its latest commit, in filename order. With none at the root it reads the shallowest <code>&lt;folder&gt;/supabase/migrations</code> (monorepos), then <code>supabase/schemas</code> (declarative schemas); <code>source</code> says which</span></li>
         <li>At most 60 files and 2 MB; the result says when it stopped early</li>
+        <li>Agents with only a fetch tool: <code>GET https://api.patchlabs.dev/tools/rls-check?repo=owner/name&amp;format=md</code> returns the result as Markdown (drop <code>format=md</code> for JSON); both include a shareable result link</li>
         <li>Results are cached for 10 minutes per repo and commit</li>
         <li>20 requests per network per hour, failed lookups included</li>
       </ul>

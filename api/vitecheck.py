@@ -9,10 +9,10 @@ import json, re
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-import core
+import agentview, core
 from core import db, ip_hash, parse_repo
 from rls import resolve
 
@@ -182,3 +182,8 @@ class ViteCheck(BaseModel):
 @router.post("/tools/vite-check")
 def vite_check_endpoint(body: ViteCheck, request: Request, c=Depends(db)):
     return vite_check(c, body.repo, ip_hash(request))
+
+
+@router.get("/tools/vite-check")
+def vite_check_get(request: Request, repo: str = Query(max_length=200), format: str = "json", c=Depends(db)):
+    return agentview.respond("vite-check", repo, vite_check(c, repo, ip_hash(request)), format)
