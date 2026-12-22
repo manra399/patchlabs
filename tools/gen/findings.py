@@ -3411,7 +3411,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="card">
           <span class="n-big">FREE · NO SIGN-UP</span>
           <h3>Static RLS check</h3>
-          <p>Reads the SQL in your <code>supabase/migrations</code> and flags PL-001 to PL-008 from the rules as written. The free <a href="/tools/headers-check">headers check</a> does the same for PL-027 to PL-036 and PL-040 on any address.</p>
+          <p>Reads the SQL in your <code>supabase/migrations</code> (or <code>supabase/schemas</code>) and flags PL-001 to PL-008, PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049 from the rules as written. The free <a href="/tools/headers-check">headers check</a> does the same for PL-027 to PL-036 and PL-040 on any address.</p>
           <div class="card-foot"><a class="link-arrow" href="/tools/rls-check">Run the free RLS check</a></div>
         </div>
       </div>

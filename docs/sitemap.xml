@@ -26,7 +26,7 @@
   <url><loc>https://patchlabs.dev/docs/claude-plugin</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/decisions</loc><lastmod>2026-12-02T23:50:28Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/faq</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/docs/findings</loc><lastmod>2026-11-16T05:18:22Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/docs/findings</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/github-action</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/glossary</loc><lastmod>2026-11-16T05:18:22Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/mcp</loc><lastmod>2026-12-16T11:15:57Z</lastmod></url>
@@ -37,33 +37,33 @@
   <url><loc>https://patchlabs.dev/docs/verification</loc><lastmod>2026-11-16T05:18:22Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/webhooks</loc><lastmod>2026-11-16T05:18:22Z</lastmod></url>
   <url><loc>https://patchlabs.dev/early-access</loc><lastmod>2026-12-20T23:13:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/</loc><lastmod>2026-12-22T11:21:13Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-001</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-002</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-003</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-004</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-005</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-006</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-001</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-002</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-003</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-004</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-005</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-006</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-007</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-008</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-008</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-009</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-010</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-010</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-011</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-012</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-012</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-013</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-014</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-015</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-016</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-014</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-015</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-016</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-017</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-018</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-019</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-020</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-018</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-019</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-020</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-021</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-022</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-022</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-023</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-024</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-025</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-026</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-026</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-027</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-028</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-029</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
@@ -75,17 +75,17 @@
   <url><loc>https://patchlabs.dev/findings/pl-035</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-036</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-037</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-038</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-038</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-039</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-040</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-041</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-042</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-043</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-043</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-044</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-045</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-046</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-047</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-048</loc><lastmod>2026-12-22T17:13:44Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-048</loc><lastmod>2026-12-22T23:13:12+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-049</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/bolt</loc><lastmod>2026-12-12T11:13:08Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/cursor</loc><lastmod>2026-12-12T11:13:08Z</lastmod></url>
