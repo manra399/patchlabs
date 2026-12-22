@@ -138,6 +138,7 @@
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -157,6 +158,8 @@
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -169,6 +172,7 @@
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -176,12 +180,16 @@
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys" aria-current="page">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -197,6 +205,7 @@
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -276,7 +285,7 @@ git log -p --all | grep -nE "sk-proj-|sk-ant-|sk-or-|sk_live_|rk_live_" | head</
         <div class="form-meta"><span>Free, no sign-up</span><span>Nothing leaves your browser</span><span><a href="/tools/key-check?sample">See a sample result</a></span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 11 Nov 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20railway-breach-ai-keys">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/first-hour-after-a-leak" rel="prev"><span>Previous guide</span>What to do in the first hour after a leak</a><a class="next" href="/learn/fake-ai-crawlers-env-files" rel="next"><span>Next guide</span>Bots posing as AI crawlers are asking for your .env file</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/api-keys-exposed-env-vars-and-github" rel="prev"><span>Previous guide</span>Which keys are safe in a NEXT_PUBLIC_ or VITE_ variable, and what do you do when one reached GitHub?</a><a class="next" href="/learn/supabase-service-role-key" rel="next"><span>Next guide</span>What can the Supabase service_role (secret) key do, and how do you use it safely?</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>

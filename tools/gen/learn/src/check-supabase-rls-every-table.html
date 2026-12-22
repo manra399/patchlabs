@@ -86,6 +86,14 @@ create policy "Users read own orders" on public.orders
 <p>It makes a table’s owner subject to its policies as well. The API roles are not owners, so it does not change what your public key can read. It matters for server code that connects as the owner.</p>
 <h3>Does Supabase turn on RLS automatically for new tables?</h3>
 <p>Do not assume it. For tables created with SQL, Supabase’s docs tell you to enable RLS yourself, and describe event triggers that can do it for you. Run the query above after each change to be sure.</p>
+<h3>How is RLS tested, and how do I get my app tested?</h3>
+<p>Run the query on this page to see which tables have RLS on, then test each table as <code>anon</code> and as a second signed-in user to see what each can read. You can also run the free <a href="/tools/rls-check">RLS check</a>, which does the same kind of test for you.</p>
+<h3>How do I enable RLS on all my Supabase tables at once?</h3>
+<p>Loop over the tables the query above lists and run <code>alter table ... enable row level security</code> for each one. Then add a policy for every action your app needs, because RLS with no policy blocks everything (<a href="/findings/pl-003">PL-003</a>). An event trigger can do the enabling for new tables.</p>
+<h3>Should I disable RLS to make an error go away?</h3>
+<p>No, because with RLS off the table's grants decide who can read and change rows (<a href="/findings/pl-008">PL-008</a>). Fix the missing policy instead. For a failing insert from a public form, see the <a href="/learn/lovable-contact-form-rls-error">contact form RLS error</a> guide.</p>
+<h3>How do I list or export every RLS policy in my project?</h3>
+<p>Select from <code>pg_policies</code>, as the query on this page does, or take a schema-only dump of the database. Then review each policy's roles, command and expression.</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

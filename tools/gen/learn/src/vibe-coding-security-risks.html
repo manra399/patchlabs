@@ -73,6 +73,10 @@ checked: 2026-11-11
 <p>It means the checks that scan runs found nothing. Read <a href="/learn/ai-builder-scan-vs-independent-check">builder scan vs independent check</a> for what a scan can and cannot tell you.</p>
 <h3>Does PatchLabs name the apps it found leaking?</h3>
 <p>No. The study used public code only, no app is named, and nothing here implies that any real app, company or repo has a flaw.</p>
+<h3>Is vibe coding a security risk?</h3>
+<p>Yes, the most serious risk PatchLabs has measured is a database the wrong people can read. In our lab study of 318 public Lovable and Supabase apps, 97 (31%) did on the 24 Nov 2026 re-check, and about 1 in 4 once false alarms were removed.</p>
+<h3>Can AI-generated code contain security vulnerabilities, and why review it?</h3>
+<p>Yes. An AI builder aims to make the app work first, and loosening an access rule is a quick way to clear a permissions error, which is how the leaks in our study arose. Review it by testing with two accounts, as in the <a href="/learn/users-can-see-each-others-data">two-account test</a>.</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

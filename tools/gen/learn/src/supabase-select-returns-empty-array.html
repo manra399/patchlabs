@@ -90,6 +90,8 @@ My Supabase query on the notes table returns an empty array with no error. Row l
 <p>No. In our lab, turning RLS off let a logged-out visitor read every row with only the public key. Add a policy that matches the owner instead.</p>
 <h3>Why does .single() give an error instead of an empty array?</h3>
 <p>.single() expects exactly one row. When RLS filters the row out, there are zero rows, so the client reports an error instead of returning an empty list. The cause is the same: no policy lets this user read the row.</p>
+<h3>Why is the result empty on first page load in Next.js but fine after I navigate?</h3>
+<p>The first server render probably ran as <code>anon</code> because the session was not on the request, so RLS correctly returned no rows. Fix the client or cookie handling so the server request carries the user's session, not the policy.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

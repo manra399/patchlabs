@@ -174,3 +174,7 @@ Show me the migration before applying it.
   <li><a href="https://docs.postgrest.org/en/v12/references/api/preferences.html">PostgREST 12: the Prefer return=minimal / return=representation header</a></li>
   <li><a href="https://www.postgresql.org/docs/17/sql-grant.html">PostgreSQL 17: GRANT, including column-level privileges</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I let visitors book or submit without an account, and keep the data private?</h3>
+<p>Give <code>anon</code> an insert-only policy with a narrow <code>with check</code>, and no <code>select</code> policy for <code>anon</code>. Read the submissions through a signed-in admin role, or with the service key on a server. The fix above does exactly this.</p>

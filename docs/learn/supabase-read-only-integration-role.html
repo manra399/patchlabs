@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"A read-only role for an integration: BYPASSRLS or a role-scoped policy?","description":"Giving a reporting tool or vendor read access to a Supabase database: when a BYPASSRLS role is fine, when a role-scoped policy is better, and how to remove the role cleanly.","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-read-only-integration-role"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"A read-only role for an integration: BYPASSRLS or a role-scoped policy?","item":"https://patchlabs.dev/learn/supabase-read-only-integration-role"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does a BYPASSRLS role get write access?","acceptedAnswer":{"@type":"Answer","text":"No. BYPASSRLS only skips row level security. In our lab a BYPASSRLS role with SELECT grants got permission denied on insert and update, and on a table it had no grant for. Grants decide what it can touch."}},{"@type":"Question","name":"Is a role-scoped using (true) policy safe?","acceptedAnswer":{"@type":"Answer","text":"Yes, if it says to your_role. Without a to clause the policy applies to public, which includes anon, so anyone with your public key could read the table."}},{"@type":"Question","name":"Why does DROP ROLE fail with \"some objects depend on it\"?","acceptedAnswer":{"@type":"Answer","text":"Grants and policies still name the role. Grant the role to yourself, run DROP OWNED BY, revoke it, then DROP ROLE. On Postgres 16 and later a non-superuser owner can't run DROP OWNED BY without that first grant."}},{"@type":"Question","name":"Can I create a BYPASSRLS role from a migration?","acceptedAnswer":{"@type":"Answer","text":"Only if the migration runs as a role that has bypassrls itself. A role with createrole alone is refused. On Supabase the postgres role has bypassrls."}}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"A read-only role for an integration: BYPASSRLS or a role-scoped policy?","description":"Giving a reporting tool or vendor read access to a Supabase database: when a BYPASSRLS role is fine, when a role-scoped policy is better, and how to remove the role cleanly.","datePublished":"2026-12-07","dateModified":"2026-12-07","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-read-only-integration-role"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"A read-only role for an integration: BYPASSRLS or a role-scoped policy?","item":"https://patchlabs.dev/learn/supabase-read-only-integration-role"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does a BYPASSRLS role get write access?","acceptedAnswer":{"@type":"Answer","text":"No. BYPASSRLS only skips row level security. In our lab a BYPASSRLS role with SELECT grants got permission denied on insert and update, and on a table it had no grant for. Grants decide what it can touch."}},{"@type":"Question","name":"Is a role-scoped using (true) policy safe?","acceptedAnswer":{"@type":"Answer","text":"Yes, if it says to your_role. Without a to clause the policy applies to public, which includes anon, so anyone with your public key could read the table."}},{"@type":"Question","name":"Why does DROP ROLE fail with \"some objects depend on it\"?","acceptedAnswer":{"@type":"Answer","text":"Grants and policies still name the role. Grant the role to yourself, run DROP OWNED BY, revoke it, then DROP ROLE. On Postgres 16 and later a non-superuser owner can't run DROP OWNED BY without that first grant."}},{"@type":"Question","name":"Can I create a BYPASSRLS role from a migration?","acceptedAnswer":{"@type":"Answer","text":"Only if the migration runs as a role that has bypassrls itself. A role with createrole alone is refused. On Supabase the postgres role has bypassrls."}},{"@type":"Question","name":"How do I bypass RLS safely for an admin or integration job?","acceptedAnswer":{"@type":"Answer","text":"Use a dedicated role with narrow grants, either with BYPASSRLS and SELECT on only the tables it needs or with a policy scoped to that role, or use the service key on a server. Never ship either to a client, and remove the role cleanly when the job ends."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,7 @@
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -157,6 +158,8 @@
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -169,6 +172,7 @@
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role" aria-current="page">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -176,12 +180,16 @@
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -197,6 +205,7 @@
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -321,6 +330,8 @@ where not roles &amp;&amp; array['public','anon','authenticated']::name[];</code
 <p>Grants and policies still name the role. Grant the role to yourself, run DROP OWNED BY, revoke it, then DROP ROLE. On Postgres 16 and later a non-superuser owner can't run DROP OWNED BY without that first grant.</p>
 <h3>Can I create a BYPASSRLS role from a migration?</h3>
 <p>Only if the migration runs as a role that has bypassrls itself. A role with createrole alone is refused. On Supabase the postgres role has bypassrls.</p>
+<h3>How do I bypass RLS safely for an admin or integration job?</h3>
+<p>Use a dedicated role with narrow grants, either with <code>BYPASSRLS</code> and <code>SELECT</code> on only the tables it needs or with a policy scoped to that role, or use the service key on a server. Never ship either to a client, and remove the role cleanly when the job ends.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

@@ -1,0 +1,231 @@
+<!--
+title: Is my API key exposed? NEXT_PUBLIC_, VITE_ and keys pushed to GitHub, explained by key type | PatchLabs
+description: NEXT_PUBLIC_ and VITE_ values ship to every visitor. Which keys may go there, how to keep the rest on a server, and the first hour after a key hits GitHub.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Which keys are safe in a NEXT_PUBLIC_ or VITE_ variable, and what do you do when one reached GitHub?","description":"NEXT_PUBLIC_ and VITE_ values ship to every visitor. Which keys may go there, how to keep the rest on a server, and the first hour after a key hits GitHub.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/api-keys-exposed-env-vars-and-github"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Which keys are safe in a NEXT_PUBLIC_ or VITE_ variable, and what do you do when one reached GitHub?","item":"https://patchlabs.dev/learn/api-keys-exposed-env-vars-and-github"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are Next.js API routes secure for API keys?","acceptedAnswer":{"@type":"Answer","text":"The key is safe there: route handlers run on the server, and variables without NEXT_PUBLIC_ are not sent to the browser. The route itself is public, though. Anyone can call it, so check the caller and limit use, or strangers will spend your key through it."}},{"@type":"Question","name":"How do I call an API from SvelteKit without showing the key on the client?","acceptedAnswer":{"@type":"Answer","text":"Make the call in a server route ( +server.ts ) or a server load function, and read the key from $app/env/private . SvelteKit won’t let that module be imported into browser code. The page calls your route, never the provider."}},{"@type":"Question","name":"My SUPABASE_URL and SUPABASE_ANON_KEY are visible in the browser. Is that a leak?","acceptedAnswer":{"@type":"Answer","text":"No. Both are meant to be public. What matters is whether RLS is on for every table with the right policies. If the service_role or secret key is visible, that is a leak."}},{"@type":"Question","name":"I pushed my OpenAI, Gemini or Claude API key to GitHub. Is deleting the commit enough?","acceptedAnswer":{"@type":"Answer","text":"No. The key is still in history, forks and anyone’s copy. Revoke it at the provider and create a new one first. Cleaning history comes after, and is optional."}},{"@type":"Question","name":"Does GitHub catch leaked API keys automatically?","acceptedAnswer":{"@type":"Answer","text":"For public repos, GitHub’s secret scanning runs for free and reports known key types to partners, including OpenAI, Anthropic, Google and Supabase, who may revoke them. It doesn’t catch every key type, and revocation isn’t rotation: you still need a new key on a server."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github" aria-current="page">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Keys in env vars and GitHub</li></ol></nav>
+      <p class="lab">Keys and incidents</p>
+      <h1>Which keys are safe in a NEXT_PUBLIC_ or VITE_ variable, and what do you do when one reached GitHub?</h1>
+      <p class="lede">Only keys built to be public are safe there, because Next.js and Vite copy every <code>NEXT_PUBLIC_</code> and <code>VITE_</code> value into the JavaScript each visitor downloads. The Supabase anon or publishable key and a Stripe publishable key are fine. A Supabase service_role or secret key, a Stripe secret key, or an OpenAI, Claude or Gemini API key must stay on a server. If one reached GitHub, revoke it at the provider first. Deleting the commit does not help.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 22 Dec 2026</span><span>6 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li><code>NEXT_PUBLIC_</code> and <code>VITE_</code> are not hiding places. Both frameworks write the value into the bundle at build time, where anyone can read it in DevTools.</li><li>Public by design: Supabase anon/publishable, Stripe <code>pk_</code>. Never public: Supabase service_role/secret, Stripe <code>sk_</code>/<code>rk_</code>, OpenAI, Anthropic and Gemini keys.</li><li>The fix for a secret key is a server step: a route handler, a SvelteKit server route or an Edge Function that holds the key and checks the caller.</li><li>GitHub scans public repos for known key types and tells partners such as OpenAI, Anthropic, Google and Supabase, who may disable the key. That stops the bleeding. It is not a fix.</li><li>First hour: revoke and replace the key, move the new one to a server-side secret, check usage, then clean history if you want.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#visible">Is a NEXT_PUBLIC_ or VITE_ variable visible to every visitor?</a></li><li><a href="#which-keys">Which keys are meant to be public (Supabase anon, Stripe publishable) and which never (service role, OpenAI, Claude, Gemini)?</a></li><li><a href="#keep-off-client">How do I keep a secret key off the client in Next.js, SvelteKit and Vite?</a></li><li><a href="#check-bundle">How do I check my deployed bundle for keys?</a></li><li><a href="#first-hour">What do you do in the first hour if a key reached GitHub?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="visible">Is a NEXT_PUBLIC_ or VITE_ variable visible to every visitor?</h2>
+<p>Yes. The prefix is an instruction to publish the value, not to protect it.</p>
+<ul>
+  <li><strong>Next.js</strong> inlines <code>NEXT_PUBLIC_</code> values into the JavaScript sent to the browser when you run <code>next build</code>. Variables without the prefix stay on the server.</li>
+  <li><strong>Vite</strong> exposes <code>VITE_</code> variables in client code after bundling. Its docs say they should not contain sensitive information such as API keys.</li>
+  <li><strong>SvelteKit 3</strong> treats every variable as private unless you mark it public. Private ones come from <code>$app/env/private</code>, which can’t be imported into code that runs in the browser. The older <code>$env/*</code> modules are deprecated.</li>
+</ul>
+<p>A <code>.env</code> file does not change any of this. It keeps the value out of your repo if it is in <code>.gitignore</code>. It does not keep the value out of your built site.</p>
+<p>A common trap: a secret works on the server, then fails in the browser because the variable is undefined there. The “fix” is to add the public prefix. Now it works, and the key is in every visitor’s download.</p>
+
+<h2 id="which-keys">Which keys are meant to be public (Supabase anon, Stripe publishable) and which never (service role, OpenAI, Claude, Gemini)?</h2>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Key</th><th scope="col">In browser code?</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Supabase anon or publishable (<code>sb_publishable_…</code>)</th><td>Yes</td><td>Reaches only what your RLS policies allow. Safe only if those policies are right (<a href="/learn/is-supabase-anon-key-safe">details</a>)</td></tr>
+<tr><th scope="row">Supabase service_role or secret (<code>sb_secret_…</code>)</th><td>Never</td><td>Bypasses every RLS policy (<a href="/learn/supabase-service-role-key">details</a>, <a href="/findings/pl-010">PL-010</a>)</td></tr>
+<tr><th scope="row">Stripe publishable (<code>pk_…</code>)</th><td>Yes</td><td>Stripe: safe to expose publicly; supports only limited operations</td></tr>
+<tr><th scope="row">Stripe secret or restricted (<code>sk_…</code>, <code>rk_…</code>)</th><td>Never</td><td>Stripe: must be kept confidential and used server-side</td></tr>
+<tr><th scope="row">OpenAI API key</th><td>Never</td><td>Spends your credit. OpenAI disables keys it finds exposed publicly</td></tr>
+<tr><th scope="row">Anthropic (Claude) API key</th><td>Never</td><td>Spends your credit. Anthropic deactivates keys found in public GitHub repos</td></tr>
+<tr><th scope="row">Gemini API key</th><td>Never</td><td>Google: treat it like a password and never expose it client-side in production</td></tr>
+</tbody>
+</table></div>
+<p>The rule behind the table: a key is safe in the browser only if something else limits what it can do. For Supabase that is RLS. For Stripe’s publishable key it is the key’s own narrow scope. An AI provider key has no such limit. Whoever holds it can run up your bill.</p>
+<p>A public key can still expose data. In the <a href="/research/1-in-4">PatchLabs lab study</a>, 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data on the 24 Nov 2026 re-check: 65 to anyone with the public key, 32 to any signed-in user. The key was meant to be public. The rules behind it were missing.</p>
+
+<h2 id="keep-off-client">How do I keep a secret key off the client in Next.js, SvelteKit and Vite?</h2>
+<p>Move the call that needs the key to code that runs on a server. The browser calls your endpoint, and the endpoint calls the provider. The key never leaves the server.</p>
+<div class="code"><div class="code-bar"><span class="name">app/api/summarise/route.ts (Next.js, runs on the server)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>export async function POST(req: Request) {
+<span class="c">  // 1. Check who is calling before you spend your key (your auth check here)</span>
+<span class="c">  // 2. Read the key from a variable WITHOUT the NEXT_PUBLIC_ prefix</span>
+  const key = process.env.AI_API_KEY
+  if (!key) return new Response('Server not configured', { status: 500 })
+  const { text } = await req.json()
+<span class="c">  // 3. Call the provider from here and return only the result</span>
+  return Response.json({ ok: true, length: text.length })
+}</code></pre></div>
+<p>In SvelteKit 3, declare the variable and import it only in server code:</p>
+<div class="code"><div class="code-bar"><span class="name">src/env.ts and src/routes/api/summarise/+server.ts</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">// src/env.ts</span>
+import { defineEnvVars } from '@sveltejs/kit/env';
+export const variables = defineEnvVars({
+  AI_API_KEY: {}   // private by default
+});
+
+<span class="c">// src/routes/api/summarise/+server.ts</span>
+import { AI_API_KEY } from '$app/env/private';</code></pre></div>
+<p>A plain Vite single-page app has no server of its own. Put the call in a Supabase Edge Function and store the key as a function secret:</p>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>supabase secrets set AI_API_KEY=your-new-key
+<span class="c"># In the function: Deno.env.get('AI_API_KEY')</span></code></pre></div>
+<p>Your endpoint URL is public too. Anyone can call it, so it must check the caller and limit use. Otherwise you have moved the key but not the risk. <a href="/learn/secure-supabase-edge-functions">Securing Edge Functions</a> covers the checks. If your app stores its own users’ API keys, those need the same care (<a href="/findings/pl-049">PL-049</a>).</p>
+
+<h2 id="check-bundle">How do I check my deployed bundle for keys?</h2>
+<p>Check what you ship, not just what you wrote. A key can come from a hard-coded line, a prefixed variable or a library config.</p>
+<ol>
+  <li><strong>In the browser.</strong> Open your live site, open DevTools, and search all loaded sources for the names and prefixes in the table above. Paste anything suspicious into the free <a href="/tools/key-check">key check</a>. It runs in your browser and tells a Supabase anon key from a service_role key.</li>
+  <li><strong>In the build output.</strong> Build locally and search the files you deploy:</li>
+</ol>
+<div class="code"><div class="code-bar"><span class="name">search-build.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>npm run build
+<span class="c"># dist/ for Vite, .next/static/ for Next.js. A rough net, not a full list.</span>
+grep -rnoE 'sb_secret_[A-Za-z0-9_-]+|(sk|rk)_live_[A-Za-z0-9]+|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}' dist .next/static 2&gt;/dev/null</code></pre></div>
+<ol start="3">
+  <li><strong>In git history.</strong> Run <code>git log --all -p -S 'the-key-or-its-variable-name'</code>. A key removed in a later commit is still in the earlier one (<a href="/findings/pl-011">PL-011</a>).</li>
+</ol>
+<p>The open-source <a href="/tools/cli">PatchLabs CLI</a> scans your repo on your own machine and flags service role keys in browser code.</p>
+
+<h2 id="first-hour">What do you do in the first hour if a key reached GitHub?</h2>
+<p>Treat it as copied. GitHub’s secret scanning reads the whole history of public repos on every branch. Others can scan them too.</p>
+<ol>
+  <li><strong>Revoke and replace it at the provider, now.</strong>
+    <ul>
+      <li><strong>OpenAI:</strong> delete the key in the API key dashboard and create a new one. Review usage and keep the details.</li>
+      <li><strong>Anthropic:</strong> delete the key in the Console. If Anthropic already deactivated it, delete it rather than turning it back on.</li>
+      <li><strong>Gemini:</strong> create a replacement, update your app, then disable the old key.</li>
+      <li><strong>Stripe:</strong> rotate the key in the dashboard and set the old one to expire now.</li>
+      <li><strong>Supabase secret key:</strong> create a new one, move to it, delete the old one. For a legacy service_role key, see <a href="/learn/supabase-service-role-key#check-rotate">rotating it</a>.</li>
+    </ul>
+  </li>
+  <li><strong>Put the new key in a server-side secret</strong> with no public prefix, as above.</li>
+  <li><strong>Check what happened.</strong> Look at the provider’s usage, billing and logs from the time of the push.</li>
+  <li><strong>Then clean up.</strong> Removing the key from history is optional and only makes sense once the key is dead. Forks and copies keep it. Steps: <a href="/learn/rotate-leaked-key-git-history">rotate a leaked key and clean git history</a>.</li>
+</ol>
+<p>If the provider disabled the key for you, that is the partner program working. GitHub tells partners such as OpenAI, Anthropic, Google and Supabase when it finds their keys, and they may revoke them. Your app will break until you add a new key. Do not turn the old one back on. GitHub’s push protection for users is on by default and blocks known secret types before they reach a public repo. Leave it on. For people as well as keys, follow <a href="/learn/first-hour-after-a-leak">the first hour after a leak</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Are Next.js API routes secure for API keys?</h3>
+<p>The key is safe there: route handlers run on the server, and variables without <code>NEXT_PUBLIC_</code> are not sent to the browser. The route itself is public, though. Anyone can call it, so check the caller and limit use, or strangers will spend your key through it.</p>
+<h3>How do I call an API from SvelteKit without showing the key on the client?</h3>
+<p>Make the call in a server route (<code>+server.ts</code>) or a server load function, and read the key from <code>$app/env/private</code>. SvelteKit won’t let that module be imported into browser code. The page calls your route, never the provider.</p>
+<h3>My SUPABASE_URL and SUPABASE_ANON_KEY are visible in the browser. Is that a leak?</h3>
+<p>No. Both are meant to be public. What matters is whether RLS is on for every table with the right policies. If the service_role or secret key is visible, that is a leak.</p>
+<h3>I pushed my OpenAI, Gemini or Claude API key to GitHub. Is deleting the commit enough?</h3>
+<p>No. The key is still in history, forks and anyone’s copy. Revoke it at the provider and create a new one first. Cleaning history comes after, and is optional.</p>
+<h3>Does GitHub catch leaked API keys automatically?</h3>
+<p>For public repos, GitHub’s secret scanning runs for free and reports known key types to partners, including OpenAI, Anthropic, Google and Supabase, who may revoke them. It doesn’t catch every key type, and revocation isn’t rotation: you still need a new key on a server.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://nextjs.org/docs/app/guides/environment-variables">Next.js: Environment variables</a> (updated 15 Dec 2026, checked 22 Dec 2026).</li>
+  <li><a href="https://vite.dev/guide/env-and-mode">Vite: Env variables and modes</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://svelte.dev/docs/kit/environment-variables">SvelteKit: Environment variables</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://docs.stripe.com/keys">Stripe: API keys</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase: API keys</a> and <a href="https://supabase.com/docs/guides/functions/secrets">Edge Function secrets</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://help.openai.com/en/articles/8304786">OpenAI Help: keeping your account secure</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://support.claude.com/en/articles/9767949">Anthropic: API key best practices</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://aistudio.google.com/docs/api-key">Google AI Studio: Gemini API keys</a> (checked 22 Dec 2026).</li>
+  <li><a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning">GitHub: About secret scanning</a>, <a href="https://docs.github.com/en/code-security/secret-scanning/introduction/supported-secret-scanning-patterns">supported patterns</a> and <a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection">push protection</a> (checked 22 Dec 2026).</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-009"><span class="n-big">PL-009</span><h3>AI, payment or database key in the code</h3></a><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3></a><a class="card link" href="/findings/pl-011"><span class="n-big">PL-011</span><h3>Key still in git history</h3></a><a class="card link" href="/findings/pl-049"><span class="n-big">PL-049</span><h3>Customers' API keys stored as plain text</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Are any of these keys also in your code?</h2>
+        <p>Paste code, a <code>.env</code> or your built JavaScript bundle into the free key check. It runs in your browser: no request is sent and nothing is stored. It flags secret keys (AI providers, Stripe, AWS, GitHub, database URLs), tells a Supabase anon key from a service role key, and links to where to rotate each one.</p>
+        <p><a class="btn primary" href="/tools/key-check">Open the free key check</a></p>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Nothing leaves your browser</span><span><a href="/tools/key-check?sample">See a sample result</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 22 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20api-keys-exposed-env-vars-and-github">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/first-hour-after-a-leak" rel="prev"><span>Previous guide</span>What to do in the first hour after a leak</a><a class="next" href="/learn/railway-breach-ai-keys" rel="next"><span>Next guide</span>The Railway breach: rotate your keys, then cap what a stolen key can spend</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#visible">Is a NEXT_PUBLIC_ or VITE_ variable visible to every visitor?</a></li><li><a href="#which-keys">Which keys are meant to be public (Supabase anon, Stripe publishable) and which never (service role, OpenAI, Claude, Gemini)?</a></li><li><a href="#keep-off-client">How do I keep a secret key off the client in Next.js, SvelteKit and Vite?</a></li><li><a href="#check-bundle">How do I check my deployed bundle for keys?</a></li><li><a href="#first-hour">What do you do in the first hour if a key reached GitHub?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

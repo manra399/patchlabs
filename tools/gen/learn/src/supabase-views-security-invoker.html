@@ -91,3 +91,9 @@ revoke select on public.daily_stats from anon, authenticated;
   <li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL: Row Security Policies (table owners)</a></li>
   <li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase: database advisors</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I put RLS on a view, and what about a materialized view?</h3>
+<p>A view has no RLS of its own, so set <code>security_invoker = true</code> and the policies on the tables underneath apply to whoever queries it (Postgres 15 and later). A materialized view cannot use RLS or <code>security_invoker</code>, so do not expose it through the API roles.</p>
+<h3>Why does the dashboard not show the security_invoker setting of my view?</h3>
+<p>The setting is stored in the view's <code>reloptions</code>, so check <code>pg_class.reloptions</code> or the view definition SQL rather than the table editor display. The query in the section on finding views reads it for every view in <code>public</code>.</p>

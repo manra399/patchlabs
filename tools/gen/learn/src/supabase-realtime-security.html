@@ -86,3 +86,11 @@ alter publication supabase_realtime drop table public.audit_log;
   <li><a href="https://supabase.com/docs/guides/realtime/authorization">Supabase: Realtime authorization</a></li>
   <li><a href="https://www.postgresql.org/docs/current/logical-replication-publication.html">PostgreSQL: publications</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why do Realtime subscriptions stop receiving events when I turn on RLS?</h3>
+<p>With RLS on, Postgres Changes sends a row only if the subscribing user could read it, so the table needs a <code>select</code> policy for that user's role. Also make sure the signed-in user's token is the one the Realtime connection uses, or it subscribes as <code>anon</code>. Do not fix it with <code>using (true)</code>.</p>
+<h3>Does Realtime work with a custom JWT (Clerk, NextAuth)?</h3>
+<p>Only if Realtime is given a token it can verify, so that <code>auth.uid()</code> resolves to the user. Otherwise RLS sees the subscriber as <code>anon</code> and sends nothing to a table with owner-only policies.</p>
+<h3>Can I stop reads but still allow live updates to the same users?</h3>
+<p>No, because Postgres Changes uses the same <code>select</code> permission, so live updates reveal what a select would. For events you do not want tied to table reads, use private Broadcast channels with their own policies.</p>

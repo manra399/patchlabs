@@ -123,3 +123,15 @@ if (!expected || req.headers.get('x-cron-secret') !== expected) {
   <li><a href="https://supabase.com/docs/guides/functions/cors">Supabase: CORS in Edge Functions</a></li>
   <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">MDN: Cross-Origin Resource Sharing</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I access the database from an edge function as the user, or as admin?</h3>
+<p>As the user, create the client with the caller's <code>Authorization</code> header so RLS applies, as in the safe default above. Use the service key only for server-side work that needs it, after you have verified the caller. Never trust a user id from the request body (<a href="/findings/pl-022">PL-022</a>).</p>
+<h3>Is a CORS error from an edge function a security problem, and is Access-Control-Allow-Origin * safe?</h3>
+<p>A CORS error is a browser rule, not a sign that someone broke in. <code>*</code> does not by itself expose data, but it does not protect it either, so the function still has to check the caller. A signed-in function that any site can call is <a href="/findings/pl-026">PL-026</a>.</p>
+<h3>Why do I get "Missing authorization header" from my edge function?</h3>
+<p>With <code>verify_jwt</code> on, the function expects an <code>Authorization</code> bearer token, so send the user's access token. Turning <code>verify_jwt</code> off is not a fix unless the function checks a signature or secret itself.</p>
+<h3>Is it safe to make a Supabase edge function public?</h3>
+<p>Only for endpoints that check their own proof, such as a webhook signature, or that are meant to be open. Never make a function public while it uses the service key (<a href="/findings/pl-017">PL-017</a>).</p>
+<h3>Where do I keep edge function secrets?</h3>
+<p>In function secrets set with <code>supabase secrets set</code>, never in a <code>VITE_</code> or <code>NEXT_PUBLIC_</code> variable and never in the repo. Read them in the function with <code>Deno.env.get</code>.</p>

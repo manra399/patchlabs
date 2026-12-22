@@ -3,7 +3,7 @@ title: How to secure Supabase Edge Functions | PatchLabs
 description: Verify the caller in a Supabase Edge Function, use the service role key safely, never trust a user id from the body, set verify_jwt correctly and handle CORS, with Deno code.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to secure Supabase Edge Functions","description":"Verify the caller in a Supabase Edge Function, use the service role key safely, never trust a user id from the body, set verify_jwt correctly and handle CORS, with Deno code.","datePublished":"2026-11-12","dateModified":"2026-11-12","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/secure-supabase-edge-functions"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to secure Supabase Edge Functions","item":"https://patchlabs.dev/learn/secure-supabase-edge-functions"}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to secure Supabase Edge Functions","description":"Verify the caller in a Supabase Edge Function, use the service role key safely, never trust a user id from the body, set verify_jwt correctly and handle CORS, with Deno code.","datePublished":"2026-11-12","dateModified":"2026-11-12","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/secure-supabase-edge-functions"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to secure Supabase Edge Functions","item":"https://patchlabs.dev/learn/secure-supabase-edge-functions"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I access the database from an edge function as the user, or as admin?","acceptedAnswer":{"@type":"Answer","text":"As the user, create the client with the caller's Authorization header so RLS applies, as in the safe default above. Use the service key only for server-side work that needs it, after you have verified the caller. Never trust a user id from the request body ( PL-022 )."}},{"@type":"Question","name":"Is a CORS error from an edge function a security problem, and is Access-Control-Allow-Origin * safe?","acceptedAnswer":{"@type":"Answer","text":"A CORS error is a browser rule, not a sign that someone broke in. * does not by itself expose data, but it does not protect it either, so the function still has to check the caller. A signed-in function that any site can call is PL-026 ."}},{"@type":"Question","name":"Why do I get \"Missing authorization header\" from my edge function?","acceptedAnswer":{"@type":"Answer","text":"With verify_jwt on, the function expects an Authorization bearer token, so send the user's access token. Turning verify_jwt off is not a fix unless the function checks a signature or secret itself."}},{"@type":"Question","name":"Is it safe to make a Supabase edge function public?","acceptedAnswer":{"@type":"Answer","text":"Only for endpoints that check their own proof, such as a webhook signature, or that are meant to be open. Never make a function public while it uses the service key ( PL-017 )."}},{"@type":"Question","name":"Where do I keep edge function secrets?","acceptedAnswer":{"@type":"Answer","text":"In function secrets set with supabase secrets set , never in a VITE_ or NEXT_PUBLIC_ variable and never in the repo. Read them in the function with Deno.env.get ."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -14,6 +14,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -33,6 +34,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,6 +48,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -52,12 +56,16 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -73,6 +81,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -86,9 +95,9 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Auth and server code</p>
       <h1>How to secure Supabase Edge Functions</h1>
       <p class="lede">To secure a Supabase Edge Function, verify who is calling inside the function by passing the request’s token to <code>supabase.auth.getUser()</code>, take the user’s id from that result rather than from the request body, and use the service role key only after those checks, or not at all. Functions that can’t require a sign-in, like webhooks and cron jobs, need another proof of origin: a signature or a shared secret.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 12 Nov 2026</span><span>4 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 12 Nov 2026</span><span>5 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>A function’s URL is public and in your bundle. Anyone can call it with any body.</li><li>The platform’s JWT check (<code>verify_jwt</code>) accepts the public anon key on projects using legacy keys, so it isn’t proof of a signed-in user. Check with <code>getUser()</code>.</li><li>Prefer a client built with the caller’s token, so your RLS policies apply. Use the service key only when you must.</li><li>CORS headers control which sites can read responses. They are not access control.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#threat">What you’re defending against</a></li><li><a href="#verify-jwt">What verify_jwt does and doesn’t do</a></li><li><a href="#pattern">The safe default: act as the caller</a></li><li><a href="#service-key">When you need the service key</a></li><li><a href="#ids">Never trust a user id from the request</a></li><li><a href="#no-session">Functions without a signed-in user</a></li><li><a href="#cors">CORS: what it is and isn’t</a></li><li><a href="#secrets">Secrets</a></li><li><a href="#checklist">Checklist for every function</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#threat">What you’re defending against</a></li><li><a href="#verify-jwt">What verify_jwt does and doesn’t do</a></li><li><a href="#pattern">The safe default: act as the caller</a></li><li><a href="#service-key">When you need the service key</a></li><li><a href="#ids">Never trust a user id from the request</a></li><li><a href="#no-session">Functions without a signed-in user</a></li><li><a href="#cors">CORS: what it is and isn’t</a></li><li><a href="#secrets">Secrets</a></li><li><a href="#checklist">Checklist for every function</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="threat">What you’re defending against</h2>
 <p>Every Edge Function is reachable at <code>https://&lt;project&gt;.supabase.co/functions/v1/&lt;name&gt;</code>. The name is in your frontend code, so assume anyone can find it and call it with whatever headers and body they like. A function is only as safe as the checks it runs before doing something.</p>
 <p>Functions are also where the service role key lives, as an automatically provided secret (<code>SUPABASE_SERVICE_ROLE_KEY</code>). That key bypasses every row level security policy. A function that uses it without checking the caller turns your database’s rules off for anyone who finds the URL (<a href="/findings/pl-017">PL-017</a>).</p>
@@ -197,6 +206,18 @@ if (!expected || req.headers.get('x-cron-secret') !== expected) {
   <li><a href="https://supabase.com/docs/guides/functions/cors">Supabase: CORS in Edge Functions</a></li>
   <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">MDN: Cross-Origin Resource Sharing</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I access the database from an edge function as the user, or as admin?</h3>
+<p>As the user, create the client with the caller's <code>Authorization</code> header so RLS applies, as in the safe default above. Use the service key only for server-side work that needs it, after you have verified the caller. Never trust a user id from the request body (<a href="/findings/pl-022">PL-022</a>).</p>
+<h3>Is a CORS error from an edge function a security problem, and is Access-Control-Allow-Origin * safe?</h3>
+<p>A CORS error is a browser rule, not a sign that someone broke in. <code>*</code> does not by itself expose data, but it does not protect it either, so the function still has to check the caller. A signed-in function that any site can call is <a href="/findings/pl-026">PL-026</a>.</p>
+<h3>Why do I get "Missing authorization header" from my edge function?</h3>
+<p>With <code>verify_jwt</code> on, the function expects an <code>Authorization</code> bearer token, so send the user's access token. Turning <code>verify_jwt</code> off is not a fix unless the function checks a signature or secret itself.</p>
+<h3>Is it safe to make a Supabase edge function public?</h3>
+<p>Only for endpoints that check their own proof, such as a webhook signature, or that are meant to be open. Never make a function public while it uses the service key (<a href="/findings/pl-017">PL-017</a>).</p>
+<h3>Where do I keep edge function secrets?</h3>
+<p>In function secrets set with <code>supabase secrets set</code>, never in a <code>VITE_</code> or <code>NEXT_PUBLIC_</code> variable and never in the repo. Read them in the function with <code>Deno.env.get</code>.</p>
       <h2 id="related-findings" class="l-rel-h">Related findings</h2>
       <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
       <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-017"><span class="n-big">PL-017</span><h3>Edge function open without sign-in while using the service key</h3></a><a class="card link" href="/findings/pl-022"><span class="n-big">PL-022</span><h3>Edge function trusts a user id sent in the request</h3></a><a class="card link" href="/findings/pl-026"><span class="n-big">PL-026</span><h3>Any website can call a signed-in function</h3></a><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3></a></div>
@@ -212,7 +233,7 @@ if (!expected || req.headers.get('x-cron-secret') !== expected) {
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#threat">What you’re defending against</a></li><li><a href="#verify-jwt">What verify_jwt does and doesn’t do</a></li><li><a href="#pattern">The safe default: act as the caller</a></li><li><a href="#service-key">When you need the service key</a></li><li><a href="#ids">Never trust a user id from the request</a></li><li><a href="#no-session">Functions without a signed-in user</a></li><li><a href="#cors">CORS: what it is and isn’t</a></li><li><a href="#secrets">Secrets</a></li><li><a href="#checklist">Checklist for every function</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+      <ul><li><a href="#threat">What you’re defending against</a></li><li><a href="#verify-jwt">What verify_jwt does and doesn’t do</a></li><li><a href="#pattern">The safe default: act as the caller</a></li><li><a href="#service-key">When you need the service key</a></li><li><a href="#ids">Never trust a user id from the request</a></li><li><a href="#no-session">Functions without a signed-in user</a></li><li><a href="#cors">CORS: what it is and isn’t</a></li><li><a href="#secrets">Secrets</a></li><li><a href="#checklist">Checklist for every function</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

@@ -313,7 +313,7 @@ revoke select (openai_api_key) on public.user_settings from anon, authenticated;
 
       <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
       <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3><p class="small">No rules at all. With API access granted, anyone with the public key can read and change every row.</p></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3><p class="small">Anyone with your app's public key can read emails, phone numbers or addresses.</p></a><a class="card link" href="/findings/pl-039"><span class="n-big">PL-039</span><h3>Passwords stored or looked up in plain text</h3><p class="small">The app keeps its own users table with the password people typed, and logs them in with a query that matches on it.</p></a></div>
-      
+      <h3 class="f-guides-h">Guides</h3><ul class="f-guides"><li><a href="/learn/api-keys-exposed-env-vars-and-github">Which keys are safe in a NEXT_PUBLIC_ or VITE_ variable, and what do you do when one reached GitHub?</a></li></ul>
 
       <div class="f-cta">
         <p class="lab">Free check</p>

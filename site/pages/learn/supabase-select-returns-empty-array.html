@@ -3,7 +3,7 @@ title: Supabase select returns an empty array with no error: why, and the safe f
 description: An empty [] with no error usually means RLS is on and no policy lets this user read. The two AI fixes that expose every row, the fix we tested, and how to check.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase returns an empty array with no error. Why, and what’s the safe fix?","description":"An empty [] with no error usually means RLS is on and no policy lets this user read. The two AI fixes that expose every row, the fix we tested, and how to check.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-select-returns-empty-array"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase returns an empty array with no error. Why, and what’s the safe fix?","item":"https://patchlabs.dev/learn/supabase-select-returns-empty-array"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my Supabase query work in the SQL editor but return [] in the app?","acceptedAnswer":{"@type":"Answer","text":"The SQL editor runs as the postgres role, which skips row level security, so it sees every row. The app runs as anon or authenticated, so your policies apply. If no policy matches that user, the app gets an empty array."}},{"@type":"Question","name":"Why don't I get an error when RLS blocks a select?","acceptedAnswer":{"@type":"Answer","text":"Postgres treats RLS as a filter, not a permission check, for reads. Rows the user may not see are left out, so the API returns an empty list with HTTP 200. Inserts and updates that break a policy do return an error."}},{"@type":"Question","name":"Is it safe to turn off RLS to fix an empty result?","acceptedAnswer":{"@type":"Answer","text":"No. In our lab, turning RLS off let a logged-out visitor read every row with only the public key. Add a policy that matches the owner instead."}},{"@type":"Question","name":"Why does .single() give an error instead of an empty array?","acceptedAnswer":{"@type":"Answer","text":".single() expects exactly one row. When RLS filters the row out, there are zero rows, so the client reports an error instead of returning an empty list. The cause is the same: no policy lets this user read the row."}}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase returns an empty array with no error. Why, and what’s the safe fix?","description":"An empty [] with no error usually means RLS is on and no policy lets this user read. The two AI fixes that expose every row, the fix we tested, and how to check.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-select-returns-empty-array"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase returns an empty array with no error. Why, and what’s the safe fix?","item":"https://patchlabs.dev/learn/supabase-select-returns-empty-array"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my Supabase query work in the SQL editor but return [] in the app?","acceptedAnswer":{"@type":"Answer","text":"The SQL editor runs as the postgres role, which skips row level security, so it sees every row. The app runs as anon or authenticated, so your policies apply. If no policy matches that user, the app gets an empty array."}},{"@type":"Question","name":"Why don't I get an error when RLS blocks a select?","acceptedAnswer":{"@type":"Answer","text":"Postgres treats RLS as a filter, not a permission check, for reads. Rows the user may not see are left out, so the API returns an empty list with HTTP 200. Inserts and updates that break a policy do return an error."}},{"@type":"Question","name":"Is it safe to turn off RLS to fix an empty result?","acceptedAnswer":{"@type":"Answer","text":"No. In our lab, turning RLS off let a logged-out visitor read every row with only the public key. Add a policy that matches the owner instead."}},{"@type":"Question","name":"Why does .single() give an error instead of an empty array?","acceptedAnswer":{"@type":"Answer","text":".single() expects exactly one row. When RLS filters the row out, there are zero rows, so the client reports an error instead of returning an empty list. The cause is the same: no policy lets this user read the row."}},{"@type":"Question","name":"Why is the result empty on first page load in Next.js but fine after I navigate?","acceptedAnswer":{"@type":"Answer","text":"The first server render probably ran as anon because the session was not on the request, so RLS correctly returned no rows. Fix the client or cookie handling so the server request carries the user's session, not the policy."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -14,6 +14,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -33,6 +34,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array" aria-current="page">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,6 +48,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -52,12 +56,16 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -73,6 +81,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -86,7 +95,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Supabase database</p>
       <h1>Supabase returns an empty array with no error. Why, and what’s the safe fix?</h1>
       <p class="lede">Your rows exist, but row level security (RLS) is on and no policy lets this user read them, so Supabase returns <code>[]</code> instead of an error. Either the table has no select policy, or the request carries no signed-in user, so a policy written for signed-in users never matches.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>5 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Supabase’s own troubleshooting page gives the same two causes: RLS on with no policy, or a user who doesn’t meet the policy.</li><li>In our lab a signed-in owner got <code>[]</code> with HTTP 200, and an insert failed with 42501 “new row violates row-level security policy”.</li><li>The two quick fixes AI builders suggest, turning RLS off or adding <code>using (true)</code>, each let a logged-out visitor read every row.</li><li>The fix: a select policy that matches the owner, plus a check that the request really carries the user’s token.</li></ul></div>
       <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why Postgres returns [] instead of an error</a></li><li><a href="#lab">What we saw in the lab</a></li><li><a href="#session">Is a user signed in when the query runs?</a></li><li><a href="#quick">The two quick fixes, tested</a></li><li><a href="#fix">The fix: a policy that matches the owner</a></li><li><a href="#verify">How to check it worked</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="why">Why Postgres returns [] instead of an error</h2>
@@ -159,6 +168,8 @@ alice POST: [{"id":4,"user_id":"11111111-…","body":"new"}] [HTTP 201]</code></
 <p>No. In our lab, turning RLS off let a logged-out visitor read every row with only the public key. Add a policy that matches the owner instead.</p>
 <h3>Why does .single() give an error instead of an empty array?</h3>
 <p>.single() expects exactly one row. When RLS filters the row out, there are zero rows, so the client reports an error instead of returning an empty list. The cause is the same: no policy lets this user read the row.</p>
+<h3>Why is the result empty on first page load in Next.js but fine after I navigate?</h3>
+<p>The first server render probably ran as <code>anon</code> because the session was not on the request, so RLS correctly returned no rows. Fix the client or cookie handling so the server request carries the user's session, not the policy.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>
@@ -184,7 +195,7 @@ alice POST: [{"id":4,"user_id":"11111111-…","body":"new"}] [HTTP 201]</code></
         <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 5 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-select-returns-empty-array">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-pgvector-rag-leaks" rel="prev"><span>Previous guide</span>Your AI document search can return other users’ files. Fix match_documents in Supabase</a><a class="next" href="/learn/supabase-update-delete-not-working" rel="next"><span>Next guide</span>Supabase update or delete does nothing and shows no error. Why?</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-new-row-violates-row-level-security" rel="prev"><span>Previous guide</span>Supabase "new row violates row-level security policy": which rule blocked you, and the safe fix</a><a class="next" href="/learn/supabase-update-delete-not-working" rel="next"><span>Next guide</span>Supabase update or delete does nothing and shows no error. Why?</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>

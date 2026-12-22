@@ -158,3 +158,19 @@ create policy "Authors write own posts" on public.posts
   <li><a href="https://www.postgresql.org/docs/current/sql-createpolicy.html">PostgreSQL: CREATE POLICY</a></li>
   <li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase: database advisors (security and performance lints)</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Do I need both USING and WITH CHECK in a Supabase RLS policy?</h3>
+<p>No, a policy needs only the clause its command uses. A select or delete policy needs <code>USING</code>, an insert policy needs <code>WITH CHECK</code>, and an update policy needs both with the same owner condition. An update policy without <code>WITH CHECK</code> is <a href="/findings/pl-004">PL-004</a>.</p>
+<h3>Does RLS protect me if I connect with Prisma, Drizzle or a direct Postgres connection?</h3>
+<p>Not automatically, because a connection as <code>postgres</code>, or as any role that owns the table or has <code>BYPASSRLS</code>, skips RLS. A policy only protects requests that run as <code>anon</code> or <code>authenticated</code>, so check which role your connection string uses. A <a href="/learn/supabase-read-only-integration-role">narrow integration role</a> is safer for outside tools.</p>
+<h3>What is the difference between the anon, authenticated and public roles in a Supabase policy?</h3>
+<p><code>anon</code> is a logged-out request and <code>authenticated</code> is any signed-in user, including anonymous sign-in users. A policy with no <code>to</code> clause applies to every role, <code>anon</code> included, which is the leak behind <a href="/findings/pl-002">PL-002</a>.</p>
+<h3>What are the most important Supabase RLS best practices?</h3>
+<p>Turn RLS on for every table in the exposed schema, name the role with <code>to</code>, and scope rows to the owner or team. Write <code>(select auth.uid())</code> and index the columns the policy filters on. Never decide access from <code>user_metadata</code>, which users can edit (see <a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a>).</p>
+<h3>How do I let a specific user, picked by email, read certain rows?</h3>
+<p>Prefer the user id, because it does not change. If you must use email, read it from the signed token with <code>auth.jwt()</code> and only trust it when sign-ups require email confirmation (<a href="/findings/pl-018">PL-018</a>). Never take it from <code>user_metadata</code>, which the user can edit (<a href="/findings/pl-019">PL-019</a>).</p>
+<h3>Is it safe to store sensitive data in the public schema?</h3>
+<p>Only if RLS is on, the policies are owner-scoped and no broad grants exist, because the <code>public</code> schema is exposed through the Data API. Otherwise keep the data in a schema that is not exposed and reach it through a function or server code. <a href="/learn/check-supabase-rls-every-table">Check every table</a> to see which are open.</p>
+<h3>Do Supabase RLS policies slow queries down?</h3>
+<p>They can on large tables, because the policy condition runs as part of every query. Wrap the call as <code>(select auth.uid())</code> so it is evaluated once, and index the columns the policy filters on. Do not remove a policy for speed.</p>

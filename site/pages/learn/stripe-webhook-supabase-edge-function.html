@@ -3,7 +3,7 @@ title: Verify Stripe webhook signatures in a Supabase Edge Function | PatchLabs
 description: A working Deno Edge Function that verifies Stripe webhook signatures with constructEventAsync, reads the raw body, handles retries, and how to test it with the Stripe CLI.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Verify Stripe webhook signatures in a Supabase Edge Function","description":"A working Deno Edge Function that verifies Stripe webhook signatures with constructEventAsync, reads the raw body, handles retries, and how to test it with the Stripe CLI.","datePublished":"2026-11-12","dateModified":"2026-11-12","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/stripe-webhook-supabase-edge-function"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Verify Stripe webhook signatures in a Supabase Edge Function","item":"https://patchlabs.dev/learn/stripe-webhook-supabase-edge-function"}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Verify Stripe webhook signatures in a Supabase Edge Function","description":"A working Deno Edge Function that verifies Stripe webhook signatures with constructEventAsync, reads the raw body, handles retries, and how to test it with the Stripe CLI.","datePublished":"2026-11-12","dateModified":"2026-11-12","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/stripe-webhook-supabase-edge-function"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Verify Stripe webhook signatures in a Supabase Edge Function","item":"https://patchlabs.dev/learn/stripe-webhook-supabase-edge-function"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I verify Stripe webhooks on Vercel or a Next.js route instead of an edge function?","acceptedAnswer":{"@type":"Answer","text":"The rule is the same: read the raw request body, check the Stripe-Signature header with the endpoint's signing secret, and reject the request if the check fails ( PL-021 ). In a framework route, make sure the body parser does not turn the body into JSON first, because that changes the bytes the signature covers."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -14,6 +14,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -33,6 +34,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,6 +48,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -52,12 +56,16 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function" aria-current="page">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -73,6 +81,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -88,7 +97,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lede">To verify a Stripe webhook in a Supabase Edge Function, read the request body as raw text, then pass it with the <code>Stripe-Signature</code> header and your webhook signing secret to <code>stripe.webhooks.constructEventAsync()</code> using Stripe’s Web Crypto provider; reject the request if that throws. Without this check, anyone who finds the URL can send a fake “payment succeeded” event.</p>
       <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 12 Nov 2026</span><span>4 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Stripe signs every webhook. Unverified handlers let anyone fake payments (<a href="/findings/pl-021">PL-021</a>).</li><li>Read the body with <code>req.text()</code>. Parsing JSON first breaks the signature check.</li><li>In Deno, use <code>constructEventAsync</code> with <code>Stripe.createSubtleCryptoProvider()</code>.</li><li>Set <code>verify_jwt = false</code> for this one function (Stripe has no Supabase token), and record event ids, because Stripe can deliver the same event more than once.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why the signature matters</a></li><li><a href="#setup">Set up the secrets</a></li><li><a href="#code">The function</a></li><li><a href="#details">Details that trip people up</a></li><li><a href="#test">Test it locally with the Stripe CLI</a></li><li><a href="#other-providers">Other payment providers</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why">Why the signature matters</a></li><li><a href="#setup">Set up the secrets</a></li><li><a href="#code">The function</a></li><li><a href="#details">Details that trip people up</a></li><li><a href="#test">Test it locally with the Stripe CLI</a></li><li><a href="#other-providers">Other payment providers</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="why">Why the signature matters</h2>
 <p>A webhook endpoint is a public URL that changes your database: “checkout completed, give this user Pro”. If the handler trusts the JSON it receives, anyone can send:</p>
 <div class="code"><div class="code-bar"><span class="name">a forged event</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -210,6 +219,10 @@ curl -i -X POST http://127.0.0.1:54321/functions/v1/stripe-webhook \
   <li><a href="https://docs.stripe.com/stripe-cli">Stripe CLI</a></li>
   <li><a href="https://supabase.com/docs/guides/functions/secrets">Supabase: Edge Function secrets</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I verify Stripe webhooks on Vercel or a Next.js route instead of an edge function?</h3>
+<p>The rule is the same: read the raw request body, check the <code>Stripe-Signature</code> header with the endpoint's signing secret, and reject the request if the check fails (<a href="/findings/pl-021">PL-021</a>). In a framework route, make sure the body parser does not turn the body into JSON first, because that changes the bytes the signature covers.</p>
       <h2 id="related-findings" class="l-rel-h">Related findings</h2>
       <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
       <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-021"><span class="n-big">PL-021</span><h3>Payment webhook doesn't verify its signature</h3></a><a class="card link" href="/findings/pl-017"><span class="n-big">PL-017</span><h3>Edge function open without sign-in while using the service key</h3></a></div>
@@ -225,7 +238,7 @@ curl -i -X POST http://127.0.0.1:54321/functions/v1/stripe-webhook \
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#why">Why the signature matters</a></li><li><a href="#setup">Set up the secrets</a></li><li><a href="#code">The function</a></li><li><a href="#details">Details that trip people up</a></li><li><a href="#test">Test it locally with the Stripe CLI</a></li><li><a href="#other-providers">Other payment providers</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+      <ul><li><a href="#why">Why the signature matters</a></li><li><a href="#setup">Set up the secrets</a></li><li><a href="#code">The function</a></li><li><a href="#details">Details that trip people up</a></li><li><a href="#test">Test it locally with the Stripe CLI</a></li><li><a href="#other-providers">Other payment providers</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

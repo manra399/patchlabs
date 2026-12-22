@@ -1,0 +1,254 @@
+<!--
+title: Supabase getSession vs getUser on the server: which one can you trust in Next.js and SvelteKit? | PatchLabs
+description: On the server, getSession() reads the session cookie without checking it. Use getClaims() or getUser() to protect Next.js and SvelteKit routes. Lab-tested.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Is Supabase getSession() safe on the server? Protect Next.js and SvelteKit routes","description":"On the server, getSession() reads the session cookie without checking it. Use getClaims() or getUser() to protect Next.js and SvelteKit routes. Lab-tested.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-getsession-vs-getuser-server"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Is Supabase getSession() safe on the server? Protect Next.js and SvelteKit routes","item":"https://patchlabs.dev/learn/supabase-getsession-vs-getuser-server"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does “Using supabase.auth.getSession() is potentially insecure” mean?","acceptedAnswer":{"@type":"Answer","text":"supabase-js is warning that the session came from storage, usually cookies on the server, and nothing checked it. On the server, switch the check to getClaims() or getUser() . In the browser, reading getSession() for display is fine."}},{"@type":"Question","name":"How should I use supabase.auth.getSession() properly?","acceptedAnswer":{"@type":"Answer","text":"Use it when you need the raw access token, for example to forward it to another API, or in the browser to know whether a session exists. Don’t use its user to decide access in server code."}},{"@type":"Question","name":"Why does Supabase SSR getSession always return null?","acceptedAnswer":{"@type":"Answer","text":"The server sees no session cookie. The usual causes are a browser client from supabase-js instead of @supabase/ssr , a callback that never calls exchangeCodeForSession , or a Proxy that returns a response without the refreshed cookies."}},{"@type":"Question","name":"Do Next.js server-side rendering and RLS work together?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the server client is created from the request’s cookies with the publishable key. Queries then carry the user’s token and run as authenticated , so your policies apply. A client built with the secret key skips RLS."}},{"@type":"Question","name":"Should Supabase auth cookies be HttpOnly?","acceptedAnswer":{"@type":"Answer","text":"Supabase says it isn’t necessary, because the browser needs the refresh token to keep the session alive. Protect the session by verifying it on the server, not by hiding the cookie."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server" aria-current="page">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">getSession vs getUser on the server</li></ol></nav>
+      <p class="lab">Auth and server code</p>
+      <h1>Is Supabase getSession() safe on the server? Protect Next.js and SvelteKit routes</h1>
+      <p class="lede">No. On the server, <code>getSession()</code> returns whatever is in the session cookie, and anyone can write that cookie. To protect a page, route or API handler, call <code>getClaims()</code>, which checks the token’s signature and expiry and is what Supabase’s server-side guides now recommend, or <code>getUser()</code>, which asks Supabase Auth and also notices a session that was signed out elsewhere. Then take the user id from that result, never from the request.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 22 Dec 2026</span><span>7 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Supabase’s Next.js guide says never to trust <code>getSession()</code> in server code, because it reads the cookie “without revalidating it”.</li><li>In our lab (@supabase/ssr 0.12.7, supabase-js 2.121.0) a forged cookie naming another user’s id came back from <code>getSession()</code> as that user, with no network request. <code>getClaims()</code> and <code>getUser()</code> both rejected it.</li><li><code>getClaims()</code> verifies locally when your project uses asymmetric signing keys, but it can’t see a session revoked before the token expires. Use <code>getUser()</code> where that gap matters.</li><li>Checking sign-in is half the job: the query must also be scoped to that user, or any account can read any record by changing the id.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why-insecure">Why does the docs warning say getSession is insecure on the server?</a></li><li><a href="#verify">What do getUser and getClaims verify that getSession does not?</a></li><li><a href="#null">Why is getUser() null on the server (cookies, middleware, SSR client)?</a></li><li><a href="#check">How do I check a route or API handler cannot be called without a real session?</a></li><li><a href="#fix">How do I fix a route that reads or changes a record by id with no check?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="why-insecure">Why does the docs warning say getSession is insecure on the server?</h2>
+<p>Because the session lives in a cookie, and the browser controls its cookies. With <code>@supabase/ssr</code>, the session is stored in a cookie named <code>sb-&lt;project_ref&gt;-auth-token</code> (split into <code>.0</code>, <code>.1</code> chunks when large). <code>getSession()</code> decodes that cookie and hands you the session object. It does not check that Supabase signed the token inside it.</p>
+<p>Supabase says this plainly. The <code>getSession</code> reference says values loaded from request cookies “may not be authentic” and to use <code>getUser</code> instead. The Next.js server-side guide says never to trust <code>getSession()</code> inside server code such as the Proxy (middleware), and that anyone can forge the session cookie. supabase-js prints a console warning when you read <code>session.user</code> from cookie storage: the value “may not be authentic”.</p>
+<p>The forged cookie can’t fool your database on its own: a query sent with the forged token fails, because the Data API checks the signature. The damage happens where your server code trusts the id instead: a query with the service role or secret key, a Prisma or Drizzle query, or a decision about which page to render.</p>
+
+<h2 id="verify">What do getUser and getClaims verify that getSession does not?</h2>
+<p>We built a forged cookie that claims to be another user, and passed it to a server client created exactly as Supabase’s guide shows. A local stand-in for Supabase Auth served a signing key and answered <code>/auth/v1/user</code>, accepting only tokens signed with that key. This shows what the client library does; it was not run against Supabase’s hosted service.</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 22 Dec 2026 (@supabase/ssr 0.12.7, @supabase/supabase-js 2.121.0)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>forged cookie, HS256 token    getSession  user = other user   requests: none
+forged cookie, HS256 token    getUser     null, bad_jwt       requests: GET /auth/v1/user
+forged cookie, HS256 token    getClaims   null, bad_jwt       requests: GET /auth/v1/user
+forged cookie, ES256 + kid    getSession  user = other user   requests: none
+forged cookie, ES256 + kid    getClaims   null, invalid_jwt   requests: GET /auth/v1/.well-known/jwks.json
+genuine ES256 token           getClaims   user = signed-in    requests: none (keys cached)
+genuine ES256 token           getUser     user = signed-in    requests: GET /auth/v1/user</code></pre></div>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col"></th><th scope="col"><code>getSession()</code></th><th scope="col"><code>getClaims()</code></th><th scope="col"><code>getUser()</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">Checks the token’s signature</th><td>No</td><td>Yes</td><td>Yes, Supabase Auth does</td></tr>
+<tr><th scope="row">Network call</th><td>None for an unexpired token</td><td>None with asymmetric signing keys (keys cached); calls Auth with the legacy shared secret</td><td>Every call</td></tr>
+<tr><th scope="row">Notices a session ended elsewhere</th><td>No</td><td>No, until the token expires</td><td>Yes</td></tr>
+<tr><th scope="row">Use it for</th><td>Forwarding the raw token to another service</td><td>Protecting pages and data</td><td>Sensitive actions; an up-to-date user record</td></tr>
+</tbody>
+</table></div>
+<p>The docs differ by page, so here is exactly what they say today. The Next.js and client setup guides say to use <code>getClaims</code> to protect pages and user data. The <code>getSession</code> reference and the runtime warning still point to <code>getUser</code>. The advanced guide adds that an unexpired token stays valid even when the session behind it was revoked, and that <code>getUser()</code> is the only way to detect that. Both are safe; <code>getSession()</code> is not.</p>
+
+<h2 id="null">Why is getUser() null on the server (cookies, middleware, SSR client)?</h2>
+<p>Almost always because the session never reached the server as a cookie, or the cookie was dropped on the way back. Check these in order:</p>
+<ol>
+  <li><strong>The browser client is from <code>@supabase/supabase-js</code>, not <code>@supabase/ssr</code>.</strong> Without SSR, the session goes into local storage, which the server can’t read. Use <code>createBrowserClient</code> in the browser and <code>createServerClient</code> on the server.</li>
+  <li><strong>The sign-in callback doesn’t exchange the code.</strong> <code>@supabase/ssr</code> uses the PKCE flow. Magic links and OAuth redirect back with a code that your callback route must pass to <code>exchangeCodeForSession</code>, or no cookie is set.</li>
+  <li><strong>The Proxy (middleware on Next.js 15 and earlier) doesn’t run or loses the cookies.</strong> Check the matcher covers the route, call <code>getClaims()</code> straight after creating the client, and return the same response object that <code>setAll</code> wrote cookies to. Supabase warns that a new response without those cookies can sign users out.</li>
+  <li><strong>A Server Component tries to write cookies.</strong> It can’t. The guide’s <code>setAll</code> catches that error, which is fine only if the Proxy refreshes sessions.</li>
+  <li><strong>SvelteKit cookies are set without a path.</strong> SvelteKit needs <code>path: '/'</code> on every cookie set, as in Supabase’s <code>hooks.server.ts</code>.</li>
+  <li><strong>The request carries no cookies</strong>, for example a prefetch, or a <code>fetch</code> to another origin without credentials.</li>
+</ol>
+<p>In a browser route guard (Vue Router, for example), a signed-out <code>getUser()</code> returns an <code>AuthSessionMissingError</code>. That means “nobody is signed in”, not a bug. And you don’t need <code>HttpOnly</code> cookies: Supabase’s advanced guide says the browser needs the refresh token to keep the session going.</p>
+
+<h2 id="check">How do I check a route or API handler cannot be called without a real session?</h2>
+<p>Run three requests against your own app, on a development or preview deployment. First, find every server entry point that reads the session:</p>
+<div class="code"><div class="code-bar"><span class="name">find-session-reads.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>grep -rnE "auth\.getSession\(" app src pages lib --include=*.ts --include=*.tsx --include=*.js --include=*.svelte</code></pre></div>
+<p>Every hit in server code (Proxy, route handlers, server actions, <code>+page.server.ts</code>, <code>hooks.server.ts</code>) that decides access is a finding. Then test from outside:</p>
+<div class="code"><div class="code-bar"><span class="name">forge-cookie.mjs (your own app only)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">// Prints a cookie value that claims to be USER_ID, signed by nobody</span>
+const sub = process.argv[2];
+const exp = Math.floor(Date.now() / 1000) + 3600;
+const b64u = (o) =&gt; Buffer.from(JSON.stringify(o)).toString('base64url');
+const access_token = `${b64u({ alg: 'HS256', typ: 'JWT' })}.${b64u({ sub, role: 'authenticated', aud: 'authenticated', exp })}.forged`;
+const session = { access_token, refresh_token: 'x', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: { id: sub } };
+console.log('base64-' + Buffer.from(JSON.stringify(session)).toString('base64url'));</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">three requests</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c"># 1. No cookie: expect 401 or a redirect to /login</span>
+curl -i https://YOUR-PREVIEW-URL/api/orders/ORDER_ID
+<span class="c"># 2. Forged cookie naming your second test account: expect 401</span>
+curl -i https://YOUR-PREVIEW-URL/api/orders/ORDER_ID \
+  -H "Cookie: sb-YOUR_PROJECT_REF-auth-token=$(node forge-cookie.mjs SECOND_USER_ID)"
+<span class="c"># 3. Signed in as account A, asking for account B's order id: expect 404</span></code></pre></div>
+<p>A <code>200</code> with data on request 2 means the route trusts <code>getSession()</code>. A <code>200</code> on request 3 means it checks sign-in but not ownership, which is <a href="/findings/pl-043">PL-043</a>. Do the same for every server action and form handler, not only <code>/api</code> routes.</p>
+
+<h2 id="fix">How do I fix a route that reads or changes a record by id with no check?</h2>
+<p>This is the shape AI builders often produce: a session read from the cookie, then a query with the secret key and no owner check.</p>
+<div class="code"><div class="code-bar"><span class="name">route handler for /api/orders/:id (vulnerable)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>const { data: { session } } = await supabase.auth.getSession();   // not verified
+if (!session) return new Response('Unauthorized', { status: 401 });
+const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
+const { data } = await admin.from('orders').select('*').eq('id', id).single();   // anyone's order
+return Response.json(data);</code></pre></div>
+<p>The fix: verify the token, take the id from the verified claims, and query with the user’s own client so row level security applies as a second line of defence.</p>
+<div class="code"><div class="code-bar"><span class="name">route handler for /api/orders/:id (fixed, Next.js 15+)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>import { createClient } from '@/lib/supabase/server';
+
+export async function GET(_req: Request, { params }: { params: Promise&lt;{ id: string }&gt; }) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();   // checks signature and expiry
+  const userId = auth?.claims?.sub;
+  if (!userId) return Response.json({ error: 'Sign in first' }, { status: 401 });
+
+  const { data: order } = await supabase
+    .from('orders').select('id, status, total')
+    .eq('id', id).eq('user_id', userId)   // only the caller's own order
+    .maybeSingle();
+  if (!order) return Response.json({ error: 'Not found' }, { status: 404 });
+  return Response.json(order);
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">+page.server.ts for /orders/:id (SvelteKit 2)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>import { error, redirect } from '@sveltejs/kit';
+
+export const load = async ({ params, locals: { supabase } }) =&gt; {
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) redirect(303, '/login');
+  const { data: order } = await supabase.from('orders').select('id, status, total')
+    .eq('id', params.id).eq('user_id', auth.claims.sub).maybeSingle();
+  if (!order) error(404, 'Not found');
+  return { order };
+};</code></pre></div>
+<p>For actions where a signed-out session must stop working at once, such as deleting an account, changing an email or paying, call <code>getUser()</code> instead. If you must use the secret key, check the caller first and never take the user id from the body (<a href="/findings/pl-022">PL-022</a>); <a href="/learn/secure-supabase-edge-functions">secure Edge Functions</a> shows the same pattern. Roles belong in <code>app_metadata</code> or a roles table, not in <code>user_metadata</code> (<a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a>), and a role check only in the page is not security (<a href="/findings/pl-020">PL-020</a>, <a href="/learn/supabase-users-make-themselves-admin">users making themselves admin</a>).</p>
+<p>If your queries now return empty arrays, the user’s token may not be reaching the database: see <a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a> and <a href="/learn/supabase-select-returns-empty-array">select returns an empty array</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>What does “Using supabase.auth.getSession() is potentially insecure” mean?</h3>
+<p>supabase-js is warning that the session came from storage, usually cookies on the server, and nothing checked it. On the server, switch the check to <code>getClaims()</code> or <code>getUser()</code>. In the browser, reading <code>getSession()</code> for display is fine.</p>
+<h3>How should I use supabase.auth.getSession() properly?</h3>
+<p>Use it when you need the raw access token, for example to forward it to another API, or in the browser to know whether a session exists. Don’t use its <code>user</code> to decide access in server code.</p>
+<h3>Why does Supabase SSR getSession always return null?</h3>
+<p>The server sees no session cookie. The usual causes are a browser client from <code>supabase-js</code> instead of <code>@supabase/ssr</code>, a callback that never calls <code>exchangeCodeForSession</code>, or a Proxy that returns a response without the refreshed cookies.</p>
+<h3>Do Next.js server-side rendering and RLS work together?</h3>
+<p>Yes, if the server client is created from the request’s cookies with the publishable key. Queries then carry the user’s token and run as <code>authenticated</code>, so your policies apply. A client built with the secret key skips RLS.</p>
+<h3>Should Supabase auth cookies be HttpOnly?</h3>
+<p>Supabase says it isn’t necessary, because the browser needs the refresh token to keep the session alive. Protect the session by verifying it on the server, not by hiding the cookie.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/auth/server-side/nextjs">Supabase: Setting up server-side auth for Next.js</a> (checked 22 Dec 2026): use <code>getClaims</code> to protect pages; never trust <code>getSession()</code> in server code; Proxy code and cookie handling.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/server-side/creating-a-client">Supabase: Creating a Supabase client for SSR</a> (checked 22 Dec 2026): SvelteKit hooks, <code>path: '/'</code>, cookie name.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/server-side/advanced-guide">Supabase: Advanced guide</a> (checked 22 Dec 2026): PKCE and <code>exchangeCodeForSession</code>, HttpOnly cookies, revoked sessions and <code>getUser()</code>.</li>
+  <li><a href="https://supabase.com/docs/reference/javascript/auth-getclaims">Supabase reference: getClaims</a> (checked 22 Dec 2026): local verification with asymmetric keys, Auth request with a symmetric secret.</li>
+  <li><a href="https://supabase.com/docs/reference/javascript/auth-getuser">Supabase reference: getUser</a> (checked 22 Dec 2026): network request, safe to base authorisation on.</li>
+  <li><a href="https://supabase.com/docs/reference/javascript/auth-getsession">Supabase reference: getSession</a> (checked 22 Dec 2026): values from cookies may not be authentic.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/signing-keys">Supabase: JWT signing keys</a> (checked 22 Dec 2026).</li>
+  <li>Lab, 22 Dec 2026: Node 26, @supabase/ssr 0.12.7, @supabase/supabase-js 2.121.0, <code>createServerClient</code> with a forged <code>sb-…-auth-token</code> cookie and a local stand-in for Supabase Auth. Synthetic ids only.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-043"><span class="n-big">PL-043</span><h3>API route reads or changes a record by id with no sign-in check</h3></a><a class="card link" href="/findings/pl-022"><span class="n-big">PL-022</span><h3>Edge function trusts a user id sent in the request</h3></a><a class="card link" href="/findings/pl-020"><span class="n-big">PL-020</span><h3>Admin check only in the browser</h3></a><a class="card link" href="/findings/pl-026"><span class="n-big">PL-026</span><h3>Any website can call a signed-in function</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your app for this, free.</h2>
+        <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-l-supabase-getsessio">Public GitHub repo</label>
+            <input id="repo-l-supabase-getsessio" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-l-supabase-getsessio">Your email</label>
+            <input id="email-l-supabase-getsessio" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 22 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-getsession-vs-getuser-server">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/ai-chat-output-xss" rel="prev"><span>Previous guide</span>Your AI chat’s replies are untrusted input</a><a class="next" href="/learn/mcp-server-dns-rebinding" rel="next"><span>Next guide</span>Can a website call the MCP server running on my laptop?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#why-insecure">Why does the docs warning say getSession is insecure on the server?</a></li><li><a href="#verify">What do getUser and getClaims verify that getSession does not?</a></li><li><a href="#null">Why is getUser() null on the server (cookies, middleware, SSR client)?</a></li><li><a href="#check">How do I check a route or API handler cannot be called without a real session?</a></li><li><a href="#fix">How do I fix a route that reads or changes a record by id with no check?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

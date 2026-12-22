@@ -82,6 +82,8 @@ In my Supabase app, users can update their own row in public.profiles, and that 
 <p>In a table users can't write, such as user_roles with no insert or update policy for authenticated, or in app_metadata, which only the server can set. Supabase's docs recommend RLS with a dedicated roles table. Never in user_metadata.</p>
 <h3>Does WITH CHECK stop users making themselves admin?</h3>
 <p>Not if it only checks ownership. In our lab the policy had with check (auth.uid() = id), and the row was still Bob's after he set role to admin, so the update passed.</p>
+<h3>Can a user edit auth.users, is_super_admin or their own role from the client?</h3>
+<p>Not the auth schema, because it is not writable through the Data API. A <code>role</code> column in a public <code>profiles</code> table is writable, though, unless column grants or a trigger stop it. The fix above grants users only the columns they own.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

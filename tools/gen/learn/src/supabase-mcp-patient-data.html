@@ -80,3 +80,7 @@ create policy "patients read own" on public.consultations
 
 <h2 id="uk">If you are in the UK</h2>
 <p>Health data is special category data under UK GDPR. Before real patients use the app, write a short data protection impact assessment, check the data processing terms of each service that will hold or see records (Supabase, your host, your AI provider), and note where each stores data. If the platform will access NHS patient data or systems, the NHS Data Security and Protection Toolkit applies. The ICO’s guidance on special category data is the place to start.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Is the Supabase MCP server safe to connect to my project?</h3>
+<p>It is safer with the setup above: read-only mode, a connection scoped to one project, a development project with fake data, and approval on every write. Treat query results as untrusted text, because read-only mode stops changes but does not keep your rows away from the model.</p>

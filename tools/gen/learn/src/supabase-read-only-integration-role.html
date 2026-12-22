@@ -128,6 +128,8 @@ where not roles && array['public','anon','authenticated']::name[];
 <p>Grants and policies still name the role. Grant the role to yourself, run DROP OWNED BY, revoke it, then DROP ROLE. On Postgres 16 and later a non-superuser owner can't run DROP OWNED BY without that first grant.</p>
 <h3>Can I create a BYPASSRLS role from a migration?</h3>
 <p>Only if the migration runs as a role that has bypassrls itself. A role with createrole alone is refused. On Supabase the postgres role has bypassrls.</p>
+<h3>How do I bypass RLS safely for an admin or integration job?</h3>
+<p>Use a dedicated role with narrow grants, either with <code>BYPASSRLS</code> and <code>SELECT</code> on only the tables it needs or with a policy scoped to that role, or use the service key on a server. Never ship either to a client, and remove the role cleanly when the job ends.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

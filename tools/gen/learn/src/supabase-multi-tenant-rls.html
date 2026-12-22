@@ -93,3 +93,9 @@ revoke execute on function public.create_team(text) from anon;
 uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
 [[/CODE]]
 <p>It passes policies that check an admin role, an invite or a helper function, and it ran clean on six open-source Supabase SaaS starters, including basejump and makerkit, which add members through functions. It can’t see policies created by hand in the dashboard and never written to a migration, which is one more reason to run the five tests above.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I write an RLS policy for a join table or a many-to-many relationship?</h3>
+<p>Check ownership through the parent row with an <code>exists</code> subquery, or through a membership table, instead of putting an owner column on the join table. Avoid a policy that selects from its own table, which causes a loop (see <a href="/learn/supabase-infinite-recursion-policy">infinite recursion in policies</a>).</p>
+<h3>How do I check a user belongs to an organisation inside a policy?</h3>
+<p>Use a membership table checked with <code>exists</code> on <code>auth.uid()</code>, or a <code>stable</code> helper function like <code>is_team_admin</code> above. Make sure nobody can write their own membership, then test with two tenants as in the five tests.</p>

@@ -1,0 +1,266 @@
+<!--
+title: How to test Supabase RLS policies automatically (pgTAP, a CI job, and the PatchLabs action) | PatchLabs
+description: Write pgTAP tests that act as a visitor, a stranger and the owner, run them with supabase test db on every pull request, and export policies for review.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How do you test Supabase RLS policies automatically so a bad migration cannot ship?","description":"Write pgTAP tests that act as a visitor, a stranger and the owner, run them with supabase test db on every pull request, and export policies for review.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/test-supabase-rls-policies-in-ci"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How do you test Supabase RLS policies automatically so a bad migration cannot ship?","item":"https://patchlabs.dev/learn/test-supabase-rls-policies-in-ci"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I test Supabase RLS policies?","acceptedAnswer":{"@type":"Answer","text":"Inside a transaction, set local role anon or authenticated , set request.jwt.claim.sub to a user id, and run the query your app runs. Wrap the checks in pgTAP so they run with supabase test db ."}},{"@type":"Question","name":"Is there a Supabase RLS tester?","acceptedAnswer":{"@type":"Answer","text":"The Security Advisor and supabase db advisors read your schema for known mistakes. They do not act as a user. For behaviour, write pgTAP tests as above or use the test helpers package Supabase’s pgTAP guide describes."}},{"@type":"Question","name":"How do I export RLS policies from Postgres?","acceptedAnswer":{"@type":"Answer","text":"Query the pg_policies view, which lists every policy with its roles, command and conditions. pg_dump , and supabase db dump which runs it, writes policies as create policy statements in the schema."}},{"@type":"Question","name":"Why does my RLS test pass in the SQL editor but the app still leaks?","acceptedAnswer":{"@type":"Answer","text":"The SQL editor runs as a role that owns your tables, and PostgreSQL’s docs say owners normally bypass row security. Tests must switch to anon or authenticated first."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci" aria-current="page">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Test RLS policies in CI</li></ol></nav>
+      <p class="lab">Launch and other stacks</p>
+      <h1>How do you test Supabase RLS policies automatically so a bad migration cannot ship?</h1>
+      <p class="lede">Write a pgTAP test file in <code>supabase/tests/database/</code> that switches to the <code>anon</code> and <code>authenticated</code> roles, sets a user id, and asserts what each identity can read and write. Run it with <code>supabase test db</code> in a GitHub Actions job on every pull request, so a migration that opens a table fails the build before it merges.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 22 Dec 2026</span><span>6 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Assert behaviour, not policy text: a visitor and a stranger see 0 rows, the owner sees only theirs, and a stranger cannot write as the owner.</li><li>pgTAP tests live in <code>supabase/tests/database/</code> and run with <code>supabase test db</code> against a local database built from your migrations.</li><li>Supabase documents a GitHub Actions job: <code>supabase/setup-cli</code>, <code>supabase db start</code>, <code>supabase test db</code>.</li><li>Add catalog tests for what row tests miss: grants, storage buckets, security definer functions, views and Realtime.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#assert">What should an RLS test actually assert (anon, owner, stranger)?</a></li><li><a href="#pgtap">How do I write the test in pgTAP and run it with supabase test db?</a></li><li><a href="#ci">How do I run the same check in GitHub Actions on every pull request?</a></li><li><a href="#export">How do I export and review all policies before a release?</a></li><li><a href="#gaps">What do automated tests miss (grants, storage, functions, Realtime)?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="assert">What should an RLS test actually assert (anon, owner, stranger)?</h2>
+<p>A policy can look right and still leak, so test what each person can do, not what the policy says. Three identities cover most leaks:</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Identity</th><th scope="col">How the test acts as them</th><th scope="col">Should be able to</th><th scope="col">Finding if not</th></tr></thead>
+<tbody>
+<tr><th scope="row">Visitor</th><td><code>set local role anon</code></td><td>Read 0 personal rows, write nothing</td><td><a href="/findings/pl-001">PL-001</a></td></tr>
+<tr><th scope="row">Stranger</th><td><code>authenticated</code> with a user id that owns nothing</td><td>Read 0 of other people’s rows, change none, insert none in their name</td><td><a href="/findings/pl-002">PL-002</a>, <a href="/findings/pl-012">PL-012</a></td></tr>
+<tr><th scope="row">Owner</th><td><code>authenticated</code> with the owner’s id</td><td>Read and change their own rows, and only those</td><td>a broken app</td></tr>
+</tbody>
+</table></div>
+<p>The owner test matters as much as the other two. A table with RLS on and no policy passes the visitor and stranger tests, because it returns nothing to anyone. Only the owner test shows the app is broken. Add one catalog test per table that RLS is switched on, because a table with RLS off fails quietly in a different way (<a href="/findings/pl-008">PL-008</a>).</p>
+
+<h2 id="pgtap">How do I write the test in pgTAP and run it with supabase test db?</h2>
+<p>Supabase’s testing guide puts pgTAP test files in <code>supabase/tests/database/</code> and runs every <code>.sql</code> file there with <code>supabase test db</code>. The file below wraps everything in <code>begin</code> … <code>rollback</code>, so its fixtures never persist. Supabase’s RLS page describes switching identity with <code>set local role</code> and the <code>request.jwt.claim.sub</code> setting, which <code>auth.uid()</code> reads.</p>
+<p>This file assumes a <code>notes</code> table with a <code>user_id</code> column and owner-only policies, as in <a href="/learn/rls-policies-explained">RLS policies explained</a>:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/tests/database/notes_rls.test.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>begin;
+create extension if not exists pgtap with schema extensions;
+select plan(6);
+
+<span class="c">-- Fixtures, inserted as the test runner before switching role</span>
+insert into auth.users (id, email) values
+  ('11111111-1111-1111-1111-111111111111', 'owner@example.test'),
+  ('22222222-2222-2222-2222-222222222222', 'stranger@example.test');
+insert into public.notes (user_id, body)
+  values ('11111111-1111-1111-1111-111111111111', 'owner note');
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.notes'::regclass),
+  'RLS is on for notes');
+
+<span class="c">-- Visitor</span>
+set local role anon;
+select is_empty('select * from public.notes', 'a visitor reads no notes');
+<span class="c">-- If anon has no grant on the table at all, use instead:</span>
+<span class="c">-- select throws_ok('select * from public.notes', '42501');</span>
+
+<span class="c">-- Stranger: signed in, owns nothing</span>
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+select is_empty('select * from public.notes', 'a stranger reads no notes');
+select is_empty($$ update public.notes set body = 'changed' returning id $$,
+  'a stranger changes no notes');
+select throws_ok(
+  $$ insert into public.notes (user_id, body)
+     values ('11111111-1111-1111-1111-111111111111', 'forged') $$,
+  '42501',
+  'new row violates row-level security policy for table "notes"',
+  'a stranger cannot write a note in the owner''s name');
+
+<span class="c">-- Owner</span>
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+select results_eq('select count(*)::int from public.notes', array[1],
+  'the owner sees exactly their one note');
+
+select * from finish();
+rollback;</code></pre></div>
+<p>Run <code>supabase start</code> once, then <code>supabase test db</code>. We checked the role switches and the error text on PostgreSQL 17: the stranger’s update returns no rows, and the forged insert fails with SQLSTATE <code>42501</code> and the message above. Repeat the stranger block for each table that holds personal data. If the owner column is called something else, or ownership goes through a team table, change the fixtures to match (<a href="/learn/supabase-multi-tenant-rls">multi-tenant RLS</a>).</p>
+<p>If a test fails because <code>auth.uid()</code> is null, the claim was not set in the same transaction. <a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() returns null</a> covers the causes.</p>
+<p>Two shortcuts exist. Supabase’s advanced pgTAP guide shows the <code>basejump-supabase_test_helpers</code> package, with <code>tests.create_supabase_user()</code> and <code>tests.authenticate_as()</code>; its GitHub repository was last pushed in May 2024, so read it before you depend on it. And the open-source PatchLabs CLI writes a starting file from your migrations:</p>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>patchlabs pgtap . -o supabase/tests/database/patchlabs_rls.test.sql
+supabase test db</code></pre></div>
+<p>Its README says every table gets a test that RLS is on, and each catalog-level finding (PL-001, PL-002, PL-004, PL-005, PL-006, PL-007, PL-008, PL-014, PL-041, PL-045) gets a test that fails while the finding is open and again if a later migration reopens it. Those tests read the catalog and do not sign in as two users, so keep your own identity tests alongside.</p>
+
+<h2 id="ci">How do I run the same check in GitHub Actions on every pull request?</h2>
+<p>Supabase’s CI testing page gives a workflow that checks out the code, installs the CLI, starts a local database and runs the tests. This version adds a path filter and the current major of <code>supabase/setup-cli</code>, whose README calls <code>@v1</code> and <code>@v2</code> legacy:</p>
+<div class="code"><div class="code-bar"><span class="name">.github/workflows/database-tests.yml</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>name: database-tests
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+
+permissions:
+  contents: read
+
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
+      - run: supabase db advisors --type security --fail-on error</code></pre></div>
+<p>GitHub’s docs say a <code>pull_request</code> workflow runs on opened, synchronised and reopened pull requests by default, and that path filters limit it to changes in matching files. The job needs no secrets: it builds a throwaway database on the runner and never touches your project. The last step runs Supabase’s security advisors against that local copy and fails on error-level issues; the CLI reference notes the command is planned for deprecation in a future release, so check it still exists in your CLI version.</p>
+<p>To get the static RLS read as pull request annotations too, add one step after checkout. The CLI README says it needs no account and no token:</p>
+<div class="code"><div class="code-bar"><span class="name">extra step</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>      - uses: manra399/patchlabs-cli@v0
+        with:
+          fail-on: high</code></pre></div>
+
+<h2 id="export">How do I export and review all policies before a release?</h2>
+<p>For a review, read every policy in one list. This query works in the SQL editor or <code>psql</code>, and changes nothing:</p>
+<div class="code"><div class="code-bar"><span class="name">export-policies.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+from pg_policies
+where schemaname in ('public', 'storage', 'realtime')
+order by schemaname, tablename, cmd, policyname;</code></pre></div>
+<p>In <code>psql</code>, wrap it in <code>\copy (…) to 'policies.csv' csv header</code> to get a file you can attach to a release. To see the policies as SQL instead, <code>supabase db dump -s public -f schema.sql</code> writes the schema to a file; the CLI reference says the dump skips Supabase-managed schemas such as <code>auth</code> and <code>storage</code>, so storage policies need the query above. Read for <code>{public}</code> or <code>{anon}</code> in <code>roles</code>, a <code>qual</code> of <code>true</code>, and update policies with an empty <code>with_check</code>.</p>
+
+<h2 id="gaps">What do automated tests miss (grants, storage, functions, Realtime)?</h2>
+<ul>
+  <li><strong>Grants.</strong> Row tests only cover the tables you wrote them for. Add <code>table_privs_are('public', 'notes', 'anon', array[]::name[])</code> where a role should have no access at all.</li>
+  <li><strong>Storage.</strong> A public bucket serves files by URL without any policy, so row tests on <code>storage.objects</code> do not prove much. Assert <code>public</code> is false for private buckets in <code>storage.buckets</code>.</li>
+  <li><strong>Functions and views.</strong> A <code>security definer</code> function or a view without <code>security_invoker</code> can return rows your table tests never see. Test them by calling them as the stranger.</li>
+  <li><strong>Realtime.</strong> Policies on <code>realtime.messages</code> decide who joins private channels. Your table tests do not cover them.</li>
+  <li><strong>The live project.</strong> The tests run on a copy built from migrations. A policy changed in the dashboard and never written back to a migration is invisible to CI. Run the export query against production before a release.</li>
+</ul>
+<p>For a one-off read of a public repo without setting any of this up, paste it into the free <a href="/tools/rls-check">RLS check</a>. More on what to check before launch: <a href="/learn/check-supabase-rls-every-table">RLS on every table</a>, <a href="/learn/users-can-see-each-others-data">users can see each other’s data</a> and the <a href="/learn/vibe-coded-app-security-checklist">pre-launch checklist</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I test Supabase RLS policies?</h3>
+<p>Inside a transaction, <code>set local role anon</code> or <code>authenticated</code>, set <code>request.jwt.claim.sub</code> to a user id, and run the query your app runs. Wrap the checks in pgTAP so they run with <code>supabase test db</code>.</p>
+<h3>Is there a Supabase RLS tester?</h3>
+<p>The Security Advisor and <code>supabase db advisors</code> read your schema for known mistakes. They do not act as a user. For behaviour, write pgTAP tests as above or use the test helpers package Supabase’s pgTAP guide describes.</p>
+<h3>How do I export RLS policies from Postgres?</h3>
+<p>Query the <code>pg_policies</code> view, which lists every policy with its roles, command and conditions. <code>pg_dump</code>, and <code>supabase db dump</code> which runs it, writes policies as <code>create policy</code> statements in the schema.</p>
+<h3>Why does my RLS test pass in the SQL editor but the app still leaks?</h3>
+<p>The SQL editor runs as a role that owns your tables, and PostgreSQL’s docs say owners normally bypass row security. Tests must switch to <code>anon</code> or <code>authenticated</code> first.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/database/testing">Supabase docs: Testing your database</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/local-development/testing/pgtap-extended">Supabase docs: Advanced pgTAP testing</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/deployment/ci/testing">Supabase docs: Testing in CI with GitHub Actions</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/local-development/cli/testing-and-linting">Supabase docs: Testing and linting</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/reference/cli/supabase-db-advisors">Supabase CLI: supabase db advisors</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/reference/cli/supabase-db-dump">Supabase CLI: supabase db dump</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/supabase/setup-cli">supabase/setup-cli README</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/usebasejump/supabase-test-helpers">usebasejump/supabase-test-helpers</a> (checked 22 Dec 2026)</li>
+<li><a href="https://pgtap.org/documentation.html">pgTAP documentation</a> (checked 22 Dec 2026)</li>
+<li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">GitHub docs: Events that trigger workflows</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli README</a> (checked 22 Dec 2026)</li>
+<li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL docs: Row Security Policies</a> (checked 22 Dec 2026)</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3></a><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012 · coming</span><h3>Strangers can change or delete other people's rows</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-test-supabase-rls-">Public GitHub repo</label>
+            <input id="rls-test-supabase-rls-" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 22 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20test-supabase-rls-policies-in-ci">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/chrome-p256-ca-distrust-march-2027" rel="prev"><span>Previous guide</span>Chrome’s P-256 CA cut-off on 15 March 2027: is your app’s certificate affected?</a><a class="next" href="/learn/vibe-coding-security-risks" rel="next"><span>Next guide</span>Security risks of vibe-coded apps, with data</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#assert">What should an RLS test actually assert (anon, owner, stranger)?</a></li><li><a href="#pgtap">How do I write the test in pgTAP and run it with supabase test db?</a></li><li><a href="#ci">How do I run the same check in GitHub Actions on every pull request?</a></li><li><a href="#export">How do I export and review all policies before a release?</a></li><li><a href="#gaps">What do automated tests miss (grants, storage, functions, Realtime)?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

@@ -3,7 +3,7 @@ title: Is my Lovable app secure? How to check in 10 minutes | PatchLabs
 description: A Lovable app is secure only if its database rules, keys and sign-up settings are right. Six checks you can run in 10 minutes, with SQL and free tools.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Is my Lovable app secure? How to check in 10 minutes","description":"A Lovable app is secure only if its database rules, keys and sign-up settings are right. Six checks you can run in 10 minutes, with SQL and free tools.","datePublished":"2026-11-28","dateModified":"2026-11-28","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/is-my-lovable-app-secure"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Is my Lovable app secure? How to check in 10 minutes","item":"https://patchlabs.dev/learn/is-my-lovable-app-secure"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Lovable safe for a production app?","acceptedAnswer":{"@type":"Answer","text":"Lovable generates the code, and the app’s security depends on its database rules, keys and sign-up settings. Lovable’s docs say its scans cannot guarantee complete security, so check the six items above before real users arrive."}},{"@type":"Question","name":"Does Lovable’s security scan guarantee my app is secure?","acceptedAnswer":{"@type":"Answer","text":"No, and Lovable’s docs say so. The automatic checks run a fixed set of checks on every change. The advanced checks read all of your app’s code. Neither is a substitute for testing who can read your tables as an outsider."}},{"@type":"Question","name":"How do I know if my Lovable app’s database is public?","acceptedAnswer":{"@type":"Answer","text":"Run the anon test in step 4 on every table that holds personal data. If it returns rows, anyone with your public key can read them. About 20% of the apps in the PatchLabs study (65 of 318, re-checked 24 Nov 2026) were readable that way."}},{"@type":"Question","name":"What should I check before buying a Lovable app?","acceptedAnswer":{"@type":"Answer","text":"Ask the seller for the RLS query output, the Security Advisor and Lovable scan results, read access to the repo’s migrations, and when the secret key was last rotated. Don’t probe the live database yourself. The list and the red flags are in the due-diligence section ."}},{"@type":"Question","name":"Can I check a Lovable app without sharing my code?","acceptedAnswer":{"@type":"Answer","text":"Yes. The SQL checks run inside your own Supabase project, and the free key check runs in your browser without uploading anything. The free RLS check reads a public GitHub repo."}}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Is my Lovable app secure? How to check in 10 minutes","description":"A Lovable app is secure only if its database rules, keys and sign-up settings are right. Six checks you can run in 10 minutes, with SQL and free tools.","datePublished":"2026-11-28","dateModified":"2026-11-28","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/is-my-lovable-app-secure"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Is my Lovable app secure? How to check in 10 minutes","item":"https://patchlabs.dev/learn/is-my-lovable-app-secure"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Lovable safe for a production app?","acceptedAnswer":{"@type":"Answer","text":"Lovable generates the code, and the app’s security depends on its database rules, keys and sign-up settings. Lovable’s docs say its scans cannot guarantee complete security, so check the six items above before real users arrive."}},{"@type":"Question","name":"Does Lovable’s security scan guarantee my app is secure?","acceptedAnswer":{"@type":"Answer","text":"No, and Lovable’s docs say so. The automatic checks run a fixed set of checks on every change. The advanced checks read all of your app’s code. Neither is a substitute for testing who can read your tables as an outsider."}},{"@type":"Question","name":"How do I know if my Lovable app’s database is public?","acceptedAnswer":{"@type":"Answer","text":"Run the anon test in step 4 on every table that holds personal data. If it returns rows, anyone with your public key can read them. About 20% of the apps in the PatchLabs study (65 of 318, re-checked 24 Nov 2026) were readable that way."}},{"@type":"Question","name":"What should I check before buying a Lovable app?","acceptedAnswer":{"@type":"Answer","text":"Ask the seller for the RLS query output, the Security Advisor and Lovable scan results, read access to the repo’s migrations, and when the secret key was last rotated. Don’t probe the live database yourself. The list and the red flags are in the due-diligence section ."}},{"@type":"Question","name":"Can I check a Lovable app without sharing my code?","acceptedAnswer":{"@type":"Answer","text":"Yes. The SQL checks run inside your own Supabase project, and the free key check runs in your browser without uploading anything. The free RLS check reads a public GitHub repo."}},{"@type":"Question","name":"What security features does Lovable have, and are published apps safe?","acceptedAnswer":{"@type":"Answer","text":"Lovable's docs describe automatic checks after each change and advanced checks you start yourself, covering database security, public tool access and vulnerable dependencies. A published site is a public URL, so whether its data is safe depends on the database policies behind it. The scans cannot guarantee complete security (see builder scan vs independent check )."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -14,6 +14,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -33,6 +34,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,6 +48,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -52,12 +56,16 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -73,6 +81,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -178,6 +187,8 @@ git log --all --oneline -S"service_role"
 <p>Ask the seller for the RLS query output, the Security Advisor and Lovable scan results, read access to the repo’s migrations, and when the secret key was last rotated. Don’t probe the live database yourself. The list and the red flags are in the <a href="#due-diligence">due-diligence section</a>.</p>
 <h3>Can I check a Lovable app without sharing my code?</h3>
 <p>Yes. The SQL checks run inside your own Supabase project, and the free key check runs in your browser without uploading anything. The free RLS check reads a public GitHub repo.</p>
+<h3>What security features does Lovable have, and are published apps safe?</h3>
+<p>Lovable's docs describe automatic checks after each change and advanced checks you start yourself, covering database security, public tool access and vulnerable dependencies. A published site is a public URL, so whether its data is safe depends on the database policies behind it. The scans cannot guarantee complete security (see <a href="/learn/ai-builder-scan-vs-independent-check">builder scan vs independent check</a>).</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

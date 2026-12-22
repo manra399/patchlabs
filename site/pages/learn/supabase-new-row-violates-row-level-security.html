@@ -1,0 +1,287 @@
+<!--
+title: Supabase "new row violates row-level security policy": why it happens and the safe fix | PatchLabs
+description: Postgres refused a row because no RLS policy allowed it. Find which command was blocked, skip the fixes that expose the table, and add the owner policy.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase \"new row violates row-level security policy\": which rule blocked you, and the safe fix","description":"Postgres refused a row because no RLS policy allowed it. Find which command was blocked, skip the fixes that expose the table, and add the owner policy.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-new-row-violates-row-level-security"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase \"new row violates row-level security policy\": which rule blocked you, and the safe fix","item":"https://patchlabs.dev/learn/supabase-new-row-violates-row-level-security"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do I get “new row violates row-level security policy for table objects” when uploading to a Supabase bucket?","acceptedAnswer":{"@type":"Answer","text":"Storage keeps each file as a row in storage.objects , and that table has RLS. Your upload needs an insert policy on it. Uploading with upsert: true also needs select and update policies. Check the path too: if the policy expects the user’s id as the first folder, the file must go under that folder."}},{"@type":"Question","name":"Why can’t I insert into a table with an authenticated policy when I’m logged in?","acceptedAnswer":{"@type":"Answer","text":"Usually the request doesn’t carry your session, so it runs as anon and auth.uid() is null. Other causes: the code never sends user_id , or it calls .select() after the insert and there is no select policy. Set auth.uid() as the column default and add an owner select policy."}},{"@type":"Question","name":"Why do all my insert policies fail, whatever the condition?","acceptedAnswer":{"@type":"Answer","text":"Check three things. Does the request run as the role the policy names? Is the error about a different table, written by a trigger? Does the table have a restrictive policy that every row must also pass? The list-policies query above shows all three."}},{"@type":"Question","name":"Is it safe to fix it with with check (true) ?","acceptedAnswer":{"@type":"Answer","text":"Not on a table tied to users. Anyone could then insert rows with any user_id . If they also add a using (true) select policy so the insert can return the row, anyone can read the whole table. Use (select auth.uid()) = user_id instead."}},{"@type":"Question","name":"Should I use the service_role key to get past the error?","acceptedAnswer":{"@type":"Answer","text":"Not from the browser. It bypasses every policy, and anyone can copy it from your site. Use it only in server code that checks who is calling first. See the service_role key guide ."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security" aria-current="page">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">“New row violates RLS”</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Supabase "new row violates row-level security policy": which rule blocked you, and the safe fix</h1>
+      <p class="lede">It means Postgres checked the row you tried to write against your row level security (RLS) policies and none of them allowed it for the role making the request. Usually there is no insert policy, the request is running as a logged-out visitor, the row has no <code>user_id</code>, or the code also asks to read back or overwrite the row and no select or update policy allows that. The fix is a policy that lets the signed-in owner write their own rows, not one that lets everyone in.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 22 Dec 2026</span><span>8 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Postgres raises this error when a new row fails the <code>WITH CHECK</code> of every policy for that command. It never skips the row quietly, so the whole write fails.</li><li>Find the command first. <code>.insert()</code> needs an insert policy. <code>.insert().select()</code> also needs a select policy. <code>.upsert()</code> also needs select and update policies.</li><li>The SQL editor runs as <code>postgres</code>, which bypasses RLS. That is why the same insert works there and fails in the app.</li><li>Turning RLS off, adding <code>using (true)</code> or putting the service_role key in the browser all make the error go away. Each one lets strangers read or change the table.</li><li>The safe fix: <code>with check ((select auth.uid()) = user_id)</code>, a matching select policy, an update policy if you upsert, and <code>auth.uid()</code> as the column default.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#which-command">Which command is being blocked: insert, upsert, or insert-then-select?</a></li><li><a href="#editor-vs-app">Why does the insert work in the SQL editor but fail from my app?</a></li><li><a href="#storage">Why does it fail only on file uploads (table "objects")?</a></li><li><a href="#quick-fixes">Which quick fixes make the error vanish and expose the table?</a></li><li><a href="#fix">What is the policy that fixes it and keeps the data private?</a></li><li><a href="#prove">How do I prove it with a visitor and a second account?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="which-command">Which command is being blocked: insert, upsert, or insert-then-select?</h2>
+<p>The error appears on writes. One line of app code can ask Postgres for more than one thing, and each part needs its own policy. Find your call in this table.</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Your code</th><th scope="col">What Postgres runs</th><th scope="col">Policies it needs</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>.insert(row)</code></th><td><code>INSERT</code></td><td>An insert policy whose <code>WITH CHECK</code> passes for the new row</td></tr>
+<tr><th scope="row"><code>.insert(row).select()</code></th><td><code>INSERT … RETURNING</code></td><td>The insert policy, plus a select policy that matches the new row</td></tr>
+<tr><th scope="row"><code>.upsert(row)</code></th><td><code>INSERT … ON CONFLICT DO UPDATE</code></td><td>Insert and select policies, plus an update policy if the row already exists</td></tr>
+<tr><th scope="row"><code>.update(…)</code></th><td><code>UPDATE</code></td><td>An update policy (<code>USING</code> for the old row, <code>WITH CHECK</code> for the new one) and a select policy</td></tr>
+<tr><th scope="row"><code>storage.upload()</code></th><td><code>INSERT</code> on <code>storage.objects</code></td><td>An insert policy on <code>storage.objects</code>. With <code>upsert: true</code>: select, insert and update</td></tr>
+</tbody>
+</table></div>
+<p>The PostgreSQL docs are clear on the second row. If a returned row does not pass the select policies, Postgres throws an error. It never drops the row silently. That is why a form with a perfectly good insert policy can still fail.</p>
+<p>We ran each case on Postgres 17.11, with Supabase’s role names and a stand-in <code>auth.uid()</code>, as a signed-in user:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 22 Dec 2026 (SQL only, synthetic data)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>no insert policy:                         ERROR: new row violates row-level security policy for table "tasks"
+insert policy, user_id not sent (null):   ERROR: new row violates row-level security policy for table "tasks"
+insert policy, own user_id:               INSERT 0 1
+same insert with RETURNING, no select policy: ERROR: new row violates row-level security policy for table "tasks"
+upsert over own row, no update policy:    ERROR: new row violates row-level security policy (USING expression) for table "tasks"</code></pre></div>
+<p>Two more things to read in the message. The table name tells you where the check failed. If it names a table you didn’t write to, a trigger wrote there, and that table needs the policy. And if a table has <code>as restrictive</code> policies, the row must pass every one of them as well as one ordinary policy.</p>
+
+<h2 id="editor-vs-app">Why does the insert work in the SQL editor but fail from my app?</h2>
+<p>Supabase runs dashboard queries as the <code>postgres</code> role, which bypasses RLS. Your app runs as <code>anon</code> for a logged-out visitor or <code>authenticated</code> for a signed-in user, so your policies apply.</p>
+<p>The common app-side cause is a request with no user. Supabase’s docs say <code>auth.uid()</code> returns null for every <code>anon</code> request. A check like <code>auth.uid() = user_id</code> then gives null, and Postgres treats null as a failure. It happens when:</p>
+<ul>
+  <li>the insert runs before sign-in has finished;</li>
+  <li>a server route or server-side page builds its Supabase client without the user’s session cookies;</li>
+  <li>the policy is written <code>to authenticated</code> but the request arrives as <code>anon</code>;</li>
+  <li>the code never sends <code>user_id</code>, so the column is null even for a signed-in user.</li>
+</ul>
+<p>To see which role a request really carries, use the test function in <a href="/learn/supabase-auth-uid-null-rls-not-working">why auth.uid() is null</a>. If it says <code>anon</code>, fix the session, not the policy. A missing grant gives a different error, 42501 “permission denied” (<a href="/learn/supabase-permission-denied-new-table">fix that here</a>).</p>
+
+<h2 id="storage">Why does it fail only on file uploads (table "objects")?</h2>
+<p>Supabase Storage keeps a row for each file in <code>storage.objects</code>, under the same RLS. An upload is an insert into that table. Supabase’s Storage permissions page lists what each call needs: <code>upload()</code> needs <code>INSERT</code>, and uploading over an existing file needs <code>SELECT</code>, <code>INSERT</code> and <code>UPDATE</code>. So an upload with <code>upsert: true</code> fails if you only wrote an insert policy.</p>
+<p>The other usual cause is the path. Most per-user policies require the first folder to be the user’s id. An upload to <code>avatar.png</code> or to <code>avatars/avatar.png</code> fails. An upload to <code>&lt;user id&gt;/avatar.png</code> passes.</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_avatars_policies.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create policy "avatars: upload to own folder" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'avatars'
+              and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create policy "avatars: read own files" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'avatars'
+         and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+<span class="c">-- Only if the app uploads with upsert: true</span>
+create policy "avatars: replace own files" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'avatars'
+         and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'avatars'
+              and (storage.foldername(name))[1] = (select auth.uid())::text);</code></pre></div>
+<p>In our SQL run of these policies, the owner’s insert into their own folder passed. Uploads to the bucket root and to another user’s folder both failed with the error for table <code>"objects"</code>. More on buckets in <a href="/learn/supabase-storage-policies">Storage policies</a> and <a href="/learn/lovable-supabase-storage-errors">Lovable upload errors</a>.</p>
+
+<h2 id="quick-fixes">Which quick fixes make the error vanish and expose the table?</h2>
+<p>Ask an AI builder to “make the insert work” and you will often get one of these. Each one clears the error. None of them is safe on a table with personal data.</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Quick fix</th><th scope="col">What it opens</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>alter table … disable row level security</code></th><td>Every role with a grant can read, change and delete every row (<a href="/findings/pl-008">PL-008</a>)</td></tr>
+<tr><th scope="row">A select policy <code>using (true)</code>, added so <code>.select()</code> works</th><td>Anyone with your public key reads every row (<a href="/findings/pl-005">PL-005</a>)</td></tr>
+<tr><th scope="row">An insert policy <code>with check (true)</code></th><td>Anyone can write rows with any <code>user_id</code>, including someone else’s</td></tr>
+<tr><th scope="row">One policy <code>for all using (true)</code></th><td>Read, change and delete for everyone (<a href="/findings/pl-012">PL-012</a>)</td></tr>
+<tr><th scope="row">A <code>service_role</code> key in the browser</th><td>Bypasses every policy on every table (<a href="/findings/pl-010">PL-010</a>)</td></tr>
+<tr><th scope="row">Making the bucket public</th><td>Anyone with a file’s path can download it (<a href="/findings/pl-015">PL-015</a>)</td></tr>
+</tbody>
+</table></div>
+<p>This is not rare. In the <a href="/research/1-in-4">PatchLabs lab study</a>, 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data on the 24 Nov 2026 re-check: 65 to anyone with the public key, 32 to any signed-in user. More on <a href="/learn/is-using-true-safe-supabase">when <code>using (true)</code> is safe</a>.</p>
+
+<h2 id="fix">What is the policy that fixes it and keeps the data private?</h2>
+<p>Let each signed-in user write, read and update only their own rows. Write it as a migration so it is in your repo.</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_tasks_policies.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>alter table public.tasks enable row level security;
+
+<span class="c">-- Fill user_id from the session, so the app never has to send it</span>
+alter table public.tasks alter column user_id set default auth.uid();
+
+create policy "tasks: owner can add" on public.tasks
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+<span class="c">-- Needed for .insert().select() and for .upsert()</span>
+create policy "tasks: owner can read" on public.tasks
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+<span class="c">-- Needed for .update() and for .upsert() over an existing row</span>
+create policy "tasks: owner can update" on public.tasks
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);</code></pre></div>
+<p>The update policy has <code>WITH CHECK</code> as well as <code>USING</code>. Without it, a user could move their row to someone else’s id (<a href="/findings/pl-004">PL-004</a>). Wrapping <code>auth.uid()</code> in <code>select</code> is the form Supabase recommends: it runs once per query, not once per row.</p>
+<p>If you don’t need the row back, drop <code>.select()</code> from the insert. Then the insert policy alone is enough. On a public form that visitors fill in, use an insert-only policy for <code>anon</code> and no read policy at all. <a href="/learn/lovable-contact-form-rls-error">The contact form guide</a> covers that case.</p>
+<p>If a table has RLS on and no policies at all, even the owner is locked out (<a href="/findings/pl-003">PL-003</a>). That is safe, but the app breaks, which is what tempts people into the quick fixes.</p>
+
+<h2 id="prove">How do I prove it with a visitor and a second account?</h2>
+<p>Test as three people: the owner, a stranger with their own account, and a logged-out visitor. Run each block on its own in the SQL editor, or better, in a local copy built from your migrations. Every block is rolled back, so nothing changes.</p>
+<div class="code"><div class="code-bar"><span class="name">test-tasks-writes.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- 1. Owner: the insert should pass and return their own id</span>
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', '&lt;your user id&gt;', 'role', 'authenticated')::text, true);
+insert into public.tasks (title) values ('test') returning id, user_id;
+rollback;
+
+<span class="c">-- 2. Owner writing a row for someone else: should fail with the RLS error</span>
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', '&lt;your user id&gt;', 'role', 'authenticated')::text, true);
+insert into public.tasks (user_id, title) values (gen_random_uuid(), 'forged');
+rollback;
+
+<span class="c">-- 3. Stranger: should see 0 rows</span>
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', gen_random_uuid(), 'role', 'authenticated')::text, true);
+select count(*) as stranger_rows from public.tasks;
+rollback;
+
+<span class="c">-- 4. Logged-out visitor: the insert should fail, and the count should be 0</span>
+begin;
+set local role anon;
+insert into public.tasks (title) values ('anon');
+rollback;
+begin;
+set local role anon;
+select count(*) as anon_rows from public.tasks;
+rollback;</code></pre></div>
+<p>To see every policy on the table and which command each one covers:</p>
+<div class="code"><div class="code-bar"><span class="name">list-policies.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select policyname, cmd, roles, permissive, qual, with_check
+from pg_policies
+where schemaname = 'public' and tablename = 'tasks';</code></pre></div>
+<p>Then do the same in the app: two real accounts and a signed-out browser. Each account should create and see only its own rows. The <a href="/learn/users-can-see-each-others-data">two-account test</a> walks through it. The free PatchLabs RLS check below reads your <code>supabase/migrations</code> and flags tables with no policies, always-true policies and update policies with no <code>WITH CHECK</code>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why do I get “new row violates row-level security policy for table objects” when uploading to a Supabase bucket?</h3>
+<p>Storage keeps each file as a row in <code>storage.objects</code>, and that table has RLS. Your upload needs an insert policy on it. Uploading with <code>upsert: true</code> also needs select and update policies. Check the path too: if the policy expects the user’s id as the first folder, the file must go under that folder.</p>
+<h3>Why can’t I insert into a table with an authenticated policy when I’m logged in?</h3>
+<p>Usually the request doesn’t carry your session, so it runs as <code>anon</code> and <code>auth.uid()</code> is null. Other causes: the code never sends <code>user_id</code>, or it calls <code>.select()</code> after the insert and there is no select policy. Set <code>auth.uid()</code> as the column default and add an owner select policy.</p>
+<h3>Why do all my insert policies fail, whatever the condition?</h3>
+<p>Check three things. Does the request run as the role the policy names? Is the error about a different table, written by a trigger? Does the table have a restrictive policy that every row must also pass? The list-policies query above shows all three.</p>
+<h3>Is it safe to fix it with <code>with check (true)</code>?</h3>
+<p>Not on a table tied to users. Anyone could then insert rows with any <code>user_id</code>. If they also add a <code>using (true)</code> select policy so the insert can return the row, anyone can read the whole table. Use <code>(select auth.uid()) = user_id</code> instead.</p>
+<h3>Should I use the service_role key to get past the error?</h3>
+<p>Not from the browser. It bypasses every policy, and anyone can copy it from your site. Use it only in server code that checks who is calling first. See <a href="/learn/supabase-service-role-key">the service_role key guide</a>.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://www.postgresql.org/docs/current/sql-createpolicy.html">PostgreSQL: CREATE POLICY</a>: a failed <code>WITH CHECK</code> raises an error, <code>RETURNING</code> needs select policies, and <code>ON CONFLICT DO UPDATE</code> checks update policies (checked 22 Dec 2026).</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a>: <code>anon</code> and <code>authenticated</code> roles, <code>auth.uid()</code> is null for anon, the <code>(select auth.uid())</code> form (checked 22 Dec 2026).</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/roles">Supabase: Postgres roles</a>: dashboard queries run as <code>postgres</code>, which bypasses RLS (checked 22 Dec 2026).</li>
+  <li><a href="https://supabase.com/docs/guides/storage/security/permissions">Supabase: Storage permissions</a>: upload needs <code>INSERT</code>, uploading over a file needs <code>SELECT</code>, <code>INSERT</code> and <code>UPDATE</code> (checked 22 Dec 2026).</li>
+  <li><a href="https://supabase.com/docs/guides/storage/security/access-control">Supabase: Storage access control</a> (checked 22 Dec 2026).</li>
+  <li>Lab: Postgres 17.11 with Supabase’s <code>anon</code> and <code>authenticated</code> roles and stand-ins for <code>auth.uid()</code>, <code>storage.objects</code> and <code>storage.foldername()</code>, SQL only (no API server), 22 Dec 2026. Synthetic data.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-003"><span class="n-big">PL-003</span><h3>RLS enabled but no policies (owner locked out)</h3></a><a class="card link" href="/findings/pl-004"><span class="n-big">PL-004</span><h3>UPDATE policy missing WITH CHECK</h3></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012 · coming</span><h3>Strangers can change or delete other people's rows</h3></a><a class="card link" href="/findings/pl-015"><span class="n-big">PL-015</span><h3>Stored files readable or writable by anyone</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-new-row-v">Public GitHub repo</label>
+            <input id="rls-supabase-new-row-v" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 22 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-new-row-violates-row-level-security">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-sign-up-security" rel="prev"><span>Previous guide</span>How do I restrict who can sign up to my Supabase app, and stop sign-up leaking which emails exist?</a><a class="next" href="/learn/supabase-select-returns-empty-array" rel="next"><span>Next guide</span>Supabase returns an empty array with no error. Why, and what’s the safe fix?</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#which-command">Which command is being blocked: insert, upsert, or insert-then-select?</a></li><li><a href="#editor-vs-app">Why does the insert work in the SQL editor but fail from my app?</a></li><li><a href="#storage">Why does it fail only on file uploads (table "objects")?</a></li><li><a href="#quick-fixes">Which quick fixes make the error vanish and expose the table?</a></li><li><a href="#fix">What is the policy that fixes it and keeps the data private?</a></li><li><a href="#prove">How do I prove it with a visitor and a second account?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

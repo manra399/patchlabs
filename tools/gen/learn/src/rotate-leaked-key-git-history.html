@@ -125,3 +125,9 @@ git push --force --mirror origin
   <li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase: API keys</a></li>
   <li><a href="https://docs.stripe.com/keys">Stripe: API keys</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I keep API keys out of the client in SvelteKit, Next.js or Vite?</h3>
+<p>Call the provider from server code or an edge function and keep the key in server environment variables. Anything in a public-prefixed variable such as <code>VITE_</code> or <code>NEXT_PUBLIC_</code> is copied into the browser bundle.</p>
+<h3>My OpenAI, Claude, Gemini or Google API key leaked on GitHub. What do I do?</h3>
+<p>Revoke the key and issue a new one at the provider first, then check its usage and billing for activity you do not recognise. Cleaning the git history comes after, because deleting the commit does not make a leaked key safe.</p>

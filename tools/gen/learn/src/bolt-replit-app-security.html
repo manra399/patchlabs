@@ -68,6 +68,8 @@ checked: 2026-11-11
 <p>The key and code scan runs on any public repo. The database lab needs Supabase migrations, so it cannot run on Replit’s built-in database yet. PatchLabs does not test API routes.</p>
 <h3>Is a Bolt app less secure than a Lovable app?</h3>
 <p>We have no data to say so. The study sampled Lovable and Supabase repos only. A Bolt app on Supabase relies on the same row level security rules and has the same ways to leak.</p>
+<h3>Does Bolt have built-in security features, and is Bolt safe?</h3>
+<p>Bolt's help centre describes a Security Audit that looks for issues such as an open permission or a missing RLS policy, and it checks the database only, not the whole project. The same database and key checks apply to a Bolt app, so a built-in feature does not replace checking who can read the rows (see <a href="/learn/check-supabase-rls-every-table">RLS on every table</a>).</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

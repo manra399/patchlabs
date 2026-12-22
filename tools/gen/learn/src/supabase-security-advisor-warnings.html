@@ -90,6 +90,12 @@ Here is my Supabase Security Advisor output: [paste it]. Fix the ERROR items and
 <p>Not necessarily. The always-true check skips SELECT policies on purpose, so a public read policy on a table of emails gets no warning, and no lint can tell whether one signed-in user can read another's rows. Test as a visitor and as a second user.</p>
 <h3>What does "Security Definer View" mean in Supabase?</h3>
 <p>A view in an exposed schema runs with its creator's rights, so it ignores the row level security on the tables it reads. In our lab a logged-out visitor read every order through the view. Set security_invoker = true on the view.</p>
+<h3>Does "RLS Disabled in Public" mean my data is exposed right now?</h3>
+<p>Yes, if <code>anon</code> or <code>authenticated</code> also have grants on the table, which is the usual case for tables in <code>public</code>. In our lab a logged-out visitor read and deleted every row. The table above ranks each warning by exposure.</p>
+<h3>Is the spatial_ref_sys "RLS Disabled" warning dangerous?</h3>
+<p>Usually not by itself. It is a PostGIS reference table owned by the extension, so you normally cannot enable RLS on it. Check that it holds no user data and that <code>anon</code> and <code>authenticated</code> cannot write to it, then treat the warning as informational. Supabase's advice is to install PostGIS in a schema other than <code>public</code>.</p>
+<h3>What does "multiple permissive policies" mean, and is it a leak?</h3>
+<p>It is a performance lint, but it also reflects that permissive policies are combined with OR, so one loose policy opens the table. List the policies for that table and check each one's roles and condition (<a href="/learn/rls-policies-explained">RLS policies explained</a>).</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

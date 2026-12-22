@@ -3,7 +3,7 @@ title: Why is auth.uid() null in Supabase, and why does RLS seem not to work? | 
 description: auth.uid() is null when no user token reaches the database: in the SQL editor, before sign-in, or from a server client. Why the SQL editor and the service role skip RLS, and how to test as a real user.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Why is auth.uid() null, and why does my Supabase RLS seem not to work?","description":"auth.uid() is null when no user token reaches the database: in the SQL editor, before sign-in, or from a server client. Why the SQL editor and the service role skip RLS, and how to test as a real user.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Why is auth.uid() null, and why does my Supabase RLS seem not to work?","item":"https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does auth.uid() return null in the Supabase SQL editor?","acceptedAnswer":{"@type":"Answer","text":"The SQL editor runs as postgres and sends no user token, so there is no user id to read. Inside a transaction, set local role authenticated and set local request.jwt.claims with a user's sub to test as that user."}},{"@type":"Question","name":"Why can I see all rows in the SQL editor even with RLS on?","acceptedAnswer":{"@type":"Answer","text":"Supabase runs dashboard queries as postgres, which has the bypassrls attribute, so policies don't apply. Your app runs as anon or authenticated, where they do."}},{"@type":"Question","name":"Does the service role key bypass RLS?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs as service_role, which has bypassrls. In our lab it returned every user's rows. Keep it, and the new secret key, on the server only. Supabase notes it follows the user's policies if the request also carries a user's access token."}},{"@type":"Question","name":"Why is auth.uid() null in my Edge Function?","acceptedAnswer":{"@type":"Answer","text":"The function's Supabase client isn't sending the caller's access token. Create the client with the request's Authorization header so queries run as that user, or check the caller yourself before using the service role."}}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Why is auth.uid() null, and why does my Supabase RLS seem not to work?","description":"auth.uid() is null when no user token reaches the database: in the SQL editor, before sign-in, or from a server client. Why the SQL editor and the service role skip RLS, and how to test as a real user.","datePublished":"2026-12-05","dateModified":"2026-12-05","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Why is auth.uid() null, and why does my Supabase RLS seem not to work?","item":"https://patchlabs.dev/learn/supabase-auth-uid-null-rls-not-working"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does auth.uid() return null in the Supabase SQL editor?","acceptedAnswer":{"@type":"Answer","text":"The SQL editor runs as postgres and sends no user token, so there is no user id to read. Inside a transaction, set local role authenticated and set local request.jwt.claims with a user's sub to test as that user."}},{"@type":"Question","name":"Why can I see all rows in the SQL editor even with RLS on?","acceptedAnswer":{"@type":"Answer","text":"Supabase runs dashboard queries as postgres, which has the bypassrls attribute, so policies don't apply. Your app runs as anon or authenticated, where they do."}},{"@type":"Question","name":"Does the service role key bypass RLS?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs as service_role, which has bypassrls. In our lab it returned every user's rows. Keep it, and the new secret key, on the server only. Supabase notes it follows the user's policies if the request also carries a user's access token."}},{"@type":"Question","name":"Why is auth.uid() null in my Edge Function?","acceptedAnswer":{"@type":"Answer","text":"The function's Supabase client isn't sending the caller's access token. Create the client with the request's Authorization header so queries run as that user, or check the caller yourself before using the service role."}},{"@type":"Question","name":"Why is auth.uid() null after I changed JWT signing keys (ES256 or RS256)?","acceptedAnswer":{"@type":"Answer","text":"Rule out the causes above first, then check whether the request still carries a token the Data API, Storage or Realtime accepts as a user's. Call auth.jwt() from the place the query runs: \"role\": \"anon\" with no sub means the user's token is not being accepted or sent. Update your client libraries after a key change and re-check each service."}},{"@type":"Question","name":"Why is my user null on the server in Next.js or SvelteKit?","acceptedAnswer":{"@type":"Answer","text":"The server client has not been given the user's session cookies, or the route runs before the middleware has refreshed them, so the request goes out as anon . Fix the cookie handling so the client carries the session, and check the user with getUser() , not getSession() ."}},{"@type":"Question","name":"Why does auth.uid() = user_id return false (uuid vs text)?","acceptedAnswer":{"@type":"Answer","text":"auth.uid() returns a uuid , so comparing it with a text column or a Storage folder name needs a cast on one side, such as auth.uid()::text . An error like \"operator does not exist\" points to this. A user id from another sign-in provider that is not a uuid cannot be cast at all."}},{"@type":"Question","name":"Why does RLS work in the SQL editor but not from my app?","acceptedAnswer":{"@type":"Answer","text":"The SQL editor runs as postgres , which skips RLS, so every query appears to work there. Your app runs as anon or authenticated , where the policies apply. Test with set local role and request.jwt.claims as shown above, or call through the API."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -14,6 +14,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -33,6 +34,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,6 +48,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -52,12 +56,16 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -73,6 +81,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -86,7 +95,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Supabase database</p>
       <h1>Why is auth.uid() null, and why does my Supabase RLS seem not to work?</h1>
       <p class="lede"><code>auth.uid()</code> reads the user id from the access token on the request, so it is null whenever no signed-in user’s token reaches the database: in the SQL editor, before sign-in finishes, or from a server client built without the user’s session. RLS “not working” is usually the same mix-up the other way round: the SQL editor and the <code>service_role</code> key skip RLS, so they see every row.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>4 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 5 Dec 2026</span><span>5 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Supabase’s dashboard runs your SQL as <code>postgres</code>, which has <code>bypassrls</code>. In our lab it saw every row and <code>auth.uid()</code> was null.</li><li>Inside a transaction, <code>set local role authenticated</code> plus the user’s claims gave the owner’s id and only her rows.</li><li>A request with only the anon key ran as <code>anon</code> and got <code>[]</code>; Supabase’s test function shows which role a request really has.</li><li>The service_role (secret) key returned every row. Never “fix” null with it in the browser.</li></ul></div>
       <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#how">Where auth.uid() gets its value</a></li><li><a href="#editor">Why RLS “doesn’t work” in the SQL editor</a></li><li><a href="#test">Test as a real user in the SQL editor</a></li><li><a href="#app">Why auth.uid() is null in the app</a></li><li><a href="#trap">The fix that turns a bug into a leak</a></li><li><a href="#verify">How to check it’s fixed</a></li><li><a href="#prompt">Ask your AI builder to fix it</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources and lab</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="how">Where auth.uid() gets its value</h2>
@@ -161,6 +170,14 @@ service_role key, GET /notes:                 every user's notes [HTTP 200]</cod
 <p>Yes. It runs as service_role, which has bypassrls. In our lab it returned every user's rows. Keep it, and the new secret key, on the server only. Supabase notes it follows the user's policies if the request also carries a user's access token.</p>
 <h3>Why is auth.uid() null in my Edge Function?</h3>
 <p>The function's Supabase client isn't sending the caller's access token. Create the client with the request's Authorization header so queries run as that user, or check the caller yourself before using the service role.</p>
+<h3>Why is auth.uid() null after I changed JWT signing keys (ES256 or RS256)?</h3>
+<p>Rule out the causes above first, then check whether the request still carries a token the Data API, Storage or Realtime accepts as a user's. Call <code>auth.jwt()</code> from the place the query runs: <code>"role": "anon"</code> with no <code>sub</code> means the user's token is not being accepted or sent. Update your client libraries after a key change and re-check each service.</p>
+<h3>Why is my user null on the server in Next.js or SvelteKit?</h3>
+<p>The server client has not been given the user's session cookies, or the route runs before the middleware has refreshed them, so the request goes out as <code>anon</code>. Fix the cookie handling so the client carries the session, and check the user with <code>getUser()</code>, not <code>getSession()</code>.</p>
+<h3>Why does auth.uid() = user_id return false (uuid vs text)?</h3>
+<p><code>auth.uid()</code> returns a <code>uuid</code>, so comparing it with a text column or a Storage folder name needs a cast on one side, such as <code>auth.uid()::text</code>. An error like "operator does not exist" points to this. A user id from another sign-in provider that is not a uuid cannot be cast at all.</p>
+<h3>Why does RLS work in the SQL editor but not from my app?</h3>
+<p>The SQL editor runs as <code>postgres</code>, which skips RLS, so every query appears to work there. Your app runs as <code>anon</code> or <code>authenticated</code>, where the policies apply. Test with <code>set local role</code> and <code>request.jwt.claims</code> as shown above, or call through the API.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

@@ -141,3 +141,11 @@ firebase deploy --only firestore:rules,storage
   <li><a href="https://firebase.google.com/docs/rules/unit-tests">Firebase: build unit tests for rules</a></li>
   <li><a href="https://docs.flutterflow.io/integrations/database/cloud-firestore/firestore-rules/">FlutterFlow: Firestore rules</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I test Firebase security rules (simulator, emulator)?</h3>
+<p>Use the Rules Playground in the Firebase console for one-off checks, and the local emulator with <code>@firebase/rules-unit-testing</code> for tests that run on every change. You can also paste your rules into the free <a href="/tools/firebase-rules-check">Firebase rules check</a>.</p>
+<h3>Are Storage rules separate from Firestore rules?</h3>
+<p>Yes, Cloud Storage and Firestore each have their own rules, so lock both. The Firestore rules use <code>service cloud.firestore</code> and the Storage rules use <code>service firebase.storage</code>, as in the examples above.</p>
+<h3>Is Supabase or Firebase more secure for an AI-built app?</h3>
+<p>Neither is safe by default. Firebase depends on your security rules and Supabase depends on RLS and grants, and each fails in its own way when those are left open. We do not rank them.</p>

@@ -1,0 +1,158 @@
+title: How to test Supabase RLS policies automatically (pgTAP, a CI job, and the PatchLabs action)
+description: Write pgTAP tests that act as a visitor, a stranger and the owner, run them with supabase test db on every pull request, and export policies for review.
+h1: How do you test Supabase RLS policies automatically so a bad migration cannot ship?
+navtitle: Test RLS policies in CI
+topic: launch
+order: 4
+short: Write pgTAP tests that act as a visitor, a stranger and the owner, run them with supabase test db on every pull request, and export policies for review.
+lede: Write a pgTAP test file in <code>supabase/tests/database/</code> that switches to the <code>anon</code> and <code>authenticated</code> roles, sets a user id, and asserts what each identity can read and write. Run it with <code>supabase test db</code> in a GitHub Actions job on every pull request, so a migration that opens a table fails the build before it merges.
+tldr: Assert behaviour, not policy text: a visitor and a stranger see 0 rows, the owner sees only theirs, and a stranger cannot write as the owner. || pgTAP tests live in <code>supabase/tests/database/</code> and run with <code>supabase test db</code> against a local database built from your migrations. || Supabase documents a GitHub Actions job: <code>supabase/setup-cli</code>, <code>supabase db start</code>, <code>supabase test db</code>. || Add catalog tests for what row tests miss: grants, storage buckets, security definer functions, views and Realtime.
+findings: PL-001, PL-002, PL-008, PL-012
+cta: rls
+checked: 2026-12-22
+---
+<h2 id="assert">What should an RLS test actually assert (anon, owner, stranger)?</h2>
+<p>A policy can look right and still leak, so test what each person can do, not what the policy says. Three identities cover most leaks:</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Identity</th><th scope="col">How the test acts as them</th><th scope="col">Should be able to</th><th scope="col">Finding if not</th></tr></thead>
+<tbody>
+<tr><th scope="row">Visitor</th><td><code>set local role anon</code></td><td>Read 0 personal rows, write nothing</td><td><a href="/findings/pl-001">PL-001</a></td></tr>
+<tr><th scope="row">Stranger</th><td><code>authenticated</code> with a user id that owns nothing</td><td>Read 0 of other people’s rows, change none, insert none in their name</td><td><a href="/findings/pl-002">PL-002</a>, <a href="/findings/pl-012">PL-012</a></td></tr>
+<tr><th scope="row">Owner</th><td><code>authenticated</code> with the owner’s id</td><td>Read and change their own rows, and only those</td><td>a broken app</td></tr>
+</tbody>
+</table></div>
+<p>The owner test matters as much as the other two. A table with RLS on and no policy passes the visitor and stranger tests, because it returns nothing to anyone. Only the owner test shows the app is broken. Add one catalog test per table that RLS is switched on, because a table with RLS off fails quietly in a different way (<a href="/findings/pl-008">PL-008</a>).</p>
+
+<h2 id="pgtap">How do I write the test in pgTAP and run it with supabase test db?</h2>
+<p>Supabase’s testing guide puts pgTAP test files in <code>supabase/tests/database/</code> and runs every <code>.sql</code> file there with <code>supabase test db</code>. The file below wraps everything in <code>begin</code> … <code>rollback</code>, so its fixtures never persist. Supabase’s RLS page describes switching identity with <code>set local role</code> and the <code>request.jwt.claim.sub</code> setting, which <code>auth.uid()</code> reads.</p>
+<p>This file assumes a <code>notes</code> table with a <code>user_id</code> column and owner-only policies, as in <a href="/learn/rls-policies-explained">RLS policies explained</a>:</p>
+[[CODE supabase/tests/database/notes_rls.test.sql]]
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(6);
+
+-- Fixtures, inserted as the test runner before switching role
+insert into auth.users (id, email) values
+  ('11111111-1111-1111-1111-111111111111', 'owner@example.test'),
+  ('22222222-2222-2222-2222-222222222222', 'stranger@example.test');
+insert into public.notes (user_id, body)
+  values ('11111111-1111-1111-1111-111111111111', 'owner note');
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.notes'::regclass),
+  'RLS is on for notes');
+
+-- Visitor
+set local role anon;
+select is_empty('select * from public.notes', 'a visitor reads no notes');
+-- If anon has no grant on the table at all, use instead:
+-- select throws_ok('select * from public.notes', '42501');
+
+-- Stranger: signed in, owns nothing
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+select is_empty('select * from public.notes', 'a stranger reads no notes');
+select is_empty($$ update public.notes set body = 'changed' returning id $$,
+  'a stranger changes no notes');
+select throws_ok(
+  $$ insert into public.notes (user_id, body)
+     values ('11111111-1111-1111-1111-111111111111', 'forged') $$,
+  '42501',
+  'new row violates row-level security policy for table "notes"',
+  'a stranger cannot write a note in the owner''s name');
+
+-- Owner
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+select results_eq('select count(*)::int from public.notes', array[1],
+  'the owner sees exactly their one note');
+
+select * from finish();
+rollback;
+[[/CODE]]
+<p>Run <code>supabase start</code> once, then <code>supabase test db</code>. We checked the role switches and the error text on PostgreSQL 17: the stranger’s update returns no rows, and the forged insert fails with SQLSTATE <code>42501</code> and the message above. Repeat the stranger block for each table that holds personal data. If the owner column is called something else, or ownership goes through a team table, change the fixtures to match (<a href="/learn/supabase-multi-tenant-rls">multi-tenant RLS</a>).</p>
+<p>If a test fails because <code>auth.uid()</code> is null, the claim was not set in the same transaction. <a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() returns null</a> covers the causes.</p>
+<p>Two shortcuts exist. Supabase’s advanced pgTAP guide shows the <code>basejump-supabase_test_helpers</code> package, with <code>tests.create_supabase_user()</code> and <code>tests.authenticate_as()</code>; its GitHub repository was last pushed in May 2024, so read it before you depend on it. And the open-source PatchLabs CLI writes a starting file from your migrations:</p>
+[[CODE terminal]]
+patchlabs pgtap . -o supabase/tests/database/patchlabs_rls.test.sql
+supabase test db
+[[/CODE]]
+<p>Its README says every table gets a test that RLS is on, and each catalog-level finding (PL-001, PL-002, PL-004, PL-005, PL-006, PL-007, PL-008, PL-014, PL-041, PL-045) gets a test that fails while the finding is open and again if a later migration reopens it. Those tests read the catalog and do not sign in as two users, so keep your own identity tests alongside.</p>
+
+<h2 id="ci">How do I run the same check in GitHub Actions on every pull request?</h2>
+<p>Supabase’s CI testing page gives a workflow that checks out the code, installs the CLI, starts a local database and runs the tests. This version adds a path filter and the current major of <code>supabase/setup-cli</code>, whose README calls <code>@v1</code> and <code>@v2</code> legacy:</p>
+[[CODE .github/workflows/database-tests.yml]]
+name: database-tests
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+
+permissions:
+  contents: read
+
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
+      - run: supabase db advisors --type security --fail-on error
+[[/CODE]]
+<p>GitHub’s docs say a <code>pull_request</code> workflow runs on opened, synchronised and reopened pull requests by default, and that path filters limit it to changes in matching files. The job needs no secrets: it builds a throwaway database on the runner and never touches your project. The last step runs Supabase’s security advisors against that local copy and fails on error-level issues; the CLI reference notes the command is planned for deprecation in a future release, so check it still exists in your CLI version.</p>
+<p>To get the static RLS read as pull request annotations too, add one step after checkout. The CLI README says it needs no account and no token:</p>
+[[CODE extra step]]
+      - uses: manra399/patchlabs-cli@v0
+        with:
+          fail-on: high
+[[/CODE]]
+
+<h2 id="export">How do I export and review all policies before a release?</h2>
+<p>For a review, read every policy in one list. This query works in the SQL editor or <code>psql</code>, and changes nothing:</p>
+[[CODE export-policies.sql]]
+select schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+from pg_policies
+where schemaname in ('public', 'storage', 'realtime')
+order by schemaname, tablename, cmd, policyname;
+[[/CODE]]
+<p>In <code>psql</code>, wrap it in <code>\copy (…) to 'policies.csv' csv header</code> to get a file you can attach to a release. To see the policies as SQL instead, <code>supabase db dump -s public -f schema.sql</code> writes the schema to a file; the CLI reference says the dump skips Supabase-managed schemas such as <code>auth</code> and <code>storage</code>, so storage policies need the query above. Read for <code>{public}</code> or <code>{anon}</code> in <code>roles</code>, a <code>qual</code> of <code>true</code>, and update policies with an empty <code>with_check</code>.</p>
+
+<h2 id="gaps">What do automated tests miss (grants, storage, functions, Realtime)?</h2>
+<ul>
+  <li><strong>Grants.</strong> Row tests only cover the tables you wrote them for. Add <code>table_privs_are('public', 'notes', 'anon', array[]::name[])</code> where a role should have no access at all.</li>
+  <li><strong>Storage.</strong> A public bucket serves files by URL without any policy, so row tests on <code>storage.objects</code> do not prove much. Assert <code>public</code> is false for private buckets in <code>storage.buckets</code>.</li>
+  <li><strong>Functions and views.</strong> A <code>security definer</code> function or a view without <code>security_invoker</code> can return rows your table tests never see. Test them by calling them as the stranger.</li>
+  <li><strong>Realtime.</strong> Policies on <code>realtime.messages</code> decide who joins private channels. Your table tests do not cover them.</li>
+  <li><strong>The live project.</strong> The tests run on a copy built from migrations. A policy changed in the dashboard and never written back to a migration is invisible to CI. Run the export query against production before a release.</li>
+</ul>
+<p>For a one-off read of a public repo without setting any of this up, paste it into the free <a href="/tools/rls-check">RLS check</a>. More on what to check before launch: <a href="/learn/check-supabase-rls-every-table">RLS on every table</a>, <a href="/learn/users-can-see-each-others-data">users can see each other’s data</a> and the <a href="/learn/vibe-coded-app-security-checklist">pre-launch checklist</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I test Supabase RLS policies?</h3>
+<p>Inside a transaction, <code>set local role anon</code> or <code>authenticated</code>, set <code>request.jwt.claim.sub</code> to a user id, and run the query your app runs. Wrap the checks in pgTAP so they run with <code>supabase test db</code>.</p>
+<h3>Is there a Supabase RLS tester?</h3>
+<p>The Security Advisor and <code>supabase db advisors</code> read your schema for known mistakes. They do not act as a user. For behaviour, write pgTAP tests as above or use the test helpers package Supabase’s pgTAP guide describes.</p>
+<h3>How do I export RLS policies from Postgres?</h3>
+<p>Query the <code>pg_policies</code> view, which lists every policy with its roles, command and conditions. <code>pg_dump</code>, and <code>supabase db dump</code> which runs it, writes policies as <code>create policy</code> statements in the schema.</p>
+<h3>Why does my RLS test pass in the SQL editor but the app still leaks?</h3>
+<p>The SQL editor runs as a role that owns your tables, and PostgreSQL’s docs say owners normally bypass row security. Tests must switch to <code>anon</code> or <code>authenticated</code> first.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/database/testing">Supabase docs: Testing your database</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/local-development/testing/pgtap-extended">Supabase docs: Advanced pgTAP testing</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/deployment/ci/testing">Supabase docs: Testing in CI with GitHub Actions</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/local-development/cli/testing-and-linting">Supabase docs: Testing and linting</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/reference/cli/supabase-db-advisors">Supabase CLI: supabase db advisors</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/reference/cli/supabase-db-dump">Supabase CLI: supabase db dump</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/supabase/setup-cli">supabase/setup-cli README</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/usebasejump/supabase-test-helpers">usebasejump/supabase-test-helpers</a> (checked 22 Dec 2026)</li>
+<li><a href="https://pgtap.org/documentation.html">pgTAP documentation</a> (checked 22 Dec 2026)</li>
+<li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows">GitHub docs: Events that trigger workflows</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli README</a> (checked 22 Dec 2026)</li>
+<li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL docs: Row Security Policies</a> (checked 22 Dec 2026)</li>
+</ul>

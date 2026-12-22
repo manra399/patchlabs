@@ -138,3 +138,7 @@ curl -i -X POST http://127.0.0.1:54321/functions/v1/stripe-webhook \
   <li><a href="https://docs.stripe.com/stripe-cli">Stripe CLI</a></li>
   <li><a href="https://supabase.com/docs/guides/functions/secrets">Supabase: Edge Function secrets</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I verify Stripe webhooks on Vercel or a Next.js route instead of an edge function?</h3>
+<p>The rule is the same: read the raw request body, check the <code>Stripe-Signature</code> header with the endpoint's signing secret, and reject the request if the check fails (<a href="/findings/pl-021">PL-021</a>). In a framework route, make sure the body parser does not turn the body into JSON first, because that changes the bytes the signature covers.</p>

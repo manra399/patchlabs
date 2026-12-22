@@ -136,3 +136,13 @@ rollback;
   <li><a href="https://supabase.com/docs/guides/storage/buckets/fundamentals">Supabase: Storage buckets</a></li>
   <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why does a Storage upload fail with "new row violates row-level security policy for table objects"?</h3>
+<p>Either there is no <code>insert</code> policy on <code>storage.objects</code> for this bucket and role, or its <code>bucket_id</code> or folder check does not match the path being uploaded. A replace with <code>upsert: true</code> also needs <code>select</code> and <code>update</code> policies. The per-user-folder policies above cover all of these.</p>
+<h3>Why does an image in a private bucket return 403 or not load, and how do I show it safely?</h3>
+<p>A public URL only works for a public bucket, so a private bucket returns 403 for it. Create a signed URL with a short expiry, as in the app code above, and do not make the bucket public just to fix the image (see <a href="/learn/supabase-storage-bucket-public-by-mistake">buckets made public by mistake</a>).</p>
+<h3>Can I use Clerk or Firebase sign-in with private Storage buckets?</h3>
+<p>Only if Supabase receives a JWT it trusts, so that <code>auth.jwt()</code> holds the user id. Otherwise the policies see the request as <code>anon</code> and refuse it. A user id stored as text also cannot be compared with a uuid folder name without a cast.</p>
+<h3>Can I limit uploads to signed-in users only?</h3>
+<p>Yes. Write the <code>insert</code> policy <code>to authenticated</code>, limited to the bucket, with the user-folder check shown above. Anonymous sign-in users also count as <code>authenticated</code>, so check how your app creates sessions.</p>

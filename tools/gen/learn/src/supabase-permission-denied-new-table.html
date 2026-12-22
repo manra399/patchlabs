@@ -140,6 +140,11 @@ add the grant for that table only and tell me which role and privilege you added
   <li><a href="/learn/lovable-apps-expose-data-study">PatchLabs: the Lovable data study, and why the 30 October change doesn’t fix tables that already existed</a></li>
   <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor and as a signed-in stranger, 2 Dec 2026. Synthetic data only.</li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why did my public tables become inaccessible through the API?</h3>
+<p>If the table was added after 30 October 2026, Supabase no longer grants it to <code>anon</code> and <code>authenticated</code> automatically, so the API returns <code>42501</code>. The safe fix is an explicit grant for the roles that need it, plus RLS and a policy. Do not fix it with <code>grant all</code>.</p>
+
 [[CTA]]
 <div class="f-cta l-cta">
         <p class="lab">Free check</p>

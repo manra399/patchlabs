@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Security risks of vibe-coded apps, with data","description":"The main security risks in vibe-coded apps, each tied to a PatchLabs finding and to our lab study of 318 public Lovable and Supabase apps.","datePublished":"2026-11-11","dateModified":"2026-11-11","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/vibe-coding-security-risks"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Security risks of vibe-coded apps, with data","item":"https://patchlabs.dev/learn/vibe-coding-security-risks"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the biggest security risk in a vibe-coded app?","acceptedAnswer":{"@type":"Answer","text":"In PatchLabs’ lab study, it was data exposure. 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data on our 24 Nov 2026 re-check, and about 1 in 4 exposed real personal data once false alarms were removed."}},{"@type":"Question","name":"Are vibe-coded apps less secure than hand-written ones?","acceptedAnswer":{"@type":"Answer","text":"We cannot say. The study sampled public Lovable and Supabase repos and did not compare them with hand-written apps. It shows how often this stack leaks, not how it ranks against others."}},{"@type":"Question","name":"Why does “signed in” not mean “safe”?","acceptedAnswer":{"@type":"Answer","text":"If anyone can create an account, a stranger can sign up with a throwaway email. In the study, 32 of 318 apps (10%) leaked only to signed-in users (24 Nov 2026 re-check). See PL-002 ."}},{"@type":"Question","name":"Does a green security scan mean my app is safe?","acceptedAnswer":{"@type":"Answer","text":"It means the checks that scan runs found nothing. Read builder scan vs independent check for what a scan can and cannot tell you."}},{"@type":"Question","name":"Does PatchLabs name the apps it found leaking?","acceptedAnswer":{"@type":"Answer","text":"No. The study used public code only, no app is named, and nothing here implies that any real app, company or repo has a flaw."}}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Security risks of vibe-coded apps, with data","description":"The main security risks in vibe-coded apps, each tied to a PatchLabs finding and to our lab study of 318 public Lovable and Supabase apps.","datePublished":"2026-11-11","dateModified":"2026-11-11","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/vibe-coding-security-risks"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Security risks of vibe-coded apps, with data","item":"https://patchlabs.dev/learn/vibe-coding-security-risks"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the biggest security risk in a vibe-coded app?","acceptedAnswer":{"@type":"Answer","text":"In PatchLabs’ lab study, it was data exposure. 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data on our 24 Nov 2026 re-check, and about 1 in 4 exposed real personal data once false alarms were removed."}},{"@type":"Question","name":"Are vibe-coded apps less secure than hand-written ones?","acceptedAnswer":{"@type":"Answer","text":"We cannot say. The study sampled public Lovable and Supabase repos and did not compare them with hand-written apps. It shows how often this stack leaks, not how it ranks against others."}},{"@type":"Question","name":"Why does “signed in” not mean “safe”?","acceptedAnswer":{"@type":"Answer","text":"If anyone can create an account, a stranger can sign up with a throwaway email. In the study, 32 of 318 apps (10%) leaked only to signed-in users (24 Nov 2026 re-check). See PL-002 ."}},{"@type":"Question","name":"Does a green security scan mean my app is safe?","acceptedAnswer":{"@type":"Answer","text":"It means the checks that scan runs found nothing. Read builder scan vs independent check for what a scan can and cannot tell you."}},{"@type":"Question","name":"Does PatchLabs name the apps it found leaking?","acceptedAnswer":{"@type":"Answer","text":"No. The study used public code only, no app is named, and nothing here implies that any real app, company or repo has a flaw."}},{"@type":"Question","name":"Is vibe coding a security risk?","acceptedAnswer":{"@type":"Answer","text":"Yes, the most serious risk PatchLabs has measured is a database the wrong people can read. In our lab study of 318 public Lovable and Supabase apps, 97 (31%) did on the 24 Nov 2026 re-check, and about 1 in 4 once false alarms were removed."}},{"@type":"Question","name":"Can AI-generated code contain security vulnerabilities, and why review it?","acceptedAnswer":{"@type":"Answer","text":"Yes. An AI builder aims to make the app work first, and loosening an access rule is a quick way to clear a permissions error, which is how the leaks in our study arose. Review it by testing with two accounts, as in the two-account test ."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,7 @@
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -157,6 +158,8 @@
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -169,6 +172,7 @@
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -176,12 +180,16 @@
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -197,6 +205,7 @@
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks" aria-current="page">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -276,6 +285,10 @@
 <p>It means the checks that scan runs found nothing. Read <a href="/learn/ai-builder-scan-vs-independent-check">builder scan vs independent check</a> for what a scan can and cannot tell you.</p>
 <h3>Does PatchLabs name the apps it found leaking?</h3>
 <p>No. The study used public code only, no app is named, and nothing here implies that any real app, company or repo has a flaw.</p>
+<h3>Is vibe coding a security risk?</h3>
+<p>Yes, the most serious risk PatchLabs has measured is a database the wrong people can read. In our lab study of 318 public Lovable and Supabase apps, 97 (31%) did on the 24 Nov 2026 re-check, and about 1 in 4 once false alarms were removed.</p>
+<h3>Can AI-generated code contain security vulnerabilities, and why review it?</h3>
+<p>Yes. An AI builder aims to make the app work first, and loosening an access rule is a quick way to clear a permissions error, which is how the leaks in our study arose. Review it by testing with two accounts, as in the <a href="/learn/users-can-see-each-others-data">two-account test</a>.</p>
 
 <h2 id="sources">Sources</h2>
 <ul>
@@ -304,7 +317,7 @@
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 11 Nov 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20vibe-coding-security-risks">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/chrome-p256-ca-distrust-march-2027" rel="prev"><span>Previous guide</span>Chrome’s P-256 CA cut-off on 15 March 2027: is your app’s certificate affected?</a><a class="next" href="/learn/bolt-replit-app-security" rel="next"><span>Next guide</span>How to secure an app built with Bolt or Replit</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/test-supabase-rls-policies-in-ci" rel="prev"><span>Previous guide</span>How do you test Supabase RLS policies automatically so a bad migration cannot ship?</a><a class="next" href="/learn/bolt-replit-app-security" rel="next"><span>Next guide</span>How to secure an app built with Bolt or Replit</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>

@@ -99,6 +99,8 @@ git log --all --oneline -S"service_role"
 <p>Ask the seller for the RLS query output, the Security Advisor and Lovable scan results, read access to the repo’s migrations, and when the secret key was last rotated. Don’t probe the live database yourself. The list and the red flags are in the <a href="#due-diligence">due-diligence section</a>.</p>
 <h3>Can I check a Lovable app without sharing my code?</h3>
 <p>Yes. The SQL checks run inside your own Supabase project, and the free key check runs in your browser without uploading anything. The free RLS check reads a public GitHub repo.</p>
+<h3>What security features does Lovable have, and are published apps safe?</h3>
+<p>Lovable's docs describe automatic checks after each change and advanced checks you start yourself, covering database security, public tool access and vulnerable dependencies. A published site is a public URL, so whether its data is safe depends on the database policies behind it. The scans cannot guarantee complete security (see <a href="/learn/ai-builder-scan-vs-independent-check">builder scan vs independent check</a>).</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

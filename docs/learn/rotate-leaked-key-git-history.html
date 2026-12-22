@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to rotate a leaked API key and clean your git history","description":"Leaked an OpenAI, Stripe or Supabase key in a repo? Rotate it first, move it to a server secret, then optionally remove it from git history with git filter-repo. Exact steps.","datePublished":"2026-11-23","dateModified":"2026-11-23","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/rotate-leaked-key-git-history"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to rotate a leaked API key and clean your git history","item":"https://patchlabs.dev/learn/rotate-leaked-key-git-history"}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to rotate a leaked API key and clean your git history","description":"Leaked an OpenAI, Stripe or Supabase key in a repo? Rotate it first, move it to a server secret, then optionally remove it from git history with git filter-repo. Exact steps.","datePublished":"2026-11-23","dateModified":"2026-11-23","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/rotate-leaked-key-git-history"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to rotate a leaked API key and clean your git history","item":"https://patchlabs.dev/learn/rotate-leaked-key-git-history"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I keep API keys out of the client in SvelteKit, Next.js or Vite?","acceptedAnswer":{"@type":"Answer","text":"Call the provider from server code or an edge function and keep the key in server environment variables. Anything in a public-prefixed variable such as VITE_ or NEXT_PUBLIC_ is copied into the browser bundle."}},{"@type":"Question","name":"My OpenAI, Claude, Gemini or Google API key leaked on GitHub. What do I do?","acceptedAnswer":{"@type":"Answer","text":"Revoke the key and issue a new one at the provider first, then check its usage and billing for activity you do not recognise. Cleaning the git history comes after, because deleting the commit does not make a leaked key safe."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,7 @@
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -157,6 +158,8 @@
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -169,6 +172,7 @@
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -176,12 +180,16 @@
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history" aria-current="page">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -197,6 +205,7 @@
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -212,7 +221,7 @@
       <p class="lede">If an API key has been committed to a repo, rotate it at the provider first: create a new key, switch your app to it, and revoke the old one. Deleting the key from your code doesn’t help on its own, because every earlier commit still contains it; rewriting git history is optional clean-up that only makes sense after the key is dead.</p>
       <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 23 Nov 2026</span><span>6 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Rotation is the fix. Any key that was ever in a public repo must be treated as copied.</li><li>A revert does not hide it: in our test, a commit removed by force-push was still readable on GitHub 36 hours later from four characters of its id, and the repo’s public Activity page shows its full id.</li><li>Order: revoke or roll the key → put the new one in a server-side secret → remove it from code → optionally rewrite history.</li><li>Find every key, including deleted ones, with <code>git log -p</code> over all branches.</li><li><code>git filter-repo</code> removes files or strings from history; everyone must re-clone afterwards, and forks keep the old commits.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why-rotate">Why deleting the key isn’t enough</a></li><li><a href="#revert-test">A revert is not a rotation: the Together AI case, and what we tested</a></li><li><a href="#find">Step 0: find every key, including deleted ones</a></li><li><a href="#rotate">Step 1: rotate at the provider</a></li><li><a href="#move">Step 2: put the new key where it belongs</a></li><li><a href="#remove">Step 3: remove it from the code and stop it happening again</a></li><li><a href="#history">Step 4 (optional): rewrite history</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why-rotate">Why deleting the key isn’t enough</a></li><li><a href="#revert-test">A revert is not a rotation: the Together AI case, and what we tested</a></li><li><a href="#find">Step 0: find every key, including deleted ones</a></li><li><a href="#rotate">Step 1: rotate at the provider</a></li><li><a href="#move">Step 2: put the new key where it belongs</a></li><li><a href="#remove">Step 3: remove it from the code and stop it happening again</a></li><li><a href="#history">Step 4 (optional): rewrite history</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="why-rotate">Why deleting the key isn’t enough</h2>
 <p>Git keeps every version of every file. If <code>.env</code> was committed last month and deleted last week, <code>git show &lt;old commit&gt;:.env</code> still prints it, for anyone who can read the repo. For a public repo that means anyone, and automated scanners watch public pushes for key patterns, so assume a pushed key is found quickly. Forks, clones and caches keep the old commits even if you rewrite yours.</p>
 <p>So the only thing that makes a leaked key harmless is making it stop working.</p>
@@ -323,6 +332,12 @@ git push --force --mirror origin</code></pre></div>
   <li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase: API keys</a></li>
   <li><a href="https://docs.stripe.com/keys">Stripe: API keys</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I keep API keys out of the client in SvelteKit, Next.js or Vite?</h3>
+<p>Call the provider from server code or an edge function and keep the key in server environment variables. Anything in a public-prefixed variable such as <code>VITE_</code> or <code>NEXT_PUBLIC_</code> is copied into the browser bundle.</p>
+<h3>My OpenAI, Claude, Gemini or Google API key leaked on GitHub. What do I do?</h3>
+<p>Revoke the key and issue a new one at the provider first, then check its usage and billing for activity you do not recognise. Cleaning the git history comes after, because deleting the commit does not make a leaked key safe.</p>
       <h2 id="related-findings" class="l-rel-h">Related findings</h2>
       <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
       <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-009"><span class="n-big">PL-009</span><h3>AI, payment or database key in the code</h3></a><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3></a><a class="card link" href="/findings/pl-011"><span class="n-big">PL-011</span><h3>Key still in git history</h3></a></div>
@@ -345,11 +360,11 @@ git push --force --mirror origin</code></pre></div>
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 23 Nov 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20rotate-leaked-key-git-history">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/mcp-server-dns-rebinding" rel="prev"><span>Previous guide</span>Can a website call the MCP server running on my laptop?</a><a class="next" href="/learn/first-hour-after-a-leak" rel="next"><span>Next guide</span>What to do in the first hour after a leak</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/mcp-server-security-checklist" rel="prev"><span>Previous guide</span>What are the security risks of an MCP server, and how do you check yours?</a><a class="next" href="/learn/first-hour-after-a-leak" rel="next"><span>Next guide</span>What to do in the first hour after a leak</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#why-rotate">Why deleting the key isn’t enough</a></li><li><a href="#revert-test">A revert is not a rotation: the Together AI case, and what we tested</a></li><li><a href="#find">Step 0: find every key, including deleted ones</a></li><li><a href="#rotate">Step 1: rotate at the provider</a></li><li><a href="#move">Step 2: put the new key where it belongs</a></li><li><a href="#remove">Step 3: remove it from the code and stop it happening again</a></li><li><a href="#history">Step 4 (optional): rewrite history</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+      <ul><li><a href="#why-rotate">Why deleting the key isn’t enough</a></li><li><a href="#revert-test">A revert is not a rotation: the Together AI case, and what we tested</a></li><li><a href="#find">Step 0: find every key, including deleted ones</a></li><li><a href="#rotate">Step 1: rotate at the provider</a></li><li><a href="#move">Step 2: put the new key where it belongs</a></li><li><a href="#remove">Step 3: remove it from the code and stop it happening again</a></li><li><a href="#history">Step 4 (optional): rewrite history</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

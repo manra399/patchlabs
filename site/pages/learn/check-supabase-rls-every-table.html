@@ -3,7 +3,7 @@ title: How to check Supabase RLS is working on every table | PatchLabs
 description: Run one SQL query to list every Supabase table with row level security on or off and its policy count, then read the result. Includes the pg_class query.
 layout: marketing
 nav: learn
-head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to check Supabase RLS is working on every table","description":"Run one SQL query to list every Supabase table with row level security on or off and its policy count, then read the result. Includes the pg_class query.","datePublished":"2026-11-11","dateModified":"2026-11-11","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/check-supabase-rls-every-table"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to check Supabase RLS is working on every table","item":"https://patchlabs.dev/learn/check-supabase-rls-every-table"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between rowsecurity in pg_tables and relrowsecurity in pg_class ?","acceptedAnswer":{"@type":"Answer","text":"They are the same flag. The pg_tables view reads it from pg_class.relrowsecurity and calls it rowsecurity . Use pg_class when you also want partitioned tables, the forced flag or a join to policies."}},{"@type":"Question","name":"Does RLS on mean my table is private?","acceptedAnswer":{"@type":"Answer","text":"No. It means policies decide. A table with RLS on and a policy of using (true) is readable by everyone that policy covers. Check the policies, then test as anon, a stranger and the owner."}},{"@type":"Question","name":"Why can I see every row when I query in the SQL editor?","acceptedAnswer":{"@type":"Answer","text":"The editor usually connects as the postgres role, which owns your tables. PostgreSQL’s docs say table owners normally bypass row security, and superusers and roles with BYPASSRLS always do. Use set local role anon inside a transaction to test."}},{"@type":"Question","name":"What does FORCE ROW LEVEL SECURITY do?","acceptedAnswer":{"@type":"Answer","text":"It makes a table’s owner subject to its policies as well. The API roles are not owners, so it does not change what your public key can read. It matters for server code that connects as the owner."}},{"@type":"Question","name":"Does Supabase turn on RLS automatically for new tables?","acceptedAnswer":{"@type":"Answer","text":"Do not assume it. For tables created with SQL, Supabase’s docs tell you to enable RLS yourself, and describe event triggers that can do it for you. Run the query above after each change to be sure."}}]}]}</script>
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"How to check Supabase RLS is working on every table","description":"Run one SQL query to list every Supabase table with row level security on or off and its policy count, then read the result. Includes the pg_class query.","datePublished":"2026-11-11","dateModified":"2026-11-11","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/check-supabase-rls-every-table"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"How to check Supabase RLS is working on every table","item":"https://patchlabs.dev/learn/check-supabase-rls-every-table"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between rowsecurity in pg_tables and relrowsecurity in pg_class ?","acceptedAnswer":{"@type":"Answer","text":"They are the same flag. The pg_tables view reads it from pg_class.relrowsecurity and calls it rowsecurity . Use pg_class when you also want partitioned tables, the forced flag or a join to policies."}},{"@type":"Question","name":"Does RLS on mean my table is private?","acceptedAnswer":{"@type":"Answer","text":"No. It means policies decide. A table with RLS on and a policy of using (true) is readable by everyone that policy covers. Check the policies, then test as anon, a stranger and the owner."}},{"@type":"Question","name":"Why can I see every row when I query in the SQL editor?","acceptedAnswer":{"@type":"Answer","text":"The editor usually connects as the postgres role, which owns your tables. PostgreSQL’s docs say table owners normally bypass row security, and superusers and roles with BYPASSRLS always do. Use set local role anon inside a transaction to test."}},{"@type":"Question","name":"What does FORCE ROW LEVEL SECURITY do?","acceptedAnswer":{"@type":"Answer","text":"It makes a table’s owner subject to its policies as well. The API roles are not owners, so it does not change what your public key can read. It matters for server code that connects as the owner."}},{"@type":"Question","name":"Does Supabase turn on RLS automatically for new tables?","acceptedAnswer":{"@type":"Answer","text":"Do not assume it. For tables created with SQL, Supabase’s docs tell you to enable RLS yourself, and describe event triggers that can do it for you. Run the query above after each change to be sure."}},{"@type":"Question","name":"How is RLS tested, and how do I get my app tested?","acceptedAnswer":{"@type":"Answer","text":"Run the query on this page to see which tables have RLS on, then test each table as anon and as a second signed-in user to see what each can read. You can also run the free RLS check , which does the same kind of test for you."}},{"@type":"Question","name":"How do I enable RLS on all my Supabase tables at once?","acceptedAnswer":{"@type":"Answer","text":"Loop over the tables the query above lists and run alter table ... enable row level security for each one. Then add a policy for every action your app needs, because RLS with no policy blocks everything ( PL-003 ). An event trigger can do the enabling for new tables."}},{"@type":"Question","name":"Should I disable RLS to make an error go away?","acceptedAnswer":{"@type":"Answer","text":"No, because with RLS off the table's grants decide who can read and change rows ( PL-008 ). Fix the missing policy instead. For a failing insert from a public form, see the contact form RLS error guide."}},{"@type":"Question","name":"How do I list or export every RLS policy in my project?","acceptedAnswer":{"@type":"Answer","text":"Select from pg_policies , as the query on this page does, or take a schema-only dump of the database. Then review each policy's roles, command and expression."}}]}]}</script>
 -->
 <main id="main">
   <div class="wrap wide docs learn">
@@ -14,6 +14,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -33,6 +34,8 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -45,6 +48,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -52,12 +56,16 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -73,6 +81,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -86,7 +95,7 @@ head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="styleshe
       <p class="lab">Supabase database</p>
       <h1>How to check Supabase RLS is working on every table</h1>
       <p class="lede">Run a query on <code>pg_class</code> that lists each table in the <code>public</code> schema with its <code>relrowsecurity</code> flag and its policy count. A row where <code>rls_on</code> is false is a table with no row rules. A row where it is true but the policy count is 0 is locked to everyone.</p>
-      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 11 Nov 2026</span><span>4 min read</span></p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 11 Nov 2026</span><span>5 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Query <code>pg_class</code> (or <code>pg_tables</code>) for every table in <code>public</code>. <code>false</code> means RLS is off.</li><li>Join <code>pg_policy</code> to see policy counts. RLS on with 0 policies blocks the API roles. RLS on with policies still needs its policies read and tested.</li><li>Repeat for every schema you expose through the API.</li><li>Do not test from the SQL editor’s default role. Table owners normally bypass RLS.</li></ul></div>
       <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#meaning">What does “RLS enabled” mean in Postgres?</a></li><li><a href="#query">Which query lists every table and its RLS status?</a></li><li><a href="#read">How do I read the result?</a></li><li><a href="#enough">Is RLS on enough?</a></li><li><a href="#gaps">What does this query miss?</a></li><li><a href="#enable">How do I switch RLS on without breaking the app?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="meaning">What does “RLS enabled” mean in Postgres?</h2>
@@ -165,6 +174,14 @@ create policy "Users read own orders" on public.orders
 <p>It makes a table’s owner subject to its policies as well. The API roles are not owners, so it does not change what your public key can read. It matters for server code that connects as the owner.</p>
 <h3>Does Supabase turn on RLS automatically for new tables?</h3>
 <p>Do not assume it. For tables created with SQL, Supabase’s docs tell you to enable RLS yourself, and describe event triggers that can do it for you. Run the query above after each change to be sure.</p>
+<h3>How is RLS tested, and how do I get my app tested?</h3>
+<p>Run the query on this page to see which tables have RLS on, then test each table as <code>anon</code> and as a second signed-in user to see what each can read. You can also run the free <a href="/tools/rls-check">RLS check</a>, which does the same kind of test for you.</p>
+<h3>How do I enable RLS on all my Supabase tables at once?</h3>
+<p>Loop over the tables the query above lists and run <code>alter table ... enable row level security</code> for each one. Then add a policy for every action your app needs, because RLS with no policy blocks everything (<a href="/findings/pl-003">PL-003</a>). An event trigger can do the enabling for new tables.</p>
+<h3>Should I disable RLS to make an error go away?</h3>
+<p>No, because with RLS off the table's grants decide who can read and change rows (<a href="/findings/pl-008">PL-008</a>). Fix the missing policy instead. For a failing insert from a public form, see the <a href="/learn/lovable-contact-form-rls-error">contact form RLS error</a> guide.</p>
+<h3>How do I list or export every RLS policy in my project?</h3>
+<p>Select from <code>pg_policies</code>, as the query on this page does, or take a schema-only dump of the database. Then review each policy's roles, command and expression.</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

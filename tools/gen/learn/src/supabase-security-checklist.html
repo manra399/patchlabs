@@ -1,0 +1,142 @@
+title: Is Supabase secure? A 10-point security checklist before you launch
+description: Supabase secures the platform; your tables, keys, storage and Auth settings are yours. A 10-point checklist with the SQL to check each one.
+h1: Is Supabase secure for production? What it protects, what it leaves to you, and a 10-point checklist
+navtitle: Supabase security checklist
+topic: supabase
+order: 3
+short: Supabase secures the platform; your tables, keys, storage and Auth settings are yours. A 10-point checklist with the SQL to check each one.
+lede: Yes, the platform is secure, but most of what decides whether your app leaks is your half. Supabase’s shared responsibility page says it runs backups, the operating system and the infrastructure, and that you own access to your tables, your keys, your schema and your users. The ten checks below cover that half, each with a query you can run.
+tldr: Supabase runs the infrastructure. Row level security, grants, keys, storage, functions and Auth settings are your responsibility. || The two doors into your data are the Postgres connection (open to every IP until you add network restrictions) and the Data API (the public key plus your policies). || Most leaks are rules, not breaches: tables with RLS off, policies that say yes to everyone, and checks that only ask “signed in?”. || Every check below is a read-only query or a settings page. Run them before launch and after every AI-written migration.
+findings: PL-001, PL-002, PL-008, PL-010, PL-015, PL-016, PL-018, PL-006, PL-014, PL-019
+cta: rls
+checked: 2026-12-22
+---
+<h2 id="responsibility">Is Supabase itself secure, and what is my half of the responsibility?</h2>
+<p>Supabase’s <a href="https://supabase.com/docs/guides/deployment/shared-responsibility-model">shared responsibility model</a> splits the work. Supabase runs Postgres backups, the operating system and the infrastructure under them. You are responsible for your account, access to your databases and tables, your data, your secrets and API keys, your schema and your user management. The same page tells you to always apply row level security (RLS) and says applying the Security Advisor’s recommendations is your job. It also warns that Supabase gives you very few guard-rails.</p>
+<p>So “is Supabase secure?” has two answers. The platform side is covered by Supabase’s own controls. Whether a stranger can read your users table depends almost entirely on decisions in your migrations.</p>
+
+<h2 id="reachable">Is my database reachable from the internet by default?</h2>
+<p>There are two doors, and both are open unless you change something.</p>
+<ul>
+  <li><strong>The Postgres connection.</strong> Supabase’s network restrictions page says that if restrictions have never been applied, all IPs can connect. They still need the database password. Restrictions cover direct and pooled connections, not the HTTPS APIs.</li>
+  <li><strong>The Data API.</strong> This is what <code>supabase-js</code> uses. Requests carry your public key and run as <code>anon</code> or <code>authenticated</code>, so grants and RLS policies decide what they reach. If your app never uses it, Supabase’s docs say you can switch off the Data API, and then none of its endpoints respond.</li>
+</ul>
+<p><strong>Check 1: lock the Postgres door.</strong> In the dashboard, turn on SSL enforcement and network restrictions (Database settings), and switch on MFA for your Supabase account. All three appear on Supabase’s production security checklist.</p>
+
+<h2 id="rls">Are RLS and role-scoped policies on every exposed table?</h2>
+<p><strong>Check 2: RLS is on for every table.</strong> Supabase’s docs say to enable RLS on every table and view exposed through the Data API. Tables made in the dashboard have it on by default, but tables made with SQL, which is how AI builders and migrations usually make them, need it switched on explicitly (<a href="/findings/pl-008">PL-008</a>).</p>
+[[CODE check-2-rls-on.sql]]
+-- Every public table: is RLS on, and how many policies does it have?
+select c.relname as table_name,
+       c.relrowsecurity as rls_on,
+       count(p.polname) as policies
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+left join pg_policy p on p.polrelid = c.oid
+where n.nspname = 'public' and c.relkind in ('r', 'p')
+group by c.relname, c.relrowsecurity
+order by c.relrowsecurity, c.relname;
+[[/CODE]]
+<p><strong>Check 3: no policy says yes to everyone on personal data.</strong> RLS on only means a policy decides. A policy of <code>using (true)</code>, or one written for the <code>public</code> or <code>anon</code> role, can still hand every row to a visitor (<a href="/findings/pl-001">PL-001</a>). A policy for <code>authenticated</code> with no owner condition hands every row to anyone who signs up (<a href="/findings/pl-002">PL-002</a>).</p>
+[[CODE check-3-open-policies.sql]]
+select tablename, policyname, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'public'
+  and (qual = 'true' or with_check = 'true'
+       or roles && array['public', 'anon']::name[])
+order by tablename;
+[[/CODE]]
+<p>A product list may be public on purpose. A row here for a table with emails, phone numbers or messages is the one to fix first. <a href="/learn/rls-policies-explained">RLS policies explained</a> has the owner-only patterns and a script to test each table as a visitor, a stranger and the owner.</p>
+<p><strong>Check 4: grants are as narrow as the app needs.</strong> Grants decide which tables the API roles can touch at all; policies decide which rows. Supabase’s “Securing your API” page says projects have historically granted new <code>public</code> tables to <code>anon</code> and <code>authenticated</code> automatically, and that Supabase is changing the default so exposure is opt-in. Which default you have depends on when the project was created, so look rather than assume (<a href="/learn/supabase-permission-denied-new-table">why new tables now say permission denied</a>).</p>
+[[CODE check-4-grants.sql]]
+select c.relname as table_name,
+       c.relrowsecurity as rls_on,
+       has_table_privilege('anon', c.oid, 'select') as anon_select,
+       has_table_privilege('authenticated', c.oid, 'select') as signed_in_select,
+       has_table_privilege('anon', c.oid, 'truncate')
+         or has_table_privilege('authenticated', c.oid, 'truncate') as truncate_granted
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind in ('r', 'p')
+order by c.relrowsecurity, c.relname;
+
+-- In a new migration: RLS does not cover TRUNCATE, and the Data API never needs it
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
+[[/CODE]]
+<p>PostgreSQL’s docs say whole-table operations such as <code>TRUNCATE</code> are not subject to row security. Supabase’s page notes the Data API does not use that privilege but SQL running as <code>anon</code> or <code>authenticated</code>, such as a database function, can. This is also why a <code>grant select … to authenticated</code> line copied from a guide can change nothing on an older project: the role already had it.</p>
+
+<h2 id="surfaces">Are keys, storage, Realtime, functions and views locked down?</h2>
+<p><strong>Check 5: only the public key is in the browser.</strong> The publishable key, and the legacy anon key, are safe to expose with RLS on. The secret key and the legacy <code>service_role</code> key bypass RLS and belong only on a server (<a href="/findings/pl-010">PL-010</a>). Paste your bundle into the free <a href="/tools/key-check">key check</a> to see which one you shipped, and read <a href="/learn/is-supabase-anon-key-safe">is the anon key safe?</a></p>
+<p><strong>Check 6: no private files in a public bucket.</strong> Supabase’s storage docs say anyone with a file’s public URL can download it from a public bucket, with no policy involved (<a href="/findings/pl-015">PL-015</a>). Uploads, listing and deletes still go through policies on <code>storage.objects</code>.</p>
+[[CODE check-6-buckets.sql]]
+select id, public from storage.buckets order by public desc, id;
+[[/CODE]]
+<p><strong>Check 7: Realtime sends only what each user may see.</strong> The production checklist says RLS does not filter Postgres Changes DELETE events and recommends Broadcast with Realtime Authorization for sensitive changes (<a href="/findings/pl-016">PL-016</a>). Read the policies on <code>realtime.messages</code> with the same <code>pg_policies</code> query, changing the schema to <code>realtime</code>. More in <a href="/learn/supabase-realtime-security">Realtime security</a>.</p>
+<p><strong>Check 8: functions and views do not skip RLS.</strong> Supabase’s docs say RLS does not apply to functions, and a <code>security definer</code> function runs with its owner’s rights (<a href="/findings/pl-006">PL-006</a>). A view without <code>security_invoker</code> runs as its owner too (<a href="/findings/pl-014">PL-014</a>).</p>
+[[CODE check-8-functions-views.sql]]
+-- security definer functions the API roles can call
+select p.oid::regprocedure as function_name,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_run,
+       has_function_privilege('authenticated', p.oid, 'execute') as signed_in_can_run,
+       p.proconfig as settings
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public' and p.prosecdef;
+
+-- views and materialized views, and whether they run as the caller
+select c.relname as view_name,
+       c.relkind = 'm' as materialized,
+       exists (select 1 from unnest(c.reloptions) o
+               where lower(o) in ('security_invoker=true', 'security_invoker=on', 'security_invoker=1')) as security_invoker,
+       has_table_privilege('anon', c.oid, 'select') as anon_select
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind in ('v', 'm');
+[[/CODE]]
+<p>Fixes are in <a href="/learn/supabase-security-definer-functions">security definer functions</a> and <a href="/learn/supabase-views-security-invoker">views and security_invoker</a>. For Edge Functions, see <a href="/learn/secure-supabase-edge-functions">securing Edge Functions</a>.</p>
+
+<h2 id="auth">Is Auth hardened (email confirmation, anonymous sign-ins, roles in app_metadata)?</h2>
+<p><strong>Check 9: Auth settings match what your policies assume.</strong></p>
+<ul>
+  <li><strong>Email confirmation on</strong> (Authentication, Sign In / Providers). Supabase’s configuration page says that with it off, an email is treated as confirmed without being checked (<a href="/findings/pl-018">PL-018</a>).</li>
+  <li><strong>Anonymous sign-ins off</strong> unless you use them. Anonymous users get the <code>authenticated</code> role, so every policy for signed-in users applies to them.</li>
+  <li><strong>OTP expiry of 3600 seconds or less</strong>, and custom SMTP, both on the production checklist.</li>
+  <li><strong>Roles never read from <code>user_metadata</code>.</strong> Supabase’s RLS page says users can update it themselves. Put roles in <code>app_metadata</code> (<a href="/findings/pl-019">PL-019</a>, <a href="/learn/user-metadata-vs-app-metadata">guide</a>).</li>
+</ul>
+[[CODE check-9-user-metadata.sql]]
+select schemaname, tablename, policyname, cmd, qual, with_check
+from pg_policies
+where qual ilike '%user_metadata%' or with_check ilike '%user_metadata%';
+[[/CODE]]
+<p>Sign-up controls (domain allow-lists, invite-only, enumeration) are in <a href="/learn/supabase-sign-up-security">Supabase sign-up security</a>.</p>
+
+<h2 id="incidents">What have real incidents and studies shown, and how do I check mine in two minutes?</h2>
+<p>Supabase’s security page describes its controls and a security newsletter but publishes no list of incidents, so we cite none here. What has been measured is the customer half. In the <a href="/research/1-in-4">PatchLabs study</a>, 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data on the 24 Nov 2026 re-check (65 to anyone with the public key, 32 to any signed-in user). The causes were access-rule patterns of the kind checks 2 to 4 look for (<a href="/learn/lovable-apps-expose-data-study">the study explained</a>).</p>
+<p><strong>Check 10: run the Security Advisor, then test.</strong> Open Advisors, Security Advisor in the dashboard, or run <code>supabase db advisors --type security</code>. It flags RLS off, exposed <code>auth.users</code>, views that bypass RLS and policies that read <code>user_metadata</code> (<a href="/learn/supabase-security-advisor-warnings">what each warning means</a>). For the two-minute version, paste a public repo into the free <a href="/tools/rls-check">RLS check</a>: it reads <code>supabase/migrations</code> and lists which tables a visitor or a signed-in stranger could read. For the wider pre-launch list, see the <a href="/learn/vibe-coded-app-security-checklist">vibe-coded app checklist</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>What are Supabase RLS best practices?</h3>
+<p>Enable RLS on every exposed table, write one policy per command scoped to a role (<code>to authenticated</code>, not the default <code>public</code>), compare the owner column with <code>(select auth.uid())</code>, give update policies both <code>using</code> and <code>with check</code>, and test each table as a visitor, a stranger and the owner. Never use <code>using (true)</code> on personal data.</p>
+<h3>Has Supabase had a security breach?</h3>
+<p>Supabase’s own security page lists no incidents, so we do not infer any. What has been measured, as in the study above, is the customer half: tables with RLS off and policies that let the wrong people read.</p>
+<h3>Is the Security Advisor enough?</h3>
+<p>It is the right first step and it is free. It reads your schema and settings, so it cannot tell you whether a stranger can actually read a row. Pair it with a test as each identity.</p>
+<h3>Does RLS cover TRUNCATE?</h3>
+<p>No. PostgreSQL’s docs say whole-table operations such as <code>TRUNCATE</code> are not subject to row security. Revoke it from <code>anon</code> and <code>authenticated</code>, as in check 4.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://supabase.com/docs/guides/deployment/shared-responsibility-model">Supabase docs: Shared responsibility model</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/security/production-checklist">Supabase docs: Production security checklist</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/platform/network-restrictions">Supabase docs: Network restrictions</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/api/securing-your-api">Supabase docs: Securing your API</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/database/secure-data">Supabase docs: Securing your data</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/storage/buckets/fundamentals">Supabase docs: Storage buckets</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/auth/general-configuration">Supabase docs: Auth general configuration</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/auth/auth-anonymous">Supabase docs: Anonymous sign-ins</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase docs: Database advisors</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/reference/cli/supabase-db-advisors">Supabase CLI: supabase db advisors</a> (checked 22 Dec 2026)</li>
+<li><a href="https://supabase.com/security">Supabase: Security</a> (checked 22 Dec 2026)</li>
+<li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL docs: Row Security Policies</a> (checked 22 Dec 2026)</li>
+</ul>

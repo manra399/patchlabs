@@ -89,6 +89,14 @@ In my Supabase app auth.uid() is null when this query runs, so RLS returns no ro
 <p>Yes. It runs as service_role, which has bypassrls. In our lab it returned every user's rows. Keep it, and the new secret key, on the server only. Supabase notes it follows the user's policies if the request also carries a user's access token.</p>
 <h3>Why is auth.uid() null in my Edge Function?</h3>
 <p>The function's Supabase client isn't sending the caller's access token. Create the client with the request's Authorization header so queries run as that user, or check the caller yourself before using the service role.</p>
+<h3>Why is auth.uid() null after I changed JWT signing keys (ES256 or RS256)?</h3>
+<p>Rule out the causes above first, then check whether the request still carries a token the Data API, Storage or Realtime accepts as a user's. Call <code>auth.jwt()</code> from the place the query runs: <code>"role": "anon"</code> with no <code>sub</code> means the user's token is not being accepted or sent. Update your client libraries after a key change and re-check each service.</p>
+<h3>Why is my user null on the server in Next.js or SvelteKit?</h3>
+<p>The server client has not been given the user's session cookies, or the route runs before the middleware has refreshed them, so the request goes out as <code>anon</code>. Fix the cookie handling so the client carries the session, and check the user with <code>getUser()</code>, not <code>getSession()</code>.</p>
+<h3>Why does auth.uid() = user_id return false (uuid vs text)?</h3>
+<p><code>auth.uid()</code> returns a <code>uuid</code>, so comparing it with a text column or a Storage folder name needs a cast on one side, such as <code>auth.uid()::text</code>. An error like "operator does not exist" points to this. A user id from another sign-in provider that is not a uuid cannot be cast at all.</p>
+<h3>Why does RLS work in the SQL editor but not from my app?</h3>
+<p>The SQL editor runs as <code>postgres</code>, which skips RLS, so every query appears to work there. Your app runs as <code>anon</code> or <code>authenticated</code>, where the policies apply. Test with <code>set local role</code> and <code>request.jwt.claims</code> as shown above, or call through the API.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>

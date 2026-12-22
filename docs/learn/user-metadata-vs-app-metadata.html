@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"user_metadata vs app_metadata: where to store roles in Supabase","description":"Users can edit their own Supabase user_metadata, so never use it for roles. How app_metadata and a roles table work, with policies, server code and a fix for existing apps.","datePublished":"2026-11-10","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/user-metadata-vs-app-metadata"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"user_metadata vs app_metadata: where to store roles in Supabase","item":"https://patchlabs.dev/learn/user-metadata-vs-app-metadata"}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"user_metadata vs app_metadata: where to store roles in Supabase","description":"Users can edit their own Supabase user_metadata, so never use it for roles. How app_metadata and a roles table work, with policies, server code and a fix for existing apps.","datePublished":"2026-11-10","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/user-metadata-vs-app-metadata"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"user_metadata vs app_metadata: where to store roles in Supabase","item":"https://patchlabs.dev/learn/user-metadata-vs-app-metadata"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I do role-based access (RBAC) with a roles table or custom claims?","acceptedAnswer":{"@type":"Answer","text":"Keep roles where users cannot write them: app_metadata , or a roles table with its own RLS, optionally exposed as a claim in the token by a Supabase auth hook. Never use user_metadata ( PL-019 ). Supabase's custom claims and RBAC guide, linked below, covers the hook."}},{"@type":"Question","name":"Why does the docs example using user_metadata in a policy not work, and should I use it?","acceptedAnswer":{"@type":"Answer","text":"Do not use it for authorisation, because users can edit their own user_metadata ( PL-019 ). Use app_metadata , which only your server can set, or a roles table."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,7 @@
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
@@ -157,6 +158,8 @@
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -169,6 +172,7 @@
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata" aria-current="page">user_metadata vs app_metadata</a></li>
@@ -176,12 +180,16 @@
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -197,6 +205,7 @@
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -212,7 +221,7 @@
       <p class="lede">Never store roles, plans or anything that grants access in Supabase’s <code>user_metadata</code>: every user can change their own with one call from the browser. Use <code>app_metadata</code>, which only your server can write, or a roles table that users can’t write, and check that in your policies.</p>
       <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 10 Nov 2026</span><span>4 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li><code>user_metadata</code> (<code>raw_user_meta_data</code>) is set by the user, at sign-up and later with <code>updateUser</code>. Fine for a name or avatar.</li><li><code>app_metadata</code> (<code>raw_app_meta_data</code>) needs the service role key to change. Fine for a role that rarely changes.</li><li>A roles table plus a <code>has_role()</code> helper takes effect immediately and is easier to audit.</li><li>Both metadata objects are in the JWT, so a policy can read either: make sure it reads the right one.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#difference">The difference in one table</a></li><li><a href="#attack">What “users can edit it” means in practice</a></li><li><a href="#find">Find it in your project</a></li><li><a href="#option-a">Option A: app_metadata</a></li><li><a href="#option-b">Option B: a roles table and has_role()</a></li><li><a href="#migrate">Fixing an app that already uses user_metadata</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#difference">The difference in one table</a></li><li><a href="#attack">What “users can edit it” means in practice</a></li><li><a href="#find">Find it in your project</a></li><li><a href="#option-a">Option A: app_metadata</a></li><li><a href="#option-b">Option B: a roles table and has_role()</a></li><li><a href="#migrate">Fixing an app that already uses user_metadata</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="difference">The difference in one table</h2>
 <div class="table-wrap"><table class="table compact">
   <thead><tr><th scope="col"></th><th scope="col">user_metadata</th><th scope="col">app_metadata</th></tr></thead>
@@ -329,6 +338,12 @@ create policy "Admins read all profiles" on public.profiles
   <li><a href="https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac">Supabase: custom claims and role-based access control</a></li>
   <li><a href="https://supabase.com/docs/guides/database/database-advisors">Supabase: database advisors (lint 0015)</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I do role-based access (RBAC) with a roles table or custom claims?</h3>
+<p>Keep roles where users cannot write them: <code>app_metadata</code>, or a roles table with its own RLS, optionally exposed as a claim in the token by a Supabase auth hook. Never use <code>user_metadata</code> (<a href="/findings/pl-019">PL-019</a>). Supabase's custom claims and RBAC guide, linked below, covers the hook.</p>
+<h3>Why does the docs example using user_metadata in a policy not work, and should I use it?</h3>
+<p>Do not use it for authorisation, because users can edit their own <code>user_metadata</code> (<a href="/findings/pl-019">PL-019</a>). Use <code>app_metadata</code>, which only your server can set, or a roles table.</p>
       <h2 id="related-findings" class="l-rel-h">Related findings</h2>
       <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
       <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-019"><span class="n-big">PL-019</span><h3>Access decided by user_metadata, which users can edit</h3></a><a class="card link" href="/findings/pl-013"><span class="n-big">PL-013</span><h3>Users can make themselves admin</h3></a><a class="card link" href="/findings/pl-020"><span class="n-big">PL-020</span><h3>Admin check only in the browser</h3></a></div>
@@ -351,11 +366,11 @@ create policy "Admins read all profiles" on public.profiles
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
       </div>
       <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 10 Nov 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20user-metadata-vs-app-metadata">Tell us</a>.</p>
-      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-lock-column-rls" rel="prev"><span>Previous guide</span>How do I stop users changing one column, like price or status, in Supabase?</a><a class="next" href="/learn/secure-supabase-edge-functions" rel="next"><span>Next guide</span>How to secure Supabase Edge Functions</a></nav>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt" rel="prev"><span>Previous guide</span>Using Clerk, NextAuth, Better Auth, Prisma or Drizzle with Supabase: does RLS still protect your rows?</a><a class="next" href="/learn/secure-supabase-edge-functions" rel="next"><span>Next guide</span>How to secure Supabase Edge Functions</a></nav>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#difference">The difference in one table</a></li><li><a href="#attack">What “users can edit it” means in practice</a></li><li><a href="#find">Find it in your project</a></li><li><a href="#option-a">Option A: app_metadata</a></li><li><a href="#option-b">Option B: a roles table and has_role()</a></li><li><a href="#migrate">Fixing an app that already uses user_metadata</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+      <ul><li><a href="#difference">The difference in one table</a></li><li><a href="#attack">What “users can edit it” means in practice</a></li><li><a href="#find">Find it in your project</a></li><li><a href="#option-a">Option A: app_metadata</a></li><li><a href="#option-b">Option B: a roles table and has_role()</a></li><li><a href="#migrate">Fixing an app that already uses user_metadata</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

@@ -83,3 +83,7 @@ npm audit fix
   <li><a href="https://osv.dev">OSV: open source vulnerability database</a></li>
   <li><a href="https://google.github.io/osv-scanner/">osv-scanner</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>How do I fix the @supabase/ssr cookie vulnerability (cookie below 0.7.0)?</h3>
+<p>Run <code>npm ls cookie</code> to see which package pulls it in, then update <code>@supabase/ssr</code> to its latest version. If the old <code>cookie</code> still appears, force a fixed version with <code>overrides</code>, then run <code>npm audit</code> and test sign-in again.</p>

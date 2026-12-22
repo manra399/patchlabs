@@ -1,0 +1,250 @@
+<!--
+title: Supabase RLS with Clerk, NextAuth, Better Auth or a custom JWT: what to check so data stays private | PatchLabs
+description: Clerk, Auth.js, Better Auth or your own JWT with Supabase: why auth.uid() fails on text ids, the policy to use instead, and why Prisma and Drizzle skip RLS.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Using Clerk, NextAuth, Better Auth, Prisma or Drizzle with Supabase: does RLS still protect your rows?","description":"Clerk, Auth.js, Better Auth or your own JWT with Supabase: why auth.uid() fails on text ids, the policy to use instead, and why Prisma and Drizzle skip RLS.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-rls-clerk-nextauth-custom-jwt"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Using Clerk, NextAuth, Better Auth, Prisma or Drizzle with Supabase: does RLS still protect your rows?","item":"https://patchlabs.dev/learn/supabase-rls-clerk-nextauth-custom-jwt"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Supabase RLS not working with my custom JWT?","acceptedAnswer":{"@type":"Answer","text":"Usually one of three things: the token isn’t from a provider Supabase trusts (asymmetric key with a kid , added as third-party auth), it has no role claim so it runs as anon , or the policy calls auth.uid() on an id that isn’t a uuid."}},{"@type":"Question","name":"Do I need Better Auth or Drizzle to generate uuid ids for Supabase?","acceptedAnswer":{"@type":"Answer","text":"No. Keep the id as text and compare it with auth.jwt()->>'sub' . Changing ids to uuids only matters if you want auth.uid() , and it doesn’t change who can read what."}},{"@type":"Question","name":"Can Postgres RLS protect application-level users that Supabase doesn’t know about?","acceptedAnswer":{"@type":"Answer","text":"Yes, if each request runs as a non-bypass role with that user’s claims set in the transaction. A connection as postgres or a bypassrls user ignores the policies."}},{"@type":"Question","name":"How do I combine Clerk organisation roles with Supabase RLS and storage?","acceptedAnswer":{"@type":"Answer","text":"Use Clerk’s organisation claims in the policy ( org_id , org_role , or the o object in newer tokens), and scope storage by a folder named after the user or organisation id."}},{"@type":"Question","name":"Why doesn’t RLS work from my Python client with a JWT?","acceptedAnswer":{"@type":"Answer","text":"Check the request sends the user’s token as the bearer and the publishable key as apikey . A client created with the secret key, or a direct database connection, skips RLS."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt" aria-current="page">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">RLS with Clerk, NextAuth or a custom JWT</li></ol></nav>
+      <p class="lab">Supabase database</p>
+      <h1>Using Clerk, NextAuth, Better Auth, Prisma or Drizzle with Supabase: does RLS still protect your rows?</h1>
+      <p class="lede">Yes, but only for requests that reach Supabase’s Data API carrying a token Supabase trusts, and only if your policies read the user id the right way. With Clerk, Firebase Auth, Auth0, Cognito, WorkOS or another OIDC provider set up as third-party auth, compare <code>auth.jwt()-&gt;&gt;'sub'</code> with a <code>text</code> column, because <code>auth.uid()</code> casts the id to a uuid and fails on ids like <code>user_2…</code>. Queries from Prisma or Drizzle over a database connection usually skip RLS altogether.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 22 Dec 2026</span><span>7 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Supabase trusts third-party tokens only if they are signed with an asymmetric key, carry a <code>kid</code>, and have a <code>role</code> claim. Without <code>role</code>, requests run as <code>anon</code>.</li><li>In our Postgres 17 lab, <code>auth.uid()</code> with a Clerk-style id failed with <code>invalid input syntax for type uuid</code>, and so did every query on a table whose policy used it.</li><li>A policy on <code>(select auth.jwt()-&gt;&gt;'sub') = user_id</code> with a <code>text</code> column gave each user only their own row and blocked a row inserted in someone else’s name.</li><li>Connected as <code>postgres</code>, or as the <code>bypassrls</code> user Supabase’s Prisma guide creates, the same table returned every row.</li><li>Auth.js and Better Auth are not on Supabase’s provider list. Signing your own tokens with the project’s JWT secret is a pattern Supabase now discourages.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#does-rls-work">Does RLS work when users are not in Supabase Auth?</a></li><li><a href="#uuid-vs-text">Why does auth.uid() fail with a Clerk or NextAuth user id (uuid vs text)?</a></li><li><a href="#policy">What policy should read the user id from the JWT instead?</a></li><li><a href="#orm">Why do Prisma and Drizzle connections skip RLS?</a></li><li><a href="#test">How do I test it as two different users?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="does-rls-work">Does RLS work when users are not in Supabase Auth?</h2>
+<p>RLS doesn’t care where the user came from. It sees the role the request runs as and the claims in its token. So the questions are whether the request carries a token Supabase accepts, and whether the query goes through the Data API at all.</p>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Setup</th><th scope="col">Does RLS apply?</th><th scope="col">What to check</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clerk, Firebase Auth, Auth0, AWS Cognito or WorkOS as third-party auth</th><td>Yes, for Data API requests that carry the user’s token</td><td>The integration is added in Supabase; tokens carry <code>role: authenticated</code>; policies use <code>auth.jwt()-&gt;&gt;'sub'</code></td></tr>
+<tr><th scope="row">Any other provider through “Custom OIDC”</th><td>Yes, if it meets the requirements</td><td>An HTTPS issuer discovery URL, asymmetric signing with a <code>kid</code>, a <code>role</code> claim</td></tr>
+<tr><th scope="row">Auth.js (NextAuth) or Better Auth signing tokens with the project’s JWT secret</th><td>Yes, while the legacy secret is trusted</td><td>Supabase discourages this; the tokens stop working when the legacy secret is revoked</td></tr>
+<tr><th scope="row">Prisma, Drizzle or any direct Postgres connection</th><td>Usually no</td><td>Which role the connection uses; see below</td></tr>
+</tbody>
+</table></div>
+<p>For a supported provider, pass its token to supabase-js with the <code>accessToken</code> option, as Supabase’s and Clerk’s guides show. Clerk’s Supabase integration adds the <code>role</code> claim for you. The older Clerk “JWT template” route is deprecated: Supabase’s Clerk page says sharing your project’s JWT secret with a third party is “a problematic security practice”.</p>
+<div class="code"><div class="code-bar"><span class="name">lib/supabase.ts (Clerk, browser)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>import { createClient } from '@supabase/supabase-js';
+
+<span class="c">// session comes from Clerk's useSession()</span>
+export function supabaseFor(session: { getToken(): Promise&lt;string | null&gt; } | null | undefined) {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { accessToken: async () =&gt; session?.getToken() ?? null },
+  );
+}</code></pre></div>
+<p>Auth.js and Better Auth are not on Supabase’s third-party list. The Auth.js Supabase adapter page shows signing a Supabase token with <code>SUPABASE_JWT_SECRET</code> in the session callback. Supabase’s signing keys page calls that shared secret “not recommended” and warns it can be used to impersonate your users if it leaks. If your auth server can publish an OIDC discovery document with asymmetric keys and a <code>role</code> claim, use Custom OIDC instead. Otherwise, keep data access on your server and treat it like the Prisma case below.</p>
+
+<h2 id="uuid-vs-text">Why does auth.uid() fail with a Clerk or NextAuth user id (uuid vs text)?</h2>
+<p>Supabase’s Custom OIDC page says it directly: <code>auth.uid()</code> casts <code>sub</code> to <code>uuid</code>, so it fails if your provider issues ids that are not uuids. Clerk ids look like <code>user_2…</code>. We rebuilt it on Postgres 17 with a stand-in for <code>auth.uid()</code> that casts the same way:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 22 Dec 2026 (Postgres 17.11)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code><span class="c">-- claims {"sub":"user_2AliceAAAA","role":"authenticated"}</span>
+select auth.uid();
+ERROR:  invalid input syntax for type uuid: "user_2AliceAAAA"
+<span class="c">-- policy: using ((select auth.uid())::text = user_id)</span>
+select count(*) from notes;
+ERROR:  invalid input syntax for type uuid: "user_2AliceAAAA"</code></pre></div>
+<p>The whole query fails, so the app shows an error or an empty list, and the quick “fix” people reach for is a policy with <code>using (true)</code> or switching RLS off. Don’t. The id doesn’t need to be a uuid; the column type and the function need to match it.</p>
+<p>If you also use Supabase Auth, or more than one provider, Supabase notes that <code>sub</code> values from different issuers can collide. Add a restrictive policy that checks <code>iss</code>, as in the next section.</p>
+
+<h2 id="policy">What policy should read the user id from the JWT instead?</h2>
+<p>Store the provider’s id in a <code>text</code> column, default it from the token, and compare with <code>auth.jwt()-&gt;&gt;'sub'</code>. This follows Clerk’s and Supabase’s examples:</p>
+<div class="code"><div class="code-bar"><span class="name">supabase/migrations/…_notes.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>create table public.notes (
+  id bigint generated always as identity primary key,
+  body text not null,
+  user_id text not null default (auth.jwt() -&gt;&gt; 'sub')
+);
+alter table public.notes enable row level security;
+
+create policy "read own notes" on public.notes
+  for select to authenticated
+  using ((select auth.jwt() -&gt;&gt; 'sub') = user_id);
+
+create policy "insert own notes" on public.notes
+  for insert to authenticated
+  with check ((select auth.jwt() -&gt;&gt; 'sub') = user_id);
+
+<span class="c">-- Only if you trust more than one issuer</span>
+create policy "trusted issuers only" on public.notes
+  as restrictive to authenticated
+  using ((select auth.jwt() -&gt;&gt; 'iss') in ('https://YOUR-CLERK-DOMAIN', 'https://YOUR-REF.supabase.co/auth/v1'));</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>as user_2AliceAAAA:   alice: invoice 1          (1 row)
+as user_2BobBBBBBB:   bob: invoice 2            (1 row)
+as anon:              0 rows
+bob inserts a row with user_id = alice:   ERROR: new row violates row-level security policy</code></pre></div>
+<p>For Clerk organisations, Supabase’s Clerk page shows policies that compare <code>organization_id</code> with <code>auth.jwt()-&gt;&gt;'org_id'</code> (or <code>auth.jwt()-&gt;'o'-&gt;&gt;'id'</code> in newer tokens) and check <code>org_role</code> for admins. Decide access only from claims your provider sets, never from data the user can edit (<a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a> explains the Supabase version of this trap). For team tables, see <a href="/learn/supabase-multi-tenant-rls">multi-tenant RLS</a>.</p>
+<p>Storage works the same way. Put each user’s files under a folder named after their id and check it with <code>(storage.foldername(name))[1] = (select auth.jwt()-&gt;&gt;'sub')</code>. <a href="/learn/supabase-storage-policies">Storage policies</a> has the full set.</p>
+
+<h2 id="orm">Why do Prisma and Drizzle connections skip RLS?</h2>
+<p>Because they connect to Postgres directly, not through the Data API, and usually as a role that bypasses RLS. Supabase’s roles page says <code>postgres</code>, the role you connect as with your database password, can bypass row level security. Its Prisma guide creates a dedicated <code>prisma</code> user with <code>bypassrls</code>. Neither connection carries a user’s token, so policies never see who is asking.</p>
+<div class="code"><div class="code-bar"><span class="name">lab output</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>connected as postgres:                         2 rows (everyone's)
+connected as prisma (bypassrls, per the guide): 2 rows (everyone's)
+same connection, in a transaction:
+  set_config('request.jwt.claims', '{"sub":"user_2BobBBBBBB","role":"authenticated"}', true)
+  set local role authenticated
+  select from notes:                           1 row (bob's)</code></pre></div>
+<p>That leaves two safe patterns:</p>
+<ol>
+  <li><strong>Your server code is the access control.</strong> Every query that touches user data filters by the user id from a token your server has verified, never from the request body or URL. Supabase RLS isn’t protecting these queries, so a missing filter is a leak (<a href="/findings/pl-043">PL-043</a>). If nothing uses the Data API, Supabase’s Prisma guide suggests turning it off.</li>
+  <li><strong>Run user queries as the user.</strong> Drizzle’s RLS docs show a wrapper that opens a transaction, sets <code>request.jwt.claims</code>, runs <code>set local role</code>, then your query. Fill the claims only from a token you have verified with your provider’s SDK, never from one you merely decoded.</li>
+</ol>
+<p>A separate read-only role for reporting tools is a different case: <a href="/learn/supabase-read-only-integration-role">a read-only role for an integration</a> covers it.</p>
+
+<h2 id="test">How do I test it as two different users?</h2>
+<p>First in SQL, inside a transaction that rolls back, the same way as <a href="/learn/rls-policies-explained">RLS policies explained</a> but with text ids:</p>
+<div class="code"><div class="code-bar"><span class="name">two-users.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"user_A_ID","role":"authenticated"}';
+select count(*) from public.notes;                          -- only A's rows
+select count(*) from public.notes where user_id = 'user_B_ID';   -- must be 0
+rollback;</code></pre></div>
+<p>Then through the API, which is what a stranger would use. Sign in as test account A, get A’s token (with Clerk, <code>await window.Clerk.session.getToken()</code> in the browser console), and ask for B’s rows:</p>
+<div class="code"><div class="code-bar"><span class="name">as-user-a.sh</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>curl "https://YOUR-REF.supabase.co/rest/v1/notes?user_id=eq.user_B_ID&amp;select=*" \
+  -H "apikey: YOUR_PUBLISHABLE_KEY" -H "Authorization: Bearer $TOKEN_A"
+<span class="c"># [] is right. Any of B's rows is a leak.</span></code></pre></div>
+<p>Also send a request with a token that has no <code>role</code> claim: it should behave like a signed-out visitor. A policy that only checks “signed in” passes the first test and fails the second user. That pattern, any signed-in user reading every row, is <a href="/findings/pl-002">PL-002</a>; it is one of the patterns behind the PatchLabs study, where 97 of 318 public Lovable and Supabase apps (31%) let the wrong people read personal data on the 24 Nov 2026 re-check. If <code>auth.uid()</code> is null rather than failing, see <a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why is Supabase RLS not working with my custom JWT?</h3>
+<p>Usually one of three things: the token isn’t from a provider Supabase trusts (asymmetric key with a <code>kid</code>, added as third-party auth), it has no <code>role</code> claim so it runs as <code>anon</code>, or the policy calls <code>auth.uid()</code> on an id that isn’t a uuid.</p>
+<h3>Do I need Better Auth or Drizzle to generate uuid ids for Supabase?</h3>
+<p>No. Keep the id as <code>text</code> and compare it with <code>auth.jwt()-&gt;&gt;'sub'</code>. Changing ids to uuids only matters if you want <code>auth.uid()</code>, and it doesn’t change who can read what.</p>
+<h3>Can Postgres RLS protect application-level users that Supabase doesn’t know about?</h3>
+<p>Yes, if each request runs as a non-bypass role with that user’s claims set in the transaction. A connection as <code>postgres</code> or a <code>bypassrls</code> user ignores the policies.</p>
+<h3>How do I combine Clerk organisation roles with Supabase RLS and storage?</h3>
+<p>Use Clerk’s organisation claims in the policy (<code>org_id</code>, <code>org_role</code>, or the <code>o</code> object in newer tokens), and scope storage by a folder named after the user or organisation id.</p>
+<h3>Why doesn’t RLS work from my Python client with a JWT?</h3>
+<p>Check the request sends the user’s token as the bearer and the publishable key as <code>apikey</code>. A client created with the secret key, or a direct database connection, skips RLS.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://supabase.com/docs/guides/auth/third-party/overview">Supabase: Third-party auth</a> (checked 22 Dec 2026): supported providers, asymmetric keys with <code>kid</code>.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/third-party/clerk">Supabase: Clerk</a> (checked 22 Dec 2026): <code>role</code> claim, <code>accessToken</code>, organisation policies, deprecated JWT template.</li>
+  <li><a href="https://supabase.com/docs/guides/auth/third-party/custom-oidc">Supabase: Custom OIDC provider</a> (checked 22 Dec 2026): requirements, <code>auth.uid()</code> casts to uuid, <code>iss</code> policy.</li>
+  <li><a href="https://clerk.com/docs/guides/development/integrations/databases/supabase">Clerk: Integrate Supabase with Clerk</a> (checked 22 Dec 2026): text <code>user_id</code> and <code>auth.jwt()-&gt;&gt;'sub'</code> policies.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase: Row Level Security</a> (checked 22 Dec 2026): <code>auth.jwt()</code>, bypassing RLS.</li>
+  <li><a href="https://supabase.com/docs/guides/database/postgres/roles">Supabase: Postgres roles</a> (checked 22 Dec 2026): <code>postgres</code> bypasses RLS.</li>
+  <li><a href="https://supabase.com/docs/guides/database/prisma">Supabase: Prisma</a> (checked 22 Dec 2026): <code>prisma</code> user with <code>bypassrls</code>; turning the Data API off.</li>
+  <li><a href="https://orm.drizzle.team/docs/rls">Drizzle: Row-Level Security</a> (checked 22 Dec 2026): the transaction wrapper.</li>
+  <li><a href="https://authjs.dev/getting-started/adapters/supabase">Auth.js: Supabase adapter</a> (checked 22 Dec 2026) and <a href="https://supabase.com/docs/guides/auth/signing-keys">Supabase: JWT signing keys</a> (checked 22 Dec 2026).</li>
+  <li>Lab, 22 Dec 2026: Postgres 17.11 in a throwaway container with Supabase-style <code>anon</code> and <code>authenticated</code> roles and stand-ins for <code>auth.uid()</code> and <code>auth.jwt()</code>. Our <code>postgres</code> is a superuser; Supabase’s has bypass privileges; both skip RLS. Synthetic data only.</li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3></a><a class="card link" href="/findings/pl-019"><span class="n-big">PL-019</span><h3>Access decided by user_metadata, which users can edit</h3></a><a class="card link" href="/findings/pl-020"><span class="n-big">PL-020</span><h3>Admin check only in the browser</h3></a><a class="card link" href="/findings/pl-043"><span class="n-big">PL-043</span><h3>API route reads or changes a record by id with no sign-in check</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your migrations for this, free.</h2>
+        <p>Paste a public GitHub repo. The free RLS check reads its <code>supabase/migrations</code> and flags tables with RLS off or no policies, always-true policies, update policies with no <code>WITH CHECK</code>, <code>SECURITY DEFINER</code> functions anyone can call or with no fixed <code>search_path</code>, views that skip RLS and public buckets. It never connects to your database.</p>
+        <form class="repo-form one" action="/tools/rls-check" method="get">
+          <div class="in">
+            <label class="sr-only" for="rls-supabase-rls-clerk">Public GitHub repo</label>
+            <input id="rls-supabase-rls-clerk" name="repo" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <button class="btn primary" type="submit">Run the free RLS check</button>
+        </form>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Reads migration files only</span><span><a href="/tools/rls-check">How it works</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 22 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20supabase-rls-clerk-nextauth-custom-jwt">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/supabase-lock-column-rls" rel="prev"><span>Previous guide</span>How do I stop users changing one column, like price or status, in Supabase?</a><a class="next" href="/learn/user-metadata-vs-app-metadata" rel="next"><span>Next guide</span>user_metadata vs app_metadata: where to store roles in Supabase</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#does-rls-work">Does RLS work when users are not in Supabase Auth?</a></li><li><a href="#uuid-vs-text">Why does auth.uid() fail with a Clerk or NextAuth user id (uuid vs text)?</a></li><li><a href="#policy">What policy should read the user id from the JWT instead?</a></li><li><a href="#orm">Why do Prisma and Drizzle connections skip RLS?</a></li><li><a href="#test">How do I test it as two different users?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

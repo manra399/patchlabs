@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js"></script>
 <script src="/assets/site.js" defer></script>
-<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase Realtime security: keep private rows out of subscriptions","description":"How Supabase Realtime decides who receives database changes, why a loose read policy streams private rows, and how to check and fix published tables.","datePublished":"2026-11-10","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-realtime-security"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase Realtime security: keep private rows out of subscriptions","item":"https://patchlabs.dev/learn/supabase-realtime-security"}]}]}</script>
+<link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Supabase Realtime security: keep private rows out of subscriptions","description":"How Supabase Realtime decides who receives database changes, why a loose read policy streams private rows, and how to check and fix published tables.","datePublished":"2026-11-10","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev","@id":"https://patchlabs.dev/#organization","alternateName":["patchlabs.dev","PatchLabs.dev"],"sameAs":["https://www.linkedin.com/company/patchlabsdev","https://github.com/manra399/patchlabs","https://github.com/manra399/patchlabs-cli","https://github.com/manra399/supabase-rls-labs","https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs","https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs"]},"mainEntityOfPage":"https://patchlabs.dev/learn/supabase-realtime-security"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Supabase Realtime security: keep private rows out of subscriptions","item":"https://patchlabs.dev/learn/supabase-realtime-security"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do Realtime subscriptions stop receiving events when I turn on RLS?","acceptedAnswer":{"@type":"Answer","text":"With RLS on, Postgres Changes sends a row only if the subscribing user could read it, so the table needs a select policy for that user's role. Also make sure the signed-in user's token is the one the Realtime connection uses, or it subscribes as anon . Do not fix it with using (true) ."}},{"@type":"Question","name":"Does Realtime work with a custom JWT (Clerk, NextAuth)?","acceptedAnswer":{"@type":"Answer","text":"Only if Realtime is given a token it can verify, so that auth.uid() resolves to the user. Otherwise RLS sees the subscriber as anon and sends nothing to a table with owner-only policies."}},{"@type":"Question","name":"Can I stop reads but still allow live updates to the same users?","acceptedAnswer":{"@type":"Answer","text":"No, because Postgres Changes uses the same select permission, so live updates reveal what a select would. For events you do not want tied to table reads, use private Broadcast channels with their own policies."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -138,6 +138,7 @@
 <li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
 <li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
 <li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
 <li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
 <li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
 <li><a href="/learn/supabase-realtime-security" aria-current="page">Realtime security</a></li>
@@ -157,6 +158,8 @@
 <li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
 <li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
 <li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
 <li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
 <li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
 <li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
@@ -169,6 +172,7 @@
 <li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
 <li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
 <li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
 </ul>
 <h2>Auth and server code</h2><ul>
 <li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
@@ -176,12 +180,16 @@
 <li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
 <li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
 <li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
 <li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
 </ul>
 <h2>Keys and incidents</h2><ul>
 <li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
 <li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
 <li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
 <li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
 <li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
@@ -197,6 +205,7 @@
 <li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
 <li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
 <li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
 <li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
 <li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
 <li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
@@ -212,7 +221,7 @@
       <p class="lede">Supabase Realtime sends a table’s inserts and updates to a subscriber only if that subscriber could read the row under the table’s row level security policies, so a Realtime stream is exactly as private as the table’s read policy. If a published table’s policy is loose, or RLS is off, private rows stream to anyone who subscribes, the moment they are written.</p>
       <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 10 Nov 2026</span><span>4 min read</span></p>
       <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>A table streams changes when it is in the <code>supabase_realtime</code> publication (the dashboard’s Realtime switch adds it).</li><li>For each change, Realtime checks the subscriber’s own token against the table’s <code>SELECT</code> policies.</li><li>So fix the read policy, not the subscription. Client-side filters are not security.</li><li>Delete events can’t be checked against a deleted row; with RLS on they carry only the primary key.</li></ul></div>
-      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#how">How Postgres Changes decides who gets what</a></li><li><a href="#leak">How private rows end up streaming</a></li><li><a href="#check">Check which tables stream, and to whom</a></li><li><a href="#fix">Fix the read policy</a></li><li><a href="#filters">Filters are for efficiency, not security</a></li><li><a href="#deletes">Delete events</a></li><li><a href="#broadcast">Broadcast and Presence</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#how">How Postgres Changes decides who gets what</a></li><li><a href="#leak">How private rows end up streaming</a></li><li><a href="#check">Check which tables stream, and to whom</a></li><li><a href="#fix">Fix the read policy</a></li><li><a href="#filters">Filters are for efficiency, not security</a></li><li><a href="#deletes">Delete events</a></li><li><a href="#broadcast">Broadcast and Presence</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="how">How Postgres Changes decides who gets what</h2>
 <p>Realtime’s “Postgres Changes” feature reads your database’s change stream and forwards changes to browsers subscribed to a table. Only tables in the <code>supabase_realtime</code> publication take part. Turning on Realtime for a table in the dashboard, or running <code>alter publication supabase_realtime add table …</code> in a migration, adds it.</p>
 <p>For a table with row level security on, Realtime checks each change against each subscriber before sending it, using the subscriber’s JWT and the table’s <code>SELECT</code> policies: if that user couldn’t read the row with a normal query, they don’t receive it. For a table with RLS off, there is nothing to check, and every subscriber gets every change.</p>
@@ -285,6 +294,14 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
   <li><a href="https://supabase.com/docs/guides/realtime/authorization">Supabase: Realtime authorization</a></li>
   <li><a href="https://www.postgresql.org/docs/current/logical-replication-publication.html">PostgreSQL: publications</a></li>
 </ul>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Why do Realtime subscriptions stop receiving events when I turn on RLS?</h3>
+<p>With RLS on, Postgres Changes sends a row only if the subscribing user could read it, so the table needs a <code>select</code> policy for that user's role. Also make sure the signed-in user's token is the one the Realtime connection uses, or it subscribes as <code>anon</code>. Do not fix it with <code>using (true)</code>.</p>
+<h3>Does Realtime work with a custom JWT (Clerk, NextAuth)?</h3>
+<p>Only if Realtime is given a token it can verify, so that <code>auth.uid()</code> resolves to the user. Otherwise RLS sees the subscriber as <code>anon</code> and sends nothing to a table with owner-only policies.</p>
+<h3>Can I stop reads but still allow live updates to the same users?</h3>
+<p>No, because Postgres Changes uses the same <code>select</code> permission, so live updates reveal what a select would. For events you do not want tied to table reads, use private Broadcast channels with their own policies.</p>
       <h2 id="related-findings" class="l-rel-h">Related findings</h2>
       <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
       <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-016"><span class="n-big">PL-016 · coming</span><h3>Realtime sends private rows to subscribers</h3></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a></div>
@@ -311,7 +328,7 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#how">How Postgres Changes decides who gets what</a></li><li><a href="#leak">How private rows end up streaming</a></li><li><a href="#check">Check which tables stream, and to whom</a></li><li><a href="#fix">Fix the read policy</a></li><li><a href="#filters">Filters are for efficiency, not security</a></li><li><a href="#deletes">Delete events</a></li><li><a href="#broadcast">Broadcast and Presence</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+      <ul><li><a href="#how">How Postgres Changes decides who gets what</a></li><li><a href="#leak">How private rows end up streaming</a></li><li><a href="#check">Check which tables stream, and to whom</a></li><li><a href="#fix">Fix the read policy</a></li><li><a href="#filters">Filters are for efficiency, not security</a></li><li><a href="#deletes">Delete events</a></li><li><a href="#broadcast">Broadcast and Presence</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

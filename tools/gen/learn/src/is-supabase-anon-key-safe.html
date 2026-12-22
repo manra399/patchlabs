@@ -19,7 +19,7 @@ checked: 2026-11-11
 <thead><tr><th scope="col">Key</th><th scope="col">In browser code?</th><th scope="col">What it does</th></tr></thead>
 <tbody>
 <tr><th scope="row">Publishable key (<code>sb_publishable_…</code>)</th><td>Yes. Supabase docs: safe to expose online</td><td>Runs as <code>anon</code> or <code>authenticated</code>. Reaches only what RLS allows</td></tr>
-<tr><th scope="row"><code>anon</code> key (legacy)</th><td>Yes, under the same condition. Supabase describes it as the legacy version of the publishable key</td><td>Runs as <code>anon</code>. Supabase says it is deprecating the anon and service_role keys by the end of 2026</td></tr>
+<tr><th scope="row"><code>anon</code> key (legacy)</th><td>Yes, under the same condition. Supabase describes it as the legacy version of the publishable key</td><td>Runs as <code>anon</code>. Supabase says it is deprecating the anon and service_role keys in early 2027</td></tr>
 <tr><th scope="row">Secret key (<code>sb_secret_…</code>)</th><td>Never</td><td>Bypasses every RLS policy. Backend code only</td></tr>
 <tr><th scope="row"><code>service_role</code> key (legacy)</th><td>Never</td><td>The legacy version of the secret key. Same rule</td></tr>
 </tbody>
@@ -50,7 +50,7 @@ curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*&amp;limit=5" \
 
 <h2 id="faq">Questions people ask</h2>
 <h3>Is the anon key the same as the publishable key?</h3>
-<p>Not exactly. Supabase’s API keys page describes the anon key as the legacy version of the publishable key and says Supabase is deprecating the anon and service_role keys by the end of 2026. Both work at the same time until you disable the legacy ones. The same rule applies to both: RLS decides what they can read.</p>
+<p>Not exactly. Supabase’s API keys page describes the anon key as the legacy version of the publishable key and says Supabase is deprecating the anon and service_role keys in early 2027. Both work at the same time until you disable the legacy ones. The same rule applies to both: RLS decides what they can read.</p>
 <h3>Can someone read my whole database with the anon key?</h3>
 <p>Only the tables whose rules allow it. If RLS is off on a table, or a policy lets everyone read, they can read it. If RLS is on with owner-only policies, they get nothing. That is why every table needs testing.</p>
 <h3>Is it safe to commit the anon key to GitHub?</h3>
@@ -59,6 +59,10 @@ curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*&amp;limit=5" \
 <p>No. Supabase says a secret key bypasses every RLS policy and must stay in backend code you control. If you find one in client code, treat it as leaked and rotate it.</p>
 <h3>Why do AI app builders put the key in the code?</h3>
 <p>Because the browser needs it to reach the database. That is normal. The risk is not the key. It is the rules behind it, and tables created quickly can end up with none.</p>
+<h3>Is my NEXT_PUBLIC_ or VITE_ Supabase key visible in the browser?</h3>
+<p>Yes, by design, because variables with those prefixes are built into your public JavaScript. That is why the anon key must be safe to expose and RLS must hold. Never put the service key in a variable with one of those prefixes.</p>
+<h3>How do I rotate, regenerate or disable the Supabase anon key?</h3>
+<p>Rotating the key does not replace RLS, and it breaks deployed clients until they ship the new key. You cannot call the API without a public key, so "disabling" it in practice means removing the anon grants and policies on your tables. See the section above on whether to hide or rotate it.</p>
 
 <h2 id="sources">Sources</h2>
 <ul>

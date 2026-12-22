@@ -95,6 +95,8 @@ Supabase's Security Advisor shows "Function Search Path Mutable" for some of my 
 <p>No. In our lab an unqualified table name in a function with an empty search path still resolved to a temporary table created by another login. Qualified names closed it. The linter stops warning as soon as the path is pinned, so check the names yourself.</p>
 <h3>Why did my function break after setting search_path?</h3>
 <p>Names in the body are no longer found without a schema. Tables need public. in front and extension functions need extensions. in front. Built-in functions like now() keep working.</p>
+<h3>Does setting search_path slow my function or stop it from being inlined?</h3>
+<p>Possibly for a simple SQL function, because a function with its own <code>search_path</code> setting can no longer be inlined into the calling query. For a <code>SECURITY DEFINER</code> function the trade-off is acceptable, and a fixed <code>search_path</code> is the safe default.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>
