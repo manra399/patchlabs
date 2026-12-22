@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-007 Public storage bucket | PatchLabs findings</title>
+<title>Is my Supabase storage bucket public? Check and fix (PL-007) | PatchLabs findings</title>
 <meta name="description" content="PL-007: a Supabase storage bucket is set to public. When that exposes personal files, how to check, the fix PatchLabs writes and the test.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-007">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-007 Public storage bucket | PatchLabs findings">
+<meta property="og:title" content="Is my Supabase storage bucket public? Check and fix (PL-007) | PatchLabs findings">
 <meta property="og:description" content="PL-007: a Supabase storage bucket is set to public. When that exposes personal files, how to check, the fix PatchLabs writes and the test.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-007">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-007 Public storage bucket | PatchLabs findings">
+<meta name="twitter:title" content="Is my Supabase storage bucket public? Check and fix (PL-007) | PatchLabs findings">
 <meta name="twitter:description" content="PL-007: a Supabase storage bucket is set to public. When that exposes personal files, how to check, the fix PatchLabs writes and the test.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-007</span><span class="pill sev-medium">medium</span><span class="pill plain">Lab</span></div>
         <h1>Public storage bucket</h1>
         <p class="lede">Files in this bucket are served to anyone with the link. ID scans and invoices don't belong there.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-007 is the check for “Public storage bucket”. Who can exploit it: anyone with, or able to list, the file links. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I tell if my Supabase storage bucket is exposing private files?</strong> A public bucket serves its files to anyone with the link and no sign-in, which is wrong for ID documents, CVs or invoices, and worse if a broad read policy lets visitors list it. Make the bucket private, let each user read only their own folder, and use short-lived signed links.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone with, or able to list, the file links</dd></div>

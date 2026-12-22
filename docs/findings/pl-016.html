@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-016 Realtime sends private rows to subscribers | PatchLabs findings</title>
+<title>Supabase Realtime leaking private rows: check and fix (PL-016) | PatchLabs findings</title>
 <meta name="description" content="PL-016: a Supabase table in the supabase_realtime publication streams private rows because its read policy is too broad or RLS is off. How to check and fix it.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-016">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-016 Realtime sends private rows to subscribers | PatchLabs findings">
+<meta property="og:title" content="Supabase Realtime leaking private rows: check and fix (PL-016) | PatchLabs findings">
 <meta property="og:description" content="PL-016: a Supabase table in the supabase_realtime publication streams private rows because its read policy is too broad or RLS is off. How to check and fix it.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-016">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-016 Realtime sends private rows to subscribers | PatchLabs findings">
+<meta name="twitter:title" content="Supabase Realtime leaking private rows: check and fix (PL-016) | PatchLabs findings">
 <meta name="twitter:description" content="PL-016: a Supabase table in the supabase_realtime publication streams private rows because its read policy is too broad or RLS is off. How to check and fix it.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-016</span><span class="pill sev-high">high</span><span class="pill pending">coming · not tested yet</span></div>
         <h1>Realtime sends private rows to subscribers</h1>
         <p class="lede">A table is published to Realtime and its read policy is too broad, so new rows stream to people who shouldn't see them.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-016 is the check for “Realtime sends private rows to subscribers”. Who can exploit it: anyone the table's read policy lets in. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can Supabase Realtime send private rows to people who shouldn't see them?</strong> Yes, if a table is in the supabase_realtime publication and its read policy is too broad, new rows stream to anyone that policy lets in. Fix the read policy and the stream fixes itself, or take the table out of the publication if nothing in the app listens to it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone the table's read policy lets in</dd></div>

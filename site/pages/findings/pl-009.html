@@ -1,5 +1,5 @@
 <!--
-title: PL-009 AI, payment or database key in the code | PatchLabs findings
+title: OpenAI, Stripe or database key in my code: fix (PL-009) | PatchLabs findings
 description: PL-009: a secret AI, payment or database key is committed in the current code of an AI-built app. Which keys are secret, how to find them, and how to rotate and move them.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-009</span><span class="pill sev-high">high (depends on the key)</span><span class="pill plain">Code</span></div>
         <h1>AI, payment or database key in the code</h1>
         <p class="lede">A secret key for an AI, payment or database service is sitting in your current code, readable by anyone who can read the repo.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-009 is the check for “AI, payment or database key in the code”. Who can exploit it: anyone who can read the repo, or your site if it ships to the browser. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>What do I do if my OpenAI or Stripe secret key is in my code?</strong> Anyone who can read the repo, or your site if the key ships to the browser, can use that key as if it were you. Rotate it at the provider now, then move the call to a server such as a Supabase Edge Function and remove the key from the code.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High (depends on the key)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can read the repo, or your site if it ships to the browser</dd></div>

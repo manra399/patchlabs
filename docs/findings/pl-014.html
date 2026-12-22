@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-014 View skips row level security | PatchLabs findings</title>
+<title>Supabase view ignoring RLS: check and fix (PL-014) | PatchLabs findings</title>
 <meta name="description" content="PL-014: a view in a Supabase app runs with its owner's rights, so it ignores row level security on the tables beneath it. How to check, and the security_invoker fix.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-014">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-014 View skips row level security | PatchLabs findings">
+<meta property="og:title" content="Supabase view ignoring RLS: check and fix (PL-014) | PatchLabs findings">
 <meta property="og:description" content="PL-014: a view in a Supabase app runs with its owner's rights, so it ignores row level security on the tables beneath it. How to check, and the security_invoker fix.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-014">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-014 View skips row level security | PatchLabs findings">
+<meta name="twitter:title" content="Supabase view ignoring RLS: check and fix (PL-014) | PatchLabs findings">
 <meta name="twitter:description" content="PL-014: a view in a Supabase app runs with its owner's rights, so it ignores row level security on the tables beneath it. How to check, and the security_invoker fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-014</span><span class="pill sev-high">high (critical with personal data)</span><span class="pill pending">static check · lab proof coming</span></div>
         <h1>View skips row level security</h1>
         <p class="lede">Your table's policies are right, but a view on top of it runs as its owner and hands every row to the API.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-014 is the check for “View skips row level security”. Who can exploit it: anyone the view is granted to, often anon. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Why does my Supabase view show rows my row level security should hide?</strong> A Postgres view runs with its owner's privileges by default, and a table's owner skips its RLS, so the view can hand every row to anyone it is granted to, often anon. Make the view run as the caller with security_invoker and revoke it from roles that don't need it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High (critical with personal data)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone the view is granted to, often anon</dd></div>

@@ -1,5 +1,5 @@
 <!--
-title: PL-036 No Referrer-Policy | PatchLabs findings
+title: Missing Referrer-Policy header: check and fix (PL-036) | PatchLabs findings
 description: PL-036: no Referrer-Policy header. What the Referer header leaks from app URLs, why strict-origin-when-cross-origin is the right value, and how to set it on any host or with a meta tag.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-036</span><span class="pill sev-low">info</span><span class="pill plain">Live posture</span></div>
         <h1>No Referrer-Policy</h1>
         <p class="lede">Your page sends no Referrer-Policy, so the browser’s default decides how much of your URLs other sites see.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-036 is the check for “No Referrer-Policy”. Who can exploit it: the sites your pages link to or load files from. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Do I need a Referrer-Policy header, and what should I set it to?</strong> If you don't set one, the browser's default decides how much of your URLs other sites see, and current browsers send only your domain, so the risk is small. Send Referrer-Policy: strict-origin-when-cross-origin, or no-referrer if pages carry secrets in their URLs.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Info</dd></div>
           <div><dt>Who can exploit it</dt><dd>The sites your pages link to or load files from</dd></div>

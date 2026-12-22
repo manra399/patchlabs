@@ -1,5 +1,5 @@
 <!--
-title: PL-031 Any site can frame the page | PatchLabs findings
+title: Clickjacking: no frame-ancestors or X-Frame-Options (PL-031) | PatchLabs findings
 description: PL-031: no frame-ancestors or X-Frame-Options, so any site can frame your page (clickjacking). How to check, and the header for Vercel, Netlify, Cloudflare and Lovable.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-031</span><span class="pill sev-low">low</span><span class="pill plain">Live posture</span></div>
         <h1>Any site can frame the page</h1>
         <p class="lede">Neither frame-ancestors nor X-Frame-Options is set, so another site can load your app invisibly inside its own.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-031 is the check for “Any site can frame the page”. Who can exploit it: any website that frames your page. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I stop other websites loading my app in an iframe?</strong> If your page sends neither frame-ancestors nor X-Frame-Options, any website can load it invisibly inside its own and trick signed-in visitors into clicking buttons in your app. Send both headers, using 'none' or DENY unless your own site frames the app, then 'self' or SAMEORIGIN.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Any website that frames your page</dd></div>

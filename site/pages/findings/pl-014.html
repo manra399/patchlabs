@@ -1,5 +1,5 @@
 <!--
-title: PL-014 View skips row level security | PatchLabs findings
+title: Supabase view ignoring RLS: check and fix (PL-014) | PatchLabs findings
 description: PL-014: a view in a Supabase app runs with its owner's rights, so it ignores row level security on the tables beneath it. How to check, and the security_invoker fix.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-014</span><span class="pill sev-high">high (critical with personal data)</span><span class="pill pending">static check · lab proof coming</span></div>
         <h1>View skips row level security</h1>
         <p class="lede">Your table's policies are right, but a view on top of it runs as its owner and hands every row to the API.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-014 is the check for “View skips row level security”. Who can exploit it: anyone the view is granted to, often anon. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Why does my Supabase view show rows my row level security should hide?</strong> A Postgres view runs with its owner's privileges by default, and a table's owner skips its RLS, so the view can hand every row to anyone it is granted to, often anon. Make the view run as the caller with security_invoker and revoke it from roles that don't need it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High (critical with personal data)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone the view is granted to, often anon</dd></div>

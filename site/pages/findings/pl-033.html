@@ -1,5 +1,5 @@
 <!--
-title: PL-033 Cookie set without Secure, or a session cookie without HttpOnly | PatchLabs findings
+title: Cookie missing Secure or HttpOnly flag: check and fix (PL-033) | PatchLabs findings
 description: PL-033: a cookie set without Secure, or a session cookie without HttpOnly. What each flag protects, how @supabase/ssr and server frameworks set them, and how to check with curl or DevTools.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-033</span><span class="pill sev-medium">medium</span><span class="pill plain">Live posture</span></div>
         <h1>Cookie set without Secure, or a session cookie without HttpOnly</h1>
         <p class="lede">Your home page sets a cookie that can travel over plain HTTP, or a session cookie that any script on the page can read.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-033 is the check for “Cookie set without Secure, or a session cookie without HttpOnly”. Who can exploit it: scripts on your page, or someone on the visitor’s network. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I set the Secure and HttpOnly flags on my cookies?</strong> A cookie without Secure can travel over plain HTTP, and a session cookie without HttpOnly can be read by any script on the page. Set Secure on every cookie and HttpOnly on anything that identifies a user, and add SameSite=Lax while you're there.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Scripts on your page, or someone on the visitor’s network</dd></div>

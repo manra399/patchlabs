@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-045 Realtime channels open to every user, with stored messages replayable | PatchLabs findings</title>
+<title>Supabase Realtime private channels open to all: fix (PL-045) | PatchLabs findings</title>
 <meta name="description" content="PL-045: a Supabase realtime.messages policy with no realtime.topic() check (using (true), extension = 'broadcast', auth.uid() is not null). Since Realtime Replay went GA on 11 Dec 2026, it hands every private channel's stored messages to any user. How to check, and the fix.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-045">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-045 Realtime channels open to every user, with stored messages replayable | PatchLabs findings">
+<meta property="og:title" content="Supabase Realtime private channels open to all: fix (PL-045) | PatchLabs findings">
 <meta property="og:description" content="PL-045: a Supabase realtime.messages policy with no realtime.topic() check (using (true), extension = 'broadcast', auth.uid() is not null). Since Realtime Replay went GA on 11 Dec 2026, it hands every private channel's stored messages to any user. How to check, and the fix.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-045">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-045 Realtime channels open to every user, with stored messages replayable | PatchLabs findings">
+<meta name="twitter:title" content="Supabase Realtime private channels open to all: fix (PL-045) | PatchLabs findings">
 <meta name="twitter:description" content="PL-045: a Supabase realtime.messages policy with no realtime.topic() check (using (true), extension = 'broadcast', auth.uid() is not null). Since Realtime Replay went GA on 11 Dec 2026, it hands every private channel's stored messages to any user. How to check, and the fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-045</span><span class="pill sev-medium">medium (high if anon reads)</span><span class="pill plain">Code</span></div>
         <h1>Realtime channels open to every user, with stored messages replayable</h1>
         <p class="lede">Your realtime.messages policy never checks the channel, so any user can join anyone's private room and, since Realtime Replay, read its last 72 hours of stored messages.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-045 is the check for “Realtime channels open to every user, with stored messages replayable”. Who can exploit it: any signed-in user, anonymous sign-ins included; anyone with your public key when the policy names anon. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can any signed-in user join private channels in Supabase Realtime?</strong> Yes, if the realtime.messages policies never check the channel, any signed-in user can join anyone's private room and, with Realtime Replay, read its last 72 hours of stored messages. Check the channel in both the SELECT and INSERT policies, for example with a membership table keyed by topic.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium (high if anon reads)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Any signed-in user, anonymous sign-ins included; anyone with your public key when the policy names anon</dd></div>

@@ -1,5 +1,5 @@
 <!--
-title: PL-048 Vite dev server open to the network on a Vite with CVE-2026-140097 | PatchLabs findings
+title: Vite dev server on the network, CVE-2026-140097: fix (PL-048) | PatchLabs findings
 description: PL-048: Vite dev server exposed with host "::" or --host on a Vite affected by CVE-2026-140097 (GHSA-p4f5-76q4-ffq7). Lovable's template does both on Vite 5, which gets no fix. How to check, close it today and update.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-048</span><span class="pill sev-high">high</span><span class="pill plain">Code</span></div>
         <h1>Vite dev server open to the network on a Vite with CVE-2026-140097</h1>
         <p class="lede">Your vite.config (or dev script) makes npm run dev listen on the network, and your Vite version has CVE-2026-140097: anyone who can reach that machine can read its files and run code on it.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-048 is the check for “Vite dev server open to the network on a Vite with CVE-2026-140097”. Who can exploit it: anyone on the same network as a machine running npm run dev, or anyone who can reach its port. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is my Vite dev server exposed if it runs with --host or server.host set?</strong> Yes, if vite.config or your dev script makes npm run dev listen on the network and your Vite version has CVE-2026-140097, anyone who can reach that machine can read its files and run code on it. Run the dev server on 127.0.0.1 today, then upgrade Vite to a fixed version.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone on the same network as a machine running npm run dev, or anyone who can reach its port</dd></div>

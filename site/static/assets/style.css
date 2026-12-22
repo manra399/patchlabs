@@ -942,6 +942,9 @@ sup.fn a:hover { color: var(--ink); }
 /* Weekly-watch opt-in under every free-check form (added by site.js) */
 .watch-opt { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 14px; color: var(--muted); cursor: pointer; }
 .watch-opt input { width: 16px; height: 16px; accent-color: var(--brand); flex: none; }
+.found-opt select { font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid var(--line, rgba(127,127,127,.35)); border-radius: 8px; padding: 4px 8px; max-width: 100%; }
+.cta-panel .found-opt select { border-color: rgba(255,255,255,.4); }
+.cta-panel .found-opt select option, .found-opt select option { color: #111; }
 .h4-hero .watch-opt, .cta-panel .watch-opt { justify-content: center; }
 .found-ask { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-2); font-size: 14px; }
 .found-ask p { margin: 0 0 10px; }

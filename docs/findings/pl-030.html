@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-030 No Content-Security-Policy | PatchLabs findings</title>
+<title>No Content-Security-Policy header: check and fix (PL-030) | PatchLabs findings</title>
 <meta name="description" content="PL-030: no Content-Security-Policy header. A starter CSP for a Vite, React and Supabase app, how to test it in report-only mode, and how to set it on Vercel, Netlify, Cloudflare and Lovable.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-030">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-030 No Content-Security-Policy | PatchLabs findings">
+<meta property="og:title" content="No Content-Security-Policy header: check and fix (PL-030) | PatchLabs findings">
 <meta property="og:description" content="PL-030: no Content-Security-Policy header. A starter CSP for a Vite, React and Supabase app, how to test it in report-only mode, and how to set it on Vercel, Netlify, Cloudflare and Lovable.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-030">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-030 No Content-Security-Policy | PatchLabs findings">
+<meta name="twitter:title" content="No Content-Security-Policy header: check and fix (PL-030) | PatchLabs findings">
 <meta name="twitter:description" content="PL-030: no Content-Security-Policy header. A starter CSP for a Vite, React and Supabase app, how to test it in report-only mode, and how to set it on Vercel, Netlify, Cloudflare and Lovable.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-030</span><span class="pill sev-medium">medium</span><span class="pill plain">Live posture</span></div>
         <h1>No Content-Security-Policy</h1>
         <p class="lede">Your page sends no Content-Security-Policy, so any script that gets onto it can run and send data anywhere.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-030 is the check for “No Content-Security-Policy”. Who can exploit it: anyone who gets a script onto your page. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Do I need a Content-Security-Policy header on my web app?</strong> If your home page sends no CSP, any script that gets onto it can run and send data anywhere, because the browser has no list of allowed sources. Start with Content-Security-Policy-Report-Only, use the app for a few days, add the sources it needs, then switch to the enforcing header.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who gets a script onto your page</dd></div>

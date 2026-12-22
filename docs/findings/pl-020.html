@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-020 Admin check only in the browser | PatchLabs findings</title>
+<title>Admin check only in the browser (Supabase): fix (PL-020) | PatchLabs findings</title>
 <meta name="description" content="PL-020: an AI-built React app protects admin pages only with a check in the browser. Why route guards aren't security, how to test it, and the database-side fix.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-020">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-020 Admin check only in the browser | PatchLabs findings">
+<meta property="og:title" content="Admin check only in the browser (Supabase): fix (PL-020) | PatchLabs findings">
 <meta property="og:description" content="PL-020: an AI-built React app protects admin pages only with a check in the browser. Why route guards aren't security, how to test it, and the database-side fix.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-020">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-020 Admin check only in the browser | PatchLabs findings">
+<meta name="twitter:title" content="Admin check only in the browser (Supabase): fix (PL-020) | PatchLabs findings">
 <meta name="twitter:description" content="PL-020: an AI-built React app protects admin pages only with a check in the browser. Why route guards aren't security, how to test it, and the database-side fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-020</span><span class="pill sev-high">high</span><span class="pill plain">Code</span></div>
         <h1>Admin check only in the browser</h1>
         <p class="lede">The admin page is hidden in the app, but nothing stops a normal user asking the database for the same data.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-020 is the check for “Admin check only in the browser”. Who can exploit it: anyone who signs up, sometimes anyone. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is hiding my admin page in the frontend enough to protect admin data in Supabase?</strong> No, a route guard decides what the app shows, not what the database returns, so a normal user can run the same queries from the console or curl with the public key and their own session. Put the rule in the database, then keep the route guard only for a tidy experience.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who signs up, sometimes anyone</dd></div>

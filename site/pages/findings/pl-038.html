@@ -1,5 +1,5 @@
 <!--
-title: PL-038 Any signed-in user can add themselves to any team | PatchLabs findings
+title: Supabase: can anyone add themselves to any team? (PL-038) | PatchLabs findings
 description: PL-038: a Supabase team, org or workspace members table lets a signed-in user add themselves to any team, which unlocks every row scoped to that team. How to check, and the fix.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-038</span><span class="pill sev-high">high (critical with personal data)</span><span class="pill plain">Code</span></div>
         <h1>Any signed-in user can add themselves to any team</h1>
         <p class="lede">Your data is scoped to team members, but the members table lets any user insert their own row with someone else's team id.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-038 is the check for “Any signed-in user can add themselves to any team”. Who can exploit it: anyone who can sign up. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can a user add themselves to someone else's team in my Supabase app?</strong> Yes, if the members table has an INSERT or UPDATE policy letting users write their own membership row, anyone who signs up can join any team by supplying its id. Remove that policy and add members through a function that checks the caller is a team admin or holds an invite.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High (critical with personal data)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can sign up</dd></div>

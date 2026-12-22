@@ -1,5 +1,5 @@
 <!--
-title: PL-049 Customers' API keys stored as plain text | PatchLabs findings
+title: Customers' API keys stored as plain text: fix (PL-049) | PatchLabs findings
 description: PL-049: a Supabase table keeps customers' own API keys or OAuth tokens (openai_api_key, stripe_secret_key, github_access_token) as plain text. Who can read them, how to check, and the fix with Supabase Vault.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-049</span><span class="pill sev-high">critical to low</span><span class="pill plain">Code</span></div>
         <h1>Customers' API keys stored as plain text</h1>
         <p class="lede">Your app saves users' own OpenAI, Gemini, Stripe or GitHub keys in a table as readable text. Depending on your policies, anyone, any signed-in user or one bad query away can read every key and spend on it.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-049 is the check for “Customers' API keys stored as plain text”. Who can exploit it: anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is it safe to store users' own OpenAI or Stripe keys in a database column?</strong> Not as readable text, because depending on your policies anyone, any signed-in user or one bad query can read every key and spend on it. Keep the key where the browser can never read it, for example in Supabase Vault with only its id on the row, and use it only on the server.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies</dd></div>

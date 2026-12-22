@@ -1,0 +1,247 @@
+{
+ "PL-001": {
+  "seo_title": "Can anyone read my Supabase users' emails? Check (PL-001)",
+  "q": "Can anyone on the internet read personal data from my Supabase tables?",
+  "answer": "Yes, if a table holding emails, phone numbers or addresses has a read policy that lets the anon role through, anyone who copies your public key from the page can read every row. The fix is to replace that open policy with an owner-only one, or withhold the personal columns from logged-out visitors."
+ },
+ "PL-002": {
+  "seo_title": "Supabase: can any signed-in user read every row? (PL-002)",
+  "q": "Can any user who signs up read everyone else's rows in my Supabase app?",
+  "answer": "Yes, if your policy only checks that someone is signed in and not that the row is theirs, then anyone who signs up with a throwaway email can read every user's row. The fix is to scope the read to the row's owner, or to team members when rows belong to a team."
+ },
+ "PL-003": {
+  "seo_title": "Supabase RLS on but no policies: check and fix (PL-003)",
+  "q": "Why is my Supabase table empty for users after I turned on row level security?",
+  "answer": "With row level security on and no policies, Postgres denies every read and write through the API, so nothing leaks but your own users can't see their data either. The fix is to add owner policies for each action rather than the quick using (true) that opens the table to everyone."
+ },
+ "PL-004": {
+  "seo_title": "Supabase UPDATE policy without WITH CHECK: fix (PL-004)",
+  "q": "Can users change their own role or plan in Supabase if my UPDATE policy has no WITH CHECK?",
+  "answer": "Yes, signed-in users who may edit their own row can also change columns like role, plan or owner when the UPDATE policy has no WITH CHECK. The fix is to make the rule explicit and limit which columns a user may change, since the column grant is what stops a role change."
+ },
+ "PL-005": {
+  "seo_title": "Supabase policy using (true): check and fix (PL-005)",
+  "q": "What does a using (true) policy do in Supabase, and is it safe?",
+  "answer": "It approves every row for every role it applies to, so on UPDATE, DELETE or ALL, anyone it covers can change or wipe every row, including logged-out visitors when there is no to clause. The fix is to replace each always-true write policy with the narrowest rule, such as the row's owner or staff."
+ },
+ "PL-006": {
+  "seo_title": "Supabase SECURITY DEFINER function exposed: fix (PL-006)",
+  "q": "Can anyone call my Supabase security definer function through the API?",
+  "answer": "Yes, Postgres lets every role run a new function unless you revoke it, and Supabase exposes functions in public at /rest/v1/rpc/, so anyone who can call it gets the owner's powers. Narrow the function to the caller's own data, pin the search path and grant it only to roles that need it."
+ },
+ "PL-007": {
+  "seo_title": "Is my Supabase storage bucket public? Check and fix (PL-007)",
+  "q": "How do I tell if my Supabase storage bucket is exposing private files?",
+  "answer": "A public bucket serves its files to anyone with the link and no sign-in, which is wrong for ID documents, CVs or invoices, and worse if a broad read policy lets visitors list it. Make the bucket private, let each user read only their own folder, and use short-lived signed links."
+ },
+ "PL-008": {
+  "seo_title": "Supabase table with RLS off: check and fix (PL-008)",
+  "q": "How do I know if row level security is off on my Supabase tables?",
+  "answer": "If a table has no row level security and the API roles have access, anyone holding your public key can read, insert, change and delete every row. Switch RLS on and add back only the policies the app uses, such as a contact form that can submit but not read."
+ },
+ "PL-009": {
+  "seo_title": "OpenAI, Stripe or database key in my code: fix (PL-009)",
+  "q": "What do I do if my OpenAI or Stripe secret key is in my code?",
+  "answer": "Anyone who can read the repo, or your site if the key ships to the browser, can use that key as if it were you. Rotate it at the provider now, then move the call to a server such as a Supabase Edge Function and remove the key from the code."
+ },
+ "PL-010": {
+  "seo_title": "Supabase service role key in frontend code: fix (PL-010)",
+  "q": "What happens if my Supabase service role key is in my frontend code?",
+  "answer": "The service role key bypasses RLS entirely, so if it ships in frontend code anyone who opens your site can copy it and your policies stop mattering. Rotate it in your Supabase API settings, move the privileged call to a server such as an Edge Function, and remove it from the frontend."
+ },
+ "PL-011": {
+  "seo_title": "API key still in git history after deleting it: fix (PL-011)",
+  "q": "I deleted a secret key from my code, is it still exposed in git?",
+  "answer": "Yes, git keeps every version of every file, so a committed .env or pasted key is still readable in old commits by anyone who can read the repo, and clones and forks keep it too. Rotate every key that was ever committed at the provider, then add env files to .gitignore."
+ },
+ "PL-012": {
+  "seo_title": "Supabase: can anyone edit or delete my rows? (PL-012)",
+  "q": "Can any signed-in user change or delete rows they don't own in Supabase?",
+  "answer": "Yes, if your UPDATE or DELETE policy only checks that the caller is signed in, anyone who signs up can edit or wipe other people's rows. The fix is to scope both writes to the row's owner, using USING to pick the rows and WITH CHECK to stop a row being handed to someone else."
+ },
+ "PL-013": {
+  "seo_title": "Can users make themselves admin in Supabase? (PL-013)",
+  "q": "Can a normal user make themselves an admin in my Supabase app?",
+  "answer": "Yes, if users can write a role column on their own profile row, or insert their own row into a roles table, one request makes a normal account an admin. Stop users writing roles: give new users a default role from a trigger and grant admins from the server or SQL editor."
+ },
+ "PL-014": {
+  "seo_title": "Supabase view ignoring RLS: check and fix (PL-014)",
+  "q": "Why does my Supabase view show rows my row level security should hide?",
+  "answer": "A Postgres view runs with its owner's privileges by default, and a table's owner skips its RLS, so the view can hand every row to anyone it is granted to, often anon. Make the view run as the caller with security_invoker and revoke it from roles that don't need it."
+ },
+ "PL-015": {
+  "seo_title": "Supabase Storage policies open to everyone: fix (PL-015)",
+  "q": "Can anyone read, upload or delete other people's files in my private Supabase bucket?",
+  "answer": "Yes, if a storage policy checks only the bucket, for example bucket_id = 'documents', it covers every file in that bucket and, with no to clause, logged-out visitors too, even though the bucket is private. The fix is to give each user a folder named after their id and let them touch only that folder."
+ },
+ "PL-016": {
+  "seo_title": "Supabase Realtime leaking private rows: check and fix (PL-016)",
+  "q": "Can Supabase Realtime send private rows to people who shouldn't see them?",
+  "answer": "Yes, if a table is in the supabase_realtime publication and its read policy is too broad, new rows stream to anyone that policy lets in. Fix the read policy and the stream fixes itself, or take the table out of the publication if nothing in the app listens to it."
+ },
+ "PL-017": {
+  "seo_title": "Supabase Edge Function open without sign-in: fix (PL-017)",
+  "q": "Can anyone call my Supabase Edge Function that uses the service role key?",
+  "answer": "Yes, if the function uses the service role key, has verify_jwt turned off in config.toml and checks nothing about the caller, anyone who finds its URL can use a key that ignores every access rule. The fix is to identify the caller from their token before touching the service key."
+ },
+ "PL-018": {
+  "seo_title": "Supabase sign-up without email confirmation: fix (PL-018)",
+  "q": "Can anyone sign up to my Supabase app with an email address they don't own?",
+  "answer": "Yes, with email confirmation off, signUp() returns a working session straight away for any address typed in, including one the person doesn't own. The fix is to set enable_confirmations = true in supabase/config.toml, and decide staff access from a table you control rather than from what an email address looks like."
+ },
+ "PL-019": {
+  "seo_title": "Supabase roles in user_metadata can be edited: fix (PL-019)",
+  "q": "Is it safe to store admin roles in Supabase user_metadata?",
+  "answer": "No, users can rewrite their own user_metadata from the browser, so if a policy trusts a role stored there, anyone who signs up can make themselves an admin with one call. Keep access-granting data in app_metadata, which only your server can write, or in a roles table users can't write."
+ },
+ "PL-020": {
+  "seo_title": "Admin check only in the browser (Supabase): fix (PL-020)",
+  "q": "Is hiding my admin page in the frontend enough to protect admin data in Supabase?",
+  "answer": "No, a route guard decides what the app shows, not what the database returns, so a normal user can run the same queries from the console or curl with the public key and their own session. Put the rule in the database, then keep the route guard only for a tidy experience."
+ },
+ "PL-021": {
+  "seo_title": "Stripe webhook without signature check: check and fix (PL-021)",
+  "q": "How do I stop people faking a Stripe 'payment succeeded' webhook?",
+  "answer": "If your handler acts on the event without checking the Stripe-Signature header, anyone who knows the URL can post a fake payment event and get the paid plan for free. Read the raw body, verify it with your webhook signing secret, and only then trust the event."
+ },
+ "PL-022": {
+  "seo_title": "Edge function trusts a user id from the request: fix (PL-022)",
+  "q": "Can any user act as another user if my Supabase Edge Function takes the user id from the request?",
+  "answer": "Yes, if a function using the service role key reads userId from the body or URL, any caller can put someone else's id in and read or change that user's rows, even when they are signed in. The simplest fix is to use a client carrying the caller's own token so RLS applies."
+ },
+ "PL-023": {
+  "seo_title": "Dependency with a known vulnerability: check and fix (PL-023)",
+  "q": "How do I know if a package in my lockfile has a known vulnerability?",
+  "answer": "If a package version pinned in your lockfile matches a published advisory in the OSV database, that version is affected, although it doesn't prove your app reaches the vulnerable code. Upgrade a direct dependency to the fixed version, or force a fixed version for a nested one with an overrides entry in package.json."
+ },
+ "PL-024": {
+  "seo_title": "User content rendered as raw HTML (XSS): fix (PL-024)",
+  "q": "Is it safe to render user comments with dangerouslySetInnerHTML in React?",
+  "answer": "No, if content another user wrote reaches dangerouslySetInnerHTML, innerHTML or a Markdown library's raw HTML output unsanitised, that user can post HTML that runs scripts in other people's browsers. Sanitise the HTML before rendering it, for example by passing it through DOMPurify."
+ },
+ "PL-025": {
+  "seo_title": "Firebase rules allow anyone (if true): check and fix (PL-025)",
+  "q": "How do I know if my Firebase security rules let anyone read and write?",
+  "answer": "If your Firestore, Realtime Database or Storage rules say allow read, write: if true, or a test-mode rule that is open until a set date, anyone on the internet can get in. Replace them with rules that let each signed-in user read and write only their own data."
+ },
+ "PL-026": {
+  "seo_title": "CORS lets any site call my signed-in API: fix (PL-026)",
+  "q": "Is it safe for my API to echo back any Origin in its CORS headers?",
+  "answer": "No, if the endpoint echoes back whatever origin asks and allows cookies, any website your signed-in users visit can send their cookies to it and read the answer. Allow only a fixed list of your own origins and send a Vary: Origin header."
+ },
+ "PL-027": {
+  "seo_title": "Site doesn't redirect HTTP to HTTPS: check and fix (PL-027)",
+  "q": "How do I check that my site redirects http:// to https://?",
+  "answer": "If the plain http:// address serves the page, or redirects to another http:// address, anyone on the same network, such as public Wi-Fi, can read and change what the visitor sees. Redirect every http:// URL to the same path on https:// at your host or proxy, not with JavaScript in the page."
+ },
+ "PL-028": {
+  "seo_title": "TLS certificate invalid or expiring: check and fix (PL-028)",
+  "q": "Why does my site show a browser warning about its HTTPS certificate?",
+  "answer": "The certificate is invalid, expired, or due to expire within 21 days, so browsers block the site or soon will, and every visitor sees the warning. A managed certificate should renew about a month before it expires, so find what stopped your host proving you own the domain and the renewal follows."
+ },
+ "PL-029": {
+  "seo_title": "No HSTS header or max-age too short: fix (PL-029)",
+  "q": "How do I add the Strict-Transport-Security (HSTS) header to my site?",
+  "answer": "Without the header, or with a max-age under 180 days, browsers aren't told to use HTTPS only, so a visitor's first request can still go out over plain HTTP. Send Strict-Transport-Security with a max-age of two years on every HTTPS response, adding includeSubDomains only if every subdomain serves HTTPS."
+ },
+ "PL-030": {
+  "seo_title": "No Content-Security-Policy header: check and fix (PL-030)",
+  "q": "Do I need a Content-Security-Policy header on my web app?",
+  "answer": "If your home page sends no CSP, any script that gets onto it can run and send data anywhere, because the browser has no list of allowed sources. Start with Content-Security-Policy-Report-Only, use the app for a few days, add the sources it needs, then switch to the enforcing header."
+ },
+ "PL-031": {
+  "seo_title": "Clickjacking: no frame-ancestors or X-Frame-Options (PL-031)",
+  "q": "How do I stop other websites loading my app in an iframe?",
+  "answer": "If your page sends neither frame-ancestors nor X-Frame-Options, any website can load it invisibly inside its own and trick signed-in visitors into clicking buttons in your app. Send both headers, using 'none' or DENY unless your own site frames the app, then 'self' or SAMEORIGIN."
+ },
+ "PL-032": {
+  "seo_title": "Missing X-Content-Type-Options nosniff: check and fix (PL-032)",
+  "q": "What does the X-Content-Type-Options: nosniff header do, and do I need it?",
+  "answer": "Without it, browsers may guess a file's type from its contents, so a file users upload that is labelled as an image or text but contains HTML or JavaScript can be run as a page or script. Send X-Content-Type-Options: nosniff, which has one valid value and almost never breaks anything."
+ },
+ "PL-033": {
+  "seo_title": "Cookie missing Secure or HttpOnly flag: check and fix (PL-033)",
+  "q": "How do I set the Secure and HttpOnly flags on my cookies?",
+  "answer": "A cookie without Secure can travel over plain HTTP, and a session cookie without HttpOnly can be read by any script on the page. Set Secure on every cookie and HttpOnly on anything that identifies a user, and add SameSite=Lax while you're there."
+ },
+ "PL-034": {
+  "seo_title": "Page loads scripts over http://: check and fix (PL-034)",
+  "q": "Why is my HTTPS page loading a script from an http:// address a problem?",
+  "answer": "Anyone on the visitor's network can replace a script or stylesheet loaded over plain http://, and a replaced script runs with full access to your page, including the signed-in session. Change each URL to https://, or better, install the library from npm so it ships in your own bundle."
+ },
+ "PL-035": {
+  "seo_title": "Server header shows software version: check and fix (PL-035)",
+  "q": "Should I hide the Server and X-Powered-By headers on my website?",
+  "answer": "A header like Server: nginx/1.18.0 or X-Powered-By: PHP/8.1.2 exposes nothing on its own, but it lets an attacker match your version to published advisories without probing. Turn the header off where it is added, and check the version is current, since upgrading helps more than hiding."
+ },
+ "PL-036": {
+  "seo_title": "Missing Referrer-Policy header: check and fix (PL-036)",
+  "q": "Do I need a Referrer-Policy header, and what should I set it to?",
+  "answer": "If you don't set one, the browser's default decides how much of your URLs other sites see, and current browsers send only your domain, so the risk is small. Send Referrer-Policy: strict-origin-when-cross-origin, or no-referrer if pages carry secrets in their URLs."
+ },
+ "PL-037": {
+  "seo_title": "Personal data in headers or OpenAI prompts: fix (PL-037)",
+  "q": "Is it safe to send users' emails or personal data to an AI model API?",
+  "answer": "Putting a user's email, phone or ID number in a request header or an AI prompt copies it into CDN, host, APM or AI provider logs and vendor storage you don't control, readable by anyone who can see or breach them. Send nothing personal in headers, and send only what the task needs, with placeholders."
+ },
+ "PL-038": {
+  "seo_title": "Supabase: can anyone add themselves to any team? (PL-038)",
+  "q": "Can a user add themselves to someone else's team in my Supabase app?",
+  "answer": "Yes, if the members table has an INSERT or UPDATE policy letting users write their own membership row, anyone who signs up can join any team by supplying its id. Remove that policy and add members through a function that checks the caller is a team admin or holds an invite."
+ },
+ "PL-039": {
+  "seo_title": "Passwords in plain text in my own table: fix (PL-039)",
+  "q": "Is it safe to store passwords in my own users table and log in with a query?",
+  "answer": "No, a users table with a password column and a login query that matches on it keeps the typed password readable by anyone who can read that table, through a leaky policy, a backup, a log or a support tool. Delete the custom password column and let your auth provider handle passwords."
+ },
+ "PL-040": {
+  "seo_title": "Third-party scripts can send visitor data out: fix (PL-040)",
+  "q": "Can analytics or chat scripts on my site send my visitors' form data elsewhere?",
+  "answer": "Yes, a script loaded from another site runs with the same power as your own code, so it can read what visitors type and, without a Content-Security-Policy connect-src, send it to any server. Add a policy naming the servers your page really talks to, in report-only mode first."
+ },
+ "PL-041": {
+  "seo_title": "Supabase match_documents skips RLS (AI search): fix (PL-041)",
+  "q": "Can users read each other's documents through my Supabase AI search function?",
+  "answer": "Yes, if match_documents is security definer it runs as its owner and returns every user's chunks to whoever calls it, whether that is anyone with your public key or any signed-in user. Make the function run as the caller, give each chunk an owner, and stop anonymous calls."
+ },
+ "PL-042": {
+  "seo_title": "Firestore rules let the wrong people in: fix (PL-042)",
+  "q": "How do I tell if my Firestore rules let strangers read or change other users' documents?",
+  "answer": "If your rules let a logged-out visitor or a different signed-in user read, list or change another user's documents, anyone who opens your app or creates an account can do it. Remove catch-all and test-mode rules and give each collection a rule that compares the signed-in user with the document's owner."
+ },
+ "PL-043": {
+  "seo_title": "API route loads a record by id, no sign-in: fix (PL-043)",
+  "q": "Can people see other users' orders by changing the id in my API URL?",
+  "answer": "Yes, if a route like /api/orders/[id] loads the record by id and never checks who is asking, anyone who can guess or count ids, signed in or not, gets someone else's order. Check who is signed in first, then load the record by id and owner so a wrong id returns nothing."
+ },
+ "PL-044": {
+  "seo_title": "GitHub Actions leaking secrets to a PR: fix (PL-044)",
+  "q": "Can a pull request steal my secrets from a GitHub Actions workflow?",
+  "answer": "Yes, a workflow that runs pull request code with your secrets, or puts a PR title or branch name into a shell command, lets anyone who can open an issue, comment or pull request reach your deploy keys. Use the plain pull_request trigger, pass event text through env, and make the token read-only."
+ },
+ "PL-045": {
+  "seo_title": "Supabase Realtime private channels open to all: fix (PL-045)",
+  "q": "Can any signed-in user join private channels in Supabase Realtime?",
+  "answer": "Yes, if the realtime.messages policies never check the channel, any signed-in user can join anyone's private room and, with Realtime Replay, read its last 72 hours of stored messages. Check the channel in both the SELECT and INSERT policies, for example with a membership table keyed by topic."
+ },
+ "PL-046": {
+  "seo_title": "OpenAI model shut down or about to be: check and fix (PL-046)",
+  "q": "What happens to my app when OpenAI shuts down the model it uses?",
+  "answer": "After the shutdown date OpenAI answers every request for that model with an error, so any chat box, summary button or import that calls it stops working without anyone changing your app. Switch to the replacement OpenAI names, read the model name from one setting, and test the feature after switching."
+ },
+ "PL-047": {
+  "seo_title": "Can users set their own paid status in Supabase? (PL-047)",
+  "q": "Can a free user switch on a paid plan in my Supabase app?",
+  "answer": "Yes, if a policy lets signed-in users write the same subscriptions, payment_status or plan columns your payment webhook writes, one request with the public key and their own session can set the paid plan. Let only the webhook write paid state, and limit users to the columns they own."
+ },
+ "PL-048": {
+  "seo_title": "Vite dev server on the network, CVE-2026-140097: fix (PL-048)",
+  "q": "Is my Vite dev server exposed if it runs with --host or server.host set?",
+  "answer": "Yes, if vite.config or your dev script makes npm run dev listen on the network and your Vite version has CVE-2026-140097, anyone who can reach that machine can read its files and run code on it. Run the dev server on 127.0.0.1 today, then upgrade Vite to a fixed version."
+ },
+ "PL-049": {
+  "seo_title": "Customers' API keys stored as plain text: fix (PL-049)",
+  "q": "Is it safe to store users' own OpenAI or Stripe keys in a database column?",
+  "answer": "Not as readable text, because depending on your policies anyone, any signed-in user or one bad query can read every key and spend on it. Keep the key where the browser can never read it, for example in Supabase Vault with only its id on the row, and use it only on the server."
+ }
+}

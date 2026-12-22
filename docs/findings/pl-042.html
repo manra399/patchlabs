@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-042 Firestore data readable or changeable by the wrong people | PatchLabs findings</title>
+<title>Firestore rules let the wrong people in: fix (PL-042) | PatchLabs findings</title>
 <meta name="description" content="PL-042: your Firebase Firestore security rules let anyone (or any signed-in account) read or change another user's documents. PatchLabs runs your own rules in the Firestore emulator with fake data to prove it. How to check, and the fix.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-042">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-042 Firestore data readable or changeable by the wrong people | PatchLabs findings">
+<meta property="og:title" content="Firestore rules let the wrong people in: fix (PL-042) | PatchLabs findings">
 <meta property="og:description" content="PL-042: your Firebase Firestore security rules let anyone (or any signed-in account) read or change another user's documents. PatchLabs runs your own rules in the Firestore emulator with fake data to prove it. How to check, and the fix.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-042">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-042 Firestore data readable or changeable by the wrong people | PatchLabs findings">
+<meta name="twitter:title" content="Firestore rules let the wrong people in: fix (PL-042) | PatchLabs findings">
 <meta name="twitter:description" content="PL-042: your Firebase Firestore security rules let anyone (or any signed-in account) read or change another user's documents. PatchLabs runs your own rules in the Firestore emulator with fake data to prove it. How to check, and the fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-042</span><span class="pill sev-critical">critical (high if signed-in only)</span><span class="pill plain">Lab</span></div>
         <h1>Firestore data readable or changeable by the wrong people</h1>
         <p class="lede">Your Firestore rules let a logged-out visitor, or any signed-in stranger, read or change another user's documents. The lab proved it with fake data.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-042 is the check for “Firestore data readable or changeable by the wrong people”. Who can exploit it: anyone who opens your app, or anyone who creates an account. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I tell if my Firestore rules let strangers read or change other users' documents?</strong> If your rules let a logged-out visitor or a different signed-in user read, list or change another user's documents, anyone who opens your app or creates an account can do it. Remove catch-all and test-mode rules and give each collection a rule that compares the signed-in user with the document's owner.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical (high if signed-in only)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who opens your app, or anyone who creates an account</dd></div>

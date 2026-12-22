@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-004 UPDATE policy missing WITH CHECK | PatchLabs findings</title>
+<title>Supabase UPDATE policy without WITH CHECK: fix (PL-004) | PatchLabs findings</title>
 <meta name="description" content="PL-004: a Supabase UPDATE policy has no WITH CHECK, so users can set columns they should never control. When it matters, how to check, the fix and the test.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-004">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-004 UPDATE policy missing WITH CHECK | PatchLabs findings">
+<meta property="og:title" content="Supabase UPDATE policy without WITH CHECK: fix (PL-004) | PatchLabs findings">
 <meta property="og:description" content="PL-004: a Supabase UPDATE policy has no WITH CHECK, so users can set columns they should never control. When it matters, how to check, the fix and the test.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-004">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-004 UPDATE policy missing WITH CHECK | PatchLabs findings">
+<meta name="twitter:title" content="Supabase UPDATE policy without WITH CHECK: fix (PL-004) | PatchLabs findings">
 <meta name="twitter:description" content="PL-004: a Supabase UPDATE policy has no WITH CHECK, so users can set columns they should never control. When it matters, how to check, the fix and the test.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-004</span><span class="pill sev-medium">medium</span><span class="pill plain">Lab</span></div>
         <h1>UPDATE policy missing WITH CHECK</h1>
         <p class="lede">Users may edit their own row, and nothing stops them changing its role, plan or owner.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-004 is the check for “UPDATE policy missing WITH CHECK”. Who can exploit it: signed-in users, on rows they can already edit. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can users change their own role or plan in Supabase if my UPDATE policy has no WITH CHECK?</strong> Yes, signed-in users who may edit their own row can also change columns like role, plan or owner when the UPDATE policy has no WITH CHECK. The fix is to make the rule explicit and limit which columns a user may change, since the column grant is what stops a role change.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Signed-in users, on rows they can already edit</dd></div>

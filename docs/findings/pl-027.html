@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-027 Site doesn’t force HTTPS | PatchLabs findings</title>
+<title>Site doesn't redirect HTTP to HTTPS: check and fix (PL-027) | PatchLabs findings</title>
 <meta name="description" content="PL-027: your site answers on plain http:// without redirecting to HTTPS. Why it matters for AI-built apps, how to check with curl, and the fix on Vercel, Netlify, Cloudflare and Lovable.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-027">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-027 Site doesn’t force HTTPS | PatchLabs findings">
+<meta property="og:title" content="Site doesn't redirect HTTP to HTTPS: check and fix (PL-027) | PatchLabs findings">
 <meta property="og:description" content="PL-027: your site answers on plain http:// without redirecting to HTTPS. Why it matters for AI-built apps, how to check with curl, and the fix on Vercel, Netlify, Cloudflare and Lovable.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-027">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-027 Site doesn’t force HTTPS | PatchLabs findings">
+<meta name="twitter:title" content="Site doesn't redirect HTTP to HTTPS: check and fix (PL-027) | PatchLabs findings">
 <meta name="twitter:description" content="PL-027: your site answers on plain http:// without redirecting to HTTPS. Why it matters for AI-built apps, how to check with curl, and the fix on Vercel, Netlify, Cloudflare and Lovable.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-027</span><span class="pill sev-medium">medium</span><span class="pill plain">Live posture</span></div>
         <h1>Site doesn’t force HTTPS</h1>
         <p class="lede">The plain http:// address of your site serves the page instead of redirecting to https://.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-027 is the check for “Site doesn’t force HTTPS”. Who can exploit it: anyone on the same network as a visitor, such as public Wi-Fi. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I check that my site redirects http:// to https://?</strong> If the plain http:// address serves the page, or redirects to another http:// address, anyone on the same network, such as public Wi-Fi, can read and change what the visitor sees. Redirect every http:// URL to the same path on https:// at your host or proxy, not with JavaScript in the page.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone on the same network as a visitor, such as public Wi-Fi</dd></div>

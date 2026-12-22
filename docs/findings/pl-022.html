@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-022 Edge function trusts a user id sent in the request | PatchLabs findings</title>
+<title>Edge function trusts a user id from the request: fix (PL-022) | PatchLabs findings</title>
 <meta name="description" content="PL-022: a Supabase Edge Function or API route takes a user id from the request body and acts on it with the service key. How to check and the fix: take the id from the verified token.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-022">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-022 Edge function trusts a user id sent in the request | PatchLabs findings">
+<meta property="og:title" content="Edge function trusts a user id from the request: fix (PL-022) | PatchLabs findings">
 <meta property="og:description" content="PL-022: a Supabase Edge Function or API route takes a user id from the request body and acts on it with the service key. How to check and the fix: take the id from the verified token.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-022">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-022 Edge function trusts a user id sent in the request | PatchLabs findings">
+<meta name="twitter:title" content="Edge function trusts a user id from the request: fix (PL-022) | PatchLabs findings">
 <meta name="twitter:description" content="PL-022: a Supabase Edge Function or API route takes a user id from the request body and acts on it with the service key. How to check and the fix: take the id from the verified token.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-022</span><span class="pill sev-high">high</span><span class="pill plain">Code</span></div>
         <h1>Edge function trusts a user id sent in the request</h1>
         <p class="lede">The function acts on whichever user id the request names, so any user can act as any other.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-022 is the check for “Edge function trusts a user id sent in the request”. Who can exploit it: anyone who can call the function, often any signed-in user. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can any user act as another user if my Supabase Edge Function takes the user id from the request?</strong> Yes, if a function using the service role key reads userId from the body or URL, any caller can put someone else's id in and read or change that user's rows, even when they are signed in. The simplest fix is to use a client carrying the caller's own token so RLS applies.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can call the function, often any signed-in user</dd></div>

@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-024 User content rendered as raw HTML | PatchLabs findings</title>
+<title>User content rendered as raw HTML (XSS): fix (PL-024) | PatchLabs findings</title>
 <meta name="description" content="PL-024: an AI-built React app renders user content with dangerouslySetInnerHTML or innerHTML without sanitising it. Why that exposes Supabase sessions, and the fix.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-024">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-024 User content rendered as raw HTML | PatchLabs findings">
+<meta property="og:title" content="User content rendered as raw HTML (XSS): fix (PL-024) | PatchLabs findings">
 <meta property="og:description" content="PL-024: an AI-built React app renders user content with dangerouslySetInnerHTML or innerHTML without sanitising it. Why that exposes Supabase sessions, and the fix.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-024">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-024 User content rendered as raw HTML | PatchLabs findings">
+<meta name="twitter:title" content="User content rendered as raw HTML (XSS): fix (PL-024) | PatchLabs findings">
 <meta name="twitter:description" content="PL-024: an AI-built React app renders user content with dangerouslySetInnerHTML or innerHTML without sanitising it. Why that exposes Supabase sessions, and the fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-024</span><span class="pill sev-medium">medium</span><span class="pill plain">Code</span></div>
         <h1>User content rendered as raw HTML</h1>
         <p class="lede">Text one user wrote goes into the page as HTML, so it can run scripts in other users' browsers.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-024 is the check for “User content rendered as raw HTML”. Who can exploit it: any user who can post content others see. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is it safe to render user comments with dangerouslySetInnerHTML in React?</strong> No, if content another user wrote reaches dangerouslySetInnerHTML, innerHTML or a Markdown library's raw HTML output unsanitised, that user can post HTML that runs scripts in other people's browsers. Sanitise the HTML before rendering it, for example by passing it through DOMPurify.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Any user who can post content others see</dd></div>

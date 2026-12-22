@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-019 Access decided by user_metadata, which users can edit | PatchLabs findings</title>
+<title>Supabase roles in user_metadata can be edited: fix (PL-019) | PatchLabs findings</title>
 <meta name="description" content="PL-019: a Supabase app decides roles or access from user_metadata, which every user can change. user_metadata vs app_metadata, how to check, and the fix.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-019">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-019 Access decided by user_metadata, which users can edit | PatchLabs findings">
+<meta property="og:title" content="Supabase roles in user_metadata can be edited: fix (PL-019) | PatchLabs findings">
 <meta property="og:description" content="PL-019: a Supabase app decides roles or access from user_metadata, which every user can change. user_metadata vs app_metadata, how to check, and the fix.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-019">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-019 Access decided by user_metadata, which users can edit | PatchLabs findings">
+<meta name="twitter:title" content="Supabase roles in user_metadata can be edited: fix (PL-019) | PatchLabs findings">
 <meta name="twitter:description" content="PL-019: a Supabase app decides roles or access from user_metadata, which every user can change. user_metadata vs app_metadata, how to check, and the fix.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-019</span><span class="pill sev-critical">critical (high for plans and credits)</span><span class="pill plain">Code</span></div>
         <h1>Access decided by user_metadata, which users can edit</h1>
         <p class="lede">Roles stored where users can rewrite them. One call from the browser and they're an admin.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-019 is the check for “Access decided by user_metadata, which users can edit”. Who can exploit it: anyone who signs up. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is it safe to store admin roles in Supabase user_metadata?</strong> No, users can rewrite their own user_metadata from the browser, so if a policy trusts a role stored there, anyone who signs up can make themselves an admin with one call. Keep access-granting data in app_metadata, which only your server can write, or in a roles table users can't write.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical (high for plans and credits)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who signs up</dd></div>

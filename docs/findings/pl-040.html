@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-040 Third-party scripts can send your visitors’ data anywhere | PatchLabs findings</title>
+<title>Third-party scripts can send visitor data out: fix (PL-040) | PatchLabs findings</title>
 <meta name="description" content="PL-040: your page loads scripts from other sites and its Content-Security-Policy doesn’t restrict connect-src and img-src. What a hijacked script can take, as in the 16 Nov 2026 Optimizely compromise, and the CSP that stops it sending data out.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-040">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-040 Third-party scripts can send your visitors’ data anywhere | PatchLabs findings">
+<meta property="og:title" content="Third-party scripts can send visitor data out: fix (PL-040) | PatchLabs findings">
 <meta property="og:description" content="PL-040: your page loads scripts from other sites and its Content-Security-Policy doesn’t restrict connect-src and img-src. What a hijacked script can take, as in the 16 Nov 2026 Optimizely compromise, and the CSP that stops it sending data out.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-040">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-040 Third-party scripts can send your visitors’ data anywhere | PatchLabs findings">
+<meta name="twitter:title" content="Third-party scripts can send visitor data out: fix (PL-040) | PatchLabs findings">
 <meta name="twitter:description" content="PL-040: your page loads scripts from other sites and its Content-Security-Policy doesn’t restrict connect-src and img-src. What a hijacked script can take, as in the 16 Nov 2026 Optimizely compromise, and the CSP that stops it sending data out.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-040</span><span class="pill sev-low">low</span><span class="pill plain">Live posture</span></div>
         <h1>Third-party scripts can send your visitors’ data anywhere</h1>
         <p class="lede">Your page runs scripts from other sites, and no Content-Security-Policy limits which servers a script can send data to.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-040 is the check for “Third-party scripts can send your visitors’ data anywhere”. Who can exploit it: whoever controls, or breaks into, any script host your page loads. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can analytics or chat scripts on my site send my visitors' form data elsewhere?</strong> Yes, a script loaded from another site runs with the same power as your own code, so it can read what visitors type and, without a Content-Security-Policy connect-src, send it to any server. Add a policy naming the servers your page really talks to, in report-only mode first.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Whoever controls, or breaks into, any script host your page loads</dd></div>

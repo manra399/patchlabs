@@ -1,5 +1,5 @@
 <!--
-title: PL-001 Anonymous visitor can read personal data | PatchLabs findings
+title: Can anyone read my Supabase users' emails? Check (PL-001) | PatchLabs findings
 description: PL-001: a Supabase table with personal data has a read policy that lets anonymous visitors in. How to check it, the SQL fix PatchLabs writes, and the proof.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-001</span><span class="pill sev-critical">critical</span><span class="pill plain">Lab</span></div>
         <h1>Anonymous visitor can read personal data</h1>
         <p class="lede">Anyone with your app's public key can read emails, phone numbers or addresses.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-001 is the check for “Anonymous visitor can read personal data”. Who can exploit it: anyone on the internet. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can anyone on the internet read personal data from my Supabase tables?</strong> Yes, if a table holding emails, phone numbers or addresses has a read policy that lets the anon role through, anyone who copies your public key from the page can read every row. The fix is to replace that open policy with an owner-only one, or withhold the personal columns from logged-out visitors.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone on the internet</dd></div>

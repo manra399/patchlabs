@@ -1,5 +1,5 @@
 <!--
-title: PL-017 Edge function open without sign-in while using the service key | PatchLabs findings
+title: Supabase Edge Function open without sign-in: fix (PL-017) | PatchLabs findings
 description: PL-017: a Supabase Edge Function uses the service role key, has JWT verification off and never checks the caller. How to check, and the fix with auth.getUser.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-017</span><span class="pill sev-high">high</span><span class="pill plain">Code</span></div>
         <h1>Edge function open without sign-in while using the service key</h1>
         <p class="lede">A server function holding the key that ignores every rule, with nothing checking who is calling it.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-017 is the check for “Edge function open without sign-in while using the service key”. Who can exploit it: anyone who finds the function's URL. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can anyone call my Supabase Edge Function that uses the service role key?</strong> Yes, if the function uses the service role key, has verify_jwt turned off in config.toml and checks nothing about the caller, anyone who finds its URL can use a key that ignores every access rule. The fix is to identify the caller from their token before touching the service key.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who finds the function's URL</dd></div>

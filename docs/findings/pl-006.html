@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-006 SECURITY DEFINER function exposed | PatchLabs findings</title>
+<title>Supabase SECURITY DEFINER function exposed: fix (PL-006) | PatchLabs findings</title>
 <meta name="description" content="PL-006: a SECURITY DEFINER function in a Supabase app is callable by anonymous users or has no fixed search_path. How to check, the fix and the test.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-006">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-006 SECURITY DEFINER function exposed | PatchLabs findings">
+<meta property="og:title" content="Supabase SECURITY DEFINER function exposed: fix (PL-006) | PatchLabs findings">
 <meta property="og:description" content="PL-006: a SECURITY DEFINER function in a Supabase app is callable by anonymous users or has no fixed search_path. How to check, the fix and the test.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-006">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-006 SECURITY DEFINER function exposed | PatchLabs findings">
+<meta name="twitter:title" content="Supabase SECURITY DEFINER function exposed: fix (PL-006) | PatchLabs findings">
 <meta name="twitter:description" content="PL-006: a SECURITY DEFINER function in a Supabase app is callable by anonymous users or has no fixed search_path. How to check, the fix and the test.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-006</span><span class="pill sev-high">high to low</span><span class="pill plain">Lab</span></div>
         <h1>SECURITY DEFINER function exposed</h1>
         <p class="lede">A function that runs with the owner's powers, callable by anyone through the API.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-006 is the check for “SECURITY DEFINER function exposed”. Who can exploit it: anyone who can call it. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can anyone call my Supabase security definer function through the API?</strong> Yes, Postgres lets every role run a new function unless you revoke it, and Supabase exposes functions in public at /rest/v1/rpc/, so anyone who can call it gets the owner's powers. Narrow the function to the caller's own data, pin the search path and grant it only to roles that need it.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can call it</dd></div>

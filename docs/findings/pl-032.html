@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-032 No X-Content-Type-Options: nosniff | PatchLabs findings</title>
+<title>Missing X-Content-Type-Options nosniff: check and fix (PL-032) | PatchLabs findings</title>
 <meta name="description" content="PL-032: no X-Content-Type-Options: nosniff header. What MIME sniffing is, why it matters for apps with uploads, and the one-line fix on Vercel, Netlify, Cloudflare and Lovable.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-032">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-032 No X-Content-Type-Options: nosniff | PatchLabs findings">
+<meta property="og:title" content="Missing X-Content-Type-Options nosniff: check and fix (PL-032) | PatchLabs findings">
 <meta property="og:description" content="PL-032: no X-Content-Type-Options: nosniff header. What MIME sniffing is, why it matters for apps with uploads, and the one-line fix on Vercel, Netlify, Cloudflare and Lovable.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-032">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-032 No X-Content-Type-Options: nosniff | PatchLabs findings">
+<meta name="twitter:title" content="Missing X-Content-Type-Options nosniff: check and fix (PL-032) | PatchLabs findings">
 <meta name="twitter:description" content="PL-032: no X-Content-Type-Options: nosniff header. What MIME sniffing is, why it matters for apps with uploads, and the one-line fix on Vercel, Netlify, Cloudflare and Lovable.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-032</span><span class="pill sev-low">low</span><span class="pill plain">Live posture</span></div>
         <h1>No X-Content-Type-Options: nosniff</h1>
         <p class="lede">Browsers may guess a file’s type from its contents, so an uploaded “image” can be run as a script or page.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-032 is the check for “No X-Content-Type-Options: nosniff”. Who can exploit it: anyone who can get a file served from your domain. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>What does the X-Content-Type-Options: nosniff header do, and do I need it?</strong> Without it, browsers may guess a file's type from its contents, so a file users upload that is labelled as an image or text but contains HTML or JavaScript can be run as a page or script. Send X-Content-Type-Options: nosniff, which has one valid value and almost never breaks anything.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can get a file served from your domain</dd></div>

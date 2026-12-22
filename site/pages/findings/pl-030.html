@@ -1,5 +1,5 @@
 <!--
-title: PL-030 No Content-Security-Policy | PatchLabs findings
+title: No Content-Security-Policy header: check and fix (PL-030) | PatchLabs findings
 description: PL-030: no Content-Security-Policy header. A starter CSP for a Vite, React and Supabase app, how to test it in report-only mode, and how to set it on Vercel, Netlify, Cloudflare and Lovable.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-030</span><span class="pill sev-medium">medium</span><span class="pill plain">Live posture</span></div>
         <h1>No Content-Security-Policy</h1>
         <p class="lede">Your page sends no Content-Security-Policy, so any script that gets onto it can run and send data anywhere.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-030 is the check for “No Content-Security-Policy”. Who can exploit it: anyone who gets a script onto your page. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Do I need a Content-Security-Policy header on my web app?</strong> If your home page sends no CSP, any script that gets onto it can run and send data anywhere, because the browser has no list of allowed sources. Start with Content-Security-Policy-Report-Only, use the app for a few days, add the sources it needs, then switch to the enforcing header.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who gets a script onto your page</dd></div>

@@ -1,5 +1,5 @@
 <!--
-title: PL-010 Service role key in client code | PatchLabs findings
+title: Supabase service role key in frontend code: fix (PL-010) | PatchLabs findings
 description: PL-010: a Supabase service role key in frontend code or a VITE_ variable. Why every RLS rule stops mattering, how to check, and what to do now.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-010</span><span class="pill sev-critical">critical</span><span class="pill plain">Code</span></div>
         <h1>Service role key in client code</h1>
         <p class="lede">The key that ignores every access rule, shipped to every visitor's browser.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-010 is the check for “Service role key in client code”. Who can exploit it: anyone who opens your site. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>What happens if my Supabase service role key is in my frontend code?</strong> The service role key bypasses RLS entirely, so if it ships in frontend code anyone who opens your site can copy it and your policies stop mattering. Rotate it in your Supabase API settings, move the privileged call to a server such as an Edge Function, and remove it from the frontend.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who opens your site</dd></div>

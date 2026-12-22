@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-005 Always-true policy | PatchLabs findings</title>
+<title>Supabase policy using (true): check and fix (PL-005) | PatchLabs findings</title>
 <meta name="description" content="PL-005: a Supabase policy with USING (true) or WITH CHECK (true). When it is a leak, when it is fine, how to check, the fix and the proof.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-005">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-005 Always-true policy | PatchLabs findings">
+<meta property="og:title" content="Supabase policy using (true): check and fix (PL-005) | PatchLabs findings">
 <meta property="og:description" content="PL-005: a Supabase policy with USING (true) or WITH CHECK (true). When it is a leak, when it is fine, how to check, the fix and the proof.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-005">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-005 Always-true policy | PatchLabs findings">
+<meta name="twitter:title" content="Supabase policy using (true): check and fix (PL-005) | PatchLabs findings">
 <meta name="twitter:description" content="PL-005: a Supabase policy with USING (true) or WITH CHECK (true). When it is a leak, when it is fine, how to check, the fix and the proof.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-005</span><span class="pill sev-high">high to low</span><span class="pill plain">Lab</span></div>
         <h1>Always-true policy</h1>
         <p class="lede">A policy that says yes to everyone. On writes, anyone can change or delete your data.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-005 is the check for “Always-true policy”. Who can exploit it: anyone the policy applies to. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>What does a using (true) policy do in Supabase, and is it safe?</strong> It approves every row for every role it applies to, so on UPDATE, DELETE or ALL, anyone it covers can change or wipe every row, including logged-out visitors when there is no to clause. The fix is to replace each always-true write policy with the narrowest rule, such as the row's owner or staff.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone the policy applies to</dd></div>

@@ -1,5 +1,5 @@
 <!--
-title: PL-002 Any signed-in user can read every row | PatchLabs findings
+title: Supabase: can any signed-in user read every row? (PL-002) | PatchLabs findings
 description: PL-002: a Supabase read policy lets any signed-in user read every row. Why sign-up is not a security boundary, how to check, the fix and the proof.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-002</span><span class="pill sev-high">high</span><span class="pill plain">Lab</span></div>
         <h1>Any signed-in user can read every row</h1>
         <p class="lede">Signing up unlocks other people's rows. If sign-up is open, that means anyone.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-002 is the check for “Any signed-in user can read every row”. Who can exploit it: anyone who signs up. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can any user who signs up read everyone else's rows in my Supabase app?</strong> Yes, if your policy only checks that someone is signed in and not that the row is theirs, then anyone who signs up with a throwaway email can read every user's row. The fix is to scope the read to the row's owner, or to team members when rows belong to a team.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who signs up</dd></div>

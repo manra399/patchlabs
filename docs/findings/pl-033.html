@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-033 Cookie set without Secure, or a session cookie without HttpOnly | PatchLabs findings</title>
+<title>Cookie missing Secure or HttpOnly flag: check and fix (PL-033) | PatchLabs findings</title>
 <meta name="description" content="PL-033: a cookie set without Secure, or a session cookie without HttpOnly. What each flag protects, how @supabase/ssr and server frameworks set them, and how to check with curl or DevTools.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-033">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-033 Cookie set without Secure, or a session cookie without HttpOnly | PatchLabs findings">
+<meta property="og:title" content="Cookie missing Secure or HttpOnly flag: check and fix (PL-033) | PatchLabs findings">
 <meta property="og:description" content="PL-033: a cookie set without Secure, or a session cookie without HttpOnly. What each flag protects, how @supabase/ssr and server frameworks set them, and how to check with curl or DevTools.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-033">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-033 Cookie set without Secure, or a session cookie without HttpOnly | PatchLabs findings">
+<meta name="twitter:title" content="Cookie missing Secure or HttpOnly flag: check and fix (PL-033) | PatchLabs findings">
 <meta name="twitter:description" content="PL-033: a cookie set without Secure, or a session cookie without HttpOnly. What each flag protects, how @supabase/ssr and server frameworks set them, and how to check with curl or DevTools.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-033</span><span class="pill sev-medium">medium</span><span class="pill plain">Live posture</span></div>
         <h1>Cookie set without Secure, or a session cookie without HttpOnly</h1>
         <p class="lede">Your home page sets a cookie that can travel over plain HTTP, or a session cookie that any script on the page can read.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-033 is the check for “Cookie set without Secure, or a session cookie without HttpOnly”. Who can exploit it: scripts on your page, or someone on the visitor’s network. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I set the Secure and HttpOnly flags on my cookies?</strong> A cookie without Secure can travel over plain HTTP, and a session cookie without HttpOnly can be read by any script on the page. Set Secure on every cookie and HttpOnly on anything that identifies a user, and add SameSite=Lax while you're there.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Scripts on your page, or someone on the visitor’s network</dd></div>

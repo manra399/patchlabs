@@ -1,5 +1,5 @@
 <!--
-title: PL-025 Firebase rules allow anyone | PatchLabs findings
+title: Firebase rules allow anyone (if true): check and fix (PL-025) | PatchLabs findings
 description: PL-025: a Firebase app's security rules let anyone read or write: allow read, write: if true, or expiring test-mode rules. How to check, owner-only rules, and how to test them.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-025</span><span class="pill sev-critical">critical</span><span class="pill plain">Code</span></div>
         <h1>Firebase rules allow anyone</h1>
         <p class="lede">Your Firestore, Realtime Database or Storage rules say yes to everyone, or do until a test-mode date.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-025 is the check for “Firebase rules allow anyone”. Who can exploit it: anyone on the internet. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I know if my Firebase security rules let anyone read and write?</strong> If your Firestore, Realtime Database or Storage rules say allow read, write: if true, or a test-mode rule that is open until a set date, anyone on the internet can get in. Replace them with rules that let each signed-in user read and write only their own data.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone on the internet</dd></div>

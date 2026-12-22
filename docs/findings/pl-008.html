@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-008 Row level security not enabled | PatchLabs findings</title>
+<title>Supabase table with RLS off: check and fix (PL-008) | PatchLabs findings</title>
 <meta name="description" content="PL-008: a table in a Supabase app has row level security switched off. How to check, the copy-paste fix, what changed in Supabase's defaults, and the proof.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-008">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-008 Row level security not enabled | PatchLabs findings">
+<meta property="og:title" content="Supabase table with RLS off: check and fix (PL-008) | PatchLabs findings">
 <meta property="og:description" content="PL-008: a table in a Supabase app has row level security switched off. How to check, the copy-paste fix, what changed in Supabase's defaults, and the proof.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-008">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-008 Row level security not enabled | PatchLabs findings">
+<meta name="twitter:title" content="Supabase table with RLS off: check and fix (PL-008) | PatchLabs findings">
 <meta name="twitter:description" content="PL-008: a table in a Supabase app has row level security switched off. How to check, the copy-paste fix, what changed in Supabase's defaults, and the proof.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-008</span><span class="pill sev-critical">critical (high without personal data)</span><span class="pill plain">Lab</span></div>
         <h1>Row level security not enabled</h1>
         <p class="lede">No rules at all. With API access granted, anyone with the public key can read and change every row.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-008 is the check for “Row level security not enabled”. Who can exploit it: anyone on the internet. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I know if row level security is off on my Supabase tables?</strong> If a table has no row level security and the API roles have access, anyone holding your public key can read, insert, change and delete every row. Switch RLS on and add back only the policies the app uses, such as a contact form that can submit but not read.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical (high without personal data)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone on the internet</dd></div>

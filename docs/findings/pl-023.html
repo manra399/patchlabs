@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-023 Dependency with a known vulnerability | PatchLabs findings</title>
+<title>Dependency with a known vulnerability: check and fix (PL-023) | PatchLabs findings</title>
 <meta name="description" content="PL-023: a package version in your lockfile (npm, Python, Ruby, Go, PHP, Rust or Java) has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-023">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-023 Dependency with a known vulnerability | PatchLabs findings">
+<meta property="og:title" content="Dependency with a known vulnerability: check and fix (PL-023) | PatchLabs findings">
 <meta property="og:description" content="PL-023: a package version in your lockfile (npm, Python, Ruby, Go, PHP, Rust or Java) has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-023">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-023 Dependency with a known vulnerability | PatchLabs findings">
+<meta name="twitter:title" content="Dependency with a known vulnerability: check and fix (PL-023) | PatchLabs findings">
 <meta name="twitter:description" content="PL-023: a package version in your lockfile (npm, Python, Ruby, Go, PHP, Rust or Java) has a published vulnerability in OSV. How PatchLabs finds it, how to check with npm audit, and how to upgrade safely.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-023</span><span class="pill plain">from the advisory</span><span class="pill plain">Code</span></div>
         <h1>Dependency with a known vulnerability</h1>
         <p class="lede">A package version in your lockfile matches a published advisory in the OSV database.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-023 is the check for “Dependency with a known vulnerability”. Who can exploit it: depends on the advisory. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I know if a package in my lockfile has a known vulnerability?</strong> If a package version pinned in your lockfile matches a published advisory in the OSV database, that version is affected, although it doesn't prove your app reaches the vulnerable code. Upgrade a direct dependency to the fixed version, or force a fixed version for a nested one with an overrides entry in package.json.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>From the advisory</dd></div>
           <div><dt>Who can exploit it</dt><dd>Depends on the advisory</dd></div>

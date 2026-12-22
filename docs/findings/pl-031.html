@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-031 Any site can frame the page | PatchLabs findings</title>
+<title>Clickjacking: no frame-ancestors or X-Frame-Options (PL-031) | PatchLabs findings</title>
 <meta name="description" content="PL-031: no frame-ancestors or X-Frame-Options, so any site can frame your page (clickjacking). How to check, and the header for Vercel, Netlify, Cloudflare and Lovable.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-031">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-031 Any site can frame the page | PatchLabs findings">
+<meta property="og:title" content="Clickjacking: no frame-ancestors or X-Frame-Options (PL-031) | PatchLabs findings">
 <meta property="og:description" content="PL-031: no frame-ancestors or X-Frame-Options, so any site can frame your page (clickjacking). How to check, and the header for Vercel, Netlify, Cloudflare and Lovable.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-031">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-031 Any site can frame the page | PatchLabs findings">
+<meta name="twitter:title" content="Clickjacking: no frame-ancestors or X-Frame-Options (PL-031) | PatchLabs findings">
 <meta name="twitter:description" content="PL-031: no frame-ancestors or X-Frame-Options, so any site can frame your page (clickjacking). How to check, and the header for Vercel, Netlify, Cloudflare and Lovable.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-031</span><span class="pill sev-low">low</span><span class="pill plain">Live posture</span></div>
         <h1>Any site can frame the page</h1>
         <p class="lede">Neither frame-ancestors nor X-Frame-Options is set, so another site can load your app invisibly inside its own.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-031 is the check for “Any site can frame the page”. Who can exploit it: any website that frames your page. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>How do I stop other websites loading my app in an iframe?</strong> If your page sends neither frame-ancestors nor X-Frame-Options, any website can load it invisibly inside its own and trick signed-in visitors into clicking buttons in your app. Send both headers, using 'none' or DENY unless your own site frames the app, then 'self' or SAMEORIGIN.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Any website that frames your page</dd></div>

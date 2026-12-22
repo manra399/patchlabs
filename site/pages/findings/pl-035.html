@@ -1,5 +1,5 @@
 <!--
-title: PL-035 Server headers reveal software versions | PatchLabs findings
+title: Server header shows software version: check and fix (PL-035) | PatchLabs findings
 description: PL-035: Server or X-Powered-By headers reveal software versions. Why it matters, how to check, and how to remove them in Next.js, Express, nginx and Cloudflare.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-035</span><span class="pill sev-low">info</span><span class="pill plain">Live posture</span></div>
         <h1>Server headers reveal software versions</h1>
         <p class="lede">A Server or X-Powered-By header names the software and its version, which tells attackers which known bugs to try.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-035 is the check for “Server headers reveal software versions”. Who can exploit it: nobody directly; it saves an attacker a step. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Should I hide the Server and X-Powered-By headers on my website?</strong> A header like Server: nginx/1.18.0 or X-Powered-By: PHP/8.1.2 exposes nothing on its own, but it lets an attacker match your version to published advisories without probing. Turn the header off where it is added, and check the version is current, since upgrading helps more than hiding.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Info</dd></div>
           <div><dt>Who can exploit it</dt><dd>Nobody directly; it saves an attacker a step</dd></div>

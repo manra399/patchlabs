@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-028 TLS certificate is invalid, expired or expires within 21 days | PatchLabs findings</title>
+<title>TLS certificate invalid or expiring: check and fix (PL-028) | PatchLabs findings</title>
 <meta name="description" content="PL-028: your site’s TLS certificate is invalid, expired or close to expiry. How to check with openssl, why renewals fail on custom domains, and fixes for Vercel, Netlify, Cloudflare and Lovable.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-028">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-028 TLS certificate is invalid, expired or expires within 21 days | PatchLabs findings">
+<meta property="og:title" content="TLS certificate invalid or expiring: check and fix (PL-028) | PatchLabs findings">
 <meta property="og:description" content="PL-028: your site’s TLS certificate is invalid, expired or close to expiry. How to check with openssl, why renewals fail on custom domains, and fixes for Vercel, Netlify, Cloudflare and Lovable.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-028">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-028 TLS certificate is invalid, expired or expires within 21 days | PatchLabs findings">
+<meta name="twitter:title" content="TLS certificate invalid or expiring: check and fix (PL-028) | PatchLabs findings">
 <meta name="twitter:description" content="PL-028: your site’s TLS certificate is invalid, expired or close to expiry. How to check with openssl, why renewals fail on custom domains, and fixes for Vercel, Netlify, Cloudflare and Lovable.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-028</span><span class="pill sev-high">high to low</span><span class="pill plain">Live posture</span></div>
         <h1>TLS certificate is invalid, expired or expires within 21 days</h1>
         <p class="lede">Browsers will block your site, or soon will, because its HTTPS certificate doesn’t check out.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-028 is the check for “TLS certificate is invalid, expired or expires within 21 days”. Who can exploit it: every visitor sees a browser warning; anyone on their network gains. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Why does my site show a browser warning about its HTTPS certificate?</strong> The certificate is invalid, expired, or due to expire within 21 days, so browsers block the site or soon will, and every visitor sees the warning. A managed certificate should renew about a month before it expires, so find what stopped your host proving you own the domain and the renewal follows.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Every visitor sees a browser warning; anyone on their network gains</dd></div>

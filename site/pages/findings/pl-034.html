@@ -1,5 +1,5 @@
 <!--
-title: PL-034 Page loads scripts or styles over plain HTTP | PatchLabs findings
+title: Page loads scripts over http://: check and fix (PL-034) | PatchLabs findings
 description: PL-034: an HTTPS page loads scripts or styles over plain HTTP (mixed content). How to find the http:// URLs, and the fix in code or with upgrade-insecure-requests.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-034</span><span class="pill sev-medium">medium</span><span class="pill plain">Live posture</span></div>
         <h1>Page loads scripts or styles over plain HTTP</h1>
         <p class="lede">Your HTTPS page pulls a script or stylesheet from an http:// address, which anyone on the network can replace.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-034 is the check for “Page loads scripts or styles over plain HTTP”. Who can exploit it: anyone on the visitor’s network. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Why is my HTTPS page loading a script from an http:// address a problem?</strong> Anyone on the visitor's network can replace a script or stylesheet loaded over plain http://, and a replaced script runs with full access to your page, including the signed-in session. Change each URL to https://, or better, install the library from npm so it ships in your own bundle.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone on the visitor’s network</dd></div>

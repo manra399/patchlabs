@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-036 No Referrer-Policy | PatchLabs findings</title>
+<title>Missing Referrer-Policy header: check and fix (PL-036) | PatchLabs findings</title>
 <meta name="description" content="PL-036: no Referrer-Policy header. What the Referer header leaks from app URLs, why strict-origin-when-cross-origin is the right value, and how to set it on any host or with a meta tag.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-036">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-036 No Referrer-Policy | PatchLabs findings">
+<meta property="og:title" content="Missing Referrer-Policy header: check and fix (PL-036) | PatchLabs findings">
 <meta property="og:description" content="PL-036: no Referrer-Policy header. What the Referer header leaks from app URLs, why strict-origin-when-cross-origin is the right value, and how to set it on any host or with a meta tag.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-036">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-036 No Referrer-Policy | PatchLabs findings">
+<meta name="twitter:title" content="Missing Referrer-Policy header: check and fix (PL-036) | PatchLabs findings">
 <meta name="twitter:description" content="PL-036: no Referrer-Policy header. What the Referer header leaks from app URLs, why strict-origin-when-cross-origin is the right value, and how to set it on any host or with a meta tag.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-036</span><span class="pill sev-low">info</span><span class="pill plain">Live posture</span></div>
         <h1>No Referrer-Policy</h1>
         <p class="lede">Your page sends no Referrer-Policy, so the browser’s default decides how much of your URLs other sites see.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-036 is the check for “No Referrer-Policy”. Who can exploit it: the sites your pages link to or load files from. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Do I need a Referrer-Policy header, and what should I set it to?</strong> If you don't set one, the browser's default decides how much of your URLs other sites see, and current browsers send only your domain, so the risk is small. Send Referrer-Policy: strict-origin-when-cross-origin, or no-referrer if pages carry secrets in their URLs.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Info</dd></div>
           <div><dt>Who can exploit it</dt><dd>The sites your pages link to or load files from</dd></div>

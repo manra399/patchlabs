@@ -1,5 +1,5 @@
 <!--
-title: PL-047 Users can set their own paid status | PatchLabs findings
+title: Can users set their own paid status in Supabase? (PL-047) | PatchLabs findings
 description: PL-047: a Supabase payment webhook (Lovable Payments' payments-webhook, Stripe, Paddle) writes plan, tier or subscription status with the service role, and an INSERT or UPDATE policy lets users write the same table. How to check, and the fix.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-047</span><span class="pill sev-high">high or critical</span><span class="pill plain">Code</span></div>
         <h1>Users can set their own paid status</h1>
         <p class="lede">Your payment webhook writes who has paid, and a policy lets signed-in users write the same columns, so a free user can switch on the paid plan with one request.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-047 is the check for “Users can set their own paid status”. Who can exploit it: any signed-in user, or anyone with your public key. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can a free user switch on a paid plan in my Supabase app?</strong> Yes, if a policy lets signed-in users write the same subscriptions, payment_status or plan columns your payment webhook writes, one request with the public key and their own session can set the paid plan. Let only the webhook write paid state, and limit users to the columns they own.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High or critical</dd></div>
           <div><dt>Who can exploit it</dt><dd>Any signed-in user, or anyone with your public key</dd></div>

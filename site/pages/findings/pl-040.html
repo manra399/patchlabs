@@ -1,5 +1,5 @@
 <!--
-title: PL-040 Third-party scripts can send your visitors’ data anywhere | PatchLabs findings
+title: Third-party scripts can send visitor data out: fix (PL-040) | PatchLabs findings
 description: PL-040: your page loads scripts from other sites and its Content-Security-Policy doesn’t restrict connect-src and img-src. What a hijacked script can take, as in the 16 Nov 2026 Optimizely compromise, and the CSP that stops it sending data out.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-040</span><span class="pill sev-low">low</span><span class="pill plain">Live posture</span></div>
         <h1>Third-party scripts can send your visitors’ data anywhere</h1>
         <p class="lede">Your page runs scripts from other sites, and no Content-Security-Policy limits which servers a script can send data to.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-040 is the check for “Third-party scripts can send your visitors’ data anywhere”. Who can exploit it: whoever controls, or breaks into, any script host your page loads. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can analytics or chat scripts on my site send my visitors' form data elsewhere?</strong> Yes, a script loaded from another site runs with the same power as your own code, so it can read what visitors type and, without a Content-Security-Policy connect-src, send it to any server. Add a policy naming the servers your page really talks to, in report-only mode first.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Whoever controls, or breaks into, any script host your page loads</dd></div>

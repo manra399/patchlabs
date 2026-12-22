@@ -1,5 +1,5 @@
 <!--
-title: PL-043 API route reads or changes a record by id with no sign-in check | PatchLabs findings
+title: API route loads a record by id, no sign-in: fix (PL-043) | PatchLabs findings
 description: PL-043: an API route (Next.js, Express, FastAPI, Flask) loads, changes or deletes a database record by an id from the request and never checks who is signed in, so anyone can read other users' records. How to check, and the fix.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-043</span><span class="pill sev-high">high</span><span class="pill plain">Code</span></div>
         <h1>API route reads or changes a record by id with no sign-in check</h1>
         <p class="lede">Change the number in /api/orders/123 and you get someone else's order: the route loads the record by id and never checks who is asking.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-043 is the check for “API route reads or changes a record by id with no sign-in check”. Who can exploit it: anyone who can guess or count ids, signed in or not. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can people see other users' orders by changing the id in my API URL?</strong> Yes, if a route like /api/orders/[id] loads the record by id and never checks who is asking, anyone who can guess or count ids, signed in or not, gets someone else's order. Check who is signed in first, then load the record by id and owner so a wrong id returns nothing.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can guess or count ids, signed in or not</dd></div>

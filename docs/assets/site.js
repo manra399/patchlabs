@@ -213,6 +213,19 @@
       opt.append(watchBox, ' Re-check it every week and email me what changes (free, stop any time)');
       f.insertAdjacentElement('afterend', opt);
     }
+    // optional "how did you find us": the only way to see AI-assistant visits that arrive without a referrer
+    var found = f.parentNode.querySelector('.found-opt select');
+    if (!found) {
+      var fo = d.createElement('label'); fo.className = 'watch-opt found-opt';
+      found = d.createElement('select'); found.name = 'found';
+      [['', 'How did you find PatchLabs? (optional)'], ['chatgpt', 'ChatGPT'], ['claude', 'Claude'], ['google-ai', 'Google AI answer'],
+       ['perplexity', 'Perplexity'], ['copilot', 'Copilot'], ['google', 'Google search'], ['reddit', 'Reddit'], ['linkedin', 'LinkedIn'],
+       ['devto', 'dev.to'], ['github', 'GitHub'], ['friend', 'A friend or colleague'], ['other', 'Somewhere else']].forEach(function (o) {
+        var op = d.createElement('option'); op.value = o[0]; op.textContent = o[1]; found.appendChild(op);
+      });
+      fo.appendChild(found);
+      (f.parentNode.querySelector('.watch-opt') || f).insertAdjacentElement('afterend', fo);
+    }
     f.addEventListener('submit', async function (e) {
       if (typeof window.api !== 'function') return; // no API helper: let the browser follow the form's action
       e.preventDefault();
@@ -220,7 +233,7 @@
       var label = btn.innerHTML;
       btn.disabled = true; btn.textContent = 'Starting…'; if (errEl) errEl.textContent = '';
       try {
-        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef(), watch: !!watchBox.checked } });
+        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef() || (found.value ? 'said-' + found.value : undefined), watch: !!watchBox.checked } });
         location.href = '/check?id=' + encodeURIComponent(r.id);
       } catch (x) {
         if (errEl) errEl.textContent = x.message; else window.toast(x.message, 'err');

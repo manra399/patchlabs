@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-049 Customers' API keys stored as plain text | PatchLabs findings</title>
+<title>Customers' API keys stored as plain text: fix (PL-049) | PatchLabs findings</title>
 <meta name="description" content="PL-049: a Supabase table keeps customers' own API keys or OAuth tokens (openai_api_key, stripe_secret_key, github_access_token) as plain text. Who can read them, how to check, and the fix with Supabase Vault.">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-049">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-049 Customers' API keys stored as plain text | PatchLabs findings">
+<meta property="og:title" content="Customers' API keys stored as plain text: fix (PL-049) | PatchLabs findings">
 <meta property="og:description" content="PL-049: a Supabase table keeps customers' own API keys or OAuth tokens (openai_api_key, stripe_secret_key, github_access_token) as plain text. Who can read them, how to check, and the fix with Supabase Vault.">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-049">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-049 Customers' API keys stored as plain text | PatchLabs findings">
+<meta name="twitter:title" content="Customers' API keys stored as plain text: fix (PL-049) | PatchLabs findings">
 <meta name="twitter:description" content="PL-049: a Supabase table keeps customers' own API keys or OAuth tokens (openai_api_key, stripe_secret_key, github_access_token) as plain text. Who can read them, how to check, and the fix with Supabase Vault.">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-049</span><span class="pill sev-high">critical to low</span><span class="pill plain">Code</span></div>
         <h1>Customers' API keys stored as plain text</h1>
         <p class="lede">Your app saves users' own OpenAI, Gemini, Stripe or GitHub keys in a table as readable text. Depending on your policies, anyone, any signed-in user or one bad query away can read every key and spend on it.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-049 is the check for “Customers' API keys stored as plain text”. Who can exploit it: anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is it safe to store users' own OpenAI or Stripe keys in a database column?</strong> Not as readable text, because depending on your policies anyone, any signed-in user or one bad query can read every key and spend on it. Keep the key where the browser can never read it, for example in Supabase Vault with only its id on the row, and use it only on the server.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies</dd></div>

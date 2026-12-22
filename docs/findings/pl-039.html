@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://localhost:8001; connect-src 'self' https://api.patchlabs.dev https://raw.githubusercontent.com http://localhost:8001; object-src 'none'; base-uri 'self'; form-action 'self' mailto: https://api.patchlabs.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PL-039 Passwords stored or looked up in plain text | PatchLabs findings</title>
+<title>Passwords in plain text in my own table: fix (PL-039) | PatchLabs findings</title>
 <meta name="description" content="PL-039: an AI-built login saves passwords in plain text and checks them with .eq('password', password). Why it happens, how to check your repo, and the fix (use your auth provider, or Argon2id/bcrypt).">
 <link rel="canonical" href="https://patchlabs.dev/findings/pl-039">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PatchLabs">
-<meta property="og:title" content="PL-039 Passwords stored or looked up in plain text | PatchLabs findings">
+<meta property="og:title" content="Passwords in plain text in my own table: fix (PL-039) | PatchLabs findings">
 <meta property="og:description" content="PL-039: an AI-built login saves passwords in plain text and checks them with .eq('password', password). Why it happens, how to check your repo, and the fix (use your auth provider, or Argon2id/bcrypt).">
 <meta property="og:url" content="https://patchlabs.dev/findings/pl-039">
 <meta property="og:image" content="https://patchlabs.dev/assets/og.png">
@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PatchLabs: find the leak, prove the fix.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PL-039 Passwords stored or looked up in plain text | PatchLabs findings">
+<meta name="twitter:title" content="Passwords in plain text in my own table: fix (PL-039) | PatchLabs findings">
 <meta name="twitter:description" content="PL-039: an AI-built login saves passwords in plain text and checks them with .eq('password', password). Why it happens, how to check your repo, and the fix (use your auth provider, or Argon2id/bcrypt).">
 <meta name="twitter:image" content="https://patchlabs.dev/assets/og.png">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -204,7 +204,7 @@
         <div class="f-id"><span class="f-chip">PL-039</span><span class="pill sev-high">high (critical if the table is readable)</span><span class="pill plain">Code</span></div>
         <h1>Passwords stored or looked up in plain text</h1>
         <p class="lede">The app keeps its own users table with the password people typed, and logs them in with a query that matches on it.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-039 is the check for “Passwords stored or looked up in plain text”. Who can exploit it: anyone who can read the users table: a leaky policy, a backup, a log, a support tool. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Is it safe to store passwords in my own users table and log in with a query?</strong> No, a users table with a password column and a login query that matches on it keeps the typed password readable by anyone who can read that table, through a leaky policy, a backup, a log or a support tool. Delete the custom password column and let your auth provider handle passwords.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>High (critical if the table is readable)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can read the users table: a leaky policy, a backup, a log, a support tool</dd></div>

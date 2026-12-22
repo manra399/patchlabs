@@ -5,7 +5,7 @@ Mini formats:
   tr(lines): proof transcript; {STEP:NAME} step label, {anon} {stranger} {owner} {admin} identities,
              {LEAK} {DENIED} {OK} tokens, lines starting '~' are dim.
 """
-import html, os, re
+import html, json, os, re
 
 from builder_prompts import prompt_for, retest_for
 
@@ -3035,6 +3035,11 @@ FIREBASE_NOTE = """
       <p class="small">Paste <code>firestore.rules</code>, <code>storage.rules</code> or <code>database.rules.json</code> into the <a href="/tools/firebase-rules-check">free Firebase rules check</a>. It runs in your browser and sends nothing.</p>"""
 
 
+OPENERS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "finding_openers.json")
+# buyer-language title, question and two-sentence answer per finding (answer-first opening; facts only from the F entry)
+OPENERS = json.load(open(OPENERS_PATH)) if os.path.exists(OPENERS_PATH) else {}
+
+
 def page(f):
     i = ORDER.index(f["id"])
     prev_f = F[i - 1] if i > 0 else None
@@ -3162,8 +3167,10 @@ def page(f):
         </form>
         <p class="err" role="alert" data-err></p>
         <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Reads your public repo only</span><span>{alt_tool}</span></div>"""
+    op = OPENERS.get(f["id"])
+    opener_html = (f'<p class="f-answer"><strong>{esc(op["q"])}</strong> {esc(op["answer"])}</p>' if op else f'''<p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? {esc(f["id"])} is the check for “{esc(f["title"])}”. Who can exploit it: {esc(f["who"].rstrip(".")[0].lower() + f["who"].rstrip(".")[1:])}. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>''')
     return f"""<!--
-title: {f["id"]} {f["title"]} | PatchLabs findings
+title: {OPENERS.get(f["id"], {}).get("seo_title") or (f["id"] + " " + f["title"])} | PatchLabs findings
 description: {f["desc"]}
 layout: marketing
 nav: findings
@@ -3178,7 +3185,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">{f["id"]}</span><span class="pill {pill_cls}">{esc(sevlabel)}</span>{status_pill}</div>
         <h1>{esc(f["title"])}</h1>
         <p class="lede">{esc(f["short"])}</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? {esc(f["id"])} is the check for “{esc(f["title"])}”. Who can exploit it: {esc(f["who"].rstrip(".")[0].lower() + f["who"].rstrip(".")[1:])}. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        {opener_html}
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>{esc(sevlabel[0].upper() + sevlabel[1:])}</dd></div>
           <div><dt>Who can exploit it</dt><dd>{esc(f["who"])}</dd></div>

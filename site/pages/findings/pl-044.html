@@ -1,5 +1,5 @@
 <!--
-title: PL-044 GitHub Actions workflow can hand your secrets to a stranger | PatchLabs findings
+title: GitHub Actions leaking secrets to a PR: fix (PL-044) | PatchLabs findings
 description: PL-044: a GitHub Actions workflow runs a stranger's pull request code with your secrets (pull_request_target), pastes an issue or PR title into a shell step, or prints secrets in a form log masking misses. How to check, and the fix.
 layout: marketing
 nav: findings
@@ -80,7 +80,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-id"><span class="f-chip">PL-044</span><span class="pill sev-critical">critical (pwn request) · high · medium · low</span><span class="pill plain">Code</span></div>
         <h1>GitHub Actions workflow can hand your secrets to a stranger</h1>
         <p class="lede">A pull request title, a branch name or a fork's code runs inside your CI with your deploy keys and a write token.</p>
-        <p class="f-answer">Does your Supabase, Lovable, Bolt or other AI-built app have this? PL-044 is the check for “GitHub Actions workflow can hand your secrets to a stranger”. Who can exploit it: anyone who can open an issue, comment or pull request on the repository. The self-check and the fix are below, and the free check at <a href="/check">patchlabs.dev/check</a> reads a public repo for it.</p>
+        <p class="f-answer"><strong>Can a pull request steal my secrets from a GitHub Actions workflow?</strong> Yes, a workflow that runs pull request code with your secrets, or puts a PR title or branch name into a shell command, lets anyone who can open an issue, comment or pull request reach your deploy keys. Use the plain pull_request trigger, pass event text through env, and make the token read-only.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical (pwn request) · high · medium · low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who can open an issue, comment or pull request on the repository</dd></div>
