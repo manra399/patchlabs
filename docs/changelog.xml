@@ -5,13 +5,13 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-22T19:30:00Z</updated>
+  <updated>2026-12-22T17:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
   <entry>
     <title>Vite check: Lovable previews now run on OJ</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-22-lovable-oj"/>
     <id>https://patchlabs.dev/changelog#dec-22-lovable-oj</id>
-    <updated>2026-12-22T19:30:00Z</updated>
+    <updated>2026-12-22T17:00:00Z</updated>
     <summary>Lovable's in-editor previews now run on OJ, not Vite, so CVE-2026-140097 no longer reaches them; exported repos still list Vite 5 with host "::" and stay open until Vite is updated. The Vite check and PL-048 say so.</summary>
   </entry>
   <entry>
