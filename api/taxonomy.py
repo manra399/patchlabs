@@ -24,6 +24,8 @@ CWE = {"CWE-78": "Improper Neutralization of Special Elements used in an OS Comm
        "CWE-200": "Exposure of Sensitive Information to an Unauthorized Actor",
        "CWE-250": "Execution with Unnecessary Privileges",
        "CWE-256": "Plaintext Storage of a Password",
+       "CWE-312": "Cleartext Storage of Sensitive Information",
+       "CWE-522": "Insufficiently Protected Credentials",
        "CWE-269": "Improper Privilege Management",
        "CWE-284": "Improper Access Control",
        "CWE-287": "Improper Authentication",
@@ -89,6 +91,7 @@ TAGS = {
     "PL-045": (["CWE-284", "CWE-863"], "A01:2021"),   # realtime.messages policy with no channel check (Replay history)
     "PL-046": (["CWE-1104"], "A06:2021"),             # code asks OpenAI for a shut-down or retiring model
     "PL-047": (["CWE-639", "CWE-284"], "A01:2021"),   # users can write the paid state the payment webhook sets
+    "PL-049": (["CWE-312", "CWE-522"], "A02:2021"),   # customers' API keys stored as plain text
     "PL-042": (["CWE-862", "CWE-639"], "A01:2021"),   # Firestore rules let the wrong people read or change data (Firebase lab)
     "PL-043": (["CWE-639", "CWE-862"], "A01:2021"),   # API route reads/changes a record by id with no sign-in check (IDOR)
     "PL-044": (["CWE-78", "CWE-829", "CWE-532"], "A08:2021"),   # GitHub Actions: pwn request, script injection, printed secrets

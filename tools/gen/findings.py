@@ -2269,6 +2269,76 @@ npm run build""", "terminal") +
     related=["PL-023", "PL-010", "PL-009"],
 ))
 
+# ------------------------------------------------------------------ PL-049
+F.append(dict(
+    id="PL-049", slug="pl-049", group="code", line="code", status="live",
+    title="Customers' API keys stored as plain text",
+    short="Your app saves users' own OpenAI, Gemini, Stripe or GitHub keys in a table as readable text. Depending on your policies, anyone, any signed-in user or one bad query away can read every key and spend on it.",
+    desc="PL-049: a Supabase table keeps customers' own API keys or OAuth tokens (openai_api_key, stripe_secret_key, github_access_token) as plain text. Who can read them, how to check, and the fix with Supabase Vault.",
+    sev="high", sevlabel="critical to low", who="Anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies",
+    found="patchlabs-cli 0.15.0 and its GitHub Action, and the free RLS check (static, from 22 Dec 2026)",
+    proof="Static read of migrations, 22 Dec 2026; per app: the table, the key columns and which policy decides who reads them",
+    what="""<p>Many AI apps let users bring their own key: paste an OpenAI, Anthropic, Gemini or ElevenLabs key into settings so the app spends their credits, or connect GitHub, Google or Stripe so the app acts for them. The easy way to build it is a column such as <code>openai_api_key text</code> on <code>profiles</code> or <code>user_settings</code>.</p>
+<p>PL-049 means one of those columns holds the key as readable text. The severity says who can read it through the Supabase API today: <strong>critical</strong> when anyone with your public key can (no row level security, or a select policy that is not limited to the caller, such as <code>using (true)</code> or <code>is_public = true</code>), <strong>high</strong> when any signed-in user can, <strong>medium</strong> when only the owner can (the key still travels to the browser, and every key sits in the database as text), <strong>low</strong> when the column is revoked from the API.</p>""",
+    why="""<p>The settings page needs to show and save the key, so the AI builder puts it on the row the page already reads, and the row's select policy decides who else sees it. Profiles are often public on purpose (a username, an avatar), and a key added to that table later becomes public with them. Each pasted key can spend money: a leaked AI key runs up the customer's bill, a GitHub token reads their private code. On 22 Dec 2026 GitHub code search showed about 690 Supabase migration files with an <code>openai_api_key text</code> column alone; in 60 public repos with key columns we read, 9 were readable by anyone with the public key.</p>""",
+    vuln=sql("""create table public.profiles (
+  id uuid primary key references auth.users,
+  username text,
+  avatar_url text
+);
+alter table public.profiles enable row level security;
+create policy "Profiles are public" on public.profiles for select using (true);
+
+-- months later: bring your own key
+alter table public.profiles add column openai_api_key text;   -- now public too""", "a public profile row that gained a key (synthetic)"),
+    check=sql("""# on your own machine, private repos included (reads the files as text, sends nothing):
+uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .
+
+# or a public repo in the browser: https://patchlabs.dev/tools/rls-check
+
+-- by hand, in the SQL editor: text columns that look like keys, and who may select them
+select c.table_name, c.column_name, p.policyname, p.roles, p.qual
+from information_schema.columns c
+left join pg_policies p on p.schemaname = c.table_schema and p.tablename = c.table_name and p.cmd in ('SELECT', 'ALL')
+where c.table_schema = 'public'
+  and c.data_type in ('text', 'character varying', 'jsonb')
+  and c.column_name ~* '(api_?key|secret|access_token|refresh_token|_token$)'
+order by 1, 2;""", "check-pl-049"),
+    fix="""<p>Keep the key where the browser can never read it, and use it only on the server.</p>""" +
+    sql("""-- 1. store the key in Supabase Vault, keep only its id on the row
+alter table public.user_settings add column openai_key_secret_id uuid;
+
+create or replace function public.save_openai_key(new_key text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare sid uuid;
+begin
+  sid := vault.create_secret(new_key, 'openai:' || (select auth.uid())::text);
+  update public.user_settings set openai_key_secret_id = sid, openai_api_key = null
+  where user_id = (select auth.uid());
+end $$;
+revoke execute on function public.save_openai_key(text) from public, anon;
+grant execute on function public.save_openai_key(text) to authenticated;
+
+-- 2. read it only in an edge function (service role) via vault.decrypted_secrets, then drop the old column
+alter table public.user_settings drop column openai_api_key;
+
+-- 3. if you must keep a column for now, at least stop the API reading it
+revoke select (openai_api_key) on public.user_settings from anon, authenticated;""", "fix-pl-049") +
+    """<p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>""",
+    proof_tr=tr("patchlabs-cli 0.15.0 on synthetic migrations · 22 Dec 2026", [
+        "{STEP:SCAN}    patchlabs scan .",
+        "~          critical  PL-049  profiles: openai_api_key (select using (true))",
+        "~          high      PL-049  bots: elevenlabs_api_key (any signed-in user)",
+        "~          medium    PL-049  user_settings: stripe_secret_key (owner only)",
+        "^          not flagged: encrypted_api_key, api_key_hash, key_last4, vault secret id, share_links.access_token",
+    ], '<span><a href="https://github.com/manra399/patchlabs-cli/blob/main/tests/test_rls_keys.py">test cases</a></span>'),
+    proof_note="""<p>patchlabs-cli and the free RLS check read your migrations as text. They look for text or JSON columns named like a key that spends money or acts for someone (<code>*_api_key</code>, <code>secret_key</code>, <code>client_secret</code>, <code>access_token</code>, <code>refresh_token</code>, <code>bot_token</code>, <code>private_key</code>, or a provider name with <code>_key</code>, <code>_token</code> or <code>_secret</code>), then rate it by the table's select policies. They stay quiet for columns named encrypted, hashed, masked, last4 or id, for columns passed to pgsodium, Vault or pgcrypto, and for the app's own share-link, invite or session tokens. A key encrypted in app code before saving, under a plain name, is still flagged: check it and ignore it if so. On 22 Dec 2026, across 60 public repos with key columns: 9 critical, 28 medium, 7 low; we checked every critical by hand and name none of them.</p>""",
+    intended="""<p>Storing a customer's key is fine when it is encrypted or in Vault and only server code reads it. A public or publishable key (a Stripe publishable key, a Supabase anon key, a public SSH or PGP key) is not a secret and is not flagged when its name says so.</p>""",
+    sevwhy="""<p>Rated by who can read it, because a readable key is spent the moment someone finds it: critical for anyone, high for any signed-in user. Owner-only is medium, not low, because one later policy change, leaked backup or service-role bug exposes every customer's key at once, which is how the large AI-platform secret leaks of 2026 happened.</p>""",
+    study=None, lint=None,
+    related=["PL-008", "PL-001", "PL-039"],
+))
+
 # ------------------------------------------------------------------ PL-041
 F.append(dict(
     id="PL-041", slug="pl-041", group="data", line="code", status="live",
@@ -3178,7 +3248,7 @@ FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-0
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
-               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names", "PL-047": "Code · webhook + SQL policies", "PL-048": "Code · Vite dev server",
+               "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names", "PL-047": "Code · webhook + SQL policies", "PL-048": "Code · Vite dev server", "PL-049": "RLS check · key columns",
                "PL-027": "Live · HTTPS redirect", "PL-028": "Live · certificate", "PL-029": "Live · headers", "PL-030": "Live · headers",
                "PL-031": "Live · headers", "PL-032": "Live · headers", "PL-033": "Live · cookies", "PL-034": "Live · page HTML",
                "PL-035": "Live · headers", "PL-036": "Live · headers", "PL-040": "Live · scripts and CSP"}
