@@ -1,6 +1,6 @@
 <!--
 title: Supabase UPDATE policy without WITH CHECK: fix (PL-004) | PatchLabs findings
-description: PL-004: a Supabase UPDATE policy has no WITH CHECK, so users can set columns they should never control. When it matters, how to check, the fix and the test.
+description: PL-004: a Supabase UPDATE policy has no WITH CHECK. Postgres reuses USING for the new row, so the owner stays put, but users can still set role or plan. When it matters, the column-grant fix and the test.
 layout: marketing
 nav: findings
 head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="stylesheet" href="/assets/pages/B-findings.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"PL-004: UPDATE policy missing WITH CHECK","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}</script>
@@ -79,8 +79,8 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       <header class="f-head">
         <div class="f-id"><span class="f-chip">PL-004</span><span class="pill sev-medium">medium</span><span class="pill plain">Lab</span></div>
         <h1>UPDATE policy missing WITH CHECK</h1>
-        <p class="lede">Users may edit their own row, and nothing stops them changing its role, plan or owner.</p>
-        <p class="f-answer"><strong>Can users change their own role or plan in Supabase if my UPDATE policy has no WITH CHECK?</strong> Yes, signed-in users who may edit their own row can also change columns like role, plan or owner when the UPDATE policy has no WITH CHECK. The fix is to make the rule explicit and limit which columns a user may change, since the column grant is what stops a role change.</p>
+        <p class="lede">Users may edit their own row, and nothing stops them changing its role or plan. Adding WITH CHECK alone does not stop that; a column grant does.</p>
+        <p class="f-answer"><strong>Can users change their own role or plan in Supabase if my UPDATE policy has no WITH CHECK?</strong> Yes for role, plan and similar columns: when the UPDATE policy has no WITH CHECK, Postgres reuses the USING rule for the new row, which keeps the owner in place but lets a user change any other column on their own row. Adding WITH CHECK alone does not stop that; a column grant (revoke update, then grant update on the columns users may edit) does.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Medium</dd></div>
           <div><dt>Who can exploit it</dt><dd>Signed-in users, on rows they can already edit</dd></div>
@@ -136,7 +136,7 @@ order by table_name, column_name;</code></pre>
 </div>
 
       <h2 id="fix"><span class="lab" aria-hidden="true">Fix</span>The fix PatchLabs writes</h2>
-      <p>PatchLabs makes the rule explicit and limits which columns a user may change. The column grant is what actually stops the role change; <code>WITH CHECK</code> stops a row being handed to someone else.</p><div class="code">
+      <p>PatchLabs makes the rule explicit and limits which columns a user may change. The column grant is what actually stops the role change. <code>WITH CHECK</code> adds no protection when <code>USING</code> is a strict ownership test (Postgres already reuses it for the new row), but writing it out keeps the rule from being widened by accident, and it matters when <code>USING</code> is broader than what a changed row may become.</p><div class="code">
   <div class="code-bar"><span class="name">supabase/migrations/…_patchlabs_fix.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="del">drop policy "Users can update own profile" on public.profiles;</span>
 <span class="add">create policy "Users can update own profile"</span>

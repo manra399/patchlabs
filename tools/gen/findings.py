@@ -123,8 +123,12 @@ rollback;""", "check-pl-001.sql") +
 +   on public.profiles for select
 +   to authenticated
 +   using ((select auth.uid()) = id);""", "supabase/migrations/…_patchlabs_leak_fix.sql") +
-    """<p>When a public page genuinely needs some columns (a profile page showing a name and avatar), the fix keeps the rows readable and withholds the personal columns from logged-out visitors:</p>""" +
+    """<p>When a public page genuinely needs some columns (a profile page showing a name and avatar), the fix keeps the rows readable and withholds the personal columns from logged-out visitors. It needs both parts: a SELECT policy that lets visitors see the rows, and a column grant that limits what they see. A column grant with no policy for <code>anon</code> returns no rows at all.</p>""" +
     sql("""-- Visitors keep the public columns; contact details are withheld.
+create policy "Public profile cards"
+  on public.profiles for select
+  to anon
+  using (true);
 revoke select on public.profiles from anon;
 grant select (id, full_name) on public.profiles to anon;
 -- The app must now ask for those columns by name: select('id, full_name').
@@ -276,8 +280,8 @@ where n.nspname = 'public'
 F.append(dict(
     id="PL-004", slug="pl-004", group="data",
     title="UPDATE policy missing WITH CHECK",
-    short="Users may edit their own row, and nothing stops them changing its role, plan or owner.",
-    desc="PL-004: a Supabase UPDATE policy has no WITH CHECK, so users can set columns they should never control. When it matters, how to check, the fix and the test.",
+    short="Users may edit their own row, and nothing stops them changing its role or plan. Adding WITH CHECK alone does not stop that; a column grant does.",
+    desc="PL-004: a Supabase UPDATE policy has no WITH CHECK. Postgres reuses USING for the new row, so the owner stays put, but users can still set role or plan. When it matters, the column-grant fix and the test.",
     sev="medium", who="Signed-in users, on rows they can already edit", found="Free RLS check (static)",
     proof="Write test included for your engineer",
     what="""<p>An UPDATE policy answers two questions. <code>USING</code> decides which rows you may change. <code>WITH CHECK</code> decides what a row may look like afterwards. Leave out <code>WITH CHECK</code> and Postgres reuses the <code>USING</code> rule for the new row.</p>
@@ -309,7 +313,7 @@ where table_schema = 'public'
   and grantee = 'authenticated'
   and privilege_type = 'UPDATE'
 order by table_name, column_name;""", "check-pl-004.sql"),
-    fix="""<p>PatchLabs makes the rule explicit and limits which columns a user may change. The column grant is what actually stops the role change; <code>WITH CHECK</code> stops a row being handed to someone else.</p>""" +
+    fix="""<p>PatchLabs makes the rule explicit and limits which columns a user may change. The column grant is what actually stops the role change. <code>WITH CHECK</code> adds no protection when <code>USING</code> is a strict ownership test (Postgres already reuses it for the new row), but writing it out keeps the rule from being widened by accident, and it matters when <code>USING</code> is broader than what a changed row may become.</p>""" +
     sql("""! drop policy "Users can update own profile" on public.profiles;
 + create policy "Users can update own profile"
 +   on public.profiles for update

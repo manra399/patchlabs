@@ -266,9 +266,13 @@ rollback;</code></pre>
 <span class="add">  on public.profiles for select</span>
 <span class="add">  to authenticated</span>
 <span class="add">  using ((select auth.uid()) = id);</span></code></pre>
-</div><p>When a public page genuinely needs some columns (a profile page showing a name and avatar), the fix keeps the rows readable and withholds the personal columns from logged-out visitors:</p><div class="code">
+</div><p>When a public page genuinely needs some columns (a profile page showing a name and avatar), the fix keeps the rows readable and withholds the personal columns from logged-out visitors. It needs both parts: a SELECT policy that lets visitors see the rows, and a column grant that limits what they see. A column grant with no policy for <code>anon</code> returns no rows at all.</p><div class="code">
   <div class="code-bar"><span class="name">alternative: hide personal columns</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- Visitors keep the public columns; contact details are withheld.</span>
+create policy "Public profile cards"
+  on public.profiles for select
+  to anon
+  using (true);
 revoke select on public.profiles from anon;
 grant select (id, full_name) on public.profiles to anon;
 <span class="c">-- The app must now ask for those columns by name: select('id, full_name').</span>

@@ -17,7 +17,7 @@
  "PL-004": {
   "seo_title": "Supabase UPDATE policy without WITH CHECK: fix (PL-004)",
   "q": "Can users change their own role or plan in Supabase if my UPDATE policy has no WITH CHECK?",
-  "answer": "Yes, signed-in users who may edit their own row can also change columns like role, plan or owner when the UPDATE policy has no WITH CHECK. The fix is to make the rule explicit and limit which columns a user may change, since the column grant is what stops a role change."
+  "answer": "Yes for role, plan and similar columns: when the UPDATE policy has no WITH CHECK, Postgres reuses the USING rule for the new row, which keeps the owner in place but lets a user change any other column on their own row. Adding WITH CHECK alone does not stop that; a column grant (revoke update, then grant update on the columns users may edit) does."
  },
  "PL-005": {
   "seo_title": "Supabase policy using (true): check and fix (PL-005)",
