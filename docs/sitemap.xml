@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://patchlabs.dev/</loc><lastmod>2026-12-18T13:09:47Z</lastmod></url>
   <url><loc>https://patchlabs.dev/about</loc><lastmod>2026-12-02T11:15:12Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-24T11:24:23+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/</loc><lastmod>2026-12-16T13:58:03Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/0security</loc><lastmod>2026-12-16T11:15:57Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/aikido</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
@@ -78,15 +78,15 @@
   <url><loc>https://patchlabs.dev/findings/pl-038</loc><lastmod>2026-12-24T05:16:21Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-039</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-040</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-041</loc><lastmod>2026-12-24T11:24:23+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-041</loc><lastmod>2026-12-24T11:24:24Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-042</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-043</loc><lastmod>2026-12-22T23:13:33Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-044</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-045</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-046</loc><lastmod>2026-12-22T13:32:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-047</loc><lastmod>2026-12-24T05:16:21Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-047</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-048</loc><lastmod>2026-12-22T23:13:33Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-049</loc><lastmod>2026-12-24T11:24:23+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-049</loc><lastmod>2026-12-24T11:24:24Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/bolt</loc><lastmod>2026-12-12T11:13:08Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/cursor</loc><lastmod>2026-12-12T11:13:08Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/emergent</loc><lastmod>2026-12-10T05:22:08Z</lastmod></url>
@@ -119,7 +119,7 @@
   <url><loc>https://patchlabs.dev/learn/lovable-contact-form-rls-error</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-debugging-decay</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-mobile-app-security</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/lovable-payments-paid-access</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/lovable-payments-paid-access</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-supabase-storage-errors</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/mcp-server-dns-rebinding</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/mcp-server-security-checklist</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
@@ -129,7 +129,7 @@
   <url><loc>https://patchlabs.dev/learn/plaintext-passwords-ai-built-login</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/prompt-injection-ai-security-review</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/railway-breach-ai-keys</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/rls-policies-explained</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/rls-policies-explained</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/rocket-new-shutdown-move-your-app</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/rotate-leaked-key-git-history</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/secure-lovable-supabase-app</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
@@ -142,12 +142,12 @@
   <url><loc>https://patchlabs.dev/learn/supabase-getsession-vs-getuser-server</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-hide-column-from-users</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-infinite-recursion-policy</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/supabase-lock-column-rls</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-lock-column-rls</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-mcp-patient-data</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/supabase-multi-tenant-rls</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-multi-tenant-rls</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-new-row-violates-row-level-security</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-permission-denied-new-table</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/supabase-pgvector-rag-leaks</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/supabase-pgvector-rag-leaks</loc><lastmod>2026-12-24T17:19:13+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-read-only-integration-role</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-realtime-security</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/supabase-rls-clerk-nextauth-custom-jwt</loc><lastmod>2026-12-22T14:23:16Z</lastmod></url>
@@ -189,7 +189,7 @@
   <url><loc>https://patchlabs.dev/research/methodology</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/sample-report</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/security</loc><lastmod>2026-12-07T17:17:03Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/solutions/agencies</loc><lastmod>2026-12-24T11:24:23+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/solutions/agencies</loc><lastmod>2026-12-24T11:24:24Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/agency-handover</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/agency-kit</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/engineers</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>

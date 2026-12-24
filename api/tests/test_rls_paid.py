@@ -82,6 +82,31 @@ create trigger keep_tier before update on public.profiles for each row execute f
     assert f == []
 
 
+KEEP_TIER = """
+create function public.keep_tier() returns trigger language plpgsql as $$
+begin
+  if auth.role() <> 'service_role' then new.membership_tier := old.membership_tier; end if;
+  return new;
+end $$;
+create trigger keep_tier before {} on public.profiles for each row execute function public.keep_tier();
+create policy "own insert" on public.profiles for insert to authenticated with check (auth.uid() = id);"""
+SEED = """
+create function public.handle_new_user() returns trigger language plpgsql security definer as $$
+begin insert into public.profiles (id) values (new.id); return new; end $$;"""
+
+
+def test_update_only_trigger_leaves_insert_open():
+    f = run(OWN_UPDATE + KEEP_TIER.format("update"))[1]
+    assert [x["table"] for x in f] == ["profiles"] and "insert rows" in f[0]["detail"]
+    assert run(OWN_UPDATE + KEEP_TIER.format("insert or update"))[1] == []
+
+
+def test_update_only_trigger_is_enough_when_sign_up_makes_the_row():
+    sql = OWN_UPDATE + KEEP_TIER.format("update") + SEED
+    assert run(sql)[1] == []
+    assert len(run(sql + ' create policy "own delete" on public.profiles for delete to authenticated using (auth.uid() = id);')[1]) == 1
+
+
 def test_updated_at_trigger_is_not_a_guard():
     _, f = run(OWN_UPDATE + """
 create function public.touch() returns trigger language plpgsql as $$ begin new.updated_at := now(); return new; end $$;

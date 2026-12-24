@@ -230,6 +230,7 @@
 <pre class="wrap-lines"><code>create function match_documents(query_embedding vector(1536), match_count int default null, filter jsonb default '{}')
 returns table (id bigint, content text, metadata jsonb, similarity float)
 language plpgsql as $$
+#variable_conflict use_column
 begin
   return query
   select id, content, metadata, 1 - (documents.embedding &lt;=&gt; query_embedding) as similarity

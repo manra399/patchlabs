@@ -4,7 +4,7 @@ h1: Supabase multi-tenant apps: how to test that one customer can’t see anothe
 navtitle: Multi-tenant RLS and tenant isolation
 topic: supabase
 order: 10
-checked: 2026-11-17
+checked: 2026-12-24
 short: Five tests for “can tenant A see tenant B”, the members-table hole that lets anyone join any team, and the fix.
 lede: If your app has teams, organisations, workspaces or clients, the question that matters is whether one customer can ever see another customer’s rows. This week a founder asked it on Reddit, with a budget for a one-day review. Most of the answer is five tests you can run yourself. One of them catches a hole that is easy for an AI builder to write: a members table that lets any signed-in user add themselves to any team. We rebuilt it on Postgres 17 to show what it does.
 tldr: Multi-tenant Supabase apps usually scope every table with one rule: “you can see this row if you are a member of its team”. That rule is only as strong as the members table behind it. || If the members table has an insert policy like <code>with check (user_id = auth.uid())</code>, any signed-in user can insert themselves into your team. In our Postgres 17 test, an outsider read 0 customer rows, ran one insert, then read 2. || Fix: nobody writes their own membership. Teams are created and invites accepted through <code>security definer</code> functions; only an existing admin can add members. || Test isolation with two real users in two teams, through the API, not by reading policies. The five tests below take under an hour. || Our free, open-source CLI flags the members-table hole as PL-038: <code>uvx --from git+https://github.com/manra399/patchlabs-cli patchlabs scan .</code>
@@ -71,7 +71,9 @@ end $$;
 -- 3. Accepting an invite checks the token, the invited email and the expiry
 --    (accept_invite(token): look up the invite, compare auth.email(), check expires_at,
 --     insert the membership, mark the invite used)
-revoke execute on function public.create_team(text) from anon;
+-- Postgres lets everyone (PUBLIC) run a new function, so revoking from anon alone changes nothing
+revoke execute on function public.create_team(text), public.is_team_admin(uuid) from public, anon;
+grant execute on function public.create_team(text), public.is_team_admin(uuid) to authenticated;
 [[/CODE]]
 <p>If you keep an UPDATE policy on the members table (to let people change a display setting, say), give it a <code>with check</code> that keeps <code>team_id</code> and <code>role</code> unchanged, or move those columns out of reach. The <a href="/findings/pl-038">PL-038 finding page</a> has a copy-paste prompt for your builder.</p>
 <div class="callout"><p><strong>Why <code>security definer</code> with <code>set search_path = ''</code>:</strong> the helper reads <code>team_members</code> inside a policy on <code>team_members</code>, and running it as its owner avoids an infinite policy loop. The empty search path stops someone shadowing <code>team_members</code> with their own table. See <a href="/learn/supabase-security-definer-functions">security definer functions</a>.</p></div>

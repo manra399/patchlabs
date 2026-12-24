@@ -2187,19 +2187,23 @@ where schemaname = 'public'
 order by tablename;""", "check-pl-047"),
     fix="""<p>Let only the webhook write paid state. The webhook uses the service role, so it keeps working after any of these.</p>""" +
     sql("""-- 1. users may edit only the columns they own
-revoke update on public.profiles from anon, authenticated;
-grant update (display_name, avatar_url) on public.profiles to authenticated;
+revoke insert, update on public.profiles from anon, authenticated;
+grant insert (id, display_name, avatar_url), update (display_name, avatar_url) on public.profiles to authenticated;
 
 -- 2. or keep the policy and pin the paid columns with a trigger
 create or replace function public.keep_paid_state() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if (select auth.role()) is distinct from 'service_role' then
-    new.membership_tier := old.membership_tier;
+    if tg_op = 'INSERT' then
+      new.membership_tier := 'free';   -- your free plan's value
+    else
+      new.membership_tier := old.membership_tier;
+    end if;
   end if;
   return new;
 end $$;
-create trigger keep_paid_state before update on public.profiles
+create trigger keep_paid_state before insert or update on public.profiles
   for each row execute function public.keep_paid_state();
 
 -- 3. for orders and bookings users create: fix the starting status in WITH CHECK
@@ -2214,7 +2218,7 @@ create policy "Users create own orders" on public.orders for insert to authentic
         "{STEP:PROVE}   free user   PATCH /profiles  display_name             → 204                {OK}",
         "{STEP:PROVE}   webhook (service role) sets tier and subscription     → 201 / 204          {OK}",
     ], '<span>Lab: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/12-paid-flag-self-unlock">supabase-rls-labs/12-paid-flag-self-unlock</a></span>'),
-    proof_note="""<p>patchlabs-cli reads the edge functions in <code>supabase/functions</code> whose folder name says webhook, payment, billing, checkout or a provider (Stripe, Paddle, Polar, Lemon Squeezy), and that use the service role. It lists the tables and columns they write, keeps the paid ones (plan, tier, subscription status, <code>paid</code>, <code>payment_status</code>, period end, credits; plain <code>status</code> only on payment tables such as subscriptions, orders or bookings), and flags each INSERT or UPDATE policy on those tables for users or anon. It stays quiet when the table's writes are revoked, when a before trigger checks the paid columns or the caller's role (an <code>updated_at</code> trigger does not count), when WITH CHECK fixes the paid column's value, and for policies only the service role or your own admins pass. On 13 Dec 2026 we ran it on 54 public repos with a Lovable <code>payments-webhook</code>: it flagged all 6 that a hand review had found open, and 3 more. We name none of them. It reads text and never calls your app or your database.</p>""",
+    proof_note="""<p>patchlabs-cli reads the edge functions in <code>supabase/functions</code> whose folder name says webhook, payment, billing, checkout or a provider (Stripe, Paddle, Polar, Lemon Squeezy), and that use the service role. It lists the tables and columns they write, keeps the paid ones (plan, tier, subscription status, <code>paid</code>, <code>payment_status</code>, period end, credits; plain <code>status</code> only on payment tables such as subscriptions, orders or bookings), and flags each INSERT or UPDATE policy on those tables for users or anon. It stays quiet when the table's writes are revoked, when a before trigger checks the paid columns or the caller's role (an <code>updated_at</code> trigger does not count, and since 24 Dec 2026 an update-only trigger no longer covers inserts), when WITH CHECK fixes the paid column's value, and for policies only the service role or your own admins pass. On 13 Dec 2026 we ran it on 54 public repos with a Lovable <code>payments-webhook</code>: it flagged all 6 that a hand review had found open, and 3 more. We name none of them. It reads text and never calls your app or your database.</p>""",
     intended="""<p>Some apps let users manage their own plan on purpose, for example a free tier they can switch off. That is fine when a change that costs money still goes through checkout and only the webhook can set a paid value. If an admin dashboard sets plans by hand, its policy should check an admin role, which PL-047 already leaves out.</p>""",
     sevwhy="""<p>High because the loss is direct: any signed-in user gets what others pay for, and in apps that pay people out (coaches, sellers) a user can mark money as paid to themselves. Critical when the policy also applies to anon, because no account is needed. It reads policies, not your data, so the report says which table and policy, not whose row.</p>""",
     study=None, lint=None,

@@ -137,19 +137,23 @@ order by tablename;</code></pre>
       <p>Let only the webhook write paid state. The webhook uses the service role, so it keeps working after any of these.</p><div class="code">
   <div class="code-bar"><span class="name">fix-pl-047</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c">-- 1. users may edit only the columns they own</span>
-revoke update on public.profiles from anon, authenticated;
-grant update (display_name, avatar_url) on public.profiles to authenticated;
+revoke insert, update on public.profiles from anon, authenticated;
+grant insert (id, display_name, avatar_url), update (display_name, avatar_url) on public.profiles to authenticated;
 
 <span class="c">-- 2. or keep the policy and pin the paid columns with a trigger</span>
 create or replace function public.keep_paid_state() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if (select auth.role()) is distinct from 'service_role' then
-    new.membership_tier := old.membership_tier;
+    if tg_op = 'INSERT' then
+      new.membership_tier := 'free';   -- your free plan's value
+    else
+      new.membership_tier := old.membership_tier;
+    end if;
   end if;
   return new;
 end $$;
-create trigger keep_paid_state before update on public.profiles
+create trigger keep_paid_state before insert or update on public.profiles
   for each row execute function public.keep_paid_state();
 
 <span class="c">-- 3. for orders and bookings users create: fix the starting status in WITH CHECK</span>
@@ -162,7 +166,7 @@ create policy "Users create own orders" on public.orders for insert to authentic
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
-<pre class="wrap-lines"><code>My payments webhook (supabase/functions/payments-webhook or my Stripe/Paddle webhook) writes paid state with the service role: plan, tier, subscription status or payment_status. Make sure only the webhook can write those columns. For each table it writes, list the INSERT and UPDATE policies users have. Where users must keep editing other columns (like a profile name), add a BEFORE INSERT OR UPDATE trigger that keeps the paid columns unchanged unless auth.role() is 'service_role', or revoke insert/update on the table and grant update only on the columns users edit. Where users create rows (orders, bookings), add the starting value to the policy's WITH CHECK, for example payment_status = 'pending'. Do not change the webhook. Write it as a new migration and list every table and policy you changed. Show me the exact change before you apply it, and don't change anything else.</code></pre>
+<pre class="wrap-lines"><code>My payments webhook (supabase/functions/payments-webhook or my Stripe/Paddle webhook) writes paid state with the service role: plan, tier, subscription status or payment_status. Make sure only the webhook can write those columns. For each table it writes, list the INSERT and UPDATE policies users have. Where users must keep editing other columns (like a profile name), add a BEFORE INSERT OR UPDATE trigger that, unless auth.role() is 'service_role', sets the paid columns to the free value on insert and keeps them unchanged on update, or revoke insert/update on the table and grant update only on the columns users edit. Where users create rows (orders, bookings), add the starting value to the policy's WITH CHECK, for example payment_status = 'pending'. Do not change the webhook. Write it as a new migration and list every table and policy you changed. Show me the exact change before you apply it, and don't change anything else.</code></pre>
 </div>
       <p class="small">Then check again with the <a href="https://github.com/manra399/patchlabs-cli">free patchlabs-cli scanner</a>, or <a href="/#check">run the full free check</a> on your repo.</p>
 
@@ -179,7 +183,7 @@ create policy "Users create own orders" on public.orders for insert to authentic
 </pre>
   <div class="window-foot"><span>Lab: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/12-paid-flag-self-unlock">supabase-rls-labs/12-paid-flag-self-unlock</a></span></div>
 </div>
-      <p>patchlabs-cli reads the edge functions in <code>supabase/functions</code> whose folder name says webhook, payment, billing, checkout or a provider (Stripe, Paddle, Polar, Lemon Squeezy), and that use the service role. It lists the tables and columns they write, keeps the paid ones (plan, tier, subscription status, <code>paid</code>, <code>payment_status</code>, period end, credits; plain <code>status</code> only on payment tables such as subscriptions, orders or bookings), and flags each INSERT or UPDATE policy on those tables for users or anon. It stays quiet when the table's writes are revoked, when a before trigger checks the paid columns or the caller's role (an <code>updated_at</code> trigger does not count), when WITH CHECK fixes the paid column's value, and for policies only the service role or your own admins pass. On 13 Dec 2026 we ran it on 54 public repos with a Lovable <code>payments-webhook</code>: it flagged all 6 that a hand review had found open, and 3 more. We name none of them. It reads text and never calls your app or your database.</p>
+      <p>patchlabs-cli reads the edge functions in <code>supabase/functions</code> whose folder name says webhook, payment, billing, checkout or a provider (Stripe, Paddle, Polar, Lemon Squeezy), and that use the service role. It lists the tables and columns they write, keeps the paid ones (plan, tier, subscription status, <code>paid</code>, <code>payment_status</code>, period end, credits; plain <code>status</code> only on payment tables such as subscriptions, orders or bookings), and flags each INSERT or UPDATE policy on those tables for users or anon. It stays quiet when the table's writes are revoked, when a before trigger checks the paid columns or the caller's role (an <code>updated_at</code> trigger does not count, and since 24 Dec 2026 an update-only trigger no longer covers inserts), when WITH CHECK fixes the paid column's value, and for policies only the service role or your own admins pass. On 13 Dec 2026 we ran it on 54 public repos with a Lovable <code>payments-webhook</code>: it flagged all 6 that a hand review had found open, and 3 more. We name none of them. It reads text and never calls your app or your database.</p>
 
       <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Some apps let users manage their own plan on purpose, for example a free tier they can switch off. That is fine when a change that costs money still goes through checkout and only the webhook can set a paid value. If an admin dashboard sets plans by hand, its policy should check an admin role, which PL-047 already leaves out.</p>

@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-24T12:30:00Z</updated>
+  <updated>2026-12-24T18:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>We ran the SQL in our guides, and corrected five</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-24-guides-sql"/>
+    <id>https://patchlabs.dev/changelog#dec-24-guides-sql</id>
+    <updated>2026-12-24T18:00:00Z</updated>
+    <summary>The trigger that locks a paid plan covered updates but not inserts: if you used it, recreate it with before insert or update. The multi-tenant, document search, RLS policies and column-lock guides are corrected too. The free RLS check and patchlabs-cli 0.15.2 now flag an update-only trigger when users can insert the row.</summary>
+  </entry>
   <entry>
     <title>Correction to PL-049: revoking one column did not hide the key</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-24-column-revoke"/>

@@ -93,6 +93,9 @@ print("receipt is genuine:", r["receipt"]["status"], r["receipt"]["tables_leakin
 Tests: `tools/test-api.sh` runs the whole suite in Docker (throwaway postgres:17 + python:3.13-slim) and cleans up after
 itself; extra arguments go to pytest, e.g. `tools/test-api.sh -k webhook -x`.
 
+Guide SQL: `python3 tools/tests-guides/run_guides.py` (about 10 s) runs the SQL printed in the guides on Supabase's Postgres image and
+checks what a visitor, a stranger and the owner can read and write. Run it after editing SQL on a page; `--uncovered` lists blocks no case runs.
+
 ## Deploy the API
 ```bash
 TAG=$(date +%Y%m%d%H%M)

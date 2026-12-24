@@ -126,7 +126,7 @@ create policy "Authors write own posts" on public.posts
   using ((select auth.uid()) = author_id)
   with check ((select auth.uid()) = author_id);
 [[/CODE]]
-<p>If a public table also holds a private column (an author’s email), withhold the column rather than the rows: <code>revoke select on public.posts from anon; grant select (id, title, body, published) on public.posts to anon;</code>. The app then has to name its columns instead of using <code>select('*')</code>.</p>
+<p>If a public table also holds a private column (an author’s email), withhold the column rather than the rows: <code>revoke select on public.posts from anon, authenticated; grant select (id, title, body, published) on public.posts to anon, authenticated;</code>. The app then has to name its columns instead of using <code>select('*')</code>.</p>
 
 <h2 id="mistakes">Mistakes that leak</h2>
 <ul>

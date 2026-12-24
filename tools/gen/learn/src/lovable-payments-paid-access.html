@@ -7,7 +7,7 @@ order: 3
 short: Lovable’s built-in payments write who has paid into your database. If users can update that row too, they can unlock the paid plan themselves. Lab-tested fix, plus what 54 public repos do.
 lede: With Lovable’s built-in payments (Paddle or Stripe), a webhook function writes who has paid into your database, and your app unlocks features from that. If the same table also lets users update their own row, or insert their own subscription, any free user can switch on the paid plan with one request from the browser. Users should only read paid state; only the webhook should write it.
 tldr: In our lab a free user set <code>membership_tier</code> to <code>pro</code> on her own profile with one PATCH, under a normal “users can update own profile” policy. || With owner insert and update policies on <code>subscriptions</code>, a free user created an <code>active</code> subscription until 2099, and a user who had cancelled switched his back on. The app’s paywall check said yes to both. || We read 54 public repos with a <code>payments-webhook</code> function. In 35 it writes paid state; in 6 of those the committed migrations also let a signed-in user write it, with nothing guarding it. || The fix: no insert or update for <code>authenticated</code> on payment tables, and a trigger that blocks paid columns on <code>profiles</code>. The webhook, which uses the service role, still wrote both.
-checked: 2026-12-13
+checked: 2026-12-24
 ---
 <h2 id="how">Where Lovable Payments keeps “has paid”</h2>
 <p>Lovable’s payments docs describe two webhook endpoints per environment. One is your app’s own handler, an Edge Function at <code>…/functions/v1/payments-webhook</code>, which “keeps subscription data current and unlocks features after purchases”. It checks each delivery against a signing secret Lovable manages, then writes with the service role, which skips row level security.</p>
@@ -62,16 +62,20 @@ revoke insert, update, delete on public.subscriptions from anon, authenticated;
 create function public.profiles_lock_paid_columns() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if current_user in ('anon', 'authenticated')
-     and new.membership_tier is distinct from old.membership_tier then
-    raise exception 'membership_tier is set by the payments webhook only' using errcode = '42501';
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.membership_tier := 'free';   -- your free plan's value
+    elsif new.membership_tier is distinct from old.membership_tier then
+      raise exception 'membership_tier is set by the payments webhook only' using errcode = '42501';
+    end if;
   end if;
   return new;
 end $$;
 
-create trigger profiles_lock_paid_columns before update on public.profiles
+create trigger profiles_lock_paid_columns before insert or update on public.profiles
 for each row execute function public.profiles_lock_paid_columns();</code></pre></div>
 <p>Repeat step 1 for <code>purchases</code>, <code>orders</code>, <code>credits</code> or any table the webhook writes. Add every paid column (<code>is_premium</code>, <code>plan</code>, <code>credits</code>, <code>subscription_status</code>) to the trigger. The trigger checks <code>current_user</code>, so the webhook (service role), the dashboard and your other triggers can still set it.</p>
+<p><strong>Corrected 24 Dec 2026:</strong> this trigger first covered <code>update</code> only. If your app also lets users insert their own profile, a user with no profile row yet, or one who can delete theirs, could create it with <code>membership_tier</code> already set to <code>pro</code>. If you used the earlier version, replace the function and recreate the trigger with <code>before insert or update</code>.</p>
 <div class="code"><div class="code-bar"><span class="name">lab output after the fix</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>Alice PATCH membership_tier=pro:    {"code":"42501","message":"membership_tier is set by the payments webhook only"} [HTTP 403]
 Alice PATCH display_name:           [HTTP 204, rows: 1]
@@ -94,14 +98,14 @@ where schemaname = 'public'
        or tablename in ('profiles', 'users', 'accounts'))
 order by 1, 2;
 
-select tgrelid::regclass as table_name, tgname
+select tgrelid::regclass as table_name, tgname, pg_get_triggerdef(oid) as definition
 from pg_trigger
 where not tgisinternal and tgrelid::regclass::text ~* '(profiles|subscri|purchase|order|credit)';</code></pre></div>
-<p>Any payment table in the first list is a problem. <code>profiles</code> in the first list is fine only if a trigger from the second list guards its paid columns, or if paid state doesn’t live on <code>profiles</code> at all. Then test for real: sign in as a free user on the published app, open the browser console and try the update. It must fail.</p>
+<p>Any payment table in the first list is a problem. <code>profiles</code> in the first list is fine only if a trigger from the second list guards its paid columns on both insert and update, or if paid state doesn’t live on <code>profiles</code> at all. Then test for real: sign in as a free user on the published app, open the browser console and try the update. It must fail.</p>
 
 <h2 id="prompt">Ask Lovable to fix it</h2>
 <div class="code"><div class="code-bar"><span class="name">Prompt for Lovable</span><button class="copy" type="button" data-copy>Copy</button></div>
-<pre class="wrap-lines"><code>Payment state in my app must only be written by the payments-webhook function (service role). List every table and column the webhook writes. For each such table, drop any insert, update or delete policy for authenticated or anon, revoke insert, update, delete from anon and authenticated, and keep a select policy so users can read only their own rows. Where a paid column lives on profiles (plan, tier, is_premium, credits), add a BEFORE UPDATE trigger with search_path = '' that raises errcode 42501 when anon or authenticated change it. If any page writes payment rows from the browser, move that into a server function. Do not change the webhook's signature check. Show me the migration before applying it.</code></pre></div>
+<pre class="wrap-lines"><code>Payment state in my app must only be written by the payments-webhook function (service role). List every table and column the webhook writes. For each such table, drop any insert, update or delete policy for authenticated or anon, revoke insert, update, delete from anon and authenticated, and keep a select policy so users can read only their own rows. Where a paid column lives on profiles (plan, tier, is_premium, credits), add a BEFORE INSERT OR UPDATE trigger with search_path = '' that, for anon and authenticated, sets the free value on insert and raises errcode 42501 when an update changes it. If any page writes payment rows from the browser, move that into a server function. Do not change the webhook's signature check. Show me the migration before applying it.</code></pre></div>
 
 <h2 id="faq">Questions people ask</h2>
 <h3>Does Lovable Payments verify webhooks?</h3>

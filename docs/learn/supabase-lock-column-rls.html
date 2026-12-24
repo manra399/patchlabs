@@ -276,7 +276,7 @@ for each row execute function public.orders_lock_columns();</code></pre></div>
 <pre class="wrap-lines"><code>Alice PATCH price=0.01:                {"code":"42501","message":"price and status can only be changed by the server"} [HTTP 403]
 Alice PATCH whole row, price unchanged: [HTTP 204, rows changed: 1]
 server (postgres / service_role) sets price=20: ok</code></pre></div>
-<p>The trigger compares old and new values, so a form that resends everything still works. It checks <code>current_user</code>, so your server code, the dashboard and other triggers can still set price. Leave that check out and you block your own checkout code. Errcode 42501 makes PostgREST return 403 rather than 400.</p>
+<p>The trigger compares old and new values, so a form that resends everything still works. It checks <code>current_user</code>, so your server code, the dashboard and other triggers can still set price. Leave that check out and you block your own checkout code. It covers updates only: if customers insert their own orders, they choose the price on that first insert, so set it on the server or add <code>insert</code> to the trigger and fill in the real price there. Errcode 42501 makes PostgREST return 403 rather than 400.</p>
 
 <h2 id="function">Fix C: no direct update, status changes through a function</h2>
 <p>This is what the builder in our case moved to: customers can’t update orders at all, and a function does the one change they’re allowed. It’s the cleanest for workflow columns. It’s also where we see the worst mistakes, because a <code>security definer</code> function skips RLS.</p>
