@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-22T17:00:00Z</updated>
+  <updated>2026-12-24T12:30:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Correction to PL-049: revoking one column did not hide the key</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-24-column-revoke"/>
+    <id>https://patchlabs.dev/changelog#dec-24-column-revoke</id>
+    <updated>2026-12-24T12:30:00Z</updated>
+    <summary>Our stopgap for PL-049 (revoke select on one column) does nothing while the role holds select on the whole table, and our scanner wrongly lowered the finding when it saw it. If you used it, revoke select on the whole table and grant back the safe columns. Fixed on the page, in the free RLS check and in patchlabs-cli 0.15.1. PL-047 and PL-041 fixes corrected too.</summary>
+  </entry>
   <entry>
     <title>Vite check: Lovable previews now run on OJ</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-22-lovable-oj"/>

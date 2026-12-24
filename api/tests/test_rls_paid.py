@@ -63,6 +63,14 @@ def test_revoke_is_a_guard():
     assert f == []
 
 
+def test_revoke_that_leaves_signed_in_users_writing_is_not_a_guard():
+    for extra in (" revoke all on public.profiles from anon;",
+                  " revoke all on public.profiles from anon, authenticated; grant select, update on public.profiles to authenticated;",
+                  " revoke insert on public.profiles from authenticated;"):
+        _, f = run(OWN_UPDATE + extra)
+        assert [x["table"] for x in f] == ["profiles"], extra
+
+
 def test_trigger_on_paid_column_is_a_guard():
     _, f = run(OWN_UPDATE + """
 create function public.keep_tier() returns trigger language plpgsql as $$

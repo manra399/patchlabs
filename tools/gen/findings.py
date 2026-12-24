@@ -2280,10 +2280,10 @@ F.append(dict(
     short="Your app saves users' own OpenAI, Gemini, Stripe or GitHub keys in a table as readable text. Depending on your policies, anyone, any signed-in user or one bad query away can read every key and spend on it.",
     desc="PL-049: a Supabase table keeps customers' own API keys or OAuth tokens (openai_api_key, stripe_secret_key, github_access_token) as plain text. Who can read them, how to check, and the fix with Supabase Vault.",
     sev="high", sevlabel="critical to low", who="Anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies",
-    found="patchlabs-cli 0.15.0 and its GitHub Action, and the free RLS check (static, from 22 Dec 2026)",
+    found="patchlabs-cli 0.15.1 and its GitHub Action, and the free RLS check (static, from 22 Dec 2026)",
     proof="Static read of migrations, 22 Dec 2026; per app: the table, the key columns and which policy decides who reads them",
     what="""<p>Many AI apps let users bring their own key: paste an OpenAI, Anthropic, Gemini or ElevenLabs key into settings so the app spends their credits, or connect GitHub, Google or Stripe so the app acts for them. The easy way to build it is a column such as <code>openai_api_key text</code> on <code>profiles</code> or <code>user_settings</code>.</p>
-<p>PL-049 means one of those columns holds the key as readable text. The severity says who can read it through the Supabase API today: <strong>critical</strong> when anyone with your public key can (no row level security, or a select policy that is not limited to the caller, such as <code>using (true)</code> or <code>is_public = true</code>), <strong>high</strong> when any signed-in user can, <strong>medium</strong> when only the owner can (the key still travels to the browser, and every key sits in the database as text), <strong>low</strong> when the column is revoked from the API.</p>""",
+<p>PL-049 means one of those columns holds the key as readable text. The severity says who can read it through the Supabase API today: <strong>critical</strong> when anyone with your public key can (no row level security, or a select policy that is not limited to the caller, such as <code>using (true)</code> or <code>is_public = true</code>), <strong>high</strong> when any signed-in user can, <strong>medium</strong> when only the owner can (the key still travels to the browser, and every key sits in the database as text), <strong>low</strong> when the API roles hold no <code>select</code> on the column (the table grant revoked, and only other columns granted back).</p>""",
     why="""<p>The settings page needs to show and save the key, so the AI builder puts it on the row the page already reads, and the row's select policy decides who else sees it. Profiles are often public on purpose (a username, an avatar), and a key added to that table later becomes public with them. Each pasted key can spend money: a leaked AI key runs up the customer's bill, a GitHub token reads their private code. On 22 Dec 2026 GitHub code search showed about 690 Supabase migration files with an <code>openai_api_key text</code> column alone; in 60 public repos with key columns we read, 9 were readable by anyone with the public key.</p>""",
     vuln=sql("""create table public.profiles (
   id uuid primary key references auth.users,
@@ -2314,20 +2314,37 @@ alter table public.user_settings add column openai_key_secret_id uuid;
 
 create or replace function public.save_openai_key(new_key text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare sid uuid;
+declare
+  label text := 'openai:' || (select auth.uid())::text;
+  sid uuid;
 begin
-  sid := vault.create_secret(new_key, 'openai:' || (select auth.uid())::text);
-  update public.user_settings set openai_key_secret_id = sid, openai_api_key = null
-  where user_id = (select auth.uid());
+  select id into sid from vault.secrets where name = label;
+  if sid is null then
+    sid := vault.create_secret(new_key, label);
+  else
+    perform vault.update_secret(sid, new_key);   -- names are unique, so a changed key updates the same secret
+  end if;
+  update public.user_settings set openai_key_secret_id = sid where user_id = (select auth.uid());
+  if not found then raise exception 'no settings row for this user'; end if;
 end $$;
 revoke execute on function public.save_openai_key(text) from public, anon;
 grant execute on function public.save_openai_key(text) to authenticated;
 
--- 2. read it only in an edge function (service role) via vault.decrypted_secrets, then drop the old column
-alter table public.user_settings drop column openai_api_key;
+-- 2. move the keys you already have
+update public.user_settings
+set openai_key_secret_id = vault.create_secret(openai_api_key, 'openai:' || user_id::text)
+where openai_api_key is not null and openai_key_secret_id is null;
 
--- 3. if you must keep a column for now, at least stop the API reading it
-revoke select (openai_api_key) on public.user_settings from anon, authenticated;""", "fix-pl-049") +
+-- 3. once your edge function (service role) reads vault.decrypted_secrets instead, drop the old column
+alter table public.user_settings drop column openai_api_key;""", "fix-pl-049") +
+    """<p>If the old column has to stay for a while, stop the API reading it. Revoking only that column does nothing: Supabase usually grants <code>select</code> on the whole table, and Postgres ignores a column revoke while the table grant stands. Take the table grant away, then give back the safe columns:</p>""" +
+    sql("""revoke select on public.user_settings from anon, authenticated;
+grant select (user_id, theme) on public.user_settings to authenticated;   -- every column except the key
+
+-- check it: both must be false
+select has_column_privilege('anon', 'public.user_settings', 'openai_api_key', 'select') as anon_can_read,
+       has_column_privilege('authenticated', 'public.user_settings', 'openai_api_key', 'select') as signed_in_can_read;""", "fix-pl-049-keep-column") +
+    """<p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p>""" +
     """<p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>""",
     proof_tr=tr("patchlabs-cli 0.15.0 on synthetic migrations · 22 Dec 2026", [
         "{STEP:SCAN}    patchlabs scan .",
@@ -2361,7 +2378,7 @@ F.append(dict(
 create or replace function public.match_documents(
   query_embedding vector(1536), match_count int, filter jsonb default '{}')
 returns table (id bigint, content text, similarity float)
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   return query select d.id, d.content, 1 - (d.embedding <=> query_embedding)
   from public.documents d
@@ -2383,14 +2400,14 @@ left join pg_proc p on p.pronamespace = 'public'::regnamespace and p.prosrc ilik
 where a.attnum > 0;
 -- runs_as_owner = true on a search function is PL-041 unless its body checks auth.uid()""", "check-pl-041"),
     fix="""<p>Let the table's policy do the scoping: make the function run as the caller, give each chunk an owner, and stop anonymous calls.</p>""" +
-    sql("""! language plpgsql security definer set search_path = '' as $$
-+ language plpgsql security invoker set search_path = '' as $$
+    sql("""! language plpgsql security definer set search_path = public, extensions as $$
++ language plpgsql security invoker set search_path = public, extensions as $$
 + -- (re-run the full create or replace function with this line)
 + revoke execute on function public.match_documents(vector, int, jsonb) from public, anon;
 + grant execute on function public.match_documents(vector, int, jsonb) to authenticated;
 + create policy "Owners add their chunks" on public.documents
 +   for insert to authenticated with check ((select auth.uid()) = user_id);""", "supabase/migrations/…_fix_match_documents.sql") +
-    """<p>If chunks are written by an Edge Function or a background job with the service key, set <code>user_id</code> from the verified token, not from the request body. If owner-only search returns too few rows on a large table with an HNSW index, add <code>set hnsw.iterative_scan = relaxed_order</code> to the function (pgvector 0.8+) instead of going back to <code>security definer</code>. The <a href="/learn/supabase-pgvector-rag-leaks">pgvector guide</a> covers the other ways this leaks (RLS off, <code>using (true)</code>, the service key in an Edge Function).</p>""",
+    """<p>If chunks are written by an Edge Function or a background job with the service key, set <code>user_id</code> from the verified token, not from the request body. Keep <code>extensions</code> in the function's <code>search_path</code>: that is where Supabase installs pgvector, and with <code>search_path = ''</code> the search fails with <code>operator does not exist: extensions.vector &lt;=&gt; extensions.vector</code>. If owner-only search returns too few rows on a large table with an HNSW index, add <code>set hnsw.iterative_scan = relaxed_order</code> to the function (pgvector 0.8+) instead of going back to <code>security definer</code>. The <a href="/learn/supabase-pgvector-rag-leaks">pgvector guide</a> covers the other ways this leaks (RLS off, <code>using (true)</code>, the service key in an Edge Function).</p>""",
     proof_tr=tr("our Postgres 17 + pgvector 0.8.7 test · fake rows", [
         "{STEP:BEFORE}  match_documents is security definer",
         "~          alice   rpc  → alice's chunk + 2 of bob's   {LEAK}",

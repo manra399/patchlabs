@@ -208,7 +208,7 @@
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical to low</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone with your public key, any signed-in user, or anyone who gets one copy of the database, depending on your policies</dd></div>
-          <div><dt>Found by</dt><dd>patchlabs-cli 0.15.0 and its GitHub Action, and the free RLS check (static, from 22 Dec 2026)</dd></div>
+          <div><dt>Found by</dt><dd>patchlabs-cli 0.15.1 and its GitHub Action, and the free RLS check (static, from 22 Dec 2026)</dd></div>
           <div><dt>Lab proof</dt><dd>Static read of migrations, 22 Dec 2026; per app: the table, the key columns and which policy decides who reads them</dd></div>
         </dl>
       </header>
@@ -216,7 +216,7 @@
 
       <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Many AI apps let users bring their own key: paste an OpenAI, Anthropic, Gemini or ElevenLabs key into settings so the app spends their credits, or connect GitHub, Google or Stripe so the app acts for them. The easy way to build it is a column such as <code>openai_api_key text</code> on <code>profiles</code> or <code>user_settings</code>.</p>
-<p>PL-049 means one of those columns holds the key as readable text. The severity says who can read it through the Supabase API today: <strong>critical</strong> when anyone with your public key can (no row level security, or a select policy that is not limited to the caller, such as <code>using (true)</code> or <code>is_public = true</code>), <strong>high</strong> when any signed-in user can, <strong>medium</strong> when only the owner can (the key still travels to the browser, and every key sits in the database as text), <strong>low</strong> when the column is revoked from the API.</p>
+<p>PL-049 means one of those columns holds the key as readable text. The severity says who can read it through the Supabase API today: <strong>critical</strong> when anyone with your public key can (no row level security, or a select policy that is not limited to the caller, such as <code>using (true)</code> or <code>is_public = true</code>), <strong>high</strong> when any signed-in user can, <strong>medium</strong> when only the owner can (the key still travels to the browser, and every key sits in the database as text), <strong>low</strong> when the API roles hold no <code>select</code> on the column (the table grant revoked, and only other columns granted back).</p>
       
 
       <h2 id="why"><span class="lab" aria-hidden="true">Cause</span>Why do AI builders produce this?</h2>
@@ -264,28 +264,45 @@ alter table public.user_settings add column openai_key_secret_id uuid;
 
 create or replace function public.save_openai_key(new_key text) returns void
 language plpgsql security definer set search_path = '' as $$
-declare sid uuid;
+declare
+  label text := 'openai:' || (select auth.uid())::text;
+  sid uuid;
 begin
-  sid := vault.create_secret(new_key, 'openai:' || (select auth.uid())::text);
-  update public.user_settings set openai_key_secret_id = sid, openai_api_key = null
-  where user_id = (select auth.uid());
+  select id into sid from vault.secrets where name = label;
+  if sid is null then
+    sid := vault.create_secret(new_key, label);
+  else
+    perform vault.update_secret(sid, new_key);<span class="c">   -- names are unique, so a changed key updates the same secret</span>
+  end if;
+  update public.user_settings set openai_key_secret_id = sid where user_id = (select auth.uid());
+  if not found then raise exception 'no settings row for this user'; end if;
 end $$;
 revoke execute on function public.save_openai_key(text) from public, anon;
 grant execute on function public.save_openai_key(text) to authenticated;
 
-<span class="c">-- 2. read it only in an edge function (service role) via vault.decrypted_secrets, then drop the old column</span>
-alter table public.user_settings drop column openai_api_key;
+<span class="c">-- 2. move the keys you already have</span>
+update public.user_settings
+set openai_key_secret_id = vault.create_secret(openai_api_key, 'openai:' || user_id::text)
+where openai_api_key is not null and openai_key_secret_id is null;
 
-<span class="c">-- 3. if you must keep a column for now, at least stop the API reading it</span>
-revoke select (openai_api_key) on public.user_settings from anon, authenticated;</code></pre>
-</div><p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>
+<span class="c">-- 3. once your edge function (service role) reads vault.decrypted_secrets instead, drop the old column</span>
+alter table public.user_settings drop column openai_api_key;</code></pre>
+</div><p>If the old column has to stay for a while, stop the API reading it. Revoking only that column does nothing: Supabase usually grants <code>select</code> on the whole table, and Postgres ignores a column revoke while the table grant stands. Take the table grant away, then give back the safe columns:</p><div class="code">
+  <div class="code-bar"><span class="name">fix-pl-049-keep-column</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>revoke select on public.user_settings from anon, authenticated;
+grant select (user_id, theme) on public.user_settings to authenticated;<span class="c">   -- every column except the key</span>
+
+<span class="c">-- check it: both must be false</span>
+select has_column_privilege('anon', 'public.user_settings', 'openai_api_key', 'select') as anon_can_read,
+       has_column_privilege('authenticated', 'public.user_settings', 'openai_api_key', 'select') as signed_in_can_read;</code></pre>
+</div><p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p><p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
       <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
       <div class="code">
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
-<pre class="wrap-lines"><code>My app stores users' own API keys or OAuth tokens (for example openai_api_key, stripe_secret_key, github_access_token) as plain text in a Supabase table. Move them into Supabase Vault: add a uuid column for the secret id, a security definer function (set search_path = '') that calls vault.create_secret for the signed-in user and saves the id, with execute revoked from anon. Read the key only in an edge function through vault.decrypted_secrets, never in the browser; show users only the last 4 characters. Migrate existing keys, then drop the plain column (or at least revoke select on it from anon and authenticated). Write it as a new migration, list every table and file you changed, and tell me which users should rotate their keys. Show me the exact change before you apply it, and don't change anything else.</code></pre>
+<pre class="wrap-lines"><code>My app stores users' own API keys or OAuth tokens (for example openai_api_key, stripe_secret_key, github_access_token) as plain text in a Supabase table. Move them into Supabase Vault: add a uuid column for the secret id, a security definer function (set search_path = '') that saves the signed-in user's key with vault.create_secret the first time and vault.update_secret when they change it, and stores the id, with execute revoked from anon. Read the key only in an edge function through vault.decrypted_secrets, never in the browser; show users only the last 4 characters. Migrate existing keys, then drop the plain column (or, if it must stay for now, revoke select on the whole table from anon and authenticated and grant select back on every other column; revoking just the one column has no effect). Write it as a new migration, list every table and file you changed, and tell me which users should rotate their keys. Show me the exact change before you apply it, and don't change anything else.</code></pre>
 </div>
       <p class="small">Then check again with the <a href="/tools/rls-check">free RLS check</a>, or <a href="/#check">run the full free check</a> on your repo.</p>
 

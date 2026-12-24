@@ -232,7 +232,7 @@
 create or replace function public.match_documents(
   query_embedding vector(1536), match_count int, filter jsonb default '{}')
 returns table (id bigint, content text, similarity float)
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer set search_path = public, extensions as $$
 begin
   return query select d.id, d.content, 1 - (d.embedding &lt;=&gt; query_embedding)
   from public.documents d
@@ -263,14 +263,14 @@ where a.attnum &gt; 0;
       <h2 id="fix"><span class="lab" aria-hidden="true">Fix</span>The fix</h2>
       <p>Let the table's policy do the scoping: make the function run as the caller, give each chunk an owner, and stop anonymous calls.</p><div class="code">
   <div class="code-bar"><span class="name">supabase/migrations/…_fix_match_documents.sql</span><button class="copy" type="button" data-copy>Copy</button></div>
-<pre class="wrap-lines"><code><span class="del">language plpgsql security definer set search_path = '' as $$</span>
-<span class="add">language plpgsql security invoker set search_path = '' as $$</span>
+<pre class="wrap-lines"><code><span class="del">language plpgsql security definer set search_path = public, extensions as $$</span>
+<span class="add">language plpgsql security invoker set search_path = public, extensions as $$</span>
 <span class="add">-- (re-run the full create or replace function with this line)</span>
 <span class="add">revoke execute on function public.match_documents(vector, int, jsonb) from public, anon;</span>
 <span class="add">grant execute on function public.match_documents(vector, int, jsonb) to authenticated;</span>
 <span class="add">create policy "Owners add their chunks" on public.documents</span>
 <span class="add">  for insert to authenticated with check ((select auth.uid()) = user_id);</span></code></pre>
-</div><p>If chunks are written by an Edge Function or a background job with the service key, set <code>user_id</code> from the verified token, not from the request body. If owner-only search returns too few rows on a large table with an HNSW index, add <code>set hnsw.iterative_scan = relaxed_order</code> to the function (pgvector 0.8+) instead of going back to <code>security definer</code>. The <a href="/learn/supabase-pgvector-rag-leaks">pgvector guide</a> covers the other ways this leaks (RLS off, <code>using (true)</code>, the service key in an Edge Function).</p>
+</div><p>If chunks are written by an Edge Function or a background job with the service key, set <code>user_id</code> from the verified token, not from the request body. Keep <code>extensions</code> in the function's <code>search_path</code>: that is where Supabase installs pgvector, and with <code>search_path = ''</code> the search fails with <code>operator does not exist: extensions.vector &lt;=&gt; extensions.vector</code>. If owner-only search returns too few rows on a large table with an HNSW index, add <code>set hnsw.iterative_scan = relaxed_order</code> to the function (pgvector 0.8+) instead of going back to <code>security definer</code>. The <a href="/learn/supabase-pgvector-rag-leaks">pgvector guide</a> covers the other ways this leaks (RLS off, <code>using (true)</code>, the service key in an Edge Function).</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
       <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
