@@ -203,7 +203,7 @@ Reviewed on: ____  Owner: ____</code></pre></div>
         <li><span><strong class="ink">One command.</strong> The only program it may run is our lab verifier.</span></li>
         <li><span><strong class="ink">No env files, no transcripts.</strong> The agent can’t read <code>.env</code> files, and its session log is switched off, so a key committed to your repo isn’t copied into an agent history. Anthropic is the only model provider; no other company runs the model for us.</span></li>
         <li><span><strong class="ink">Independent proof.</strong> Whatever the agent says, the fix is re-tested by a separate verifier on a fresh lab. If that fails on every model, nothing is offered as proven and a person reviews it.</span></li>
-        <li><span><strong class="ink">Your engineer approves.</strong> We never merge or deploy. You get a migration file to read, commit and ship.</span></li>
+        <li><span><strong class="ink">Your engineer approves.</strong> We never merge or deploy. You get a migration file to read, commit and ship. If your own coding agent opens the pull request with our prompt, the prompt tells it not to merge, approve or turn on auto-merge: approving a fix and merging it stay two separate steps, both yours.</span></li>
         <li><span><strong class="ink">Spend cap.</strong> Each check has a model budget. Once it’s reached, we stop escalating and a person takes over.</span></li>
       </ul>
     </div>

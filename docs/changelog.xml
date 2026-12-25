@@ -5,8 +5,22 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-24T18:00:00Z</updated>
+  <updated>2026-12-25T21:45:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Is a ChatGPT Site safe for client data?</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-25-chatgpt-sites"/>
+    <id>https://patchlabs.dev/changelog#dec-25-chatgpt-sites</id>
+    <updated>2026-12-25T21:45:00Z</updated>
+    <summary>The staff-built apps guide now covers ChatGPT Sites from OpenAI’s own documentation: who can open a Site, what editors can see, and why sharing settings do not decide which records each visitor gets.</summary>
+  </entry>
+  <entry>
+    <title>Agencies: replay the scanner on a leak you already fixed</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-25-replay"/>
+    <id>https://patchlabs.dev/changelog#dec-25-replay</id>
+    <updated>2026-12-25T21:45:00Z</updated>
+    <summary>Three commands on the agencies page scan the commit before an old fix, so you can see whether we would have caught it.</summary>
+  </entry>
   <entry>
     <title>We ran the SQL in our guides, and corrected five</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-24-guides-sql"/>
