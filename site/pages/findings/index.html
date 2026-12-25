@@ -107,7 +107,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <p class="lab">Coming · not tested yet</p>
         <p class="small muted f-coming-note">Explained, with self-checks and fixes, but PatchLabs does not test for these yet. They won’t appear in a report until they ship.</p>
         <div class="f-index">
-      <a class="f-row" href="/findings/pl-012" data-line="lab" data-sev="critical" data-status="coming"><span class="fid">PL-012</span><div><h3>Strangers can change or delete other people's rows</h3><p>A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p></div><span class="sevcell"><span class="pill sev-critical">critical</span></span><span class="where">Lab · coming</span><span class="go" aria-hidden="true">→</span></a>
+      <a class="f-row" href="/findings/pl-012" data-line="lab" data-sev="critical" data-status="coming"><span class="fid">PL-012</span><div><h3>Strangers can change or delete other people's rows</h3><p>A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p></div><span class="sevcell"><span class="pill sev-critical">critical</span></span><span class="where">RLS check · lab coming</span><span class="go" aria-hidden="true">→</span></a>
       <a class="f-row" href="/findings/pl-014" data-line="lab" data-sev="high" data-status="coming"><span class="fid">PL-014</span><div><h3>View skips row level security</h3><p>Your table's policies are right, but a view on top of it runs as its owner and hands every row to the API.</p></div><span class="sevcell"><span class="pill sev-high">high</span></span><span class="where">Lab · coming</span><span class="go" aria-hidden="true">→</span></a>
       <a class="f-row" href="/findings/pl-016" data-line="lab" data-sev="high" data-status="coming"><span class="fid">PL-016</span><div><h3>Realtime sends private rows to subscribers</h3><p>A table is published to Realtime and its read policy is too broad, so new rows stream to people who shouldn't see them.</p></div><span class="sevcell"><span class="pill sev-high">high</span></span><span class="where">Lab · coming</span><span class="go" aria-hidden="true">→</span></a>
         </div>
@@ -168,7 +168,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="card">
           <span class="n-big">FREE · NO SIGN-UP</span>
           <h3>Static RLS check</h3>
-          <p>Reads the SQL in your <code>supabase/migrations</code> (or <code>supabase/schemas</code>) and flags PL-001 to PL-008, PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049 from the rules as written. The free <a href="/tools/headers-check">headers check</a> does the same for PL-027 to PL-036 and PL-040 on any address.</p>
+          <p>Reads the SQL in your <code>supabase/migrations</code> (or <code>supabase/schemas</code>) and flags PL-001 to PL-008, PL-012, PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049 from the rules as written. The free <a href="/tools/headers-check">headers check</a> does the same for PL-027 to PL-036 and PL-040 on any address.</p>
           <div class="card-foot"><a class="link-arrow" href="/tools/rls-check">Run the free RLS check</a></div>
         </div>
       </div>

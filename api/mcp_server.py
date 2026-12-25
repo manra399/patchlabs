@@ -89,7 +89,7 @@ TOOLS = [
          "files; with none at the root, the shallowest nested supabase/migrations up to three folders deep, then declarative "
          "supabase/schemas/*.sql; `source` names the folder read) for row-level-security mistakes that could let strangers or other signed-in users read personal data. No sign-up "
          "or API key. Returns each table with its RLS state, policy count and personal columns, and findings PL-001..PL-008, "
-         "PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049, each with severity, file, line, the SQL that causes it and why it matters (how to fix each id: "
+         "PL-012, PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049, each with severity, file, line, the SQL that causes it and why it matters (how to fix each id: "
          "https://patchlabs.dev/findings/pl-001 and so on). Static analysis only: it never connects to the live app or database, so a "
          "finding is a likely leak, not a proven one (start_check proves it in a lab).\n"
          "Use when: the user wants a quick check of a Supabase, Lovable or Bolt repo that is public on GitHub. It cannot read "

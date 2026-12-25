@@ -130,6 +130,18 @@ INSERTS = "create policy i on public.profiles for insert to authenticated with c
 case("lovable-payments-paid-access", "a new profile cannot start as paid").sql(PROFILES + owned("subscriptions") + INSERTS).page("profiles_lock_paid_columns() returns trigger") \
     .want("stranger", f"insert into public.profiles(id,membership_tier) values ('{S}','pro') returning membership_tier", "free") \
     .want("service_role", f"insert into public.profiles(id,membership_tier) values ('{S}','pro') returning membership_tier", "pro")
+# PL-012: a signed-in stranger changes and deletes the author's rows; after the page's fix only the author can
+DEL, UPD = "with x as (delete from public.posts returning 1) select count(*) from x", "with x as (update public.posts set title = 'taken' where user_id = '%s' returning 1) select count(*) from x" % A
+case("findings/pl-012").page("Posts are visible to signed-in users").sql(f"insert into public.posts(user_id,title) values ('{A}','a');") \
+    .want("stranger", UPD, 1).want("stranger", DEL, 1).want("anon", DEL, 0).page("Authors update own posts") \
+    .want("stranger", UPD, 0).want("stranger", DEL, 0).want("alice", UPD, 1).want("alice", f"update public.posts set user_id = '{B}'", "!42501").want("alice", DEL, 1)
+case("findings/pl-012", "self-check finds every spelling").page("Posts are visible to signed-in users") \
+    .sql("create policy sub on public.posts for delete to authenticated using ((select auth.uid()) is not null); create policy ok on public.posts for delete to authenticated using ((select auth.uid()) = user_id);") \
+    .want("postgres", "select string_agg(policyname, ',' order by policyname collate \"C\") from pg_policies where cmd in ('UPDATE','DELETE','ALL') and (coalesce(qual,'') not ilike '%auth.uid()%' or qual ilike '%auth.uid() is not null%' or qual ilike '%auth.uid() as uid) is not null%')",
+          "Signed-in users can delete posts,Signed-in users can update posts,sub").page("never compare the row with the caller")
+case("findings/pl-012", "reads owner-only: a filtered request finds nothing, widening reads opens it").page("Posts are visible to signed-in users") \
+    .sql(f"""insert into public.posts(user_id,title) values ('{A}','a'); drop policy "Posts are visible to signed-in users" on public.posts; create policy r on public.posts for select using (auth.uid() = user_id);""") \
+    .want("stranger", UPD, 0).sql("create policy feed on public.posts for select to authenticated using (true);").want("stranger", UPD, 1)
 case("findings/pl-047").sql(PROFILES + "create table public.orders(id int, user_id uuid, payment_status text); alter table public.orders enable row level security;" + INSERTS
      + "create policy u on public.profiles for update to authenticated using (id=(select auth.uid()));").page("keep_paid_state() returns trigger") \
     .want("alice", "update public.profiles set membership_tier='pro'", "!42501").want("alice", "update public.profiles set display_name='x' returning display_name", "x") \

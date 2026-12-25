@@ -88,7 +88,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
           <div><dt>Status</dt><dd>Coming</dd></div>
         </dl>
       </header>
-      <div class="callout limit"><p><strong>Flagged from your SQL, not yet proven in the Lab.</strong> Since 15 Nov 2026 the free <a href="/tools/rls-check">RLS check</a> and the open-source patchlabs-cli flag this by reading your migration files. The Lab test that confirms a real read as a visitor is not built yet, so this finding is not part of a paid report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
+      <div class="callout limit"><p><strong>Flagged from your SQL, not yet proven in the Lab.</strong> Since 15 Nov 2026 the free <a href="/tools/rls-check">RLS check</a> and the open-source patchlabs-cli flag this by reading your migration files. The Lab test that confirms it in a rebuilt copy of your app is not built yet, so this finding is not part of a paid report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
 
       <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>A Postgres view is a saved query. By default it runs with the privileges of the view's <strong>owner</strong>, not the person querying it. In Supabase, views created by migrations or the SQL editor are owned by <code>postgres</code>, which usually owns the tables too, and a table's owner is not subject to that table's row level security (unless the table uses <code>force row level security</code>). So the view returns every row, whatever your policies say.</p>
@@ -153,7 +153,7 @@ rollback;</code></pre>
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>I have views in the public schema that run with the owner's permissions, so they return every row even though the underlying tables have row level security. Recreate each view with security_invoker = true so the caller's policies apply, or move views that shouldn't be in the API out of the public schema. Write it as a new migration. Show me the exact change before you apply it, and don't change anything else.</code></pre>
 </div>
-      <p class="small muted">PatchLabs doesn’t test for this yet, so have your engineer review the change.</p>
+      <p class="small">Then run the <a href="/tools/rls-check">free RLS check</a> again: it should no longer flag the policy. It reads the SQL and doesn’t prove the fix, so have your engineer review the change.</p>
 
       <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>How PatchLabs will test it</h2>
       

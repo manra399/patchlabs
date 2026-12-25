@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-25T21:45:00Z</updated>
+  <updated>2026-12-25T23:40:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>PL-012: the free check now covers changing and deleting other people’s rows</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-25-pl-012"/>
+    <id>https://patchlabs.dev/changelog#dec-25-pl-012</id>
+    <updated>2026-12-25T23:40:00Z</updated>
+    <summary>The free RLS check and patchlabs-cli 0.16.0 flag an update or delete policy that only asks whether someone is signed in. It is a reading of your SQL; the Lab proof is still to come.</summary>
+  </entry>
   <entry>
     <title>Is a ChatGPT Site safe for client data?</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-25-chatgpt-sites"/>

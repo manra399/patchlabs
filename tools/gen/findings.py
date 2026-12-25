@@ -756,8 +756,8 @@ F.append(dict(
     title="Strangers can change or delete other people's rows",
     short="A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.",
     desc="PL-012: a Supabase UPDATE or DELETE policy lets any signed-in user change or delete rows they don't own. How to check your project, the fix, and why it's critical.",
-    sev="critical", who="Anyone who signs up", found="Not tested yet: coming to PatchLabs Lab",
-    proof="Coming",
+    sev="critical", sevlabel="critical (static check: high or medium)", who="Anyone who signs up", found="Free RLS check and patchlabs-cli (static, from 25 Dec 2026); lab proof coming", static_since="25 Dec 2026",
+    proof="Static check live, lab proof coming",
     what="""<p>Row level security has separate rules for reading, adding, changing and deleting rows. PL-012 means the rule for changing (<code>UPDATE</code>) or deleting (<code>DELETE</code>) checks only that the caller is signed in, for example <code>to authenticated using (true)</code> or <code>using (auth.uid() is not null)</code>, and never compares the row's owner with the caller. If your app has open sign-up, a stranger creates an account and edits or deletes other people's posts, bookings or orders.</p>
 <p>Postgres also applies your <code>SELECT</code> policies when an update or delete filters on a column (<code>.eq('id', …)</code> in supabase-js), so in practice the stranger also needs to be able to see the row. Many apps make rows readable to every signed-in user on purpose (a feed, a marketplace, a directory), and that combination is what makes this exploitable.</p>
 <p>Two neighbours: in <a href="/findings/pl-005">PL-005</a> the policy is always-true for every role, including logged-out visitors; in <a href="/findings/pl-004">PL-004</a> users change their <em>own</em> rows in ways they shouldn't.</p>""",
@@ -786,7 +786,8 @@ from pg_policies
 where schemaname = 'public'
   and cmd in ('UPDATE', 'DELETE', 'ALL')
   and (coalesce(qual, '') not ilike '%auth.uid()%'
-       or qual ilike '%auth.uid() is not null%');
+       or qual ilike '%auth.uid() is not null%'
+       or qual ilike '%auth.uid() as uid) is not null%');
 
 -- 2. Try an update as a signed-in stranger (nothing is changed)
 begin;
@@ -808,7 +809,12 @@ rollback;""", "check-pl-012.sql"),
 +   on public.posts for delete to authenticated
 +   using ((select auth.uid()) = user_id);""", "supabase/migrations/…_fix_post_writes.sql") +
     """<p class="small muted">If moderators must delete any post, add a separate delete policy for them using a role helper such as <code>public.has_role('moderator')</code> (see <a href="/findings/pl-020">PL-020</a>), rather than widening the author policy.</p>""",
-    proof_tr=None, proof_note=COMING_LAB,
+    proof_tr=tr("this page’s SQL on Supabase Postgres 17 · 25 Dec 2026", [
+        "{STEP:TEST}    as a signed-in stranger who owns nothing",
+        "~          before the fix: update 1 row, delete 1 row, both someone else's",
+        "^          after the fix:  update 0 rows, delete 0 rows; the author can still do both",
+    ], '<span><a href="https://github.com/manra399/patchlabs-cli/blob/main/tests/test_rls_open_writes.py">scanner test cases</a></span>'),
+    proof_note="""<p>The free RLS check and patchlabs-cli read your migrations as text. They flag an <code>UPDATE</code>, <code>DELETE</code> or <code>ALL</code> policy that any signed-in account passes, on a table with an owner, member or team column. It is rated high when signed-in users can also read those rows, and medium when they can’t. A rule that calls another function or runs a subquery is not flagged, because the text alone doesn’t say what it allows. An update or delete policy that is literally <code>true</code> is reported as <a href="/findings/pl-005">PL-005</a>.</p>""" + COMING_LAB,
     intended="""<p>Shared editing is real: a team document, a project board, a wiki. Even then the rule is "members of this team", not "anyone signed in", so scope the policy to the membership table your app already has. A table where literally every account may edit every row is rare: a public wiki where accounts are approved by hand is the usual example.</p>""",
     sevwhy="""<p>Critical, because the attacker needs nothing but a free account, and the damage lands on other people: rewritten content, cancelled bookings, deleted records. Deletes can't be undone without a backup.</p>""",
     study=None,
@@ -3113,7 +3119,7 @@ def page(f):
         status_pill = '<span class="pill pending">static check · lab proof coming</span>'
         status_box = ('<div class="callout limit"><p><strong>Flagged from your SQL, not yet proven in the Lab.</strong> Since ' + f["static_since"] +
                       ' the free <a href="/tools/rls-check">RLS check</a> and the open-source patchlabs-cli flag this by reading your migration files. '
-                      'The Lab test that confirms a real read as a visitor is not built yet, so this finding is not part of a paid report until it ships. '
+                      'The Lab test that confirms it in a rebuilt copy of your app is not built yet, so this finding is not part of a paid report until it ships. '
                       'Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>')
     elif coming:
         status_box = ('<div class="callout limit"><p><strong>PatchLabs does not test for this yet (coming).</strong> This page explains the problem, '
@@ -3130,6 +3136,8 @@ def page(f):
     retest = None if coming else retest_for(f["id"], f["line"])
     if retest:
         retest_p = f'<p class="small">Then check again with the <a href="{retest[0]}">{retest[1]}</a>, or <a href="/#check">run the full free check</a> on your repo.</p>'
+    elif coming and f.get("static_since"):
+        retest_p = '<p class="small">Then run the <a href="/tools/rls-check">free RLS check</a> again: it should no longer flag the policy. It reads the SQL and doesn’t prove the fix, so have your engineer review the change.</p>'
     elif coming:
         retest_p = '<p class="small muted">PatchLabs doesn’t test for this yet, so have your engineer review the change.</p>'
     else:
@@ -3276,7 +3284,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
 FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-003": "RLS check · lab", "PL-004": "RLS check",
                "PL-005": "RLS check · lab", "PL-006": "RLS check", "PL-007": "RLS check", "PL-008": "RLS check · lab",
                "PL-010": "Key scan · code", "PL-011": "Key scan · history",
-               "PL-012": "Lab · coming", "PL-013": "Lab · coming", "PL-014": "Lab · coming", "PL-015": "Lab · coming",
+               "PL-012": "RLS check · lab coming", "PL-013": "Lab · coming", "PL-014": "Lab · coming", "PL-015": "Lab · coming",
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
@@ -3436,7 +3444,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="card">
           <span class="n-big">FREE · NO SIGN-UP</span>
           <h3>Static RLS check</h3>
-          <p>Reads the SQL in your <code>supabase/migrations</code> (or <code>supabase/schemas</code>) and flags PL-001 to PL-008, PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049 from the rules as written. The free <a href="/tools/headers-check">headers check</a> does the same for PL-027 to PL-036 and PL-040 on any address.</p>
+          <p>Reads the SQL in your <code>supabase/migrations</code> (or <code>supabase/schemas</code>) and flags PL-001 to PL-008, PL-012, PL-014, PL-038, PL-041, PL-045, PL-047 and PL-049 from the rules as written. The free <a href="/tools/headers-check">headers check</a> does the same for PL-027 to PL-036 and PL-040 on any address.</p>
           <div class="card-foot"><a class="link-arrow" href="/tools/rls-check">Run the free RLS check</a></div>
         </div>
       </div>

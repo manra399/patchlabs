@@ -12,7 +12,7 @@ Who PatchLabs is for:
 
 Key facts:
 - Input: a public GitHub repo (private repos need a GitHub App, which is coming). Ownership is proven by committing `patchlabs-verify.txt` with a one-time code.
-- Findings: one format for every result (id, line lab|code|live, severity, object, file, line_no, evidence, proven, proof, fix, fixed_in_lab). Stable IDs PL-001 to PL-041; PL-027 to PL-036 and PL-040 are Live posture checks; PL-012 to PL-016 are documented but not tested yet (coming).
+- Findings: one format for every result (id, line lab|code|live, severity, object, file, line_no, evidence, proven, proof, fix, fixed_in_lab). Stable IDs PL-001 to PL-041; PL-027 to PL-036 and PL-040 are Live posture checks; PL-012 and PL-014 are flagged by the free RLS check from the SQL as written (Lab proof coming); PL-016 is documented but not tested yet (coming).
 - Output: a report, a downloadable migration plus a one-click "commit this file on GitHub" link (automatic pull requests are coming), and an Ed25519-signed receipt.
 - Lab study (PatchLabs, Nov 2026): 318 public Lovable/Supabase repos rebuilt; 97 of 318 (31%) let the wrong people read personal data on the 24 Nov 2026 re-check (106 on 5 Nov); about 1 in 4 (25-27%) after removing businesses' own public contact details. Autonomous fixes: 17 of 20 passed the strict lab proof with no human help (9 Nov 2026 run, n=20, re-checked 24 Nov 2026); median 3.5 minutes per app.
 - Plans (7 Dec 2026): Free £0 for up to 5 apps, with every feature (weekly or monthly re-checks, 30 manual runs a month, 3 seats, badge, API, webhooks, client labels; fixes written, proven and approved included), no card, no time limit. Only agencies and companies past 5 apps pay: Agency £79/month founding price for 25 apps, +£8 per extra app (standard £149, +£12), for the first 500 agencies. Enterprise custom. Agency is requested with a short form, set up by hand, first month free, then paid by payment link.
@@ -84,9 +84,9 @@ Each free check also answers a GET request, no account, key or CAPTCHA. Add form
 - [PL-009 AI, payment or database key in the code](https://patchlabs.dev/findings/pl-009) (Code)
 - [PL-010 Service role key in client code](https://patchlabs.dev/findings/pl-010) (Code)
 - [PL-011 Key still in git history](https://patchlabs.dev/findings/pl-011) (Code)
-- [PL-012 Strangers can change or delete other people's rows](https://patchlabs.dev/findings/pl-012) (coming: not tested yet)
+- [PL-012 Strangers can change or delete other people's rows](https://patchlabs.dev/findings/pl-012) (free RLS check, from the SQL as written; Lab proof coming)
 - [PL-013 Users can make themselves admin](https://patchlabs.dev/findings/pl-013) (Lab, from 16 Dec 2026)
-- [PL-014 View skips row level security](https://patchlabs.dev/findings/pl-014) (coming: not tested yet)
+- [PL-014 View skips row level security](https://patchlabs.dev/findings/pl-014) (free RLS check, from the SQL as written; Lab proof coming)
 - [PL-015 Stored files readable or writable by anyone](https://patchlabs.dev/findings/pl-015) (Lab, from 16 Dec 2026)
 - [PL-016 Realtime sends private rows to subscribers](https://patchlabs.dev/findings/pl-016) (coming: not tested yet)
 - [PL-017 Edge function open without sign-in while using the service key](https://patchlabs.dev/findings/pl-017) (Code)

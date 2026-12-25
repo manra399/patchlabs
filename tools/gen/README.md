@@ -13,6 +13,8 @@ then build. Paths are relative to the repo; run from anywhere.
 | `python3 tools/gen/docs/build.py [slug …]` | `site/pages/docs/*.html` + `site/static/assets/pages/E-docs-search.json` | `tools/gen/docs/src/<slug>.html` (meta, `---`, article body); sidebar, pager, TOC and search index are built from `NAV` |
 | `PL_STUDY_BATCH=… python3 tools/gen/research/report_1in4.py` | `site/pages/research/1-in-4.html` + `site/static/research/1-in-4-aggregate.csv` | `report_tpl.html` + the 9 Nov 20-app run log |
 
+**Do not run `docs/build.py` without diffing first (25 Dec 2026):** `site/pages/docs/api.html` and `mcp.html` were edited by hand after they were generated, and `tools/gen/docs/src/` does not have those edits, so a run removes them.
+
 Hand-written (no generator): every other page, including `/research/methodology`, `/sample-report`, `/tools/*` and `/app/*`.
 
 ## Checking a generator before you write over pages
