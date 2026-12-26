@@ -142,6 +142,19 @@ def test_endpoint_limits(client, monkeypatch):
     setup_repo({"001.sql": "create table a (id int);" * 3, "002.sql": "create table b (id int);" * 3}, "acme/big")
     d = client.post("/tools/rls-check", json={"repo": "acme/big"}).json()
     assert d["files_scanned"] == 1 and d["truncated"] is True
+    md = client.get("/tools/rls-check", params={"repo": "acme/big", "format": "md"}).text
+    assert "Stopped early: only the first 1 migration files" in md and "No problems found by this check." not in md
+    setup_repo({"001.sql": "create table a (id int);" * 30}, "acme/huge")
+    d = client.post("/tools/rls-check", json={"repo": "acme/huge"}).json()
+    assert d["files_scanned"] == 0 and d["truncated"] is True and "Nothing was checked" in d["note"] and "No supabase" not in d["note"]
+
+
+def test_markdown_keeps_the_whole_view_fix(client):
+    setup_repo({"001.sql": "create table profiles (id uuid primary key, user_id uuid, email text, phone text);\n"
+                           "alter table profiles enable row level security;\ncreate view public_profiles as select id, email, phone from profiles;"},
+               "acme/views")
+    md = client.get("/tools/rls-check", params={"repo": "acme/views", "format": "md"}).text
+    assert "revoke insert, update, delete on public.public_profiles from anon, authenticated" in md
 
 
 def test_endpoint_no_migrations_and_errors(client):

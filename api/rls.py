@@ -1365,7 +1365,8 @@ def rls_check(c, repo_text, iph):
     result = {"repo": repo, "branch": branch, "commit": sha, "files_scanned": len(files), "truncated": truncated,
               "tables": tables, "findings": findings, "limits": LIMITS, "source": folder or None}
     if not files:
-        result["note"] = f"No {MIGRATIONS}/*.sql or supabase/schemas/*.sql files found on the default branch."
+        result["note"] = (f"Nothing was checked: the first SQL file is over this free check's {MAX_BYTES // 1_000_000} MB limit. This is not a clean result."
+                          if truncated else f"No {MIGRATIONS}/*.sql or supabase/schemas/*.sql files found on the default branch.")
     elif folder.endswith("supabase/schemas"):
         result["note"] = (f"No migrations found, so we read your declarative schema files in {folder} instead. They show the "
                           "access rules you intend; your hosted database has them only after the migration from supabase db diff is pushed "

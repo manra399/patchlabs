@@ -20,7 +20,7 @@
   <url><loc>https://patchlabs.dev/compare/vercel-security-review</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/demo/</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/docs/api</loc><lastmod>2026-12-21T23:16:06Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/docs/api</loc><lastmod>2026-12-26T17:35:10+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/applying-a-fix</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/badge</loc><lastmod>2026-12-02T23:50:28Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/claude-plugin</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
@@ -196,7 +196,7 @@
   <url><loc>https://patchlabs.dev/solutions/founders</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/status</loc><lastmod>2026-11-10T09:16:58Z</lastmod></url>
   <url><loc>https://patchlabs.dev/support</loc><lastmod>2026-12-05T17:27:44Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/tools/</loc><lastmod>2026-12-14T17:17:47Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/tools/</loc><lastmod>2026-12-26T17:35:10+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/ai-view-check</loc><lastmod>2026-12-21T23:16:06Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/chat-render-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/cli</loc><lastmod>2026-12-21T11:14:38Z</lastmod></url>
@@ -204,8 +204,8 @@
   <url><loc>https://patchlabs.dev/tools/firebase-rules-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/headers-check</loc><lastmod>2026-12-21T23:16:06Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/key-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/tools/leak-cost</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/tools/leak-cost</loc><lastmod>2026-12-26T17:35:10+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/model-shutdown-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/tools/rls-check</loc><lastmod>2026-12-26T17:31:04Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/tools/rls-check</loc><lastmod>2026-12-26T17:35:10+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/vite-check</loc><lastmod>2026-12-22T17:13:44Z</lastmod></url>
 </urlset>

@@ -252,7 +252,7 @@
         <h3>Reads the migrations</h3>
         <ul class="ticks">
           <li>Results in seconds, no account</li>
-          <li>Flags ten risky patterns with file and line</li>
+          <li>Flags fifteen risky patterns with file and line</li>
           <li class="x">Can’t tell an intended public table from a leak</li>
           <li class="x">Can’t see what a visitor can actually read</li>
           <li class="x">No fix, no proof</li>
@@ -282,7 +282,7 @@
       <p class="muted">The same check is a public endpoint. It returns JSON with every table, finding, file and line, so you can fail a build on a critical finding. It’s also a tool in our MCP server, so your coding agent can call it.</p>
       <ul class="ticks small">
         <li><span>Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its latest commit, in filename order. With none at the root it reads the shallowest <code>&lt;folder&gt;/supabase/migrations</code> (monorepos), then <code>supabase/schemas</code> (declarative schemas); <code>source</code> says which</span></li>
-        <li>At most 60 files and 2 MB; the result says when it stopped early</li>
+        <li>At most 60 files and 1 MB; the result says when it stopped early</li>
         <li>Agents with only a fetch tool: <code>GET https://api.patchlabs.dev/tools/rls-check?repo=owner/name&amp;format=md</code> returns the result as Markdown (drop <code>format=md</code> for JSON); both include a shareable result link</li>
         <li>Results are cached for 10 minutes per repo and commit</li>
         <li>20 requests per network per hour, failed lookups included</li>
@@ -333,7 +333,7 @@
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
     </div>
     <div>
-      <details class="acc"><summary>My result is clean. Am I safe?</summary><div class="acc-body"><p>Not necessarily. No findings means none of the ten patterns appear in your migration files. Access can still leak through grants, functions or settings made outside the repo. The full check rebuilds the database and tests what each identity can actually read, which is the only way to know.</p></div></details>
+      <details class="acc"><summary>My result is clean. Am I safe?</summary><div class="acc-body"><p>Not necessarily. No findings means none of the fifteen patterns appear in your migration files. Access can still leak through grants, functions or settings made outside the repo. The full check rebuilds the database and tests what each identity can actually read, which is the only way to know.</p></div></details>
       <details class="acc"><summary>Do you keep my repo or code?</summary><div class="acc-body"><p>We keep the repo name and a hashed network address to enforce the hourly limit, and we cache the result for 10 minutes so repeat checks are instant. We don’t clone the repo; we fetch the migration files from GitHub and analyse them in memory.</p></div></details>
       <details class="acc"><summary>Can it check a private repo?</summary><div class="acc-body"><p>Not yet. Private repos need our GitHub App, which is coming. Until then, both this tool and the full check work on public repos only.</p></div></details>
       <details class="acc"><summary>My migrations aren’t in supabase/migrations.</summary><div class="acc-body"><p>The tool reads <code>supabase/migrations</code> at the root of the default branch first, which is where Lovable, Bolt and the Supabase CLI put them. If there are none, it looks for a <code>supabase/migrations</code> folder up to three folders deep (for example <code>apps/web/supabase/migrations</code> in a monorepo), and then for declarative schema files in <code>supabase/schemas</code>. The result names the folder it read. If yours live somewhere else, <a href="mailto:manraj@patchlabs.dev">tell us</a> and we’ll look at supporting your layout.</p></div></details>
@@ -420,9 +420,10 @@
       '<div' + (counts.low ? '' : ' class="zero"') + '><b>' + counts.low + '</b><span>Low</span></div>' +
       '<div><b>' + esc(r.files_scanned || 0) + '</b><span>Files read</span></div></div>';
     if (r.note && r.files_scanned) h += '<div class="callout note"><p><strong>' + esc(r.note) + '</strong></p></div>';
-    else if (r.note) h += '<div class="callout note"><p><strong>' + esc(r.note) + '</strong> This tool reads SQL in <code>supabase/migrations</code> (at the root or up to three folders deep) or <code>supabase/schemas</code>. If your project keeps them elsewhere, or manages the database only in the Supabase dashboard, there is nothing for it to read. <a href="mailto:manraj@patchlabs.dev">Tell us about your setup</a>.</p></div>';
-    if (r.truncated) h += '<div class="callout limit"><p><strong>We stopped early.</strong> The free check reads at most 60 migration files or 2 MB, so later files weren’t analysed. The full check applies every migration in the lab.</p></div>';
-    if (!findings.length && r.files_scanned) h += '<div class="callout note"><p><strong>None of the ten patterns appear in ' + plural(r.files_scanned, 'file') + '.</strong> That’s a good sign, not proof: access can still leak through grants or functions. The full check tests what each identity can actually read.</p></div>';
+    else if (r.note && !r.truncated) h += '<div class="callout note"><p><strong>' + esc(r.note) + '</strong> This tool reads SQL in <code>supabase/migrations</code> (at the root or up to three folders deep) or <code>supabase/schemas</code>. If your project keeps them elsewhere, or manages the database only in the Supabase dashboard, there is nothing for it to read. <a href="mailto:manraj@patchlabs.dev">Tell us about your setup</a>.</p></div>';
+    if (r.truncated && !r.files_scanned) h += '<div class="callout limit"><p><strong>We couldn’t check this repo.</strong> Its first migration file is over the free check’s size limit, so nothing was read. This is not a clean result. The full check applies every migration in the lab.</p></div>';
+    else if (r.truncated) h += '<div class="callout limit"><p><strong>We stopped early.</strong> The free check reads at most 60 migration files or 1 MB, so later files weren’t analysed. The full check applies every migration in the lab.</p></div>';
+    if (!findings.length && r.files_scanned) h += '<div class="callout note"><p><strong>None of the fifteen patterns appear in ' + plural(r.files_scanned, 'file') + '.</strong> That’s a good sign, not proof: access can still leak through grants or functions. The full check tests what each identity can actually read.</p></div>';
     SEV.forEach(function (s) {
       var list = findings.filter(function (f) { return f.severity === s; });
       if (!list.length) return;

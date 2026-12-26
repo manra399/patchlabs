@@ -46,6 +46,9 @@ def markdown(tool, value, r):
     lines.append(f"- Shareable result page: {share_url(tool, value)}")
     if r.get("note"):
         lines += ["", _clean(r["note"], 600)]
+    if r.get("truncated") and r.get("files_scanned"):
+        lines += ["", f"Stopped early: only the first {r['files_scanned']} migration files were read, so later files were not checked. "
+                      "Later migrations can add or fix problems."]
     if items:
         lines += ["", "## Findings", ""]
         for f in items:
@@ -58,12 +61,12 @@ def markdown(tool, value, r):
             lines.append(head)
             for label, k in (("Why", "why"), ("Detail", "detail"), ("Evidence", "evidence"), ("Fix", "fix")):
                 if f.get(k) and isinstance(f[k], str):
-                    lines.append(f"  - {label}: {_clean(f[k])}")
+                    lines.append(f"  - {label}: {_clean(f[k], 1200)}")
             fid = str(f.get("id", ""))
             if fid.startswith("PL-"):
                 lines.append(f"  - Guide: {SITE}/findings/{fid.lower()}")
     elif not r.get("note"):
-        lines += ["", "No problems found by this check."]
+        lines += ["", "No problems found in the files read." if r.get("truncated") else "No problems found by this check."]
     lines += ["", "---", "Static or single-page-load check by PatchLabs; it reads public files only and changes nothing. "
               f"Limits and method: {SITE}/tools/{PAGES.get(tool, tool)}. Full check with a database proof and a fix: {SITE}/early-access"]
     return "\n".join(lines) + "\n"

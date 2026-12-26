@@ -662,7 +662,7 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 <h2 id="tools">Free tools</h2>
 <p>No sign-up. The RLS check reads a repo’s migrations (web version: <a href="/tools/rls-check">/tools/rls-check</a>); the headers check loads one public page (web version: <a href="/tools/headers-check">/tools/headers-check</a>).</p>
 <section class="ep" aria-labelledby="post-tools-rls-check"><header><h3 id="post-tools-rls-check"><span class="method post">POST</span> <code>/tools/rls-check</code></h3><span class="auth">No auth</span></header><div class="body">
-<p>Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its head commit, in filename order (at most 60 files and 2 MB; <code>truncated</code> says when it stopped early). Only tables in the <code>public</code> schema are analysed. Results are cached for 10 minutes per repo and commit.</p>
+<p>Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its head commit, in filename order (at most 60 files and 1 MB; <code>truncated</code> says when it stopped early). Only tables in the <code>public</code> schema are analysed. Results are cached for 10 minutes per repo and commit.</p>
 <p class="small muted mb-1">Body</p><dl class="fields">
 <dt>repo <i>string</i></dt><dd>Public GitHub repo.</dd>
 </dl>
