@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://patchlabs.dev/</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
   <url><loc>https://patchlabs.dev/about</loc><lastmod>2026-12-02T11:15:12Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-26T17:30:35+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-26T17:31:04Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/</loc><lastmod>2026-12-16T13:58:03Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/0security</loc><lastmod>2026-12-16T11:15:57Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/aikido</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
@@ -51,7 +51,7 @@
   <url><loc>https://patchlabs.dev/findings/pl-011</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-012</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-013</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-014</loc><lastmod>2026-12-26T17:30:35+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-014</loc><lastmod>2026-12-26T17:31:04Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-015</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-016</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-017</loc><lastmod>2026-12-26T11:34:42Z</lastmod></url>
@@ -206,6 +206,6 @@
   <url><loc>https://patchlabs.dev/tools/key-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/leak-cost</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/model-shutdown-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/tools/rls-check</loc><lastmod>2026-12-26T17:30:35+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/tools/rls-check</loc><lastmod>2026-12-26T17:31:04Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/vite-check</loc><lastmod>2026-12-22T17:13:44Z</lastmod></url>
 </urlset>

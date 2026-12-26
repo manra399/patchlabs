@@ -600,7 +600,7 @@ sup.fn a:hover { color: var(--ink); }
 @media (max-width: 820px) {
   .docs { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
   .docs-nav { position: static; max-height: none; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; background: var(--card); }
-  .docs-nav details > summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .docs-nav details > summary { display: list-item !important; cursor: pointer; font-weight: 600; color: var(--ink); } /* beats .show-sm between 761 and 820px */
 }
 
 /* Pricing cards: .plans > .plan(.featured) */
