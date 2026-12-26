@@ -26,7 +26,7 @@ grant select on public.order_summaries to anon, authenticated;
 <p>A signed-in user querying <code>orders</code> sees their own orders. The same user, or a logged-out visitor, querying <code>order_summaries</code> sees every order with every customer’s name and email.</p>
 
 <h2 id="why">Why views skip row level security</h2>
-<p>By default a Postgres view executes with the privileges of its <strong>owner</strong>. When it reads <code>orders</code>, Postgres checks the owner’s permissions, and applies row level security as it would for the owner. In Supabase, migrations and the SQL editor run as <code>postgres</code>, so <code>postgres</code> owns both the tables and the view, and a table’s owner is not subject to that table’s RLS unless the table is set to <code>force row level security</code>. So the view’s query sees every row.</p>
+<p>By default a Postgres view executes with the privileges of its <strong>owner</strong>. When it reads <code>orders</code>, Postgres checks the owner’s permissions, and applies row level security as it would for the owner. In Supabase, migrations and the SQL editor run as <code>postgres</code>, so <code>postgres</code> owns the view, and Supabase gives <code>postgres</code> the right to bypass RLS. So the view’s query sees every row. Setting <code>force row level security</code> on the table doesn’t change that: it binds a table’s owner, not a role that bypasses RLS.</p>
 <p>The API then serves the view like a table. Anything in the <code>public</code> schema that <code>anon</code> or <code>authenticated</code> can select from is reachable at <code>https://&lt;project&gt;.supabase.co/rest/v1/&lt;name&gt;</code> with your public key.</p>
 
 <h2 id="find">Find views that run as their owner</h2>
@@ -72,6 +72,15 @@ with (security_invoker = true) as
   <li><code>security_invoker</code> needs Postgres 15 or later. Current Supabase projects run 15 or newer; check with <code>select version();</code>.</li>
 </ul>
 
+<h2 id="writes">Strangers may be able to write through it too</h2>
+<p>Postgres passes an <code>UPDATE</code> or <code>DELETE</code> on a simple view (one table, plain columns, no grouping) through to the table. The view’s owner does the writing, so your policies don’t apply. Under Supabase’s long-standing default grants, <code>anon</code> and <code>authenticated</code> can write to a new view as well as read it.</p>
+<p>We ran this on Supabase Postgres 17 on 26 Dec 2026: a <code>profiles</code> table with owner-only policies, and a <code>public_profiles</code> view showing only <code>id</code> and <code>username</code>. A logged-out visitor read 0 rows from the table. Through the view, they renamed one profile and deleted another.</p>
+<p>If the view is public on purpose, keep the reads and remove the writes:</p>
+[[CODE a deliberate public view]]
+revoke insert, update, delete on public.public_profiles from anon, authenticated;
+[[/CODE]]
+<p>If it isn’t, <code>security_invoker = true</code> fixes both: the table’s policies then decide who reads and who writes.</p>
+
 <h2 id="materialized">Materialized views</h2>
 <p>A materialized view stores its results. Postgres doesn’t support row level security or <code>security_invoker</code> on it, so whoever can select from it sees every stored row. Keep it away from the API roles:</p>
 [[CODE materialized views]]
@@ -82,7 +91,7 @@ revoke select on public.daily_stats from anon, authenticated;
 <p>Supabase’s linter flags these as <code>0016 materialized_view_in_api</code>.</p>
 
 <h2 id="intended">When an owner-rights view is deliberate</h2>
-<p>Sometimes a view running as its owner is exactly the point: you want visitors to see a safe summary of a private table, such as the number of listings per city, or the display names of sellers without their emails. That is a legitimate pattern when the view selects only columns meant for everyone. Leave a comment in the migration saying so, because the linter will keep flagging it, and the next person (or the next AI edit) needs to know it was a decision.</p>
+<p>Sometimes a view running as its owner is exactly the point: you want visitors to see a safe summary of a private table, such as the number of listings per city, or the display names of sellers without their emails. That is a legitimate pattern when the view selects only columns meant for everyone and nobody can write through it. Leave a comment in the migration saying so, because the linter will keep flagging it, and the next person (or the next AI edit) needs to know it was a decision.</p>
 <p>Also check for views that expose <code>auth.users</code>, which holds every user’s email: Supabase’s linter reports those as <code>0002 auth_users_exposed</code>. Copy the columns you need into a <code>profiles</code> table with its own policies instead.</p>
 
 <h2 id="sources">Sources</h2>

@@ -182,9 +182,11 @@
       <article class="cl-entry" id="dec-26" aria-labelledby="dec-26-h">
         <div class="cl-date"><time datetime="2026-12-26">26 Dec 2026</time><span class="pill proven ver">shipped</span></div>
         <div class="cl-body">
-          <h2 id="dec-26-h">The Lab now tries to change and delete other people’s rows</h2>
+          <h2 id="dec-26-h">The Lab now tries to change and delete other people’s rows, and to get around your rules through views</h2>
           <ul class="cl-items">
             <li id="dec-26-pl-012"><span class="tag new">New</span><div><h3>PL-012 is proven, not just read</h3><p>Yesterday’s check read your SQL. The <a href="/product/lab">Lab</a> now acts on it: as a visitor and as a signed-in stranger, it updates and deletes another user’s row in every table with an owner, then looks as the database owner to see if it stuck. Every fix goes through the same test, and fails if strangers can still write or if it takes away a write your policies gave the owner. <a href="/findings/pl-012">How it works and what it doesn’t cover</a>.</p></div></li>
+            <li id="dec-26-pl-014"><span class="tag new">New</span><div><h3>PL-014: views that skip your rules, tried as a stranger</h3><p>A database view can show rows that your tables refuse. The <a href="/product/lab">Lab</a> now reads, changes and deletes another user’s row through every view, then repeats it with that person’s own rights, so only what the view itself lets through counts. Fixes get the same test, including any view the fix adds. <a href="/findings/pl-014">How it works and what it doesn’t cover</a>.</p></div></li>
+            <li id="dec-26-views-advice"><span class="tag fix">Fixed</span><div><h3>Our advice on public views was incomplete</h3><p>We said a view showing only safe columns was fine. On Supabase’s long-standing default grants, a logged-out visitor can also change or delete the rows behind a simple one. We also said <code>force row level security</code> would stop a view skipping the rules; on Supabase it doesn’t. The <a href="/learn/supabase-views-security-invoker#writes">guide</a> now shows both, with the one-line fix.</p></div></li>
             <li id="dec-26-no-personal-data"><span class="tag fix">Fixed</span><div><h3>The Lab stopped on apps with no personal-data columns</h3><p>If no table had a column such as an email, phone or address, the database rebuild ended in an error instead of a result. It now carries on with every other check.</p></div></li>
           </ul>
         </div>
@@ -658,7 +660,7 @@
           <p>These aren’t live. They move up into a dated entry the day they work, never before.</p>
           <ul class="cl-items">
             <li><span class="tag">Coming</span><div><h3>GitHub App: private repos and automatic pull requests</h3><p>Install our GitHub App to check private repos and get each proven fix as a pull request for your engineer to review. Today: public repos only, and fixes arrive as a download or a one-click commit.</p></div></li>
-            <li><span class="tag">Coming</span><div><h3>Two more Lab checks</h3><p>Reproducing in the lab: views that skip row level security (<code>PL-014</code>, which the free RLS check already flags from your SQL) and Realtime streams of private rows (<code>PL-016</code>). Today: each has a finding page with a self-check you can run, but the Lab doesn’t test for them yet.</p><div class="links"><a class="link-arrow" href="/findings/">Finding index</a></div></div></li>
+            <li><span class="tag">Coming</span><div><h3>One more Lab check</h3><p>Reproducing in the lab: Realtime streams of private rows (<code>PL-016</code>). Today: it has a finding page with a self-check you can run, but the Lab doesn’t test for it yet.</p><div class="links"><a class="link-arrow" href="/findings/">Finding index</a></div></div></li>
             <li><span class="tag">Coming</span><div><h3>Card payments</h3><p>Self-serve checkout for paid plans. Today: request a plan in Settings and we set it and send an invoice.</p></div></li>
           </ul>
         </div>

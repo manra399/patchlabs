@@ -753,7 +753,7 @@ COMING_LAB = """<p>When this check ships, the Lab will run it the way it runs PL
 
 # ------------------------------------------------------------------ PL-012
 F.append(dict(
-    id="PL-012", slug="pl-012", group="data", line="lab", status="live",
+    id="PL-012", slug="pl-012", reviewed="26 Dec 2026", modified="2026-12-26", group="data", line="lab", status="live",
     title="Strangers can change or delete other people's rows",
     short="A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.",
     desc="PL-012: a Supabase UPDATE or DELETE policy lets any signed-in user change or delete rows they don't own. How to check your project, the fix, and why it's critical.",
@@ -930,14 +930,15 @@ grant update (full_name, avatar_url) on public.profiles to authenticated;""", "v
 
 # ------------------------------------------------------------------ PL-014
 F.append(dict(
-    id="PL-014", slug="pl-014", group="data", line="lab", status="coming",
+    id="PL-014", slug="pl-014", reviewed="26 Dec 2026", modified="2026-12-26", group="data", line="lab", status="live",
     title="View skips row level security",
-    short="Your table's policies are right, but a view on top of it runs as its owner and hands every row to the API.",
-    desc="PL-014: a view in a Supabase app runs with its owner's rights, so it ignores row level security on the tables beneath it. How to check, and the security_invoker fix.",
-    sev="high", sevlabel="high (critical with personal data)", who="Anyone the view is granted to, often anon", found="Free RLS check and patchlabs-cli (static, from 15 Nov 2026); lab proof coming", static_since="15 Nov 2026",
-    proof="Coming",
-    what="""<p>A Postgres view is a saved query. By default it runs with the privileges of the view's <strong>owner</strong>, not the person querying it. In Supabase, views created by migrations or the SQL editor are owned by <code>postgres</code>, which usually owns the tables too, and a table's owner is not subject to that table's row level security (unless the table uses <code>force row level security</code>). So the view returns every row, whatever your policies say.</p>
+    short="Your table's policies are right, but a view on top of it runs as its owner, so strangers can read every row and sometimes change or delete them.",
+    desc="PL-014: a view in a Supabase app runs with its owner's rights, so it ignores row level security on the tables beneath it. Strangers can read rows through it, and often write. How to check, and the fix.",
+    sev="high", sevlabel="high or critical", who="Anyone the view is granted to, often anon", found="PatchLabs Lab (from 26 Dec 2026); also flagged by the free RLS check",
+    proof="Lab-proven per app, and every fix is re-tested the same way",
+    what="""<p>A Postgres view is a saved query. By default it runs with the privileges of the view's <strong>owner</strong>, not the person querying it. In Supabase, views created by migrations or the SQL editor are owned by <code>postgres</code>, and Supabase gives <code>postgres</code> the right to bypass row level security. So the view returns every row, whatever your policies say. <code>force row level security</code> on the table doesn’t help: it binds a table's owner, not a role that bypasses the rules.</p>
 <p>Views in the <code>public</code> schema are served by the API just like tables. If <code>anon</code> or <code>authenticated</code> can select from the view, one request to <code>/rest/v1/&lt;view name&gt;</code> skips your careful owner-only policy. Postgres 15 added the fix: <code>security_invoker = true</code> makes the view run as the caller, so the table's policies apply again.</p>
+<p><strong>It can also let strangers write.</strong> Postgres passes an <code>UPDATE</code> or <code>DELETE</code> on a simple view (one table, plain columns, no grouping) through to the table, with the owner's rights. Under Supabase’s long-standing default grants, <code>anon</code> and <code>authenticated</code> get write access to a new view as well as read. A view such as <code>public_profiles</code>, made to show only usernames, then lets a logged-out visitor rename or delete those profiles.</p>
 <p>Materialized views are stricter still: they store their results and support neither row level security nor <code>security_invoker</code>, so they must be kept away from the API roles entirely.</p>""",
     why="""<p>Views are how AI builders join tables for a dashboard ("orders with the customer's name") or hide a column. The request is about the shape of the data, and the generated view is correct SQL. Nothing in that SQL says it changes <em>who</em> the query runs as.</p>""",
     vuln=sql("""-- The table is locked to owners...
@@ -968,19 +969,50 @@ where n.nspname = 'public'
 begin;
 set local role anon;
 select count(*) from public.order_summaries;  -- more than 0: visitors read it
-rollback;""", "check-pl-014.sql"),
+rollback;
+
+-- 3. Views that strangers can write through, straight into the table
+select c.relname as view_name,
+       has_table_privilege('anon', c.oid, 'update') as anon_can_update,
+       has_table_privilege('anon', c.oid, 'delete') as anon_can_delete,
+       has_table_privilege('authenticated', c.oid, 'update') as signed_in_can_update,
+       has_table_privilege('authenticated', c.oid, 'delete') as signed_in_can_delete
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relkind = 'v'
+  and pg_relation_is_updatable(c.oid, false) <> 0
+  and not coalesce(array_to_string(c.reloptions, ',')
+                   ~* 'security_invoker=(true|on|1|yes)', false);""", "check-pl-014.sql"),
     fix="""<p>Make the view run as the caller, and take it away from roles that never needed it.</p>""" +
     sql("""+ alter view public.order_summaries set (security_invoker = true);
 + revoke select on public.order_summaries from anon;""", "supabase/migrations/…_fix_views.sql") +
-    """<p>With <code>security_invoker</code> on, the caller needs read access to the underlying tables and every table's policies apply, so a signed-in user now sees only their own orders, joined to their own profile. For new views, write it in from the start: <code>create view public.x with (security_invoker = true) as …</code>. For a materialized view, <code>revoke select … from anon, authenticated</code> and serve it through a function that filters by <code>auth.uid()</code>, or move it to a schema the API doesn't expose.</p>""",
-    proof_tr=None, proof_note=COMING_LAB,
-    intended="""<p>An owner-rights view can be a deliberate way to publish a safe subset: listing counts per city, or the public columns of profiles. That is fine when the view selects only data meant for everyone, and worth a comment in the migration saying so, because Supabase's linter will keep flagging it.</p>""",
-    sevwhy="""<p>High by default: the view exposes only the columns it selects, to the roles it is granted to. Treat it as critical when it carries personal columns (emails, phone numbers) to <code>anon</code>, because then it is <a href="/findings/pl-001">PL-001</a> by another route.</p>""",
+    """<p>With <code>security_invoker</code> on, the caller needs read access to the underlying tables and every table's policies apply, so a signed-in user now sees only their own orders, joined to their own profile. For new views, write it in from the start: <code>create view public.x with (security_invoker = true) as …</code>. For a materialized view, <code>revoke select … from anon, authenticated</code> and serve it through a function that filters by <code>auth.uid()</code>, or move it to a schema the API doesn't expose.</p>
+<p>If the view is public on purpose, keep it readable and take the writes away:</p>""" +
+    sql("""+ revoke insert, update, delete on public.public_profiles from anon, authenticated;""", "a deliberate public view") + "",
+    proof_tr=tr("a public view over a locked table, on Supabase Postgres 17 · 26 Dec 2026", [
+        "{STEP:TEST}    as a logged-out visitor; the table has owner-only rules and force row level security",
+        "~          on the table:      reads 0 of 2 rows",
+        "~          through the view:  reads 2 of 2, updates 1, deletes 1",
+        "^          writes revoked:    still reads 2 of 2, delete is refused",
+        "^          security_invoker:  reads 0, deletes 0",
+    ], '<span><a href="/learn/supabase-views-security-invoker#writes">what we ran</a></span>'),
+    proof_note="""<p>The Lab uses each view as a stranger would. It rebuilds your database from <code>supabase/migrations</code> in a disposable Postgres with no network, gives two fake users and a fake stranger their own rows, and refreshes your materialized views. Then, for every view in <code>public</code>:</p>
+<ul>
+<li>It reads the view as a visitor and as the signed-in stranger, and counts only rows that hold another user’s values.</li>
+<li>It reads the view again with that person’s own rights. Only rows the view adds count. If the table is open anyway, that is <a href="/findings/pl-001">PL-001</a> or <a href="/findings/pl-002">PL-002</a> on the table, not this finding.</li>
+<li>It updates and deletes another user’s row through the view, then looks at the table as the database owner to see if it stuck.</li>
+</ul>
+<p>Every attempt is rolled back, and nothing touches your live project. A view that shows no personal column and can’t be written through is reported as a question, because it may be public on purpose. The same test runs after the fix, on every view, including any the fix adds. A fix fails if a view still shows personal data or takes writes, or if owners lose rows that your tables’ own rules let them read.</p>
+<p>The free RLS check and patchlabs-cli read the migrations as text. They flag every view that runs as its owner and can be selected through the API, and don’t yet say whether it can be written through.</p>
+<p>Limits: inserts through a view, views outside <code>public</code>, and views the Lab can’t fill with a recognisable row (one that shows only small numbers, or filters on a status our fake rows don’t have) aren’t tested. The Lab uses Supabase’s long-standing default grants; a project that no longer grants new views to the API roles is safer than the Lab assumes.</p>""",
+    intended="""<p>An owner-rights view can be a deliberate way to publish a safe subset: listing counts per city, or the public columns of profiles. That is fine when the view selects only data meant for everyone and <code>anon</code> and <code>authenticated</code> can’t write to it. It is worth a comment in the migration saying so, because Supabase's linter will keep flagging it.</p>""",
+    sevwhy="""<p>High by default: the view exposes only the columns it selects, to the roles it is granted to. Treat it as critical when it carries personal columns (emails, phone numbers) to <code>anon</code>, because then it is <a href="/findings/pl-001">PL-001</a> by another route, or when strangers can change or delete rows through it.</p>""",
     study=None,
     lint="""<dl class="lint"><dt>0010 security_definer_view</dt><dd>Flags views that run as their owner. The same pattern, from the database side.</dd>
 <dt>0002 auth_users_exposed</dt><dd>Flags views that expose <code>auth.users</code> to the API roles.</dd>
 <dt>0016 materialized_view_in_api</dt><dd>Flags materialized views the API can read.</dd></dl>""",
-    related=["PL-001", "PL-006", "PL-008"],
+    related=["PL-001", "PL-006", "PL-012"],
 ))
 
 # ------------------------------------------------------------------ PL-015
@@ -3122,7 +3154,7 @@ def page(f):
     if next_f:
         pager += f'<a class="next" href="/findings/{next_f["slug"]}"><span>Next · {next_f["id"]}</span>{esc(next_f["title"])}</a>'
     jsonld = ('{"@context":"https://schema.org","@type":"TechArticle","headline":"' + f["id"] + ': ' + f["title"].replace('"', '\\"') +
-              '","dateModified":"2026-11-10","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}')
+              '","dateModified":"' + f.get("modified", "2026-11-10") + '","author":{"@type":"Person","name":"Manraj Singh Dhillon"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}')
     status_pill = '<span class="pill pending">coming · not tested yet</span>' if coming else f'<span class="pill plain">{" ".join(LINE_NAME[f["line"]].split()[1:])}</span>'
     status_box = ""
     if coming and f.get("static_since"):
@@ -3278,7 +3310,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         {cta_form}
       </div>
 
-      <p class="small muted mt-4">Last reviewed {REVIEWED}. Finding IDs are stable: link to them freely. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Finding%20{f["id"]}">Tell us</a>.</p>
+      <p class="small muted mt-4">Last reviewed {f.get("reviewed", REVIEWED)}. Finding IDs are stable: link to them freely. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Finding%20{f["id"]}">Tell us</a>.</p>
       <div class="docs-pager">{pager}</div>
     </article>
     <aside class="toc" aria-label="On this page">
