@@ -481,3 +481,57 @@ def test_agents_get_the_most_severe_findings_first(client):
     assert len(full["findings"]) >= 80  # the original is untouched
     md = client.get("/tools/rls-check", params={"repo": "acme/many", "format": "md"}).text
     assert f"The 50 most severe of {len(full['findings'])}" in md
+
+
+def _one(policy, extra=""):
+    sql = ("create table people (id uuid primary key, user_id uuid, email text);\n"
+           f"alter table people enable row level security;\n{extra}\n{policy}")
+    tables, findings = rls.analyze([("001.sql", sql)])
+    return tables[0]["read"], sorted({f["id"] for f in findings if f["table"]})
+
+
+def test_pg_dump_quotes_read_like_plain_sql():
+    own = {"anon": "own", "authenticated": "own"}
+    assert _one('CREATE POLICY "own" ON "public"."people" FOR SELECT USING (("user_id" = "auth"."uid"()));') == (own, [])
+    assert _one('CREATE POLICY "own" ON "public"."people" FOR SELECT USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));') == (own, [])
+    signed_in = _one('CREATE POLICY "x" ON "public"."people" FOR SELECT USING (("auth"."uid"() IS NOT NULL));')
+    assert signed_in == ({"anon": "none", "authenticated": "all"}, ["PL-002"])
+    # a helper function whose body uses the quoted form still counts as a check on the caller
+    fn = 'create function mine(u uuid) returns boolean language sql as $$ select u = "auth"."uid"() $$;'
+    assert _one("create policy own on people for select using (mine(user_id));", fn)[1] == []
+
+
+def test_service_role_rules_open_nothing():
+    none = {"anon": "none", "authenticated": "none"}
+    for rule in ("auth.role() = 'service_role'", "(select auth.role()) = 'service_role'", "(auth.role() = 'service_role'::text)",
+                 '("auth"."role"() = \'service_role\'::"text")', '(( SELECT "auth"."role"() AS "role") = \'service_role\'::"text")', "false"):
+        for verb in ("all", "select", "update"):
+            assert _one(f"create policy svc on people for {verb} using ({rule});") == (none, []), (verb, rule)
+    assert _one("create policy svc on people for all to service_role using (true) with check (true);") == (none, [])
+
+
+def test_rules_that_only_mention_the_service_role_are_still_reported():
+    for rule in ("auth.role() = 'service_role' or true", "auth.role() <> 'service_role'", "not (auth.role() = 'service_role')",
+                 "auth.role() = 'service_role' or email is not null"):
+        read, ids = _one(f"create policy x on people for select using ({rule});")
+        assert read["anon"] == "all" and "PL-001" in ids, rule
+    assert _one("create policy x on people for select to service_role, anon using (true);")[0]["anon"] == "all"
+
+
+def test_helper_functions_we_cannot_see_are_not_called_open():
+    own = {"anon": "own", "authenticated": "own"}
+    for rule in ("public.is_staff()", "(select is_staff())", "app.allowed(user_id)"):
+        assert _one(f"create policy staff on people for all using ({rule}) with check ({rule});") == (own, []), rule
+    # a helper we can see that checks nothing about the caller is still open, and so are built-in functions
+    fn = "create function is_live(e text) returns boolean language sql as $$ select e <> '' $$;"
+    for rule, extra in (("is_live(email)", fn), ("lower(email) <> ''", ""), ("pg_catalog.length(email) > 0", "")):
+        read, ids = _one(f"create policy x on people for select using ({rule});", extra)
+        assert read["anon"] == "all" and "PL-001" in ids, rule
+    # a helper we can see that does check the caller reads the same in the table and the findings
+    fn = "create function mine(u uuid) returns boolean language sql as $$ select u = auth.uid() $$;"
+    assert _one("create policy own on people for select using (mine(user_id));", fn) == (own, [])
+
+
+def test_restrictive_policies_never_grant():
+    none = {"anon": "none", "authenticated": "none"}
+    assert _one("create policy lim on people as restrictive for all to public using (true) with check (true);") == (none, [])

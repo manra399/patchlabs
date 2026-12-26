@@ -15,6 +15,13 @@
     <summary>The RLS check used to stop after the 60 oldest migration files, so it could report rules that were already fixed and miss newer tables. It now reads up to 1,000 files and 10 MB. If your repo has more than 60 migrations, run it again.</summary>
   </entry>
   <entry>
+    <title>Fixed: safe policies reported as open to everyone</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-26-policy-false-alarms"/>
+    <id>https://patchlabs.dev/changelog#dec-26-policy-false-alarms</id>
+    <updated>2026-12-26T23:55:00Z</updated>
+    <summary>The RLS check and patchlabs-cli 0.17.1 no longer flag pg_dump-quoted owner rules, service-role rules, restrictive policies or using (false), and no longer call a table open when its policy uses a function that is not in your migrations.</summary>
+  </entry>
+  <entry>
     <title>The free check says when strangers can write through a view</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-26-view-writes"/>
     <id>https://patchlabs.dev/changelog#dec-26-view-writes</id>
