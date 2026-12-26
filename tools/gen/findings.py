@@ -392,7 +392,7 @@ order by case cmd when 'ALL' then 0 when 'DELETE' then 1
         "{STEP:WRITES}  {anon} update → 0 rows   {DENIED}",
         "~          {owner} update own → 1 row {OK}",
     ], '<span class="pill proven">reads proven</span><span>Writes: test SQL in the report · fake rows</span>'),
-    proof_note="""<p>Reads by the anonymous visitor, a signed-in stranger and the owner are proven automatically on every check. For write policies, the report includes the update and delete tests as SQL for your engineer to run; they are not yet part of the automatic proof.</p>""",
+    proof_note="""<p>Reads by the anonymous visitor, a signed-in stranger and the owner are proven automatically on every check. From 26 Dec 2026 updates and deletes are tried automatically too, on every table with an owner column (<a href="/findings/pl-012">how it works</a>). Inserts are not: for those, the report includes the test as SQL for your engineer to run.</p>""",
     intended="""<p>Always-true is correct in two common cases:</p>
 <ul><li><code>select ... using (true)</code> on data meant for everyone: products, blog posts, opening hours.</li>
 <li><code>insert ... with check (true)</code> on a contact form or waitlist, as long as nothing lets the public read those rows back.</li></ul>
@@ -745,19 +745,20 @@ echo "!.env.example" >> .gitignore""", "the change"),
 
 # ================================================================== v3 findings (10 Nov 2026)
 # line: "lab" or "code". status: "live" (PatchLabs tests for it today) or "coming" (educational page only).
-# Lab checks PL-012, PL-014, PL-016 and PL-019 are not built yet (V3.md status update): keep them "coming" until they ship.
+# Lab checks PL-014 and PL-016 are not built yet (V3.md status update): keep them "coming" until they ship.
+# PL-012 (lab/writes.py) went live 26 Dec 2026.
 # PL-013 (lab/escalation.py) and PL-015 (lab/storage_probe.py on the real storage-api) went live 16 Dec 2026.
 
 COMING_LAB = """<p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>"""
 
 # ------------------------------------------------------------------ PL-012
 F.append(dict(
-    id="PL-012", slug="pl-012", group="data", line="lab", status="coming",
+    id="PL-012", slug="pl-012", group="data", line="lab", status="live",
     title="Strangers can change or delete other people's rows",
     short="A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.",
     desc="PL-012: a Supabase UPDATE or DELETE policy lets any signed-in user change or delete rows they don't own. How to check your project, the fix, and why it's critical.",
-    sev="critical", sevlabel="critical (static check: high or medium)", who="Anyone who signs up", found="Free RLS check and patchlabs-cli (static, from 25 Dec 2026); lab proof coming", static_since="25 Dec 2026",
-    proof="Static check live, lab proof coming",
+    sev="critical", sevlabel="critical (static check: high or medium)", who="Anyone who signs up", found="PatchLabs Lab (from 26 Dec 2026); also flagged by the free RLS check",
+    proof="Lab-proven per app, and every fix is re-tested the same way",
     what="""<p>Row level security has separate rules for reading, adding, changing and deleting rows. PL-012 means the rule for changing (<code>UPDATE</code>) or deleting (<code>DELETE</code>) checks only that the caller is signed in, for example <code>to authenticated using (true)</code> or <code>using (auth.uid() is not null)</code>, and never compares the row's owner with the caller. If your app has open sign-up, a stranger creates an account and edits or deletes other people's posts, bookings or orders.</p>
 <p>Postgres also applies your <code>SELECT</code> policies when an update or delete filters on a column (<code>.eq('id', …)</code> in supabase-js), so in practice the stranger also needs to be able to see the row. Many apps make rows readable to every signed-in user on purpose (a feed, a marketplace, a directory), and that combination is what makes this exploitable.</p>
 <p>Two neighbours: in <a href="/findings/pl-005">PL-005</a> the policy is always-true for every role, including logged-out visitors; in <a href="/findings/pl-004">PL-004</a> users change their <em>own</em> rows in ways they shouldn't.</p>""",
@@ -814,7 +815,16 @@ rollback;""", "check-pl-012.sql"),
         "~          before the fix: update 1 row, delete 1 row, both someone else's",
         "^          after the fix:  update 0 rows, delete 0 rows; the author can still do both",
     ], '<span><a href="https://github.com/manra399/patchlabs-cli/blob/main/tests/test_rls_open_writes.py">scanner test cases</a></span>'),
-    proof_note="""<p>The free RLS check and patchlabs-cli read your migrations as text. They flag an <code>UPDATE</code>, <code>DELETE</code> or <code>ALL</code> policy that any signed-in account passes, on a table with an owner, member or team column. It is rated high when signed-in users can also read those rows, and medium when they can’t. A rule that calls another function or runs a subquery is not flagged, because the text alone doesn’t say what it allows. An update or delete policy that is literally <code>true</code> is reported as <a href="/findings/pl-005">PL-005</a>.</p>""" + COMING_LAB,
+    proof_note="""<p>The free RLS check and patchlabs-cli read your migrations as text. They flag an <code>UPDATE</code>, <code>DELETE</code> or <code>ALL</code> policy that any signed-in account passes, on a table with an owner, member or team column. It is rated high when signed-in users can also read those rows, and medium when they can’t. A rule that calls another function or runs a subquery is not flagged, because the text alone doesn’t say what it allows. An update or delete policy that is literally <code>true</code> is reported as <a href="/findings/pl-005">PL-005</a>.</p>
+<p>The Lab doesn't read the rule, it tries the write. It rebuilds your database from <code>supabase/migrations</code> in a disposable Postgres with no network. Then, for every table with an owner column:</p>
+<ul>
+<li>Two fake users each get a row. A fake stranger gets ordinary rows of their own, so a team rule that forgets to check <em>which</em> team lets them in, as it would in your app.</li>
+<li>As a visitor and then as the signed-in stranger, it updates and deletes the other users' rows, filtered on the owner. Supabase's API refuses an unfiltered update or delete, so this is the request an attacker could really send.</li>
+<li>It counts as proven only if the database owner then sees a changed value or a missing row. A trigger that undoes the change, a column grant, a foreign key or a policy that refuses it all count as refused.</li>
+</ul>
+<p>Every attempt is rolled back, and nothing touches your live project. If a visitor can do it without signing in, the report files it under <a href="/findings/pl-005">PL-005</a>. The same test runs again after the fix, on every table with an owner column. A fix fails if a stranger can still write, or if it removes an update or delete that one of your policies gave the owner.</p>
+<p>Trying it finds what the text hides. On 26 Dec 2026 we ran the test on 20 public repos from an earlier study, picked by us and too few to quote as a rate. In one, the policies looked right (<em>admins only</em>), but a sign-up trigger made every new account an admin, so any stranger could change other people's rows.</p>
+<p>Limits: tables with no owner column, writes made through database functions, and rows added in someone else's name are not tried.</p>""",
     intended="""<p>Shared editing is real: a team document, a project board, a wiki. Even then the rule is "members of this team", not "anyone signed in", so scope the policy to the membership table your app already has. A table where literally every account may edit every row is rare: a public wiki where accounts are approved by hand is the usual example.</p>""",
     sevwhy="""<p>Critical, because the attacker needs nothing but a free account, and the damage lands on other people: rewritten content, cancelled bookings, deleted records. Deletes can't be undone without a backup.</p>""",
     study=None,
@@ -3123,7 +3133,7 @@ def page(f):
                       'Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>')
     elif coming:
         status_box = ('<div class="callout limit"><p><strong>PatchLabs does not test for this yet (coming).</strong> This page explains the problem, '
-                      'how to check your own project and how to fix it. The Lab’s live checks today are PL-001 to PL-008; this one is not part of any report until it ships. '
+                      'how to check your own project and how to fix it. This one is not part of any report until it ships. '
                       'Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>')
     if coming:
         fix_note = '<p class="small muted">PatchLabs doesn’t write this fix yet. Review the SQL with your engineer and add it as a new migration.</p>'
@@ -3284,7 +3294,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
 FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-003": "RLS check · lab", "PL-004": "RLS check",
                "PL-005": "RLS check · lab", "PL-006": "RLS check", "PL-007": "RLS check", "PL-008": "RLS check · lab",
                "PL-010": "Key scan · code", "PL-011": "Key scan · history",
-               "PL-012": "RLS check · lab coming", "PL-013": "Lab · coming", "PL-014": "Lab · coming", "PL-015": "Lab · coming",
+               "PL-012": "RLS check · lab", "PL-013": "Lab · coming", "PL-014": "Lab · coming", "PL-015": "Lab · coming",
                "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",

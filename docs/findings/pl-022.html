@@ -145,6 +145,7 @@
         <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
         <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
         <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
         <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
         <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
@@ -192,7 +193,6 @@
       </ul>
       <h2>Not tested yet · coming</h2>
       <ul>
-        <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
         <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
         <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
       </ul>
@@ -309,7 +309,7 @@ Deno.serve(async (req) =&gt; {
       
 
       <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
-      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-017"><span class="n-big">PL-017</span><h3>Edge function open without sign-in while using the service key</h3><p class="small">A server function holding the key that ignores every rule, with nothing checking who is calling it.</p></a><a class="card link" href="/findings/pl-021"><span class="n-big">PL-021</span><h3>Payment webhook doesn't verify its signature</h3><p class="small">Anyone can send your app a fake 'payment succeeded' event and get the paid plan for free.</p></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012 · coming</span><h3>Strangers can change or delete other people's rows</h3><p class="small">A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p></a></div>
+      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-017"><span class="n-big">PL-017</span><h3>Edge function open without sign-in while using the service key</h3><p class="small">A server function holding the key that ignores every rule, with nothing checking who is calling it.</p></a><a class="card link" href="/findings/pl-021"><span class="n-big">PL-021</span><h3>Payment webhook doesn't verify its signature</h3><p class="small">Anyone can send your app a fake 'payment succeeded' event and get the paid plan for free.</p></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012</span><h3>Strangers can change or delete other people's rows</h3><p class="small">A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p></a></div>
       <h3 class="f-guides-h">Guides</h3><ul class="f-guides"><li><a href="/learn/bolt-replit-app-security">How to secure an app built with Bolt or Replit</a></li><li><a href="/learn/secure-supabase-edge-functions">How to secure Supabase Edge Functions</a></li><li><a href="/learn/supabase-getsession-vs-getuser-server">Is Supabase getSession() safe on the server? Protect Next.js and SvelteKit routes</a></li><li><a href="/learn/supabase-service-role-key">What can the Supabase service_role (secret) key do, and how do you use it safely?</a></li></ul>
 
       <div class="f-cta">

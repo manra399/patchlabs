@@ -145,6 +145,7 @@
         <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
         <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
         <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-012" aria-current="page"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
         <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
         <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
@@ -192,27 +193,26 @@
       </ul>
       <h2>Not tested yet · coming</h2>
       <ul>
-        <li><a href="/findings/pl-012" aria-current="page"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
         <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
         <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
       </ul>
       </details>
     </nav>
-    <article class="docs-main prose finding is-coming">
+    <article class="docs-main prose finding">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/findings/">Findings</a></li><li aria-current="page">PL-012</li></ol></nav>
       <header class="f-head">
-        <div class="f-id"><span class="f-chip">PL-012</span><span class="pill sev-critical">critical (static check: high or medium)</span><span class="pill pending">static check · lab proof coming</span></div>
+        <div class="f-id"><span class="f-chip">PL-012</span><span class="pill sev-critical">critical (static check: high or medium)</span><span class="pill plain">Lab</span></div>
         <h1>Strangers can change or delete other people's rows</h1>
         <p class="lede">A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p>
         <p class="f-answer"><strong>Can any signed-in user change or delete rows they don't own in Supabase?</strong> Yes, if your UPDATE or DELETE policy only checks that the caller is signed in, anyone who signs up can edit or wipe other people's rows. The fix is to scope both writes to the row's owner, using USING to pick the rows and WITH CHECK to stop a row being handed to someone else.</p>
         <dl class="f-facts">
           <div><dt>Severity</dt><dd>Critical (static check: high or medium)</dd></div>
           <div><dt>Who can exploit it</dt><dd>Anyone who signs up</dd></div>
-          <div><dt>Found by</dt><dd>Free RLS check and patchlabs-cli (static, from 25 Dec 2026); lab proof coming</dd></div>
-          <div><dt>Status</dt><dd>Static check live, lab proof coming</dd></div>
+          <div><dt>Found by</dt><dd><a href="/product/lab">PatchLabs Lab</a> (from 26 Dec 2026); also flagged by the free RLS check</dd></div>
+          <div><dt>Lab proof</dt><dd>Lab-proven per app, and every fix is re-tested the same way</dd></div>
         </dl>
       </header>
-      <div class="callout limit"><p><strong>Flagged from your SQL, not yet proven in the Lab.</strong> Since 25 Dec 2026 the free <a href="/tools/rls-check">RLS check</a> and the open-source patchlabs-cli flag this by reading your migration files. The Lab test that confirms it in a rebuilt copy of your app is not built yet, so this finding is not part of a paid report until it ships. Shipping dates go in the <a href="/changelog">changelog</a>.</p></div>
+      
 
       <h2 id="what"><span class="lab" aria-hidden="true">Explain</span>What is this problem?</h2>
       <p>Row level security has separate rules for reading, adding, changing and deleting rows. PL-012 means the rule for changing (<code>UPDATE</code>) or deleting (<code>DELETE</code>) checks only that the caller is signed in, for example <code>to authenticated using (true)</code> or <code>using (auth.uid() is not null)</code>, and never compares the row's owner with the caller. If your app has open sign-up, a stranger creates an account and edits or deletes other people's posts, bookings or orders.</p>
@@ -282,7 +282,7 @@ rollback;</code></pre>
 <span class="add">  on public.posts for delete to authenticated</span>
 <span class="add">  using ((select auth.uid()) = user_id);</span></code></pre>
 </div><p class="small muted">If moderators must delete any post, add a separate delete policy for them using a role helper such as <code>public.has_role('moderator')</code> (see <a href="/findings/pl-020">PL-020</a>), rather than widening the author policy.</p>
-      <p class="small muted">PatchLabs doesn’t write this fix yet. Review the SQL with your engineer and add it as a new migration.</p>
+      <p class="small muted">Every fix arrives as a migration file (plus any code change it needs, noted in the report) for your engineer to approve. Download it, or commit it on GitHub in one click from the report page. Automatic pull requests need our GitHub App, which is coming.</p>
 
       <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
       <p>Built with Lovable, Bolt, Replit or Cursor? Paste this into the chat. It asks for this one fix and nothing else, and to see the change before it’s applied. Read the change, or have your engineer read it, before you accept.</p>
@@ -290,9 +290,9 @@ rollback;</code></pre>
   <div class="code-bar"><span class="name">Prompt for your AI builder</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code>Some of my Supabase write policies only check that a user is signed in, not that the row belongs to them, so anyone who signs up can edit or delete other people's rows. Change each insert, update and delete policy to check ownership (auth.uid() = user_id) in both USING and WITH CHECK. Write it as a new migration. Show me the exact change before you apply it, and don't change anything else.</code></pre>
 </div>
-      <p class="small">Then run the <a href="/tools/rls-check">free RLS check</a> again: it should no longer flag the policy. It reads the SQL and doesn’t prove the fix, so have your engineer review the change.</p>
+      <p class="small">Then check again with the <a href="/tools/rls-check">free RLS check</a>, or <a href="/#check">run the full free check</a> on your repo.</p>
 
-      <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>How PatchLabs will test it</h2>
+      <h2 id="proof"><span class="lab green" aria-hidden="true">Prove</span>The proof it runs</h2>
       <div class="window">
   <div class="window-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">this page’s SQL on Supabase Postgres 17 · 25 Dec 2026</span></div>
 <pre class="transcript lines">
@@ -302,7 +302,16 @@ rollback;</code></pre>
 </pre>
   <div class="window-foot"><span><a href="https://github.com/manra399/patchlabs-cli/blob/main/tests/test_rls_open_writes.py">scanner test cases</a></span></div>
 </div>
-      <p>The free RLS check and patchlabs-cli read your migrations as text. They flag an <code>UPDATE</code>, <code>DELETE</code> or <code>ALL</code> policy that any signed-in account passes, on a table with an owner, member or team column. It is rated high when signed-in users can also read those rows, and medium when they can’t. A rule that calls another function or runs a subquery is not flagged, because the text alone doesn’t say what it allows. An update or delete policy that is literally <code>true</code> is reported as <a href="/findings/pl-005">PL-005</a>.</p><p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>
+      <p>The free RLS check and patchlabs-cli read your migrations as text. They flag an <code>UPDATE</code>, <code>DELETE</code> or <code>ALL</code> policy that any signed-in account passes, on a table with an owner, member or team column. It is rated high when signed-in users can also read those rows, and medium when they can’t. A rule that calls another function or runs a subquery is not flagged, because the text alone doesn’t say what it allows. An update or delete policy that is literally <code>true</code> is reported as <a href="/findings/pl-005">PL-005</a>.</p>
+<p>The Lab doesn't read the rule, it tries the write. It rebuilds your database from <code>supabase/migrations</code> in a disposable Postgres with no network. Then, for every table with an owner column:</p>
+<ul>
+<li>Two fake users each get a row. A fake stranger gets ordinary rows of their own, so a team rule that forgets to check <em>which</em> team lets them in, as it would in your app.</li>
+<li>As a visitor and then as the signed-in stranger, it updates and deletes the other users' rows, filtered on the owner. Supabase's API refuses an unfiltered update or delete, so this is the request an attacker could really send.</li>
+<li>It counts as proven only if the database owner then sees a changed value or a missing row. A trigger that undoes the change, a column grant, a foreign key or a policy that refuses it all count as refused.</li>
+</ul>
+<p>Every attempt is rolled back, and nothing touches your live project. If a visitor can do it without signing in, the report files it under <a href="/findings/pl-005">PL-005</a>. The same test runs again after the fix, on every table with an owner column. A fix fails if a stranger can still write, or if it removes an update or delete that one of your policies gave the owner.</p>
+<p>Trying it finds what the text hides. On 26 Dec 2026 we ran the test on 20 public repos from an earlier study, picked by us and too few to quote as a rate. In one, the policies looked right (<em>admins only</em>), but a sign-up trigger made every new account an admin, so any stranger could change other people's rows.</p>
+<p>Limits: tables with no owner column, writes made through database functions, and rows added in someone else's name are not tried.</p>
 
       <h2 id="intended"><span class="lab" aria-hidden="true">Intent</span>When is this pattern intended?</h2>
       <p>Shared editing is real: a team document, a project board, a wiki. Even then the rule is "members of this team", not "anyone signed in", so scope the policy to the membership table your app already has. A table where literally every account may edit every row is rare: a public wiki where accounts are approved by hand is the usual example.</p>
@@ -319,8 +328,8 @@ rollback;</code></pre>
 
       <div class="f-cta">
         <p class="lab">Free check</p>
-        <h2>Check what PatchLabs does test today</h2>
-        <p>This check is coming. Today’s free check rebuilds your database from your migrations, tests it as a visitor, a stranger and the owner (PL-001 to PL-008), and reads your repo for keys and risky code.</p>
+        <h2>Does your app have PL-012?</h2>
+        <p>Paste your public repo. We rebuild the database from your migrations, test it as a visitor, a stranger and the owner, and hand you the proven fix.</p>
         <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
           <div class="in">
             <label class="sr-only" for="repo-f012">Public GitHub repo</label>
@@ -341,7 +350,7 @@ rollback;</code></pre>
     </article>
     <aside class="toc" aria-label="On this page">
       <h2>On this page</h2>
-      <ul><li><a href="#what">What it is</a></li><li><a href="#why">Why AI builders produce it</a></li><li><a href="#example">Example</a></li><li><a href="#check">Check it yourself</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder</a></li><li><a href="#proof">How we test it</a></li><li><a href="#intended">When it’s intended</a></li><li><a href="#severity">Severity</a></li><li><a href="#lint">Supabase linter</a></li><li><a href="#related">Related</a></li></ul>
+      <ul><li><a href="#what">What it is</a></li><li><a href="#why">Why AI builders produce it</a></li><li><a href="#example">Example</a></li><li><a href="#check">Check it yourself</a></li><li><a href="#fix">The fix</a></li><li><a href="#prompt">Ask your AI builder</a></li><li><a href="#proof">The proof</a></li><li><a href="#intended">When it’s intended</a></li><li><a href="#severity">Severity</a></li><li><a href="#lint">Supabase linter</a></li><li><a href="#related">Related</a></li></ul>
     </aside>
   </div>
   <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>

@@ -191,7 +191,7 @@
   <dt id="check">Check</dt><dd>One run of the lab against your repo: rebuild, probe, fix, prove, plus the key scan. Ends with a report and a <a href="#receipt">receipt</a>.</dd>
   <dt id="client-label">Client label</dt><dd>A short name on an app, such as the client it belongs to. Shown in the dashboard and every alert.</dd>
   <dt id="code-line">Code (PatchLabs Code)</dt><dd>The product line that reads your repo without running it: keys in code and history, Edge Functions, webhooks, CORS, admin checks, raw HTML, Firebase rules and dependencies. Its findings carry a file and line, and are not lab-proven. <a href="/docs/findings#lines">More</a>.</dd>
-  <dt id="coming">Coming</dt><dd>A finding ID with a published page that PatchLabs does not test for yet (currently <code>PL-012</code> to <code>PL-016</code>). It won’t appear in a report until it ships.</dd>
+  <dt id="coming">Coming</dt><dd>A finding ID with a published page that PatchLabs does not test for yet (currently <code>PL-014</code> in the Lab, and <code>PL-016</code>). It won’t appear in a report until it ships.</dd>
 </dl>
 
 <h2 id="d">D</h2>
@@ -211,7 +211,7 @@
 <h2 id="f">F</h2>
 <dl class="gloss">
   <dt id="finding">Finding</dt><dd>One problem in a report, in a fixed shape: ID, line, severity, object, file and line, evidence, whether it was proven, and the fix. <a href="/docs/findings#shape">The fields</a>.</dd>
-  <dt id="finding-id">Finding ID</dt><dd>A stable code for a kind of problem, from <code>PL-001</code> (anyone with the public key can read personal data) to <code>PL-026</code> (any website can call a signed-in function). Lab IDs are <code>PL-001</code> to <code>PL-008</code>; Code IDs are <code>PL-009</code> to <code>PL-011</code> and <code>PL-017</code> to <code>PL-026</code>; <code>PL-012</code> to <code>PL-016</code> are <a href="#coming">coming</a>. IDs never change meaning. <a href="/findings/">The index</a>.</dd>
+  <dt id="finding-id">Finding ID</dt><dd>A stable code for a kind of problem, from <code>PL-001</code> (anyone with the public key can read personal data) to <code>PL-026</code> (any website can call a signed-in function). Lab IDs are <code>PL-001</code> to <code>PL-008</code>, <code>PL-012</code>, <code>PL-013</code> and <code>PL-015</code>; Code IDs are <code>PL-009</code> to <code>PL-011</code> and <code>PL-017</code> to <code>PL-026</code>; <code>PL-014</code> and <code>PL-016</code> are <a href="#coming">coming</a>. IDs never change meaning. <a href="/findings/">The index</a>.</dd>
   <dt id="fix">Fix</dt><dd>A SQL migration (plus any code change it notes) that closes a leak. Called a <a href="#proven-fix">proven fix</a> once it passes the lab proof.</dd>
   <dt id="fix-line">Fix (PatchLabs Fix)</dt><dd>The product line that writes the migration, proves it in a fresh lab, asks your business questions and waits for your engineer to approve. <a href="/docs/findings#lines">More</a>.</dd>
 </dl>

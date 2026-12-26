@@ -145,6 +145,7 @@
         <li><a href="/findings/pl-006"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-006</span>SECURITY DEFINER function exposed</a></li>
         <li><a href="/findings/pl-007"><span class="fid"><span class="sev-dot med" aria-hidden="true"></span>PL-007</span>Public storage bucket</a></li>
         <li><a href="/findings/pl-008"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-008</span>Row level security not enabled</a></li>
+        <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
         <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
         <li><a href="/findings/pl-015" aria-current="page"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
         <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
@@ -192,7 +193,6 @@
       </ul>
       <h2>Not tested yet · coming</h2>
       <ul>
-        <li><a href="/findings/pl-012"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-012</span>Strangers can change or delete other people's rows</a></li>
         <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
         <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
       </ul>
@@ -311,7 +311,7 @@ rollback;</code></pre>
       
 
       <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
-      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-007"><span class="n-big">PL-007</span><h3>Public storage bucket</h3><p class="small">Files in this bucket are served to anyone with the link. ID scans and invoices don't belong there.</p></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3><p class="small">Anyone with your app's public key can read emails, phone numbers or addresses.</p></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012 · coming</span><h3>Strangers can change or delete other people's rows</h3><p class="small">A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p></a></div>
+      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-007"><span class="n-big">PL-007</span><h3>Public storage bucket</h3><p class="small">Files in this bucket are served to anyone with the link. ID scans and invoices don't belong there.</p></a><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3><p class="small">Anyone with your app's public key can read emails, phone numbers or addresses.</p></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012</span><h3>Strangers can change or delete other people's rows</h3><p class="small">A write policy checks that someone is signed in, not that the row is theirs. Anyone who signs up can edit or wipe it.</p></a></div>
       <h3 class="f-guides-h">Guides</h3><ul class="f-guides"><li><a href="/learn/lovable-supabase-storage-errors">Lovable storage errors: fix failed uploads and the storage quota without exposing users’ files</a></li><li><a href="/learn/supabase-new-row-violates-row-level-security">Supabase "new row violates row-level security policy": which rule blocked you, and the safe fix</a></li><li><a href="/learn/supabase-security-checklist">Is Supabase secure for production? What it protects, what it leaves to you, and a 10-point checklist</a></li><li><a href="/learn/supabase-storage-bucket-public-by-mistake">My Supabase storage bucket is public by mistake. Who can see the files?</a></li><li><a href="/learn/supabase-storage-policies">Supabase storage bucket policies: public, private and per-user folders</a></li></ul>
 
       <div class="f-cta">

@@ -5,8 +5,22 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-25T23:40:00Z</updated>
+  <updated>2026-12-26T06:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>PL-012: the Lab now tries to change and delete other people’s rows</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-26-pl-012"/>
+    <id>https://patchlabs.dev/changelog#dec-26-pl-012</id>
+    <updated>2026-12-26T06:00:00Z</updated>
+    <summary>As a visitor and as a signed-in stranger, the Lab updates and deletes another user’s row in every table with an owner, then checks as the database owner whether it stuck. Every fix goes through the same test.</summary>
+  </entry>
+  <entry>
+    <title>Fixed: the Lab stopped on apps with no personal-data columns</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-26-no-personal-data"/>
+    <id>https://patchlabs.dev/changelog#dec-26-no-personal-data</id>
+    <updated>2026-12-26T06:00:00Z</updated>
+    <summary>The database rebuild ended in an error when no table had an email, phone or address column. It now carries on with every other check.</summary>
+  </entry>
   <entry>
     <title>PL-012: the free check now covers changing and deleting other people’s rows</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-25-pl-012"/>
