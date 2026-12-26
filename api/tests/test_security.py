@@ -87,7 +87,7 @@ def test_rls_scan_does_not_freeze_api(client):
 
 
 def test_total_fetch_is_capped_at_1mb():
-    assert rls.MAX_BYTES == 1_000_000
+    assert rls.MAX_BYTES == 10_000_000
 
 
 # ---- 2. rate limits use the rightmost X-Forwarded-For; verification needs the exact code -------------------------

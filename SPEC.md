@@ -173,8 +173,8 @@ print("receipt is genuine:", r["receipt"]["status"], r["receipt"]["tables_leakin
 **Free RLS check (no sign-up).** `POST /tools/rls-check {repo}` → `{repo, branch, commit, files_scanned, truncated, cached,
 tables:[{name, rls_enabled, policies, personal_columns, file, line}], findings:[{id, title, table, file, line, severity,
 snippet, detail?}], limits:"static analysis only; the full check proves it in the lab"}`.
-- Reads `supabase/migrations/*.sql` on the default branch, pinned to its head commit, in filename order: at most 60 files
-  and 1 MB in total (`truncated` says when it stopped early). Optional env `GITHUB_TOKEN` raises GitHub's rate limit.
+- Reads `supabase/migrations/*.sql` on the default branch, pinned to its head commit, in filename order: at most 1,000 files
+  and 10 MB in total (`truncated` says when it stopped early). Optional env `GITHUB_TOKEN` raises GitHub's rate limit.
 - The scan is linear-time, skips statements over 50 KB and runs in a separate process killed after 10 s (then 422).
 - Rate limit: 20 requests per IP per hour (failed lookups count too). Cache: 10 minutes per repo + commit.
 - Findings (most severe first): PL-001 anon can read personal data (a SELECT/ALL policy for anon/public, not scoped to the

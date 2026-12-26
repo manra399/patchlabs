@@ -1,4 +1,5 @@
 """Free static RLS check: the analyzer's rules, and the endpoint (GitHub fetch, limits, cache, rate limit)."""
+import agentview
 import rls
 from helpers import STATE, add_repo
 
@@ -135,6 +136,7 @@ def test_endpoint_cache_per_commit(client):
 
 
 def test_endpoint_limits(client, monkeypatch):
+    monkeypatch.setattr(rls, "MAX_FILES", 60)
     setup_repo({f"{i:03}.sql": f"create table t{i} (id int);" for i in range(70)})
     d = client.post("/tools/rls-check", json={"repo": "acme/shop"}).json()
     assert d["files_scanned"] == 60 and d["truncated"] is True and len(d["tables"]) == 60
@@ -440,3 +442,42 @@ def test_endpoint_get_for_agents(client):
     assert t.startswith("# Free Supabase RLS check: acme/shop") and f"- Findings: {len(d['findings'])}" in t
     assert "https://patchlabs.dev/findings/pl-001" in t and "profiles" in t
     assert client.get("/tools/rls-check").status_code == 422  # repo is required
+
+
+def test_long_history_is_judged_by_its_newest_file(client):
+    """Until 26 Dec 2026 only the 60 oldest files were read, so a table fixed in file 61 was still reported."""
+    files = {f"{i:03}.sql": f"create table t{i} (id int);\nalter table t{i} enable row level security;" for i in range(2, 90)}
+    files["001.sql"] = "create table people (id uuid primary key, user_id uuid, email text);"
+    files["090.sql"] = ("alter table people enable row level security;\n"
+                        "create policy own on people for select to authenticated using (user_id = auth.uid());")
+    files["091.sql"] = "create table late (id uuid primary key, email text);"
+    setup_repo(files, "acme/old")
+    d = client.post("/tools/rls-check", json={"repo": "acme/old"}).json()
+    assert d["files_scanned"] == 91 and d["truncated"] is False
+    hit = {f["table"].split(".")[-1] for f in d["findings"] if f["id"] in ("PL-001", "PL-008")}
+    assert "people" not in hit and "late" in hit
+
+
+def test_missing_file_is_an_error_not_a_verdict(client, monkeypatch):
+    setup_repo({"001.sql": "create table a (id int);", "002.sql": "create table b (id int);"}, "acme/flaky")
+    real = STATE.migrations["acme/flaky"]
+
+    class Lossy(dict):
+        def __contains__(self, k):
+            return k != "002.sql" and dict.__contains__(self, k)
+    STATE.migrations["acme/flaky"] = Lossy(real)
+    r = client.post("/tools/rls-check", json={"repo": "acme/flaky"})
+    assert r.status_code == 503 and "every migration file" in r.json()["detail"]
+
+
+def test_agents_get_the_most_severe_findings_first(client):
+    setup_repo({"001.sql": "\n".join(f"create table p{i} (id uuid primary key, email text);" for i in range(80))}, "acme/many")
+    full = client.post("/tools/rls-check", json={"repo": "acme/many"}).json()
+    assert len(full["findings"]) >= 80
+    b = agentview.brief(full)
+    assert len(b["findings"]) == 50 and b["findings_total"] == len(full["findings"]) and "Shortened: 50 of" in b["note"]
+    order = [rls.RANK[f["severity"]] for f in b["findings"]]
+    assert order == sorted(order) and order[0] == min(rls.RANK[f["severity"]] for f in full["findings"])
+    assert len(full["findings"]) >= 80  # the original is untouched
+    md = client.get("/tools/rls-check", params={"repo": "acme/many", "format": "md"}).text
+    assert f"The 50 most severe of {len(full['findings'])}" in md

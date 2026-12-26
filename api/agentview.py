@@ -28,6 +28,23 @@ def _clean(s, n=400):
     return " ".join(str(s or "").split())[:n]
 
 
+MAX_AGENT_FINDINGS, MAX_AGENT_TABLES = 50, 200
+
+
+def brief(r):
+    """An RLS result cut to what fits an agent's context: the most severe findings first, with the full count and a note.
+    Long-lived repos can have hundreds. The JSON endpoint and the result page always have everything."""
+    items, tables = r.get("findings") or [], r.get("tables") or []
+    if len(items) <= MAX_AGENT_FINDINGS and len(tables) <= MAX_AGENT_TABLES:
+        return r
+    out = {**r, "findings": sorted(items, key=lambda f: ORDER.get(f.get("severity"), 9))[:MAX_AGENT_FINDINGS],
+           "tables": tables[:MAX_AGENT_TABLES], "findings_total": len(items), "tables_total": len(tables)}
+    cut = (f"Shortened: {len(out['findings'])} of {len(items)} findings (most severe first) and {len(out['tables'])} of {len(tables)} "
+           f"tables are listed here. All of them: {share_url('rls-check', r.get('repo'))}")
+    out["note"] = f"{r['note']} {cut}" if r.get("note") else cut
+    return out
+
+
 def markdown(tool, value, r):
     name, key = TOOLS[tool]
     target = r.get("repo") or r.get("final_url") or r.get("url") or value
@@ -51,7 +68,9 @@ def markdown(tool, value, r):
                       "Later migrations can add or fix problems."]
     if items:
         lines += ["", "## Findings", ""]
-        for f in items:
+        if len(items) > MAX_AGENT_FINDINGS:
+            lines += [f"The {MAX_AGENT_FINDINGS} most severe of {len(items)}. The result page and the JSON version have all of them.", ""]
+        for f in items[:MAX_AGENT_FINDINGS]:
             head = f"- **{(f.get('severity') or '').upper()}** {f.get('id', '')}: {_clean(f.get('title'), 200)}"
             where = f.get("table") or f.get("object")
             if f.get("file"):

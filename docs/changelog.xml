@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-26T18:00:00Z</updated>
+  <updated>2026-12-26T23:55:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Fixed: the free check reads your whole migration history</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-26-whole-history"/>
+    <id>https://patchlabs.dev/changelog#dec-26-whole-history</id>
+    <updated>2026-12-26T23:55:00Z</updated>
+    <summary>The RLS check used to stop after the 60 oldest migration files, so it could report rules that were already fixed and miss newer tables. It now reads up to 1,000 files and 10 MB. If your repo has more than 60 migrations, run it again.</summary>
+  </entry>
   <entry>
     <title>The free check says when strangers can write through a view</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-26-view-writes"/>

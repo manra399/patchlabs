@@ -13,7 +13,7 @@ from core import db, ip_hash, parse_repo
 from paidstate import MAX_FN_BYTES, WEBHOOK_DIR, paid_columns, webhook_writes
 
 router = APIRouter()
-MIGRATIONS, MAX_FILES, MAX_BYTES, PER_IP_PER_HOUR, CACHE_MINUTES = "supabase/migrations", 60, 1_000_000, 20, 10
+MIGRATIONS, MAX_FILES, MAX_BYTES, PER_IP_PER_HOUR, CACHE_MINUTES = "supabase/migrations", 1000, 10_000_000, 20, 10
 LIMITS = "static analysis only; the full check proves it in the lab"
 TITLES = {"PL-001": "Anyone with the public key can read personal data", "PL-002": "Any signed-in user can read all rows",
           "PL-003": "Row level security is on but the table has no policies", "PL-004": "UPDATE policy without WITH CHECK",
@@ -36,7 +36,7 @@ ALTER_TABLE = re.compile(rf"^alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?({NA
 DROP_TABLE = re.compile(r"^drop\s+table\s+(?:if\s+exists\s+)?", F)
 TRAILING_DROP = re.compile(r"\s+(?:cascade|restrict)$", re.I)
 NEXT_TUPLE = re.compile(r"\s*,")
-MAX_STATEMENT, MAX_NAME, ANALYZE_TIMEOUT = 50_000, 200, 10
+MAX_STATEMENT, MAX_NAME, ANALYZE_TIMEOUT = 50_000, 200, 25
 CREATE_POLICY = re.compile(rf'^create\s+policy\s+("[^"]+"|\S+)\s+on\s+({NAME})(.*)$', F)
 DROP_POLICY = re.compile(rf'^drop\s+policy\s+(?:if\s+exists\s+)?("[^"]+"|\S+)\s+on\s+({NAME})', F)
 CREATE_FUNCTION = re.compile(rf"^create\s+(?:or\s+replace\s+)?function\s+({NAME})\s*\(", F)
@@ -1274,7 +1274,7 @@ def fetch_migrations(cl, repo, sha):
                     and str(i.get("name", "")).endswith(".sql") and str(i.get("path", "")).startswith(MIGRATIONS + "/")
                     and ".." not in str(i.get("path"))), key=lambda i: i["name"])
     folder = MIGRATIONS
-    if not items:
+    if not items or len(r.json()) >= 1000:  # GitHub's folder listing stops at 1,000 entries without saying so
         items, folder = tree_sql(cl, repo, sha)
         if not items:
             return [], False, ""
@@ -1286,11 +1286,16 @@ def fetch_migrations(cl, repo, sha):
         chosen.append(i["path"])
 
     def get(path):
-        g = cl.get(f"{core.RAW_GITHUB}/{repo}/{sha}/{path}", follow_redirects=True)
-        return path, g.text if g.status_code == 200 else ""
+        for _ in range(2):
+            g = cl.get(f"{core.RAW_GITHUB}/{repo}/{sha}/{path}", follow_redirects=True)
+            if g.status_code == 200:
+                return path, g.text
+        return path, None
 
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(16) as ex:
         files = list(ex.map(get, chosen))
+    if any(text is None for _, text in files):  # a missing migration would change the verdict, so never judge without it
+        raise HTTPException(503, "GitHub didn't return every migration file, so we stopped instead of judging half of them. Try again in a few minutes.")
     budget, out = MAX_BYTES, []
     for path, text in files:
         if len(text.encode()) > budget:

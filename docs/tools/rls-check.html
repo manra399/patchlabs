@@ -282,7 +282,7 @@
       <p class="muted">The same check is a public endpoint. It returns JSON with every table, finding, file and line, so you can fail a build on a critical finding. It’s also a tool in our MCP server, so your coding agent can call it.</p>
       <ul class="ticks small">
         <li><span>Reads <code>supabase/migrations/*.sql</code> on the default branch, pinned to its latest commit, in filename order. With none at the root it reads the shallowest <code>&lt;folder&gt;/supabase/migrations</code> (monorepos), then <code>supabase/schemas</code> (declarative schemas); <code>source</code> says which</span></li>
-        <li>At most 60 files and 1 MB; the result says when it stopped early</li>
+        <li>At most 1,000 files and 10 MB; the result says when it stopped early</li>
         <li>Agents with only a fetch tool: <code>GET https://api.patchlabs.dev/tools/rls-check?repo=owner/name&amp;format=md</code> returns the result as Markdown (drop <code>format=md</code> for JSON); both include a shareable result link</li>
         <li>Results are cached for 10 minutes per repo and commit</li>
         <li>20 requests per network per hour, failed lookups included</li>
@@ -422,12 +422,13 @@
     if (r.note && r.files_scanned) h += '<div class="callout note"><p><strong>' + esc(r.note) + '</strong></p></div>';
     else if (r.note && !r.truncated) h += '<div class="callout note"><p><strong>' + esc(r.note) + '</strong> This tool reads SQL in <code>supabase/migrations</code> (at the root or up to three folders deep) or <code>supabase/schemas</code>. If your project keeps them elsewhere, or manages the database only in the Supabase dashboard, there is nothing for it to read. <a href="mailto:manraj@patchlabs.dev">Tell us about your setup</a>.</p></div>';
     if (r.truncated && !r.files_scanned) h += '<div class="callout limit"><p><strong>We couldn’t check this repo.</strong> Its first migration file is over the free check’s size limit, so nothing was read. This is not a clean result. The full check applies every migration in the lab.</p></div>';
-    else if (r.truncated) h += '<div class="callout limit"><p><strong>We stopped early.</strong> The free check reads at most 60 migration files or 1 MB, so later files weren’t analysed. The full check applies every migration in the lab.</p></div>';
+    else if (r.truncated) h += '<div class="callout limit"><p><strong>We stopped early.</strong> The free check reads at most 1,000 migration files or 10 MB, so later files weren’t analysed. The full check applies every migration in the lab.</p></div>';
     if (!findings.length && r.files_scanned) h += '<div class="callout note"><p><strong>None of the fifteen patterns appear in ' + plural(r.files_scanned, 'file') + '.</strong> That’s a good sign, not proof: access can still leak through grants or functions. The full check tests what each identity can actually read.</p></div>';
     SEV.forEach(function (s) {
       var list = findings.filter(function (f) { return f.severity === s; });
       if (!list.length) return;
-      h += '<div class="sev-group"><h3>' + cap(s) + ' <span class="ct">' + list.length + '</span></h3>' + list.map(function (f) { return findingHtml(r, f); }).join('') + '</div>';
+      h += '<div class="sev-group"><h3>' + cap(s) + ' <span class="ct">' + list.length + '</span></h3>' + list.slice(0, 20).map(function (f) { return findingHtml(r, f); }).join('') +
+        (list.length > 20 ? '<details class="acc"><summary>Show ' + (list.length - 20) + ' more ' + s + '</summary><div class="acc-body">' + list.slice(20).map(function (f) { return findingHtml(r, f); }).join('') + '</div></details>' : '') + '</div>';
     });
     if (tables.length) {
       var hasRead = tables.some(function (t) { return t.read; });
