@@ -9,7 +9,12 @@ const ids = r => r.findings.map(f => [f.id, f.severity, f.days]);
 const s = MC.scan(MC.sample(), T);
 assert.deepEqual(ids(s), [['Assistants API', 'critical', -80], ['o3', 'high', 27], ['gpt-4o-mini-tts', 'high', 53], ['gpt-4o', 'high', 61], ['gpt-4.1-mini', 'high', 61]]);
 assert.deepEqual(s.passed.map(p => p.id), ['gpt-6-luna']);
-assert.ok(s.findings.find(f => f.id === 'gpt-4o').alias, 'bare gpt-4o is marked as an alias');
+// Since 12 Dec 2026 OpenAI's table lists the bare names themselves, so gpt-4o is an ordinary row, not an alias.
+assert.equal(s.findings.find(f => f.id === 'gpt-4o').alias, false);
+// The speech replacement needs another endpoint: say so in the finding and in the prompt, and only there.
+assert.match(s.findings.find(f => f.id === 'gpt-4o-mini-tts').detail, /Realtime API/);
+assert.match(MC.prompt(s), /gpt-4o-mini-tts .*Realtime API/);
+assert.doesNotMatch(s.findings.find(f => f.id === 'gpt-4o').detail, /Realtime API/);
 assert.match(MC.prompt(s), /gpt-4o \(line 7\): shuts down on 14 Jan 2027\. Replace with gpt-6-luna\./);
 
 // The longest id wins: a dated TTS snapshot is not reported as gpt-4o or gpt-4o-mini.

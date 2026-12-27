@@ -25,7 +25,7 @@ PAGES = {
     desc="Check a Lovable app's Supabase database for personal data strangers can read. PatchLabs rebuilds it from the GitHub repo, writes the fix and proves it. Free for up to 5 apps.",
     lab="For Lovable apps",
     h1="Built it in Lovable? Check who else can read its data.",
-    lede="Lovable apps usually keep their database rules in <code>supabase/migrations</code> in the connected GitHub repo. We rebuild that database in a lab, read it as a stranger, and hand you a fix that has already passed the proof.",
+    lede='If one access rule is too open, anyone with your app’s public key can read that table, and every visitor’s browser has the key. In our <a href="/research/1-in-4">November 2026 study</a>, 97 of 318 public Lovable and Supabase apps let the wrong people read personal data. Paste your repo: we rebuild the database in a lab, read it as a stranger, and hand you a fix that has already passed the proof.',
     art="""<pre class="tree" aria-label="Typical layout of a Lovable repo">your-lovable-app/
 ├─ src/
 │  ├─ integrations/supabase/
@@ -65,7 +65,7 @@ PAGES = {
     desc="PatchLabs rebuilds your Supabase database from supabase/migrations, tests RLS as anon, a signed-in stranger and the owner, and proves the fix. Free for up to 5 apps.",
     lab="For Supabase apps",
     h1="Your row level security, tested as a stranger.",
-    lede="Supabase gives <code>anon</code> and <code>authenticated</code> access to new tables in <code>public</code> by default, so your RLS policies are the only thing standing between your public key and your rows. We rebuild your database from <code>supabase/migrations</code> and test those policies as three different people.",
+    lede='Turning RLS on isn’t enough: a policy such as <code>using (true)</code> still lets anyone with your public key read every row. The sure way to know is to read the tables as someone else. We rebuild your database from <code>supabase/migrations</code> and test those policies as three different people.',
     art="""<div class="code dark mb-0">
         <div class="code-bar"><span class="name">applying a PatchLabs fix with the Supabase CLI</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre class="wrap-lines"><code><span class="c"># put the migration from your report in the repo</span>

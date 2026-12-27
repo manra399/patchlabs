@@ -13,7 +13,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Lovable apps</li></ol></nav>
       <p class="lab">For Lovable apps</p>
       <h1>Built it in Lovable? Check who else can read its data.</h1>
-      <p class="lede">Lovable apps usually keep their database rules in <code>supabase/migrations</code> in the connected GitHub repo. We rebuild that database in a lab, read it as a stranger, and hand you a fix that has already passed the proof.</p>
+      <p class="lede">If one access rule is too open, anyone with your app’s public key can read that table, and every visitor’s browser has the key. In our <a href="/research/1-in-4">November 2026 study</a>, 97 of 318 public Lovable and Supabase apps let the wrong people read personal data. Paste your repo: we rebuild the database in a lab, read it as a stranger, and hand you a fix that has already passed the proof.</p>
       <form class="repo-form stacked" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
         <div class="in"><label class="sr-only" for="repo-lovable">Public GitHub repo</label><input id="repo-lovable" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app"></div>
         <div class="in"><label class="sr-only" for="email-lovable">Your email</label><input id="email-lovable" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></div>

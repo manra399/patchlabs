@@ -1,6 +1,6 @@
 <!--
 title: Free OpenAI model shutdown check: GPT-4o, GPT-4.1, o3 and more | PatchLabs
-description: Paste your code or .env. Your browser finds every OpenAI model and API feature that is shut down or scheduled to shut down (GPT-4o and GPT-4.1 on 14 Jan 2027, o3 and GPT-5 on 11 Dec 2026), with days left and OpenAI’s named replacement. Nothing is uploaded.
+description: Paste your code or .env. Your browser finds every OpenAI model and API feature that is shut down or scheduled to shut down (GPT-4o and GPT-4.1 on 14 Jan 2027; o3 and GPT-5 since 11 Dec 2026), with days left and OpenAI’s named replacement. Nothing is uploaded.
 layout: marketing
 nav: tools
 head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PatchLabs free OpenAI model shutdown check","url":"https://patchlabs.dev/tools/model-shutdown-check","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"}}</script>
@@ -12,7 +12,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools">Tools</a></li><li aria-current="page">Free model shutdown check</li></ol></nav>
     <p class="lab">Free tool · runs in your browser</p>
     <h1>Will your app’s AI stop answering on 14 January?</h1>
-    <p class="lede">OpenAI switches off GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API on 14 January 2027, and o3, GPT-5 and GPT-5 mini on 11 December 2026. An app that still asks for one of them gets an error instead of a reply. Paste your code, <code>.env</code> or config: your browser lists every model and API feature on OpenAI’s shutdown list, with the date, the days left and the replacement OpenAI names. Nothing you paste leaves this page.</p>
+    <p class="lede">Yes, if it still asks OpenAI for GPT-4o, GPT-4o mini, GPT-4.1 or GPT-4.1 mini: OpenAI switches them off in its API on 14 January 2027. GPT-5, GPT-5 mini and o3 went on 11 December 2026. After the date, your app gets an error instead of a reply. Paste your code, <code>.env</code> or config: your browser lists every model and API feature on OpenAI’s shutdown list, with the date, the days left and the replacement OpenAI names. Nothing you paste leaves this page.</p>
 
     <form class="kc-form" id="mc-form" novalidate>
       <label class="sr-only" for="mc-in">Code, .env or config to check</label>
@@ -40,7 +40,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
   <div class="wrap split top">
     <div>
       <p class="lab">The dates</p>
-      <h2 id="dates-h" class="h-md">Five shutdown days before the end of January.</h2>
+      <h2 id="dates-h" class="h-md">Three shutdown days in January, two more in February.</h2>
       <p class="muted">Taken from <a href="https://developers.openai.com/api/docs/deprecations">OpenAI’s deprecations page</a>. OpenAI emails the account owner, which in an app built for you is often not the person who reads the code. Fine-tuned models stop on the same day as the model they were trained from.</p>
       <p class="muted">Azure OpenAI runs its own retirement schedule, so check Microsoft’s model retirement page if your app calls Azure.</p>
     </div>
@@ -48,11 +48,13 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
       <div class="table-wrap"><table class="table fc-rules">
         <thead><tr><th scope="col">Shuts down</th><th scope="col">Models and replacement</th></tr></thead>
         <tbody>
-          <tr><th scope="row">30 Nov 2026</th><td>Reusable prompt objects (<code>/v1/prompts</code>), Agent Builder. Move prompts into your code; Agents SDK.</td></tr>
-          <tr><th scope="row">11 Dec 2026</th><td><code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>o3</code>, <code>o3-pro</code>, <code>gpt-5-pro</code>. To <code>gpt-6.1-sol</code>, <code>gpt-6.1-terra</code> or <code>gpt-6-luna</code>.</td></tr>
-          <tr><th scope="row">6 Jan 2027</th><td><code>tts-1</code>, <code>tts-1-hd</code>, <code>gpt-4o-mini-tts</code>. To <code>gpt-realtime-2.1-mini</code>.</td></tr>
-          <tr><th scope="row">14 Jan 2027</th><td><code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code> snapshots. To <code>gpt-6-luna</code>.</td></tr>
+          <tr><th scope="row">30 Nov 2026<br><span class="muted">already off</span></th><td>Reusable prompt objects (<code>/v1/prompts</code>), Agent Builder. Move prompts into your code; Agents SDK.</td></tr>
+          <tr><th scope="row">11 Dec 2026<br><span class="muted">already off</span></th><td><code>gpt-5</code>, <code>gpt-5-mini</code>, <code>gpt-5-nano</code>, <code>o3</code>, <code>o3-pro</code>, <code>gpt-5-pro</code>. To <code>gpt-6.2-sol</code>, <code>gpt-6.1-terra</code> (mini) or <code>gpt-6-luna</code> (nano).</td></tr>
+          <tr><th scope="row">6 Jan 2027</th><td><code>tts-1</code>, <code>tts-1-hd</code>, <code>gpt-4o-mini-tts</code>. To <code>gpt-realtime-2.1-mini</code>, which needs the Realtime API: it can’t run on <code>/v1/audio/speech</code>.</td></tr>
+          <tr><th scope="row">14 Jan 2027</th><td><code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code>, <code>gpt-4.1-mini</code> and their dated snapshots. To <code>gpt-6-luna</code>.</td></tr>
           <tr><th scope="row">20 Jan 2027</th><td><code>gpt-realtime</code>, <code>gpt-audio</code> and the 4o audio models. To <code>gpt-realtime-2.1</code> or <code>gpt-audio-1.5</code>.</td></tr>
+          <tr><th scope="row">10 Feb 2027</th><td><code>gpt-image-2</code>. To <code>gpt-image-2.6-sunburst</code> or <code>gpt-image-2.6-flare</code>.</td></tr>
+          <tr><th scope="row">26 Feb 2027</th><td><code>whisper-1</code>, <code>gpt-4o-transcribe</code>, <code>gpt-4o-mini-transcribe</code>, <code>/v1/audio/translations</code>. To <code>gpt-transcribe</code>, <code>gpt-live-transcribe</code> or <code>/v1/realtime/translations</code>.</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -72,7 +74,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
         <tr><th scope="row"><span class="pill sev-critical">critical</span></th><td>Already shut down. Those calls fail today; look for an error your app swallows and shows as an empty reply.</td></tr>
         <tr><th scope="row"><span class="pill sev-high">high</span></th><td>Shuts down within 90 days. Change it now: the replacement may need different settings and a round of testing.</td></tr>
         <tr><th scope="row"><span class="pill sev-medium">medium</span> or <span class="pill sev-low">low</span></th><td>Shuts down within 180 days, or later. Put it on the list.</td></tr>
-        <tr><th scope="row">Bare name</th><td><code>gpt-4o</code> without a date. OpenAI’s table lists the dated snapshots behind it, not the bare name, and doesn’t say what the bare name does after 14 January. The check treats it as stopping.</td></tr>
+        <tr><th scope="row">Bare name</th><td><code>gpt-4o</code> without a date stops on the same day. OpenAI’s table now lists the bare names <code>gpt-4o</code>, <code>gpt-4o-mini</code>, <code>gpt-4.1</code> and <code>gpt-4.1-mini</code> next to their dated snapshots.</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -88,7 +90,7 @@ head: <link rel="stylesheet" href="/assets/pages/F-tools.css"><script type="appl
     <div>
       <details class="acc"><summary>Where do I find the model name?</summary><div class="acc-body"><p>Search your project for <code>model</code>, <code>gpt-</code> and <code>OPENAI</code>. In Lovable and Bolt apps the call is often in a Supabase Edge Function (<code>supabase/functions/*/index.ts</code>); check the <code>.env</code> and your host’s environment settings too, because the name is often only there.</p></div></details>
       <details class="acc"><summary>What happens on the day?</summary><div class="acc-body"><p>OpenAI says a shut-down model “no longer accepts requests through the standard API”, so the request returns an error. Many AI-built apps catch that error and show nothing, which looks like the feature broke for no reason.</p></div></details>
-      <details class="acc"><summary>Can I just swap the name?</summary><div class="acc-body"><p>Usually, but test first. Newer models can take different parameters, format answers differently and cost a different amount. OpenAI’s advice is to run representative requests on both models and compare before switching. The <a href="/learn/openai-gpt-4o-shutdown-january-2027">guide</a> has a two-step way to do that.</p></div></details>
+      <details class="acc"><summary>Can I just swap the name?</summary><div class="acc-body"><p>Usually, but test first. Speech is the exception: the model OpenAI names for <code>tts-1</code> and <code>gpt-4o-mini-tts</code> runs only on the Realtime API, so the call itself has to change. Newer models can take different parameters, format answers differently and cost a different amount. OpenAI’s advice is to run representative requests on both models and compare before switching. The <a href="/learn/openai-gpt-4o-shutdown-january-2027">guide</a> has a two-step way to do that.</p></div></details>
       <details class="acc"><summary>How current is the list?</summary><div class="acc-body"><p>It is generated from OpenAI’s deprecations page; the date it was read is shown with each result. OpenAI adds new shutdowns every few months, so check again when you change models.</p></div></details>
     </div>
   </div>

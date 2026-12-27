@@ -137,7 +137,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Supabase apps</li></ol></nav>
       <p class="lab">For Supabase apps</p>
       <h1>Your row level security, tested as a stranger.</h1>
-      <p class="lede">Supabase gives <code>anon</code> and <code>authenticated</code> access to new tables in <code>public</code> by default, so your RLS policies are the only thing standing between your public key and your rows. We rebuild your database from <code>supabase/migrations</code> and test those policies as three different people.</p>
+      <p class="lede">Turning RLS on isn’t enough: a policy such as <code>using (true)</code> still lets anyone with your public key read every row. The sure way to know is to read the tables as someone else. We rebuild your database from <code>supabase/migrations</code> and test those policies as three different people.</p>
       <form class="repo-form stacked" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
         <div class="in"><label class="sr-only" for="repo-supabase">Public GitHub repo</label><input id="repo-supabase" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app"></div>
         <div class="in"><label class="sr-only" for="email-supabase">Your email</label><input id="email-supabase" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></div>

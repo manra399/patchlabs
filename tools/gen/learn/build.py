@@ -168,7 +168,7 @@ def page(g, guides, ft):
         pager += f'<a class="next" href="/learn/{next_g["slug"]}" rel="next"><span>Next guide</span>{esc(next_g["h1"])}</a>'
     pager += "</nav>"
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "TechArticle", "headline": g["h1"], "description": g["description"], "datePublished": g.get("checked", UPDATED_ISO),
+        {"@type": "TechArticle", "headline": g["h1"], "description": g["description"], "datePublished": g.get("published") or g.get("checked", UPDATED_ISO),
          "dateModified": g.get("checked", UPDATED_ISO), "author": {"@type": "Person", "name": AUTHOR, "url": "https://patchlabs.dev/about"},
          "publisher": {"@type": "Organization", "name": "PatchLabs", "url": "https://patchlabs.dev"},
          "mainEntityOfPage": f"https://patchlabs.dev/learn/{g['slug']}"},

@@ -17,6 +17,10 @@
     { key: 'translations', re: /\/v1\/audio\/translations\b|\baudio\s*\.\s*translations\b/, name: 'Audio translations endpoint', shutdown: '2027-02-26', replacement: '/v1/realtime/translations' }
   ];
 
+  // OpenAI's page: the listed text-to-speech replacement can't run on /v1/audio/speech.
+  var TTS = /^(tts-1|gpt-4o-mini-tts)/;
+  var TTS_NOTE = 'It can’t run on /v1/audio/speech: move the call to the Realtime API, and check the voice, the audio format and that the speech matches your text.';
+
   function iso(d) { return d.toISOString().slice(0, 10); }
   function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / DAY); }
   function severity(days) { return days <= 0 ? 'critical' : days <= 90 ? 'high' : days <= 180 ? 'medium' : 'low'; }
@@ -76,7 +80,7 @@
         detail: (days <= 0 ? 'OpenAI’s API no longer serves this model, so these calls return an error now. '
           : days + ' day' + (days === 1 ? '' : 's') + ' left. After that date the call returns an error instead of a reply. ') +
           (m.alias ? 'OpenAI’s table lists the dated snapshots behind this name, not the name itself, and doesn’t say what the bare name will do; plan as if it stops too. ' : '') +
-          'OpenAI’s named replacement: ' + m.replacement + '.'
+          'OpenAI’s named replacement: ' + m.replacement + '.' + (TTS.test(id) ? ' ' + TTS_NOTE : '')
       };
     });
     FEATURES.forEach(function (f) {
@@ -103,7 +107,7 @@
       'same behaviour, and make the model name a single setting (one constant or env var) so the next change is one line.', ''];
     r.findings.forEach(function (f) {
       out.push('- ' + f.id + ' (line' + (f.lines.length > 1 ? 's ' + f.lines.join(', ') : ' ' + f.line) + '): ' +
-        (f.days <= 0 ? 'already shut down on ' : 'shuts down on ') + fmt(f.shutdown) + '. Replace with ' + f.replacement + '.');
+        (f.days <= 0 ? 'already shut down on ' : 'shuts down on ') + fmt(f.shutdown) + '. Replace with ' + f.replacement + '.' + (TTS.test(f.id) ? ' ' + TTS_NOTE : ''));
     });
     out.push('', 'Then run the app’s main AI features once each and compare the replies with the old model before deploying.',
       'If the new model needs different parameters (reasoning settings, max_completion_tokens instead of max_tokens), change those too.');

@@ -15,6 +15,7 @@
 
 .meta-line { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; font: 500 12.5px/1.5 var(--mono); color: var(--muted); }
 .meta-line span { display: inline-flex; align-items: center; gap: 8px; }
+.meta-line span.by { display: block; }
 .meta-line span + span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); margin-right: 10px; }
 
 /* ---------- pricing: billing toggle ---------- */
