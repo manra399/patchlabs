@@ -1,0 +1,27 @@
+name: site tests
+# The free browser tools are tested against the pages as published. model-check failed unnoticed 12-27 Dec 2026
+# because nothing ran it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser tool tests
+        run: |
+          fail=0
+          for t in tools/qa/*.test.mjs; do
+            echo "::group::$t"; node "$t" || { echo "::error file=$t::failed"; fail=1; }; echo "::endgroup::"
+          done
+          exit $fail
+      - name: Internal links
+        run: python3 tools/build.py --check
