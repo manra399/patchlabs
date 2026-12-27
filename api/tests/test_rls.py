@@ -535,3 +535,43 @@ def test_helper_functions_we_cannot_see_are_not_called_open():
 def test_restrictive_policies_never_grant():
     none = {"anon": "none", "authenticated": "none"}
     assert _one("create policy lim on people as restrictive for all to public using (true) with check (true);") == (none, [])
+
+
+def _unseen(policy, extra=""):
+    sql = ("create table people (id uuid primary key, user_id uuid, email text);\n"
+           f"alter table people enable row level security;\n{extra}\n{policy}")
+    return rls.analyze([("001.sql", sql)])[0][0]["unseen"]
+
+
+def test_result_names_the_functions_it_could_not_see():
+    both = ["anon", "authenticated"]
+    assert _unseen("create policy staff on people for select using (public.is_staff());") == {"functions": ["is_staff"], "read": both}
+    assert _unseen("create policy s on people for select to authenticated using (auth.uid() = user_id or app.allowed(user_id));") == \
+        {"functions": ["app.allowed"], "read": ["authenticated"]}
+    assert _unseen("create policy s on people for update using (auth.uid() = user_id) with check (is_staff());") == {"functions": ["is_staff"], "read": []}
+    fn = "create function public.can_see() returns boolean language sql as $$ select app.deep() $$;"
+    assert _unseen("create policy s on people for select using (can_see());", fn) == {"functions": ["app.deep"], "read": both}
+    # nothing to report: visible helpers, built-ins, tables written to, comments, and rules for the server
+    fn = "create function can_see() returns boolean language sql as $$ select true -- see private.notes(x) $$;".replace("(x) $$", "(x)\n $$")
+    log = "create function can_see() returns boolean language plpgsql as $$ begin insert into app.log (who) values (1); return true; end $$;"
+    for rule, extra in (("can_see()", fn), ("can_see()", log), ("current_setting('a.b') = email", ""), ("has_table_privilege('people', 'select')", ""),
+                        ("auth.uid() = user_id", ""), ("storage.foldername(email) is not null", "")):
+        assert _unseen(f"create policy s on people for select using ({rule});", extra) is None, rule
+    assert _unseen("create policy s on people for all to service_role using (is_staff());") is None
+
+
+def test_a_comment_in_a_helper_is_not_a_check():
+    fn = "create function ok(e text) returns boolean language sql as $$ select e <> '' -- todo: compare auth.uid()\n $$;"
+    read, ids = _one("create policy x on people for select using (ok(email));", fn)
+    assert read["anon"] == "all" and "PL-001" in ids
+    fn = "create function mine(u uuid) returns boolean language sql as $$ select u = auth.uid() -- the owner\n $$;"
+    assert _one("create policy own on people for select using (mine(user_id));", fn)[1] == []
+
+
+def test_agent_answers_say_what_was_not_judged(client):
+    setup_repo({"001.sql": "create table orders (id uuid, email text); alter table orders enable row level security;"
+                              "create policy s on orders for all using (is_staff()) with check (is_staff());"}, "acme/unseen")
+    r = client.get("/tools/rls-check", params={"repo": "acme/unseen"}).json()
+    assert r["findings"] == [] and r["unseen"] == [{"function": "is_staff", "tables": ["orders"]}]
+    md = client.get("/tools/rls-check", params={"repo": "acme/unseen", "format": "md"}).text
+    assert "is_staff(), used on orders" in md and "not a clean result" in " ".join(md.split())

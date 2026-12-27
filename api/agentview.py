@@ -28,7 +28,12 @@ def _clean(s, n=400):
     return " ".join(str(s or "").split())[:n]
 
 
-MAX_AGENT_FINDINGS, MAX_AGENT_TABLES = 50, 200
+MAX_AGENT_FINDINGS, MAX_AGENT_TABLES, MAX_AGENT_UNSEEN = 50, 60, 20
+
+
+def _exposed(t):
+    """Sort key: tables open to everyone first, then ones we couldn't judge, then the rest in file order."""
+    return 0 if not t.get("rls_enabled") or "all" in (t.get("read") or {}).values() else 1 if t.get("unseen") else 2
 
 
 def brief(r):
@@ -38,9 +43,9 @@ def brief(r):
     if len(items) <= MAX_AGENT_FINDINGS and len(tables) <= MAX_AGENT_TABLES:
         return r
     out = {**r, "findings": sorted(items, key=lambda f: ORDER.get(f.get("severity"), 9))[:MAX_AGENT_FINDINGS],
-           "tables": tables[:MAX_AGENT_TABLES], "findings_total": len(items), "tables_total": len(tables)}
+           "tables": sorted(tables, key=_exposed)[:MAX_AGENT_TABLES], "findings_total": len(items), "tables_total": len(tables)}
     cut = (f"Shortened: {len(out['findings'])} of {len(items)} findings (most severe first) and {len(out['tables'])} of {len(tables)} "
-           f"tables are listed here. All of them: {share_url('rls-check', r.get('repo'))}")
+           f"tables (most exposed first) are listed here. All of them: {share_url('rls-check', r.get('repo'))}")
     out["note"] = f"{r['note']} {cut}" if r.get("note") else cut
     return out
 
@@ -66,6 +71,17 @@ def markdown(tool, value, r):
     if r.get("truncated") and r.get("files_scanned"):
         lines += ["", f"Stopped early: only the first {r['files_scanned']} migration files were read, so later files were not checked. "
                       "Later migrations can add or fix problems."]
+    unseen = r.get("unseen") or []
+    if unseen:
+        lines += ["", "## Not judged: functions missing from the SQL we read", "",
+                  "Policies call these, but no file we read creates them, so what those policies allow is unknown. This is not a clean "
+                  "result for the tables listed. To settle it, run `select pg_get_functiondef('NAME'::regproc);` in the database and read what it checks.", ""]
+        for u in unseen[:MAX_AGENT_UNSEEN]:
+            names = [_clean(t, 80) for t in u["tables"]]
+            lines.append(f"- {_clean(u['function'], 120)}(), used on {', '.join(names[:8])}"
+                         + (f" and {len(names) - 8} more" if len(names) > 8 else ""))
+        if len(unseen) > MAX_AGENT_UNSEEN:
+            lines.append(f"- and {len(unseen) - MAX_AGENT_UNSEEN} more functions")
     if items:
         lines += ["", "## Findings", ""]
         if len(items) > MAX_AGENT_FINDINGS:
@@ -84,7 +100,7 @@ def markdown(tool, value, r):
             fid = str(f.get("id", ""))
             if fid.startswith("PL-"):
                 lines.append(f"  - Guide: {SITE}/findings/{fid.lower()}")
-    elif not r.get("note"):
+    elif not r.get("note") or unseen:
         lines += ["", "No problems found in the files read." if r.get("truncated") else "No problems found by this check."]
     lines += ["", "---", "Static or single-page-load check by PatchLabs; it reads public files only and changes nothing. "
               f"Limits and method: {SITE}/tools/{PAGES.get(tool, tool)}. Full check with a database proof and a fix: {SITE}/early-access"]

@@ -709,10 +709,12 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 <div class="code"><div class="code-bar"><span class="name">Response · 200 OK</span></div><pre><code>{"repo": "manra399/patchlabs-demo-app", "branch": "main", "commit": "…",
  "files_scanned": 1, "truncated": false, "cached": false,
  "tables": [{"name": "profiles", "rls_enabled": true, "policies": […],
-             "personal_columns": ["email", "phone"], "file": "supabase/migrations/…", "line": 3}],
+             "personal_columns": ["email", "phone"], "unseen": null, "file": "supabase/migrations/…", "line": 3}],
  "findings": [{"id": "PL-001", "title": "Anyone with the public key can read personal data",
                "table": "profiles", "file": "…", "line": 12, "severity": "critical", "snippet": "…"}],
+ "unseen": [],
  "limits": "static analysis only; the full check proves it in the lab"}</code></pre></div>
+<p><code>unseen</code> lists functions your policies call that no file we read creates, as <code>{"function": "is_staff", "tables": ["orders"]}</code>. What those policies allow is unknown, so don’t treat their tables as safe.</p>
 <p class="codes"><span><b>422</b> not a GitHub repo</span><span><b>429</b> 20 requests an hour from this network (failed lookups count)</span><span><b>503</b> GitHub unreachable</span></p>
 <div class="doc-tool" data-tool="try" data-method="POST" data-path="/tools/rls-check"><p class="lab">Try it</p><p class="mb-1">Send this request to the live API from your browser.</p><div class="field needs-js"><label for="try-tools-rls-check">Request body</label><textarea id="try-tools-rls-check" name="body" class="input" rows="2" style="min-height:64px" spellcheck="false">{"repo": "manra399/patchlabs-demo-app"}</textarea></div><button class="btn secondary small needs-js" type="button" data-send>Send POST /tools/rls-check</button><p class="nojs-note small muted mb-0">Needs JavaScript; use the curl example instead.</p><div class="out" aria-live="polite"></div></div>
 <p class="small muted mb-1" id="finding-ids">Finding IDs, most severe first</p><div class="table-wrap"><table class="table compact"><thead><tr><th scope="col">ID</th><th scope="col">Title</th><th scope="col">What it matches</th></tr></thead><tbody>
