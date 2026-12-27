@@ -77,7 +77,7 @@
  "PL-016": {
   "seo_title": "Supabase Realtime leaking private rows: check and fix (PL-016)",
   "q": "Can Supabase Realtime send private rows to people who shouldn't see them?",
-  "answer": "Yes, if a table is in the supabase_realtime publication and its read policy is too broad, new rows stream to anyone that policy lets in. Fix the read policy and the stream fixes itself, or take the table out of the publication if nothing in the app listens to it."
+  "answer": "Yes, if a table is in the supabase_realtime publication and its read policy is too broad, new rows stream to anyone that policy lets in. Fix the read policy and the stream fixes itself: name the sender and the recipient, or check membership of the room."
  },
  "PL-017": {
   "seo_title": "Supabase Edge Function open without sign-in: fix (PL-017)",

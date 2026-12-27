@@ -60,14 +60,14 @@ lede: Every problem PatchLabs reports, whether the Lab reproduced it in a rebuil
 
 <h2 id="ids">Finding IDs</h2>
 <div class="table-wrap"><table class="table compact">
-  <thead><tr><th scope="col">Line</th><th scope="col">Live today</th><th scope="col">Coming (not tested yet)</th></tr></thead>
+  <thead><tr><th scope="col">Line</th><th scope="col">Live today</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Lab</th><td><a href="/findings/pl-001">PL-001</a> to <a href="/findings/pl-008">PL-008</a>: who can read each table, RLS off or empty, open writes, exposed definer functions, public buckets</td><td><a href="/findings/pl-012">PL-012</a> to <a href="/findings/pl-016">PL-016</a>: strangers changing rows, self-made admins, views skipping RLS, open storage policies, Realtime streams</td></tr>
-    <tr><th scope="row">Code</th><td><a href="/findings/pl-009">PL-009</a>, <a href="/findings/pl-010">PL-010</a>, <a href="/findings/pl-011">PL-011</a> (keys in code and history), <a href="/findings/pl-017">PL-017</a> to <a href="/findings/pl-026">PL-026</a> (functions, sign-up, <code>user_metadata</code>, admin checks, webhooks, trusted ids, dependencies, raw HTML, Firebase rules, CORS)</td><td>None</td></tr>
-    <tr><th scope="row">Live posture</th><td><a href="/findings/pl-027">PL-027</a> to <a href="/findings/pl-036">PL-036</a>: HTTPS not forced, certificate invalid or expiring, HSTS, Content-Security-Policy, framing, nosniff, cookie flags, mixed content, version headers, Referrer-Policy. Opt-in per app, on a verified domain</td><td>None</td></tr>
+    <tr><th scope="row">Lab</th><td><a href="/findings/pl-001">PL-001</a> to <a href="/findings/pl-008">PL-008</a>: who can read each table, RLS off or empty, open writes, exposed definer functions, public buckets. <a href="/findings/pl-012">PL-012</a> to <a href="/findings/pl-016">PL-016</a>: strangers changing rows, self-made admins, views skipping RLS, open storage policies, Realtime streams</td></tr>
+    <tr><th scope="row">Code</th><td><a href="/findings/pl-009">PL-009</a>, <a href="/findings/pl-010">PL-010</a>, <a href="/findings/pl-011">PL-011</a> (keys in code and history), <a href="/findings/pl-017">PL-017</a> to <a href="/findings/pl-026">PL-026</a> (functions, sign-up, <code>user_metadata</code>, admin checks, webhooks, trusted ids, dependencies, raw HTML, Firebase rules, CORS)</td></tr>
+    <tr><th scope="row">Live posture</th><td><a href="/findings/pl-027">PL-027</a> to <a href="/findings/pl-036">PL-036</a>: HTTPS not forced, certificate invalid or expiring, HSTS, Content-Security-Policy, framing, nosniff, cookie flags, mixed content, version headers, Referrer-Policy. Opt-in per app, on a verified domain</td></tr>
   </tbody>
 </table></div>
-<p>Coming checks have pages so you can check your own project, but they won’t appear in a report until they ship. The <a href="/changelog">changelog</a> records when each one does.</p>
+<p>The <a href="/changelog">changelog</a> records when each one does.</p>
 
 <h2 id="where">Where findings appear</h2>
 <ul>

@@ -149,6 +149,7 @@
         <li><a href="/findings/pl-013"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-013</span>Users can make themselves admin</a></li>
         <li><a href="/findings/pl-014"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-014</span>View skips row level security</a></li>
         <li><a href="/findings/pl-015"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-015</span>Stored files readable or writable by anyone</a></li>
+        <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
         <li><a href="/findings/pl-042"><span class="fid"><span class="sev-dot crit" aria-hidden="true"></span>PL-042</span>Firestore data readable or changeable by the wrong people</a></li>
       </ul>
       <h2>Code · repo</h2>
@@ -191,10 +192,6 @@
         <li><a href="/findings/pl-035"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-035</span>Server headers reveal software versions</a></li>
         <li><a href="/findings/pl-036"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-036</span>No Referrer-Policy</a></li>
         <li><a href="/findings/pl-040"><span class="fid"><span class="sev-dot low" aria-hidden="true"></span>PL-040</span>Third-party scripts can send your visitors’ data anywhere</a></li>
-      </ul>
-      <h2>Not tested yet · coming</h2>
-      <ul>
-        <li><a href="/findings/pl-016"><span class="fid"><span class="sev-dot high" aria-hidden="true"></span>PL-016</span>Realtime sends private rows to subscribers</a></li>
       </ul>
       </details>
     </nav>
@@ -306,7 +303,7 @@ where schemaname = 'realtime' and tablename = 'messages'
       
 
       <h2 id="related"><span class="lab" aria-hidden="true">See also</span>Related findings</h2>
-      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-016"><span class="n-big">PL-016 · coming</span><h3>Realtime sends private rows to subscribers</h3><p class="small">A table is published to Realtime and its read policy is too broad, so new rows stream to people who shouldn't see them.</p></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3><p class="small">Signing up unlocks other people's rows. If sign-up is open, that means anyone.</p></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3><p class="small">A policy that says yes to everyone. On writes, anyone can change or delete your data.</p></a></div>
+      <div class="grid g3 not-prose"><a class="card link" href="/findings/pl-016"><span class="n-big">PL-016</span><h3>Realtime sends private rows to subscribers</h3><p class="small">A table is published to Realtime and its read policy is too broad, so new rows stream to people who shouldn't see them.</p></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3><p class="small">Signing up unlocks other people's rows. If sign-up is open, that means anyone.</p></a><a class="card link" href="/findings/pl-005"><span class="n-big">PL-005</span><h3>Always-true policy</h3><p class="small">A policy that says yes to everyone. On writes, anyone can change or delete your data.</p></a></div>
       
 
       <div class="f-cta">

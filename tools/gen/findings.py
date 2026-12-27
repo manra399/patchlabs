@@ -745,11 +745,7 @@ echo "!.env.example" >> .gitignore""", "the change"),
 
 # ================================================================== v3 findings (10 Nov 2026)
 # line: "lab" or "code". status: "live" (PatchLabs tests for it today) or "coming" (educational page only).
-# Lab checks PL-014 and PL-016 are not built yet (V3.md status update): keep them "coming" until they ship.
-# PL-012 (lab/writes.py) went live 26 Dec 2026.
-# PL-013 (lab/escalation.py) and PL-015 (lab/storage_probe.py on the real storage-api) went live 16 Dec 2026.
-
-COMING_LAB = """<p>When this check ships, the Lab will run it the way it runs PL-001 to PL-008 today: rebuild your database from <code>supabase/migrations</code> in a disposable Postgres, seed fake rows for two users, and try the exploit as an anonymous visitor, a signed-in stranger and the owner. Until then, the self-check above is the test.</p>"""
+# Lab checks: PL-013 and PL-015 live 16 Dec 2026, PL-012 and PL-014 26 Dec, PL-016 (lab/realtime_probe.py) 27 Dec.
 
 # ------------------------------------------------------------------ PL-012
 F.append(dict(
@@ -1086,15 +1082,15 @@ rollback;""", "check-pl-015.sql"),
 
 # ------------------------------------------------------------------ PL-016
 F.append(dict(
-    id="PL-016", slug="pl-016", group="data", line="lab", status="coming",
+    id="PL-016", slug="pl-016", reviewed="27 Dec 2026", modified="2026-12-27", group="data", line="lab", status="live",
     title="Realtime sends private rows to subscribers",
     short="A table is published to Realtime and its read policy is too broad, so new rows stream to people who shouldn't see them.",
     desc="PL-016: a Supabase table in the supabase_realtime publication streams private rows because its read policy is too broad or RLS is off. How to check and fix it.",
-    sev="high", who="Anyone the table's read policy lets in", found="Not tested yet: coming to PatchLabs Lab",
-    proof="Coming",
-    what="""<p>Supabase Realtime can stream every insert, update and delete on a table to subscribed browsers ("Postgres Changes"). A table takes part when it is in the <code>supabase_realtime</code> publication, which is what the dashboard's Realtime switch does. Before sending a change, Realtime checks whether each subscriber may read that row under the table's <code>SELECT</code> policies, using the subscriber's own token.</p>
+    sev="high", sevlabel="high (critical if no sign-in is needed)", who="Anyone the table's read policy lets in", found="PatchLabs Lab (from 27 Dec 2026)",
+    proof="Lab-proven per app with Realtime's own delivery rules; the Realtime server is not run",
+    what="""<p>Supabase Realtime can stream every insert, update and delete on a table to subscribed browsers ("Postgres Changes"). A table takes part when it is in the <code>supabase_realtime</code> publication, which is what the dashboard's Realtime switch does. Before sending a change, Realtime checks whether each subscriber may read that row under the table's <code>SELECT</code> policies, using the subscriber's own token. A table without a primary key sends no inserts or updates at all, only an error.</p>
 <p>So a stream is exactly as private as the read policy. PL-016 means a published table holds private rows and its read policy lets the wrong people through (<a href="/findings/pl-001">PL-001</a> or <a href="/findings/pl-002">PL-002</a>), or row level security is off (<a href="/findings/pl-008">PL-008</a>). Then anyone can open a channel with your public key and receive new messages, orders or bookings as they happen, without ever querying the table.</p>
-<p>Delete events are a special case: Postgres can't check a policy against a row that no longer exists, so they go to every subscriber, and when row level security is on they carry only the primary key. Broadcast and Presence channels have their own authorization and aren't covered here.</p>""",
+<p>Delete events are a special case: Postgres can't check a policy against a row that no longer exists, so they go to every subscriber. When row level security is on they carry only the primary key; when it is off and the table uses <code>replica identity full</code>, they carry the whole deleted row. Broadcast and Presence channels have their own authorization and aren't covered here.</p>""",
     why="""<p>Chat, notifications and live dashboards are popular requests, and the fix for "messages don't update live" is to switch Realtime on for the table. The read policy was usually written earlier and loosely, often <code>to authenticated using (true)</code>, because during development every user was the same test account.</p>""",
     vuln=sql("""create table public.messages (
   id bigint generated always as identity primary key,
@@ -1131,7 +1127,7 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
   and tablename in (select tablename from pg_publication_tables
                     where pubname = 'supabase_realtime');""", "check-pl-016.sql") +
     """<p>Any published table with RLS off, or with a read policy that doesn't mention the user, is streaming to more people than you think. Test those tables with the <a href="/findings/pl-001">PL-001</a> and <a href="/findings/pl-002">PL-002</a> queries.</p>""",
-    fix="""<p>Fix the read policy, and the stream fixes itself. If nothing in the app listens to the table, take it out of the publication instead.</p>""" +
+    fix="""<p>Fix the read policy, and the stream fixes itself. Name everyone who should get the row: a rule that lists only the sender stops the recipient's messages arriving. If nothing in the app listens to the table, take it out of the publication as well. On its own that only stops the stream; strangers can still query the table.</p>""" +
     sql("""! drop policy "Signed-in users can read messages" on public.messages;
 + create policy "Participants read their messages"
 +   on public.messages for select to authenticated
@@ -1140,9 +1136,22 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
 -- or, if nothing subscribes to this table:
 -- alter publication supabase_realtime drop table public.messages;""", "supabase/migrations/…_fix_messages.sql") +
     """<p class="small muted">A client-side <code>filter: 'recipient_id=eq.' + user.id</code> on the subscription saves bandwidth, but it is not security: the subscriber writes the filter.</p>""",
-    proof_tr=None, proof_note=COMING_LAB,
+    proof_tr=tr("a messages table switched on for Realtime · lab run, 27 Dec 2026", [
+        "{STEP:BEFORE}  select policy: to authenticated using (true)",
+        "~          alice     writes to bob",
+        "~          bob       receives the message",
+        "~          stranger  receives the message   {LEAK}",
+        "{STEP:FIX}     sender and recipient only",
+        "{STEP:PROVE}   alice     receives the message   {OK}",
+        "~          bob       receives the message   {OK}",
+        "~          stranger  receives nothing       {DENIED}",
+    ], '<span>Postgres 18, fake rows · Realtime’s delivery rules, not the Realtime server</span>'),
+    proof_note="""<p>The Lab rebuilds your database from <code>supabase/migrations</code> in a disposable Postgres with no network and gives two fake users and a fake stranger their own rows. Then, for every table in the <code>supabase_realtime</code> publication, it asks who would be sent another user's new row: a visitor, the signed-in stranger, the row's owner, and the other person the row names.</p>
+<p>It answers with the rules Supabase's own code uses. The table needs a primary key, the subscriber's role must be allowed to read that key, columns the role can't read are left out, and with row level security on, the subscriber must be able to select that row. We don't run the Realtime server. Instead we put the same rows through Supabase's published function for this decision (<code>realtime.apply_rls</code>, version of 7 Dec 2026) in 12 test databases, and our answers matched it in all 12.</p>
+<p>A table that names a recipient, or that shows personal columns, is reported as a problem. Any other table everyone can read may be a public feed, so it is reported as a question. After the fix the same test runs again. The fix fails if a stranger still receives the row, if the owner or the recipient stops receiving it, or if the table was simply taken out of Realtime.</p>
+<p>Limits: the Lab sees only what your migrations contain. A table switched on for Realtime in the dashboard isn't in them, so run query 1 above on your project. Delete events, tables outside <code>public</code>, and rules our fake rows don't meet (such as <code>status = 'live'</code>) aren't tested. Broadcast channels are covered by <a href="/findings/pl-045">PL-045</a>.</p>""",
     intended="""<p>A public feed or a live scoreboard: if the rows are meant to be public, so is their stream. The question is always the read policy.</p>""",
-    sevwhy="""<p>High: private data is delivered the moment it's created, with no query to notice. It needs a read-policy problem first, which carries its own severity; Realtime adds speed and silence.</p>""",
+    sevwhy="""<p>High: private data is delivered the moment it's created, with no query to notice. It is critical when a visitor can subscribe without an account. The cause is a read-policy problem, which carries its own severity; Realtime adds speed and silence.</p>""",
     study=None, lint=None,
     related=["PL-002", "PL-001", "PL-008"],
 ))
@@ -3085,11 +3094,11 @@ def nav(cur):
       <ul>
         {live}
       </ul>
-      <h2>Not tested yet · coming</h2>
+{coming and f"""      <h2>Not tested yet · coming</h2>
       <ul>
         {coming}
       </ul>
-      </details>
+"""}      </details>
     </nav>"""
 
 
@@ -3326,8 +3335,8 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
 FOUND_SHORT = {"PL-001": "RLS check · lab", "PL-002": "RLS check · lab", "PL-003": "RLS check · lab", "PL-004": "RLS check",
                "PL-005": "RLS check · lab", "PL-006": "RLS check", "PL-007": "RLS check", "PL-008": "RLS check · lab",
                "PL-010": "Key scan · code", "PL-011": "Key scan · history",
-               "PL-012": "RLS check · lab", "PL-013": "Lab · coming", "PL-014": "Lab · coming", "PL-015": "Lab · coming",
-               "PL-016": "Lab · coming", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
+               "PL-012": "RLS check · lab", "PL-013": "Lab", "PL-014": "RLS check · lab", "PL-015": "Lab",
+               "PL-016": "Lab", "PL-019": "Code · SQL + app code", "PL-009": "Key scan · code",
                "PL-017": "Code · functions", "PL-018": "Code · config", "PL-020": "Code · frontend", "PL-021": "Code · webhooks",
                "PL-022": "Code · functions", "PL-023": "Code · lockfile + OSV", "PL-024": "Code · frontend",
                "PL-025": "Code · Firebase rules", "PL-026": "Code · CORS headers", "PL-037": "Code · headers and AI prompts", "PL-038": "Code · SQL policies", "PL-039": "Code · login and SQL", "PL-041": "RLS check · lab", "PL-042": "Lab · Firebase emulator", "PL-043": "Code · API routes", "PL-044": "Code · CI workflows", "PL-045": "RLS check · Realtime policies", "PL-046": "Code · AI model names", "PL-047": "Code · webhook + SQL policies", "PL-048": "Code · Vite dev server", "PL-049": "RLS check · key columns",
@@ -3358,6 +3367,21 @@ def index_page():
     n_code = sum(1 for f in F if f["status"] == "live" and f["line"] == "code")
     n_posture = sum(1 for f in F if f["status"] == "live" and f["line"] == "live")
     n_coming = len(F) - n_live
+    coming_note = f"{n_coming} more {'is' if n_coming == 1 else 'are'} written up but not tested yet, and marked as coming. " if n_coming else ""
+    coming_chip = '\n          <button type="button" class="f-chipbtn" data-filter="coming" aria-pressed="false">Coming</button>' if n_coming else ""
+    status_filter = "" if not n_coming else f"""
+        <div class="f-fgroup" data-filter-group="status"><span class="f-flabel">Status</span>
+          <button type="button" class="f-chipbtn" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="f-chipbtn" data-filter="live" aria-pressed="false">Live</button>{coming_chip}
+        </div>"""
+    coming_group = "" if not n_coming else f"""
+      <div class="f-group f-group-coming">
+        <p class="lab">Coming · not tested yet</p>
+        <p class="small muted f-coming-note">Explained, with self-checks and fixes, but PatchLabs does not test for these yet. They won’t appear in a report until they ship.</p>
+        <div class="f-index">
+      {coming}
+        </div>
+      </div>"""
     lint_rows = "\n            ".join(
         f'<tr><th scope="row"><a href="/findings/{f["slug"]}">{f["id"]}</a></th><td>{esc(f["title"])}{" <span class=\"pill pending\">coming</span>" if f["status"] == "coming" else ""}</td><td class="mono">{esc(LINTS[f["id"]])}</td></tr>'
         for f in F if f["id"] in LINTS)
@@ -3374,7 +3398,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/research/1-in-4">Research</a></li><li aria-current="page">Findings</li></ol></nav>
       <p class="lab">Finding index</p>
       <h1>Every problem we test for, with the fix and the proof.</h1>
-      <p class="lede">{n_live} live checks with stable IDs: {n_lab} that PatchLabs Lab proves in a database rebuilt from your migrations, {n_code} that PatchLabs Code finds by reading your repo, and {n_posture} that Live posture reads from your public home page on a domain you verify. {n_coming} more are written up but not tested yet, and are marked as coming. Each page shows vulnerable code, a way to check your own project and the fix.</p>
+      <p class="lede">{n_live} live checks with stable IDs: {n_lab} that PatchLabs Lab proves in a database rebuilt from your migrations, {n_code} that PatchLabs Code finds by reading your repo, and {n_posture} that Live posture reads from your public home page on a domain you verify. {coming_note}Each page shows vulnerable code, a way to check your own project and the fix.</p>
       <div class="row mt-3"><a class="btn primary large" href="/#check">Check my app free</a><a class="btn secondary large" href="/learn">Read the guides</a></div>
     </div>
   </section>
@@ -3397,12 +3421,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
           <button type="button" class="f-chipbtn" data-filter="low" aria-pressed="false">Low</button>
           <button type="button" class="f-chipbtn" data-filter="info" aria-pressed="false">Info</button>
           <button type="button" class="f-chipbtn" data-filter="advisory" aria-pressed="false">Advisory</button>
-        </div>
-        <div class="f-fgroup" data-filter-group="status"><span class="f-flabel">Status</span>
-          <button type="button" class="f-chipbtn" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="f-chipbtn" data-filter="live" aria-pressed="false">Live</button>
-          <button type="button" class="f-chipbtn" data-filter="coming" aria-pressed="false">Coming</button>
-        </div>
+        </div>{status_filter}
         <p class="f-count" aria-live="polite"><span id="f-shown">{len(F)}</span> of {len(F)} shown</p>
       </div>
       <div class="f-group">
@@ -3422,14 +3441,7 @@ head: <link rel="stylesheet" href="/assets/pages/B-research.css"><link rel="styl
         <div class="f-index">
       {live}
         </div>
-      </div>
-      <div class="f-group f-group-coming">
-        <p class="lab">Coming · not tested yet</p>
-        <p class="small muted f-coming-note">Explained, with self-checks and fixes, but PatchLabs does not test for these yet. They won’t appear in a report until they ship.</p>
-        <div class="f-index">
-      {coming}
-        </div>
-      </div>
+      </div>{coming_group}
       <p class="f-empty muted" hidden>No findings match those filters.</p>
       <p class="small muted mt-3">IDs never change meaning and are never reused, so you can link to them from tickets and docs. Last reviewed {REVIEWED}.</p>
     </div>

@@ -11,7 +11,7 @@ findings: PL-016, PL-002, PL-001
 ---
 <h2 id="how">How Postgres Changes decides who gets what</h2>
 <p>Realtime’s “Postgres Changes” feature reads your database’s change stream and forwards changes to browsers subscribed to a table. Only tables in the <code>supabase_realtime</code> publication take part. Turning on Realtime for a table in the dashboard, or running <code>alter publication supabase_realtime add table …</code> in a migration, adds it.</p>
-<p>For a table with row level security on, Realtime checks each change against each subscriber before sending it, using the subscriber’s JWT and the table’s <code>SELECT</code> policies: if that user couldn’t read the row with a normal query, they don’t receive it. For a table with RLS off, there is nothing to check, and every subscriber gets every change.</p>
+<p>For a table with row level security on, Realtime checks each change against each subscriber before sending it, using the subscriber’s JWT and the table’s <code>SELECT</code> policies: if that user couldn’t read the row with a normal query, they don’t receive it. For a table with RLS off, there is nothing to check, and every subscriber gets every change. Two details from Supabase’s own code: a table without a primary key sends no inserts or updates, only an error, and columns the subscriber’s role isn’t allowed to read are left out.</p>
 <p>That is a good design, and it means the question “is my Realtime secure?” is really “is my read policy right?”.</p>
 
 <h2 id="leak">How private rows end up streaming</h2>
@@ -58,16 +58,19 @@ where schemaname = 'public' and cmd in ('SELECT', 'ALL')
 +   on public.messages for select to authenticated
 +   using ((select auth.uid()) in (sender_id, recipient_id));
 [[/CODE]]
-<p>Realtime picks up the new policy automatically: subscribers now receive only messages they are part of. If nothing in your app listens to a published table, remove it from the publication rather than leaving it streaming:</p>
+<p>Realtime picks up the new policy automatically: subscribers now receive only messages they are part of. If nothing in your app listens to a published table, remove it from the publication rather than leaving it streaming. Do both: unpublishing stops the stream, but a loose policy still lets strangers query the table.</p>
 [[CODE remove from Realtime]]
 alter publication supabase_realtime drop table public.audit_log;
 [[/CODE]]
+
+<h2 id="lab-test">Test it with three people, not one</h2>
+<p>The fix people get wrong is naming only the sender: strangers are out, but the recipient’s messages stop arriving too. Check three accounts: the sender and the recipient must receive the row, and a third user must not. Since 27 December 2026 <a href="/product/lab">PatchLabs Lab</a> does this for every table in the publication, before and after a fix (<a href="/findings/pl-016">PL-016</a>).</p>
 
 <h2 id="filters">Filters are for efficiency, not security</h2>
 <p>A subscription can carry a filter, such as <code>filter: 'recipient_id=eq.' + user.id</code>. Use it: it cuts the traffic each browser receives. But the subscriber writes the filter, so an attacker simply leaves it off. Only the policy is enforced by the server.</p>
 
 <h2 id="deletes">Delete events</h2>
-<p>Postgres can’t check a policy against a row that no longer exists, so delete events can’t be filtered per user and go to every subscriber of the table. When RLS is on, the old record in a delete event carries only the primary key, so what leaks is the fact that a row with that id was deleted. If even that matters, don’t subscribe to deletes on that table.</p>
+<p>Postgres can’t check a policy against a row that no longer exists, so delete events can’t be filtered per user and go to every subscriber of the table. When RLS is on, the old record in a delete event carries only the primary key, so what leaks is the fact that a row with that id was deleted. With RLS off and <code>replica identity full</code>, the whole deleted row is sent. If even that matters, don’t subscribe to deletes on that table.</p>
 
 <h2 id="broadcast">Broadcast and Presence</h2>
 <p>Realtime also has Broadcast (messages between clients) and Presence (who is online). These don’t go through your table policies. Channels are public by default; private channels are authorized with policies on the <code>realtime.messages</code> table. If you send anything personal over Broadcast, use private channels and write those policies.</p>
@@ -83,6 +86,7 @@ alter publication supabase_realtime drop table public.audit_log;
 <h2 id="sources">Sources</h2>
 <ul>
   <li><a href="https://supabase.com/docs/guides/realtime/postgres-changes">Supabase: Realtime Postgres Changes</a></li>
+  <li><a href="https://github.com/supabase/realtime/blob/main/lib/realtime/tenants/repo/migrations/20261207120000_fix_apply_rls_visibility_rescan.ex">Supabase Realtime source: the function that decides who receives a row</a> (read 27 Dec 2026)</li>
   <li><a href="https://supabase.com/docs/guides/realtime/authorization">Supabase: Realtime authorization</a></li>
   <li><a href="https://www.postgresql.org/docs/current/logical-replication-publication.html">PostgreSQL: publications</a></li>
 </ul>
