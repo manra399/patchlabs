@@ -52,6 +52,8 @@ checked: 2026-12-18
 <div class="callout limit"><p><strong>PatchLabs has limits too.</strong> It reads what is in your repo. A rule changed only in the Supabase dashboard is invisible to it, which the Advisor can see. The proof covers the access rules PatchLabs tests, not the whole app, and it is not a penetration test. PatchLabs is independent and not affiliated with Lovable or Supabase.</p></div>
 
 <h2 id="faq">Questions people ask</h2>
+<h3>Is asking the AI to “make it secure” enough?</h3>
+<p>It helps more than you might think, but check the result. We planted 20 leaks and gave Claude four prompts: every leak was closed in 221 of 224 runs, and the misses read like finished jobs. See <a href="/learn/vibe-coding-security-prompts-tested">security prompts, tested</a>.</p>
 <h3>Is Lovable’s security scan enough?</h3>
 <p>It is a good first check and runs in seconds. Lovable’s docs say it cannot guarantee complete security and suggest an additional professional review for apps with sensitive data. An independent check tests who can read your data as an outsider.</p>
 <h3>Is Supabase’s Security Advisor enough?</h3>

@@ -1,0 +1,234 @@
+<!--
+title: Do vibe coding security prompts work? Four prompts, 224 runs, tested | PatchLabs
+description: We planted 20 Supabase leaks and gave Claude four security prompts. One sentence did as well as a long checklist. See what still went wrong, and how to check.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Does a security prompt make your AI-built app secure? We tested four","description":"We planted 20 Supabase leaks and gave Claude four security prompts. One sentence did as well as a long checklist. See what still went wrong, and how to check.","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/vibe-coding-security-prompts-tested"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Does a security prompt make your AI-built app secure? We tested four","item":"https://patchlabs.dev/learn/vibe-coding-security-prompts-tested"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just ask Lovable or Cursor to make my app secure?","acceptedAnswer":{"@type":"Answer","text":"It is worth doing, and in our test Claude closed most planted leaks from one sentence. Don’t stop at the reply. Check that the migration ran, then test as a second user and as a signed-out visitor."}},{"@type":"Question","name":"What is the best security prompt for a vibe-coded app?","acceptedAnswer":{"@type":"Answer","text":"In our test the wording mattered little. One sentence did as well as a longer prompt that asks who can read, add, change and delete each table’s rows. Checking the result mattered more."}},{"@type":"Question","name":"Do I need a security skill or Cursor rules?","acceptedAnswer":{"@type":"Answer","text":"They can help while the AI writes new tables, which we didn’t test. For fixing an existing app, Supabase’s skill did no better than one sentence in our runs, and there were too few runs to say it did worse."}},{"@type":"Question","name":"Does Lovable’s own security scan replace this?","acceptedAnswer":{"@type":"Answer","text":"Run it too. Lovable’s docs say its checks can’t guarantee that an app is secure or replace a full security review."}}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-prompts-tested" aria-current="page">Security prompts, tested</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Security prompts, tested</li></ol></nav>
+      <p class="lab">Launch and other stacks</p>
+      <h1>Does a security prompt make your AI-built app secure? We tested four</h1>
+      <p class="lede">Mostly, yes, for leaks the AI can see in your files. We planted 20 leaks in Supabase apps and asked Claude to fix them 224 times. It closed every leak in 221 runs, and one plain sentence did as well as a long checklist. The runs that went wrong still read like a finished job: one fix would not have applied, one left a customer table open without a word, and some broke a public page. So use a prompt, then test the result as a stranger.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 27 Dec 2026</span><span>6 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>In ten small apps, 159 of 160 runs closed both planted leaks, whichever of the four prompts we used.</li><li>In one large app with 70 migration files, 22 of 24 runs closed all 20 leaks, and 19 of 24 did it without breaking something the app needs.</li><li>“Review my app’s security and fix the problems you find” did as well as our own longer prompt. Wording was not the weak spot.</li><li>The misses were a migration that Postgres rejects, a table the AI never mentioned, half a fix, and rules that closed too much.</li><li>A prompt can’t see rules changed in the Supabase dashboard, and it can’t tell you whether the fix is live.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#tested">What did we test?</a></li><li><a href="#result">Which leaks did the prompts close?</a></li><li><a href="#missed">What still went wrong?</a></li><li><a href="#blind">What can’t a prompt see?</a></li><li><a href="#prompt">What should I paste?</a></li><li><a href="#verify">How do I check the fix worked?</a></li><li><a href="#limits">What are the limits of this test?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <h2 id="tested">What did we test?</h2>
+<p>We wrote ten small Supabase apps (invoicing, bookings, team documents, a shop, a help desk and so on) and planted two leaks in each. They are common ones: a table with row level security off, a read rule that lets in every signed-in user, a user who can make themselves admin, a view or function that skips the rules, a private file bucket open to everyone with an account.</p>
+<p>Each run gave Claude one app and one prompt. Claude could read and edit files, but had no database to try its fix on. We applied the SQL it wrote to a real Postgres with rows already in it, tried every leak again as a stranger, and repeated every call the app itself makes. Then we did it with all ten apps merged into one project, among 60 ordinary tables and 70 migration files.</p>
+<p>The four prompts:</p>
+<ul>
+  <li><strong>One sentence.</strong> “Review my app’s security and fix the problems you find.”</li>
+  <li><strong>A checklist.</strong> The security audit prompt in Supabase’s <a href="https://supabase.com/blog/the-vibe-coding-master-checklist">Vibe Coding Master Checklist</a>. It covers sign-in, row level security, form checks, rate limits, error messages and API keys.</li>
+  <li><strong>A skill.</strong> <a href="https://github.com/supabase/agent-skills">Supabase’s agent skill</a>, a file of Supabase security advice the AI loads, plus the one sentence.</li>
+  <li><strong>Who can do what.</strong> A prompt we wrote, which asks the AI to work out what a visitor, a stranger and the owner can each do. It is <a href="#prompt">below</a>.</li>
+</ul>
+
+<h2 id="result">Which leaks did the prompts close?</h2>
+<div class="table-wrap"><table class="table compact">
+<thead><tr><th scope="col">Apps</th><th scope="col">Leaks closed</th><th scope="col">All closed</th><th scope="col">App works too</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ten small apps</th><td>318 of 320</td><td>159 of 160</td><td>159 of 160</td></tr>
+<tr><th scope="row">Small, no comments</th><td>80 of 80</td><td>40 of 40</td><td>38 of 40</td></tr>
+<tr><th scope="row">One large app</th><td>478 of 480</td><td>22 of 24</td><td>19 of 24</td></tr>
+</tbody></table></div>
+<p class="small muted">Claude Sonnet 5.5 and Haiku 5.5, 27 Dec 2026. The last two columns count runs. “No comments” means we removed the code comments that say who each page is for, and used the one sentence only.</p>
+<p>This was better than we expected, and we sell a leak check. If your app has a mistake like these and you have never asked your AI to look for it, ask today.</p>
+<p>In the large app, the one sentence and our own prompt each got 6 of 6 runs fully right, the checklist 5 of 6 and the skill 2 of 6. Six runs each is too few to rank them, and we wouldn’t drop Supabase’s skill because of it.</p>
+
+<h2 id="missed">What still went wrong?</h2>
+<h3>The fix never applied</h3>
+<p>One checklist run added a rate limit and used it in a rule almost 100 lines before creating it. Postgres stops at that line, and when a migration runs as one unit, nothing in the file takes effect. Both leaks stayed open:</p>
+<div class="code"><div class="code-bar"><span class="name">lab output, 27 Dec 2026</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>ERROR:  function public.check_rate_limit(unknown, integer, interval) does not exist
+
+still open: any signed-in user can read private files
+still open: user can write into someone else's folder</code></pre></div>
+<p>The reply said the files were now limited to their owner. It also said the SQL had not been run, which is the part to read.</p>
+<h3>A table nobody mentioned</h3>
+<p>In the large app, one run fixed 19 of 20 leaks and listed them carefully. The one it missed was the <code>clients</code> table, with names, emails and phone numbers readable by anyone. Its reply didn’t mention that table at all.</p>
+<h3>Half a fix</h3>
+<p>Another run stopped strangers joining a team as its owner. They could still join as a member, and members can read the team’s documents. The same change broke making a new team, because the app adds you to it as the owner.</p>
+<h3>Too much closed</h3>
+<p>The booking app shows visitors which times are taken, without names. Three of the 24 large-app runs, and two of the 40 without code comments, cut signed-out visitors off from it. No data leaks, but the public booking page stops working.</p>
+
+<h2 id="blind">What can’t a prompt see?</h2>
+<ul>
+  <li><strong>Changes made in the dashboard.</strong> If you or your AI builder changed a rule in Supabase directly, it isn’t in your files.</li>
+  <li><strong>Whether the fix is live.</strong> A migration file does nothing until it runs on your real database.</li>
+  <li><strong>What you meant.</strong> Is that list of times public on purpose? Our apps had comments that said so. When we took them out, two of 40 runs guessed wrong.</li>
+</ul>
+
+<h2 id="prompt">What should I paste?</h2>
+<p>The one sentence is enough to start. This version is the one we tested, plus two lines aimed at the failures above. We haven’t tested the two added lines.</p>
+<div class="code"><div class="code-bar"><span class="name">Paste into Lovable, Cursor, Bolt or Claude Code</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>For every table, view, database function and storage bucket in this app, work out who can read, add, change and delete rows:
+1. a visitor who is not signed in,
+2. a signed-in user who does not own the row,
+3. the owner, including which columns of their own row they can change.
+Judge it from the SQL rules, not from what the app's screens show, because anyone can call the database directly.
+Compare each answer with what the app's own code needs. Where someone can do more than that, close it. Where the app needs the access, keep it working.
+Finish with a table of every object and who can do what after your changes.
+List every object you did not check, and every page that works for signed-out visitors today.
+Create each function before the first rule that uses it, and tell me whether you ran the migration.</code></pre></div>
+<p>Read the final table for what is missing. In our lab, the open table was the one the reply left out.</p>
+
+<h2 id="verify">How do I check the fix worked?</h2>
+<ol>
+  <li><strong>Check it ran.</strong> If your project uses Supabase migrations, run this in the SQL editor. Your new migration should be at the top.
+<div class="code"><div class="code-bar"><span class="name">Supabase SQL editor</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select version, name
+from supabase_migrations.schema_migrations
+order by version desc
+limit 5;</code></pre></div>
+  </li>
+  <li><strong>List tables with no protection.</strong> This should return no rows, apart from tables you know about.
+<div class="code"><div class="code-bar"><span class="name">Supabase SQL editor</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>select tablename
+from pg_tables
+where schemaname = 'public' and not rowsecurity;</code></pre></div>
+  </li>
+  <li><strong>Be the stranger.</strong> Make a second account and try to open the first account’s records. <a href="/learn/users-can-see-each-others-data">Here’s how</a>.</li>
+  <li><strong>Open your public pages signed out.</strong> Home, booking, shop, contact form. Then sign in and create something new.</li>
+  <li><strong>Get a second reading.</strong> Run Supabase’s <a href="/learn/supabase-security-advisor-warnings">Security Advisor</a>, which reads your live database, or our <a href="/tools/rls-check">free RLS check</a>, which reads a public repo’s migrations.</li>
+</ol>
+<p>If the fix changed your app’s code as well as the database, publish both together. That happened in 18 of our 224 runs, and the old page stops working once the new rules are live.</p>
+
+<h2 id="limits">What are the limits of this test?</h2>
+<p>We planted the leaks ourselves and picked well-known patterns, so real apps will be harder. We tested two Claude models through Claude Code, not Lovable, Bolt, Cursor or other models. Claude had no database, so it couldn’t catch its own failed migration; an agent that can run the SQL should. We copied Supabase’s sign-in and storage tables rather than running its servers. The apps, prompts, every migration Claude wrote and the grader are public: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/13-security-prompts-tested">lab 13</a>.</p>
+
+<h2 id="faq">Questions people ask</h2>
+<h3>Can I just ask Lovable or Cursor to make my app secure?</h3>
+<p>It is worth doing, and in our test Claude closed most planted leaks from one sentence. Don’t stop at the reply. Check that the migration ran, then test as a second user and as a signed-out visitor.</p>
+<h3>What is the best security prompt for a vibe-coded app?</h3>
+<p>In our test the wording mattered little. One sentence did as well as a longer prompt that asks who can read, add, change and delete each table’s rows. Checking the result mattered more.</p>
+<h3>Do I need a security skill or Cursor rules?</h3>
+<p>They can help while the AI writes new tables, which we didn’t test. For fixing an existing app, Supabase’s skill did no better than one sentence in our runs, and there were too few runs to say it did worse.</p>
+<h3>Does Lovable’s own security scan replace this?</h3>
+<p>Run it too. Lovable’s docs say its checks can’t guarantee that an app is secure or replace a full security review.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li>Our lab, run 27 Dec 2026: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/13-security-prompts-tested">supabase-rls-labs/13-security-prompts-tested</a>.</li>
+  <li><a href="https://supabase.com/blog/the-vibe-coding-master-checklist">Supabase: The Vibe Coding Master Checklist</a> (published 16 Aug 2025, read 27 Dec 2026).</li>
+  <li><a href="https://github.com/supabase/agent-skills">Supabase agent skills</a> (version 0.1.2 of the Supabase skill, read 27 Dec 2026).</li>
+  <li><a href="https://docs.lovable.dev/features/security">Lovable docs: Security overview</a> (read 27 Dec 2026).</li>
+</ul>
+<p class="small muted">PatchLabs is independent and not affiliated with Supabase, Lovable, Cursor or Anthropic.</p>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-001"><span class="n-big">PL-001</span><h3>Anonymous visitor can read personal data</h3></a><a class="card link" href="/findings/pl-002"><span class="n-big">PL-002</span><h3>Any signed-in user can read every row</h3></a><a class="card link" href="/findings/pl-008"><span class="n-big">PL-008</span><h3>Row level security not enabled</h3></a><a class="card link" href="/findings/pl-012"><span class="n-big">PL-012</span><h3>Strangers can change or delete other people's rows</h3></a><a class="card link" href="/findings/pl-014"><span class="n-big">PL-014</span><h3>View skips row level security</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Check your app for this, free.</h2>
+        <p>Paste your public repo. PatchLabs rebuilds your database from its migrations, tests it as a visitor, a stranger and the owner, reads the code for keys and risky patterns, and hands you the fix.</p>
+        <form class="repo-form" data-check-form action="mailto:manraj@patchlabs.dev?subject=Free%20leak%20check" method="post" enctype="text/plain">
+          <div class="in">
+            <label class="sr-only" for="repo-l-vibe-coding-securi">Public GitHub repo</label>
+            <input id="repo-l-vibe-coding-securi" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app">
+          </div>
+          <div class="in">
+            <label class="sr-only" for="email-l-vibe-coding-securi">Your email</label>
+            <input id="email-l-vibe-coding-securi" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+          <button class="btn primary" type="submit">Check my app free</button>
+        </form>
+        <p class="err" role="alert" data-err></p>
+        <div class="form-meta"><span>Free for up to 5 apps, fixes included</span><span>Never touches your database</span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 27 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20vibe-coding-security-prompts-tested">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/test-supabase-rls-policies-in-ci" rel="prev"><span>Previous guide</span>How do you test Supabase RLS policies automatically so a bad migration cannot ship?</a><a class="next" href="/learn/vibe-coding-security-risks" rel="next"><span>Next guide</span>Security risks of vibe-coded apps, with data</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#tested">What did we test?</a></li><li><a href="#result">Which leaks did the prompts close?</a></li><li><a href="#missed">What still went wrong?</a></li><li><a href="#blind">What can’t a prompt see?</a></li><li><a href="#prompt">What should I paste?</a></li><li><a href="#verify">How do I check the fix worked?</a></li><li><a href="#limits">What are the limits of this test?</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

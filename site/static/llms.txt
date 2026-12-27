@@ -180,6 +180,7 @@ Each free check also answers a GET request, no account, key or CAPTCHA. Add form
 - [Lovable Payments: can a signed-in user give themselves the paid plan? Paid state the payments-webhook writes, users who can write it too, the fix (lab, Postgres 17 and 18; 54 public repos read)](https://patchlabs.dev/learn/lovable-payments-paid-access)
 - [Local MCP servers and DNS rebinding: which servers a web page can call through 127.0.0.1, Python and TypeScript SDK defaults, one curl check and the Host/Origin fix (lab, mcp 2.3.0, SDK 1.32.2)](https://patchlabs.dev/learn/mcp-server-dns-rebinding)
 - [Prompt injection in AI security reviews: a planted AGENTS.md note made an AI reviewer skip a real Supabase leak in 5 of 5 runs; SQL comments and headers did not; static rules unaffected (lab, 40 runs)](https://patchlabs.dev/learn/prompt-injection-ai-security-review)
+- [Do vibe coding security prompts work? Four prompts, 20 planted Supabase leaks, 224 runs on Claude: one sentence closed as many as a checklist; misses were a migration that failed to apply, an unmentioned open table and broken public pages (lab, 27 Dec 2026)](https://patchlabs.dev/learn/vibe-coding-security-prompts-tested)
 
 ## Free tools
 
