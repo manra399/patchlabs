@@ -135,6 +135,18 @@ def test_endpoint_cache_per_commit(client):
     assert d["cached"] is False and d["commit"] == "b" * 40
 
 
+def test_cached_results_are_deleted_not_just_ignored(client):
+    import core
+    setup_repo({"001.sql": LEAKY})
+    client.post("/tools/rls-check", json={"repo": "acme/shop"})
+    with core.pool.connection() as c:
+        core.cache_purge(c)
+        assert c.execute("SELECT count(*) AS n FROM rls_cache").fetchone()["n"] == 1  # still fresh
+        c.execute("UPDATE rls_cache SET created_at = now() - interval '11 minutes'")
+        core.cache_purge(c)
+        assert c.execute("SELECT count(*) AS n FROM rls_cache").fetchone()["n"] == 0
+
+
 def test_endpoint_limits(client, monkeypatch):
     monkeypatch.setattr(rls, "MAX_FILES", 60)
     setup_repo({f"{i:03}.sql": f"create table t{i} (id int);" for i in range(70)})

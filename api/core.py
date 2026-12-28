@@ -88,7 +88,8 @@ _mem_cache = {}  # (repo, sha) -> (time, result)
 
 
 def tool_gate(c, tool, iph, repo, limit):
-    """Count a free-tool run and refuse past `limit` per network per hour (tool_runs table, or memory in no-database mode)."""
+    """Count a free-tool run and refuse past `limit` per network per hour (tool_runs table, or memory in no-database mode).
+    `repo` is None for the tools that load a site: we don't keep which address was checked."""
     msg = f"That's {limit} checks this hour from your network. Try again later."
     if isinstance(c, NoDB):
         now = time.time()
@@ -105,6 +106,13 @@ def tool_gate(c, tool, iph, repo, limit):
         raise HTTPException(429, msg)
     c.execute("INSERT INTO tool_runs (tool, ip_hash, repo) VALUES (%s, %s, %s)", (tool, iph, repo))
     c.commit()  # the request counts even if the work below fails
+
+
+CACHE_KEEP_MINUTES = 10  # the privacy policy says results are cached for 10 minutes, so older rows are deleted, not just ignored
+
+
+def cache_purge(c):
+    c.execute("DELETE FROM rls_cache WHERE created_at < now() - make_interval(mins => %s)", (CACHE_KEEP_MINUTES,))
 
 
 def cache_get(c, repo, sha, minutes):
@@ -125,7 +133,7 @@ def cache_put(c, repo, sha, result):
             _mem_cache[(repo, sha)] = (time.time(), result)
         return
     from psycopg.types.json import Jsonb
-    c.execute("DELETE FROM rls_cache WHERE created_at < now() - interval '1 day'")
+    cache_purge(c)
     c.execute("INSERT INTO rls_cache (repo, sha, result) VALUES (%s, %s, %s) ON CONFLICT (repo, sha) DO UPDATE "
               "SET result = EXCLUDED.result, created_at = now()", (repo, sha, Jsonb(result)))
 

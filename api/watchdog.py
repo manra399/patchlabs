@@ -6,7 +6,7 @@ One email per stall per ALERT_GAP, shared across API replicas through the kv tab
 """
 import os, threading
 
-from core import FOUNDER_EMAIL, SITE_URL, mail, pool
+from core import FOUNDER_EMAIL, SITE_URL, cache_purge, mail, pool
 
 STALE_MIN = int(os.environ.get("WATCHDOG_STALE_MIN", "20"))      # heartbeat older than this counts as a stopped worker
 ALERT_GAP_MIN = int(os.environ.get("WATCHDOG_ALERT_GAP_MIN", "180"))
@@ -42,6 +42,7 @@ def start_loop(every):
         while not _stop.wait(every):
             try:
                 with pool.connection() as c:
+                    cache_purge(c)
                     check_once(c)
             except Exception as e:
                 print(f"watchdog: {e!r}", flush=True)

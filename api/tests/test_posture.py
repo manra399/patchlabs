@@ -384,7 +384,7 @@ def test_headers_tool(client, net):
     g = r.json()
     assert g["url"] == "https://shop.example.com" and g["grade"] == "C" and "id" not in g and g["checked_at"]
     assert net["calls"][:2] == ["http://shop.example.com/", "https://shop.example.com/"]  # the home page only
-    assert sql("SELECT tool, repo FROM tool_runs")[0] == {"tool": "headers-check", "repo": "shop.example.com"}
+    assert sql("SELECT tool, repo FROM tool_runs")[0] == {"tool": "headers-check", "repo": None}  # the address is not kept
     assert client.post("/tools/headers-check", json={"url": "https://localhost"}).status_code == 422
     r = client.post("/tools/headers-check", json={"url": "https://down.example.com"})
     assert r.status_code == 502 and r.json()["detail"]

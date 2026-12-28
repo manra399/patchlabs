@@ -661,7 +661,7 @@ def run_headers_check(c, url, request):
     except ValueError as e:
         raise bad_url(e)
     iph = ip_hash(request)
-    core.tool_gate(c, "headers-check", iph, urlsplit(site).hostname, TOOL_PER_IP_PER_HOUR)  # counts even if loading the page fails
+    core.tool_gate(c, "headers-check", iph, None, TOOL_PER_IP_PER_HOUR)  # counts even if loading the page fails
     try:
         return inspect(site)
     except Unreachable as e:

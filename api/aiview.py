@@ -266,7 +266,7 @@ def run_ai_view(c, url, request):
     except ValueError as e:
         raise HTTPException(422, str(e))
     iph = ip_hash(request)
-    core.tool_gate(c, TOOL, iph, urlsplit(site).hostname, PER_IP_PER_HOUR)
+    core.tool_gate(c, TOOL, iph, None, PER_IP_PER_HOUR)
     try:
         return inspect(site)
     except posture.Unreachable as e:

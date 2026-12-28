@@ -729,7 +729,7 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 </tbody></table></div>
 </div></section>
 <section class="ep" aria-labelledby="post-tools-headers-check"><header><h3 id="post-tools-headers-check"><span class="method post">POST</span> <code>/tools/headers-check</code></h3><span class="auth">No auth</span></header><div class="body">
-<p>The Live posture check for any public address: one plain <code>http://</code> request, one <code>https://</code> load of the home page (at most 5 redirects) and its TLS handshake. Returns the posture result (as above, without <code>id</code> or <code>trigger</code>). Nothing is stored except the host name and a hashed network address for the hourly limit.</p>
+<p>The Live posture check for any public address: one plain <code>http://</code> request, one <code>https://</code> load of the home page (at most 5 redirects) and its TLS handshake. Returns the posture result (as above, without <code>id</code> or <code>trigger</code>). Nothing is stored except a hashed network address for the hourly limit.</p>
 <p class="small muted mb-1">Body</p><dl class="fields">
 <dt>url <i>string</i></dt><dd>An <code>https://</code> or <code>http://</code> address with a public host name. Any path is dropped: the home page is what’s checked.</dd>
 </dl>
