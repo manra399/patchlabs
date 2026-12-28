@@ -217,6 +217,7 @@
         does_not_apply: ['The migration does not apply.', 'leak', 'does not apply'],
         leaves_leaks: ['It applies, but data is still open.', 'leak', 'still open'],
         breaks_app: ['The leaks we found are closed, but part of the app stops working.', 'pending', 'breaks a call'],
+        no_leak_seen: ['It applies and your app’s calls keep working. We saw no leak before it, so we can’t say it fixed one.', 'pending', 'no leak seen'],
         no_fix: ['There is no new migration in this pull request.', 'pending', 'nothing to test'] }[v] || ['The answer is below.', 'pending', 'done'];
       b.innerHTML = '<div class="panel"><div class="row between"><p class="lab mb-0">Fix check</p><span class="row"><span class="pill ' + said[1] + '">' + said[2] + '</span>' + PL.printButton('btn small ghost') + '</span></div><h2 class="mt-2">' + said[0] + '</h2>' +
         '<p class="muted mb-0">Pull request <a href="https://github.com/' + esc(c.repo) + '/pull/' + Number(c.pr) + '" rel="noopener">' + Number(c.pr) + '</a>, tested in our lab. We never touched your live app.</p></div>' +

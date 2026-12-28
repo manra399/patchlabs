@@ -63,12 +63,12 @@ def run_fix_check(check):
     if not m:
         return {"status": "failed", "error": (p.stderr or p.stdout)[-2000:]}
     res = json.load(open(os.path.join(m.group(1), "fix_check.json")))
-    keep = ("verdict", "applies", "error", "failed_file", "new_files", "edited_old_files", "still_open", "opened", "closed",
+    keep = ("verdict", "applies", "error", "failed_file", "new_files", "edited_old_files", "still_open", "opened", "closed", "read_still", "read_new",
             "calls_tried", "head", "base")
     if res["verdict"] == "not_checked":
         return {"status": "failed", "error": res["why"]}
     # "done" means the test ran; the verdict says how the fix did
-    return {"status": "no_leaks" if res["verdict"] == "passed" else "done", "report_md": read(os.path.join(m.group(1), "report.md")),
+    return {"status": "no_leaks" if res["verdict"] in ("passed", "no_leak_seen") else "done", "report_md": read(os.path.join(m.group(1), "report.md")),
             "summary": {"fix_check": {k: res[k] for k in keep if k in res}, "run_dir": m.group(1)}, "cost_usd": 0}
 
 

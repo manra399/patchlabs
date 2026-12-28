@@ -268,6 +268,7 @@ FIX_HEADLINE = {"passed": "It applies, closes what we found and keeps the app's 
                 "does_not_apply": "The migration does not apply, so nothing in the failing file takes effect.",
                 "leaves_leaks": "It applies, but some data is still open.",
                 "breaks_app": "The leaks we found are closed, but part of the app stops working.",
+                "no_leak_seen": "It applies and the app's calls keep working, but we saw no leak before it, so we can't say it fixed one.",
                 "no_fix": "It has no new migration for us to test."}
 
 
