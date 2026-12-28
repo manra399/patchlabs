@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-27T23:40:00Z</updated>
+  <updated>2026-12-28T05:45:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Paste a pull request, and see if your AI’s fix worked</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-28-fix-check"/>
+    <id>https://patchlabs.dev/changelog#dec-28-fix-check</id>
+    <updated>2026-12-28T05:45:00Z</updated>
+    <summary>The free check now takes a pull request link. The Lab builds the database before and after it and says whether the migration applies, what is still open, what it closed that the app uses, and whether the code still matches. Public repos with Supabase migrations.</summary>
+  </entry>
   <entry>
     <title>Guide: do vibe coding security prompts work? Four prompts, 224 runs</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-27-security-prompts"/>

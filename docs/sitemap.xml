@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://patchlabs.dev/</loc><lastmod>2026-12-28T05:27:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/about</loc><lastmod>2026-12-02T11:15:12Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-28T05:27:25Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-28T05:38:15+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/0security</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/aikido</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
@@ -180,7 +180,7 @@
   <url><loc>https://patchlabs.dev/pricing</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/code</loc><lastmod>2026-12-26T05:35:07Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/product/fix</loc><lastmod>2026-12-28T05:33:42+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/product/fix</loc><lastmod>2026-12-28T05:34:28Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/lab</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/live-posture</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/watch</loc><lastmod>2026-12-16T14:51:47Z</lastmod></url>
