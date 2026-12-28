@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-28T12:00:00Z</updated>
+  <updated>2026-12-28T18:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>The fix check tells you if people lose their own files, and calls fewer things a leak</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-28-own-files"/>
+    <id>https://patchlabs.dev/changelog#dec-28-own-files</id>
+    <updated>2026-12-28T18:00:00Z</updated>
+    <summary>The Lab tries a signed-in user's own files before and after a fix. We also read the SQL behind 56 results from public apps we had never used: 46 were right, and the other 10 no longer count as leaks. We picked the apps ourselves, so this is not a rate for apps in general.</summary>
+  </entry>
   <entry>
     <title>The fix check now tries what it used to only read</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-28-more-attempts"/>
