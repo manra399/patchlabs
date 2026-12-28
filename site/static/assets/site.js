@@ -207,7 +207,8 @@
   $$('form[data-check-form]').forEach(function (f) {
     // weekly watch (api/watch.py): the finished check is re-run every week and changes are emailed; ticked by default, one-click stop in every email
     var watchBox = f.parentNode.querySelector('.watch-opt input');
-    if (!watchBox) {
+    var once = f.hasAttribute('data-once');  // a pull request is checked once: nothing to re-check weekly
+    if (!watchBox && !once) {
       var opt = d.createElement('label'); opt.className = 'watch-opt';
       watchBox = d.createElement('input'); watchBox.type = 'checkbox'; watchBox.checked = true; watchBox.name = 'watch';
       opt.append(watchBox, ' Re-check it every week and email me what changes (free, stop any time)');
@@ -233,7 +234,7 @@
       var label = btn.innerHTML;
       btn.disabled = true; btn.textContent = 'Starting…'; if (errEl) errEl.textContent = '';
       try {
-        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef() || (found.value ? 'said-' + found.value : undefined), watch: !!watchBox.checked } });
+        var r = await window.api('/checks', { method: 'POST', body: { repo: f.repo.value.trim(), email: f.email.value.trim(), ref: window.plRef() || (found.value ? 'said-' + found.value : undefined), watch: !once && !!watchBox.checked } });
         location.href = '/check?id=' + encodeURIComponent(r.id);
       } catch (x) {
         if (errEl) errEl.textContent = x.message; else window.toast(x.message, 'err');

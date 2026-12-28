@@ -301,6 +301,7 @@ where schemaname = 'public' and not rowsecurity;</code></pre></div>
   <li><strong>Be the stranger.</strong> Make a second account and try to open the first account’s records. <a href="/learn/users-can-see-each-others-data">Here’s how</a>.</li>
   <li><strong>Open your public pages signed out.</strong> Home, booking, shop, contact form. Then sign in and create something new.</li>
   <li><strong>Get a second reading.</strong> Run Supabase’s <a href="/learn/supabase-security-advisor-warnings">Security Advisor</a>, which reads your live database, or our <a href="/tools/rls-check">free RLS check</a>, which reads a public repo’s migrations.</li>
+  <li><strong>Have the fix tested.</strong> If the fix is a pull request on a public repo, <a href="/product/fix#ai-fix">paste its link</a>. We run it in our lab and say if it applies, what is still open and which of your app’s calls stop working. Free.</li>
 </ol>
 <p>If the fix changed your app’s code as well as the database, publish both together. That happened in 18 of our 224 runs, and the old page stops working once the new rules are live.</p>
 

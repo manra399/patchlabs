@@ -53,7 +53,28 @@ def read(path):
     return open(path).read() if os.path.exists(path) else None
 
 
+def run_fix_check(check):
+    """A pull request: test the fix someone else wrote (fix_pr.py beside run.py). No model, so no cost."""
+    url = f"https://github.com/{check['repo']}/pull/{int(check['pr'])}"
+    log(f"checking the fix in {url} ({check['id']})")
+    p = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(PIPELINE)), "fix_pr.py"), url],
+                       capture_output=True, text=True, timeout=3600)
+    m = re.search(r"done: (\S+)/report\.md", p.stdout)
+    if not m:
+        return {"status": "failed", "error": (p.stderr or p.stdout)[-2000:]}
+    res = json.load(open(os.path.join(m.group(1), "fix_check.json")))
+    keep = ("verdict", "applies", "error", "failed_file", "new_files", "edited_old_files", "still_open", "opened", "closed",
+            "calls_tried", "head", "base")
+    if res["verdict"] == "not_checked":
+        return {"status": "failed", "error": res["why"]}
+    # "done" means the test ran; the verdict says how the fix did
+    return {"status": "no_leaks" if res["verdict"] == "passed" else "done", "report_md": read(os.path.join(m.group(1), "report.md")),
+            "summary": {"fix_check": {k: res[k] for k in keep if k in res}, "run_dir": m.group(1)}, "cost_usd": 0}
+
+
 def run_check(check):
+    if check.get("pr"):
+        return run_fix_check(check)
     repo = check["repo"]
     log(f"checking {repo} ({check['id']})")
     p = subprocess.run([sys.executable, PIPELINE, f"https://github.com/{repo}"], capture_output=True, text=True, timeout=3 * 3600)

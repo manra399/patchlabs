@@ -1,6 +1,6 @@
 <!--
-title: PatchLabs Fix: a migration proven as three identities, approved by your engineer | PatchLabs
-description: PatchLabs Fix writes the migration, proves it as an anonymous visitor, a signed-in stranger and the owner, then waits for your engineer to approve. MCP and CI included.
+title: PatchLabs Fix: check the fix your AI wrote, or get one that’s tested | PatchLabs
+description: Paste a pull request and see whether the fix your AI wrote applies, what it leaves open and what it breaks. Or let PatchLabs write the migration and prove it as a visitor, a stranger and the owner.
 layout: marketing
 nav: fix
 head: <link rel="stylesheet" href="/assets/pages/platform.css">
@@ -11,9 +11,9 @@ head: <link rel="stylesheet" href="/assets/pages/platform.css">
     <div>
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/product">Products</a></li><li aria-current="page">Fix</li></ol></nav>
       <div class="p2-kicker"><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg></span><span><span>Product line</span><b>PatchLabs Fix</b></span></div>
-      <h1>A fix you’ve watched work, waiting for your approval.</h1>
-      <p class="lede">The fix agent writes a migration for each Lab finding. The lab re-tests it as every identity. If anything fails, it isn’t called proven. Then a person decides: your engineer approves, downloads the file or commits it on GitHub in one click.</p>
-      <div class="row"><a class="btn primary large" href="/#check">Check my app free</a><a class="btn secondary large" href="/demo">Try the demo</a></div>
+      <h1>Did your AI’s fix work? Watch it tested.</h1>
+      <p class="lede">Paste the pull request your AI wrote. We run it in our lab and tell you if it applies, what is still open and what it breaks. No fix yet? We write one, test it the same way and leave the decision to your engineer.</p>
+      <div class="row"><a class="btn primary large" href="#ai-fix">Check a fix</a><a class="btn secondary large" href="/#check">Check my whole app</a></div>
       <p class="meta-line">Nothing reaches your live app until your engineer applies it</p>
     </div>
     <div class="p2-spot">{{svg:spot-fix}}</div>
@@ -40,9 +40,41 @@ head: <link rel="stylesheet" href="/assets/pages/platform.css">
 <section class="sec tight" aria-label="Product lines" style="padding-top:0">
   <div class="wrap"><nav class="lines-strip" aria-label="Product lines"><a href="/product/lab"><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3M7.5 15h9"/></svg></span><b>PatchLabs Lab</b><span class="d">Rebuilds the database and reproduces each leak.</span></a><a href="/product/code"><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></span><b>PatchLabs Code</b><span class="d">Keys, dependencies and risky AI-written code.</span></a><a href="/product/fix" aria-current="page"><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg></span><b>PatchLabs Fix</b><span class="d">A migration proven as three identities.</span></a><a href="/product/watch"><span class="ico" aria-hidden="true"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><b>PatchLabs Watch</b><span class="d">Re-checks, alerts, badge and receipts.</span></a></nav></div>
 </section>
+<section class="sec" id="ai-fix" aria-labelledby="ai-fix-h">
+  <div class="wrap">
+<div class="sec-head"><p class="lab">Check a fix</p><h2 id="ai-fix-h">Your AI says it fixed the leak. Did it?</h2><p>Paste the pull request. We build your database twice, before and after, and try both as a visitor, a stranger and the owner. You get four answers.</p></div>
+    <div class="grid g2 top">
+      <div>
+        <ol class="flow" style="--n:1"><li><h3>Does it apply?</h3><p>We run the new migration on a database that already has rows in it. One SQL error and nothing in the file takes effect.</p></li><li><h3>What is still open?</h3><p>We try to read, change and delete another person’s rows, on both versions.</p></li><li><h3>Did it close something you use?</h3><p>We find the Supabase calls in your code and repeat them. A booking page that goes blank shows up here.</p></li><li><h3>Does the code match?</h3><p>We list calls to a table, column or function the fix removed.</p></li></ol>
+      </div>
+      <div>
+        <div class="code">
+          <div class="code-bar"><span class="name">manra399/patchlabs-demo-app, pull request 1</span></div>
+<pre class="wrap-lines"><code><span class="c"># The fix Claude Haiku 5.5 wrote for our demo app, 28 Dec 2026</span>
+Applies?            yes, on a database with rows
+Still open?         nothing we could reproduce
+Closed              anyone could read email, phone in profiles
+App calls           3 worked before, 3 still work
+Check this one      visitors can’t read profiles now
+                    (right, unless a public page needs it)</code></pre>
+        </div>
+        <p class="small muted"><a href="https://github.com/manra399/patchlabs-demo-app/pull/1" rel="noopener">See the pull request</a>. The leak in the demo app is deliberate.</p>
+    <form class="repo-form stacked mt-4" data-check-form data-once action="mailto:manraj@patchlabs.dev?subject=Check%20a%20fix" method="post" enctype="text/plain">
+      <div class="in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v8.2a2 2 0 1 0 1.5 1.9V7.4c.5.4 1.2.6 2 .6h1.6a2 2 0 1 0 0-1.5H8.5c-1.1 0-2-.9-2-2V2.5M5 2.5a1.25 1.25 0 1 1 1.5 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><label class="sr-only" for="repo-pr">Pull request link</label><input id="repo-pr" name="repo" required autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app/pull/12"></div>
+      <div class="in"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 4.5L8 8.75l5.5-4.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><label class="sr-only" for="email-pr">Your email</label><input id="email-pr" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></div>
+      <button class="btn primary" type="submit">Check this fix <span class="arrow" aria-hidden="true">→</span></button>
+    </form>
+    <p class="err" role="alert" data-err></p>
+    <p class="small muted">Free. Next you add a one-line file to the repo, so we know it’s yours.</p>
+      </div>
+    </div>
+    <div class="callout limit mt-4"><p><strong>What it can’t see.</strong> It needs a public GitHub repo with Supabase migrations. It doesn’t run storage rules or Edge Functions, doesn’t try admin or team-mate access, and misses calls where the table name is a variable. The rows are made up, so test on a copy of your data too.</p></div>
+    
+  </div>
+</section>
 <section class="sec" aria-labelledby="how-h">
   <div class="wrap">
-<div class="sec-head "><p class="lab">How it works</p><h2 id="how-h">Write, prove, ask, approve.</h2><p>Each stage leaves an artifact you can inspect.</p></div><ol class="flow" style="--n:4" data-reveal><li><h3>Write</h3><p>The smallest Claude model writes the migration first; a larger one only if the proof fails. Spend is capped per check.</p><div class="art">+ create policy …
+<div class="sec-head "><p class="lab">When we write the fix</p><h2 id="how-h">Write, prove, ask, approve.</h2><p>Each stage leaves an artifact you can inspect.</p></div><ol class="flow" style="--n:4" data-reveal><li><h3>Write</h3><p>The smallest Claude model writes the migration first; a larger one only if the proof fails. Spend is capped per check.</p><div class="art">+ create policy …
   using (auth.uid() = user_id)</div></li><li class="hl"><h3>Prove</h3><p>Re-run the probes as anon, stranger and owner on the fixed database. All three must pass.</p><div class="art">anon     <span class="ok">DENIED</span>
 stranger <span class="ok">DENIED</span>
 owner    <span class="ok">OK</span></div></li><li><h3>Ask</h3><p>When the right answer is a business choice, the report asks in plain English, with a recommended answer.</p><div class="art">Should sellers’ emails

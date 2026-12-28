@@ -393,3 +393,4 @@ CREATE TABLE IF NOT EXISTS page_views (
 
 -- Free checks join weekly Watch when they finish, unless the person unticked it (api/watch.py, 16 Dec 2026).
 ALTER TABLE checks ADD COLUMN IF NOT EXISTS watch boolean NOT NULL DEFAULT true;
+ALTER TABLE checks ADD COLUMN IF NOT EXISTS pr integer;          -- pull request number: check the fix in it, not the whole app

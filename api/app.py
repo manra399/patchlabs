@@ -119,6 +119,8 @@ def public_view(row, events):
     out = {k: row[k] for k in ("id", "repo", "branch", "status", "created_at", "verified_at", "finished_at")}
     if row.get("app_id"):
         out["app_id"] = row["app_id"]
+    if row.get("pr"):
+        out["pr"] = row["pr"]
     if row["status"] == "awaiting_verification":
         out["verify"] = verify_info(row["repo"], row["branch"], row["verify_code"])
     if row["status"] in ("done", "no_leaks", "needs_review"):
@@ -156,7 +158,8 @@ def openai_apps_challenge():
 
 @app.post("/checks", status_code=201)
 def create_check(body: NewCheck, request: Request, c=Depends(db)):
-    repo = parse_repo(body.repo)
+    text, pr = core.split_pr(body.repo)
+    repo = parse_repo(text)
     email = body.email.strip()
     iph = ip_hash(request)
     # unverified requests count for a day only, so strangers can't lock an address out by requesting checks for it
@@ -167,10 +170,12 @@ def create_check(body: NewCheck, request: Request, c=Depends(db)):
                  (iph,)).fetchone()["n"] >= MAX_PER_IP_PER_DAY:
         raise HTTPException(429, "Too many requests today. Email manraj@patchlabs.dev and we'll help.")
     repo, branch = repo_lookup(repo)
+    if pr:
+        core.pr_exists(repo, pr)
     cid, code = uuid.uuid4(), "patchlabs-" + secrets.token_hex(8)
-    c.execute("INSERT INTO checks (id, email, repo, verify_code, ip_hash, branch, ref, watch) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-              (cid, email, repo, code, iph, branch, clean_ref(body.ref), body.watch))
-    event(c, cid, "requested", repo)
+    c.execute("INSERT INTO checks (id, email, repo, verify_code, ip_hash, branch, ref, watch, pr) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+              (cid, email, repo, code, iph, branch, clean_ref(body.ref), body.watch and not pr, pr))
+    event(c, cid, "requested", f"{repo} pull request {pr}" if pr else repo)
     link = f"{SITE_URL}/check?id={cid}"
     notify(c, cid, email, f"Your PatchLabs leak check for {repo}",
            f"Thanks for asking us to check {repo}.\n\nOne step left: prove the repo is yours by adding a file named {VERIFY_FILE} "
@@ -252,11 +257,18 @@ def claim(c=Depends(db)):
         return {"check": None, "paused": "daily_budget"}
     row = c.execute("UPDATE checks SET status = 'running', claimed_at = now() WHERE id = ("
                     " SELECT id FROM checks WHERE status = 'queued' ORDER BY verified_at FOR UPDATE SKIP LOCKED LIMIT 1"
-                    ") RETURNING id, repo").fetchone()
+                    ") RETURNING id, repo, pr").fetchone()
     if not row:
         return {"check": None}
     event(c, row["id"], "started")
-    return {"check": {"id": str(row["id"]), "repo": row["repo"]}}
+    return {"check": {"id": str(row["id"]), "repo": row["repo"], **({"pr": row["pr"]} if row["pr"] else {})}}
+
+
+FIX_HEADLINE = {"passed": "It applies, closes what we found and keeps the app's calls working.",
+                "does_not_apply": "The migration does not apply, so nothing in the failing file takes effect.",
+                "leaves_leaks": "It applies, but some data is still open.",
+                "breaks_app": "The leaks we found are closed, but part of the app stops working.",
+                "no_fix": "It has no new migration for us to test."}
 
 
 class Result(BaseModel):
@@ -282,6 +294,11 @@ def result(cid: str, body: Result, c=Depends(db)):
              + f"Report: {SITE_URL}/check?id={cid}\nAdmin: {SITE_URL}/admin\n")
     if row["app_id"]:
         monitor.notify_app_check(c, cid)
+    elif row.get("pr") and body.status != "failed":  # one fix, checked once: nothing to watch
+        verdict = ((body.summary or {}).get("fix_check") or {}).get("verdict")
+        notify(c, cid, row["email"], f"Your fix check for {row['repo']} is ready",
+               f"We ran pull request {row['pr']} of {row['repo']} in our lab. {FIX_HEADLINE.get(verdict, 'The result is ready.')}\n\n"
+               f"See what we tried and what happened:\n{SITE_URL}/check?id={cid}\n\nPatchLabs")
     elif body.status != "failed":
         headline = {"done": "we found leaks and a tested fix is ready", "needs_review": "we found leaks; a person is reviewing the fix",
                     "no_leaks": "we found no data leaks"}[body.status]

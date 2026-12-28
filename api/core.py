@@ -271,6 +271,25 @@ def parse_repo(text):
     return f"{m.group(1)}/{m.group(2)}"
 
 
+PR_RE = re.compile(r"^((?:https?://)?(?:www\.)?github\.com/[^/\s]+/[^/\s]+)/pull/(\d{1,7})(?:/(?:files|commits|changes|checks)?)?/?(?:[?#]\S*)?$")
+
+
+def split_pr(text):
+    """('github.com/you/app', 12) for a pull request link, else (text, None)."""
+    m = PR_RE.match(text.strip())
+    return (m.group(1), int(m.group(2))) if m else (text, None)
+
+
+def pr_exists(repo, number):
+    """422 when GitHub says there is no such pull request. GitHub being unreachable is not the visitor's mistake."""
+    try:
+        r = httpx.get(f"{GITHUB_API}/repos/{repo}/pulls/{number}", timeout=10, headers={"Accept": "application/vnd.github+json"})
+    except httpx.HTTPError:
+        return
+    if r.status_code == 404:
+        raise HTTPException(422, f"We couldn't find pull request {number} in {repo}.")
+
+
 def repo_lookup(repo):
     """Returns (full_name, default_branch); 422 when GitHub says the repo doesn't exist."""
     branch = None

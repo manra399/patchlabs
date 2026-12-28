@@ -138,7 +138,7 @@
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
-      <a href="#dec-27">27 Dec 2026</a><a href="#dec-26">26 Dec 2026</a><a href="#dec-25">25 Dec 2026</a><a href="#dec-24">24 Dec 2026</a><a href="#dec-22">22 Dec 2026</a><a href="#dec-21">21 Dec 2026</a>
+      <a href="#dec-28">28 Dec 2026</a><a href="#dec-27">27 Dec 2026</a><a href="#dec-26">26 Dec 2026</a><a href="#dec-25">25 Dec 2026</a><a href="#dec-24">24 Dec 2026</a><a href="#dec-22">22 Dec 2026</a><a href="#dec-21">21 Dec 2026</a>
       <a href="#dec-16">16 Dec 2026</a>
       <a href="#dec-15">15 Dec 2026</a>
       <a href="#dec-14">14 Dec 2026</a>
@@ -178,6 +178,18 @@
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-28" aria-labelledby="dec-28-h">
+        <div class="cl-date"><time datetime="2026-12-28">28 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-28-h">Paste a pull request, and see if your AI’s fix worked</h2>
+          <ul class="cl-items">
+            <li id="dec-28-fix-check"><span class="tag new">New</span><div><h3>Check a fix someone else wrote</h3><p>The free check now takes a <a href="/product/fix#ai-fix">pull request link</a>. The Lab builds the database before and after it and answers four questions: does the migration apply, what is still open, did it close something your app uses, and does the code still match. It works on public repos with Supabase migrations.</p></div></li>
+            <li id="dec-28-lab-speed"><span class="tag improved">Improved</span><div><h3>The Lab starts each query faster</h3><p>The Lab used to open a new connection into its container for every query. It now keeps one open and still runs each query on its own, so nothing carries over from one to the next.</p></div></li>
+            <li id="dec-28-storage-helpers"><span class="tag fix">Fixed</span><div><h3>Migrations that use Supabase’s storage helpers</h3><p>The Lab’s stand-in for Supabase storage had no <code>storage.filename()</code> or <code>owner_id</code>, so a migration using them could fail in our lab and not in yours. Both are there now.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="dec-27" aria-labelledby="dec-27-h">
         <div class="cl-date"><time datetime="2026-12-27">27 Dec 2026</time><span class="pill proven ver">shipped</span></div>

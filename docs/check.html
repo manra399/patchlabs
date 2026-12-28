@@ -184,8 +184,8 @@
   }
 
   function render(c) {
-    $('title').textContent = c.repo;
-    document.title = c.repo + ' | PatchLabs leak check';
+    $('title').textContent = c.repo + (c.pr ? ', pull request ' + c.pr : '');
+    document.title = c.repo + (c.pr ? ' | PatchLabs fix check' : ' | PatchLabs leak check');
     steps(c.status);
     var b = $('body');
     if (c.status === 'awaiting_verification') {
@@ -204,11 +204,25 @@
     }
     if (c.status === 'queued' || c.status === 'running') {
       b.innerHTML = '<div class="panel"><p class="mb-1"><span class="spin" aria-hidden="true"></span><b class="ink">' + (c.status === 'queued' ? 'Verified. Your check is in the queue.' : 'Our agents are checking your app now.') + '</b></p>' +
-        '<p class="muted mb-0">We rebuild your database from its migrations in our lab, look for personal data the wrong people can read, write a fix and prove it works. It usually takes 5 to 15 minutes. This page updates by itself, and we’ll email you when the report is ready.</p></div>';
+        '<p class="muted mb-0">' + (c.pr ? 'We build your database twice in our lab, before and after pull request ' + c.pr + ', and compare who can read what and which of your app’s calls still work. It usually takes a few minutes. This page updates by itself, and we’ll email you when the answer is ready.</p></div>' :
+          'We rebuild your database from its migrations in our lab, look for personal data the wrong people can read, write a fix and prove it works. It usually takes 5 to 15 minutes. This page updates by itself, and we’ll email you when the report is ready.</p></div>');
       poll(); return;
     }
     if (c.status === 'failed') {
       b.innerHTML = '<div class="panel"><p class="lab red">Stopped</p><h2>We couldn’t finish this check automatically.</h2><p class="muted mb-0">' + esc(c.error) + '</p></div>'; return;
+    }
+    if (c.pr) {
+      var v = ((c.summary || {}).fix_check || {}).verdict;
+      var said = { passed: ['It applies, closes what we found and keeps your app’s calls working.', 'proven', 'fix holds'],
+        does_not_apply: ['The migration does not apply.', 'leak', 'does not apply'],
+        leaves_leaks: ['It applies, but data is still open.', 'leak', 'still open'],
+        breaks_app: ['The leaks we found are closed, but part of the app stops working.', 'pending', 'breaks a call'],
+        no_fix: ['There is no new migration in this pull request.', 'pending', 'nothing to test'] }[v] || ['The answer is below.', 'pending', 'done'];
+      b.innerHTML = '<div class="panel"><div class="row between"><p class="lab mb-0">Fix check</p><span class="row"><span class="pill ' + said[1] + '">' + said[2] + '</span>' + PL.printButton('btn small ghost') + '</span></div><h2 class="mt-2">' + said[0] + '</h2>' +
+        '<p class="muted mb-0">Pull request <a href="https://github.com/' + esc(c.repo) + '/pull/' + Number(c.pr) + '" rel="noopener">' + Number(c.pr) + '</a>, tested in our lab. We never touched your live app.</p></div>' +
+        '<article class="panel report">' + DOMPurify.sanitize(marked.parse(c.report_md || ''), REPORT_PURIFY) + '</article>' +
+        '<p class="small muted mt-3">Questions? Write to <a href="mailto:manraj@patchlabs.dev">manraj@patchlabs.dev</a>. <a href="/product/fix#ai-fix">Check another fix</a>.</p>';
+      return;
     }
     var head = { done: 'We found leaks, and a tested fix is ready.', needs_review: 'We found leaks. A person is reviewing the fix before you apply it.', no_leaks: 'Good news: we found no data leaks.' }[c.status];
     var pill = { done: '<span class="pill proven">fix proven</span>', needs_review: '<span class="pill pending">in review</span>', no_leaks: '<span class="pill proven">no leaks found</span>' }[c.status] || '';
