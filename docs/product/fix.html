@@ -171,7 +171,7 @@
 <div class="sec-head"><p class="lab">Check a fix</p><h2 id="ai-fix-h">Your AI says it fixed the leak. Did it?</h2><p>Paste the pull request. We build your database twice, before and after, and try both as a visitor, a stranger and the owner. You get four answers.</p></div>
     <div class="grid g2 top">
       <div>
-        <ol class="flow" style="--n:1"><li><h3>Does it apply?</h3><p>We run the new migration on a database that already has rows in it. One SQL error and nothing in the file takes effect.</p></li><li><h3>What is still open?</h3><p>We try to read, change and delete another person’s rows, on both versions.</p></li><li><h3>Did it close something you use?</h3><p>We find the Supabase calls in your code and repeat them. A booking page that goes blank shows up here.</p></li><li><h3>Does the code match?</h3><p>We list calls to a table, column or function the fix removed.</p></li></ol>
+        <ol class="flow" style="--n:1"><li><h3>Does it apply?</h3><p>We run the new migration on a database that already has rows in it. One SQL error and nothing in the file takes effect.</p></li><li><h3>What is still open?</h3><p>On both versions we try to read, change and delete another person’s rows. We also call your database functions, join someone else’s team, set our own paid plan and open private files.</p></li><li><h3>Did it close something you use?</h3><p>We find the Supabase calls in your code and repeat them. A booking page that goes blank shows up here.</p></li><li><h3>Does the code match?</h3><p>We list calls to a table, column or function the fix removed.</p></li></ol>
       </div>
       <div>
         <div class="code">
@@ -194,7 +194,7 @@ Check this one      visitors can’t read profiles now
     <p class="small muted">Free. Next you add a one-line file to the repo, so we know it’s yours.</p>
       </div>
     </div>
-    <div class="callout limit mt-4"><p><strong>What it can’t see.</strong> It needs a public GitHub repo with Supabase migrations. The Lab doesn’t try database functions, file storage, Edge Functions, joining someone else’s team or changing a paid plan. For some of those we read the SQL and list what looks wrong, marked as not reproduced. If we never saw a leak before the fix, we say so instead of passing it.</p></div>
+    <div class="callout limit mt-4"><p><strong>What it can’t see.</strong> It needs a public GitHub repo with Supabase migrations. The Lab doesn’t run Edge Functions. It calls database functions with values a stranger could guess, so one that needs a particular name or code may not answer. It tries file rules in the database, not through the Storage server. When the SQL looks wrong but we couldn’t reproduce it, we list it and say so. If we never saw a leak before the fix, we say so instead of passing it.</p></div>
     
   </div>
 </section>
