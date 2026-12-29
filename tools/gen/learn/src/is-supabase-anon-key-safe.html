@@ -62,11 +62,12 @@ curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*&amp;limit=5" \
 <h3>Is my NEXT_PUBLIC_ or VITE_ Supabase key visible in the browser?</h3>
 <p>Yes, by design, because variables with those prefixes are built into your public JavaScript. That is why the anon key must be safe to expose and RLS must hold. Never put the service key in a variable with one of those prefixes.</p>
 <h3>How do I rotate, regenerate or disable the Supabase anon key?</h3>
-<p>Rotating the key does not replace RLS, and it breaks deployed clients until they ship the new key. You cannot call the API without a public key, so "disabling" it in practice means removing the anon grants and policies on your tables. See the section above on whether to hide or rotate it.</p>
+<p>A legacy anon key can’t be rotated on its own. Create a publishable key, move your browser and mobile clients to it and your servers to a secret key, then deactivate the legacy keys in Settings &gt; API Keys. That switches off the anon and service_role keys together, so any client you missed stops working. A new key reaches the same data as the old one, so it does not fix a missing rule. If the <code>service_role</code> key leaked, follow Supabase’s <a href="https://supabase.com/docs/guides/security/rotate-leaked-api-keys">rotation guide</a>.</p>
 
 <h2 id="sources">Sources</h2>
 <ul>
-<li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase docs: API keys</a> (checked 11 Nov 2026)</li>
+<li><a href="https://supabase.com/docs/guides/api/api-keys">Supabase docs: API keys</a> (checked 29 Dec 2026)</li>
+<li><a href="https://supabase.com/docs/guides/security/rotate-leaked-api-keys">Supabase docs: Rotate a leaked API key</a> (checked 29 Dec 2026)</li>
 <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 11 Nov 2026)</li>
 <li><a href="https://supabase.com/docs/guides/api/securing-your-api">Supabase docs: Securing your API</a> (checked 11 Nov 2026)</li>
 </ul>

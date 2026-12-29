@@ -86,7 +86,7 @@
   <url><loc>https://patchlabs.dev/findings/pl-046</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-047</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/findings/pl-048</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/findings/pl-049</loc><lastmod>2026-12-29T17:18:49+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/findings/pl-049</loc><lastmod>2026-12-29T17:19:05Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/bolt</loc><lastmod>2026-12-12T11:13:08Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/cursor</loc><lastmod>2026-12-12T11:13:08Z</lastmod></url>
   <url><loc>https://patchlabs.dev/for/emergent</loc><lastmod>2026-12-10T05:22:08Z</lastmod></url>
@@ -96,7 +96,7 @@
   <url><loc>https://patchlabs.dev/how-it-works</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/integrations</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
   <url><loc>https://patchlabs.dev/leaking-now</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/</loc><lastmod>2026-12-29T17:15:17Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/</loc><lastmod>2026-12-29T23:13:31+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-builder-scan-vs-independent-check</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-chat-output-xss</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-coding-agent-key-egress</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
@@ -111,7 +111,7 @@
   <url><loc>https://patchlabs.dev/learn/first-hour-after-a-leak</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/free-security-scan-vibe-coded-app</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-my-lovable-app-secure</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/is-supabase-anon-key-safe</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/is-supabase-anon-key-safe</loc><lastmod>2026-12-29T23:13:31+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-using-true-safe-supabase</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-app-due-diligence</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-apps-expose-data-study</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
