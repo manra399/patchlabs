@@ -138,7 +138,7 @@
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
-      <a href="#dec-28">28 Dec 2026</a><a href="#dec-27">27 Dec 2026</a><a href="#dec-26">26 Dec 2026</a><a href="#dec-25">25 Dec 2026</a><a href="#dec-24">24 Dec 2026</a><a href="#dec-22">22 Dec 2026</a><a href="#dec-21">21 Dec 2026</a>
+      <a href="#dec-29">29 Dec 2026</a><a href="#dec-28">28 Dec 2026</a><a href="#dec-27">27 Dec 2026</a><a href="#dec-26">26 Dec 2026</a><a href="#dec-25">25 Dec 2026</a><a href="#dec-24">24 Dec 2026</a><a href="#dec-22">22 Dec 2026</a><a href="#dec-21">21 Dec 2026</a>
       <a href="#dec-16">16 Dec 2026</a>
       <a href="#dec-15">15 Dec 2026</a>
       <a href="#dec-14">14 Dec 2026</a>
@@ -178,6 +178,16 @@
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-29" aria-labelledby="dec-29-h">
+        <div class="cl-date"><time datetime="2026-12-29">29 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-29-h">A view on its own doesn’t hide a column</h2>
+          <ul class="cl-items">
+            <li id="dec-29-views"><span class="tag fix">Fixed</span><div><h3>Our advice on hiding emails behind a view was incomplete</h3><p>Our <a href="https://github.com/manra399/supabase-rules-for-ai">Supabase rules for AI tools</a> listed a <code>security_invoker</code> view as a way to share only some columns. We tested it: the emails were still readable from the table underneath. The rules also took read access away from signed-in users and left logged-out visitors with it. Both are corrected. If you copied rule 7 before today, copy it again. The <a href="/learn/supabase-hide-column-from-users#view">hide-a-column guide</a> now has a view that does work, tested as a visitor, a stranger and the owner. An automated review of our pull request to a public rules list spotted the problem.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="dec-28" aria-labelledby="dec-28-h">
         <div class="cl-date"><time datetime="2026-12-28">28 Dec 2026</time><span class="pill proven ver">shipped</span></div>

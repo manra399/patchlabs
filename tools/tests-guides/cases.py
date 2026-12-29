@@ -101,6 +101,13 @@ case("supabase-hide-column-from-users", "split table").sql(PROFILES + "create po
 case("supabase-hide-column-from-users", "column grants").sql(PROFILES + "create policy r on public.profiles for select to anon, authenticated using (true);") \
     .page("grant select (id, display_name").want("anon", "select email from public.profiles", "!42501").want("alice", "select email from public.profiles", "!42501") \
     .want("anon", "select count(display_name) from public.profiles", 2)
+case("supabase-hide-column-from-users", "views").sql(PROFILES + 'create policy "Public profiles are viewable by everyone" on public.profiles for select to anon, authenticated using (true);') \
+    .page("with (security_invoker = true) as").want("anon", N + "profile_cards", 2).want("anon", "select count(email) from public.profiles", 2) \
+    .page("Public on purpose: name and avatar only").want("anon", "select count(display_name) from public.profile_cards", 2).want("anon", "select count(email) from public.profiles", 0) \
+    .want("stranger", "select count(email) from public.profiles", 0).want("alice", "select email from public.profiles", "alice@example.com") \
+    .want("anon", "update public.profile_cards set display_name='x'", "!42501").want("stranger", "delete from public.profile_cards", "!42501")
+case("supabase-hide-column-from-users", "invoker view, owner-only table").sql(PROFILES + "create policy r on public.profiles for select to authenticated using (id=(select auth.uid()));") \
+    .page("with (security_invoker = true) as").want("anon", N + "profile_cards", 0).want("anon", "select count(email) from public.profiles", 0)
 ORD = (f"create table public.orders(id int primary key, customer_id uuid, item text, note text, price numeric, status text default 'placed');"
        f"insert into public.orders values (1,'{A}','desk','',10),(2,'{B}','lamp','',20); alter table public.orders enable row level security;"
        "create policy r on public.orders for select to authenticated using (customer_id=(select auth.uid()));"

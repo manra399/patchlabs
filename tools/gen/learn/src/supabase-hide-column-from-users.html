@@ -9,7 +9,7 @@ lede: No. Row level security decides which rows a user sees, and every column of
 tldr: In our lab a “Public profiles are viewable by everyone” policy returned every email and phone number to a logged-out visitor. || Option B, which Supabase’s docs point to: keep public columns in <code>profiles</code> and move email and phone to an owner-only table. Visitors saw names; each user saw only their own email. || Option A, column grants, blocked the email for visitors, but <code>select=*</code> then failed with 42501, and the owner couldn’t read their own email either. || Hiding a column in the app’s JavaScript hides nothing: the API still returns it.
 findings: PL-001, PL-005
 cta: rls
-checked: 2026-12-05
+checked: 2026-12-29
 ---
 <h2 id="why">Why the email comes with the row</h2>
 <p>A policy is a yes or no per row. If a directory page needs every profile, the read policy says yes to every row, and the API returns whatever columns the query asks for. Supabase’s column-level security page says it plainly: RLS gives control over rows, not over which columns users can access within them.</p>
@@ -64,7 +64,29 @@ anon GET select=email:                       {"code":"42501", … } [HTTP 401]
 alice GET her own email:                     {"code":"42501", … } [HTTP 403]
 [[/CODE]]
 <p>It works, with two costs Supabase’s page warns about. Restricted roles can’t use <code>*</code>, so every <code>.select('*')</code> on that table breaks, and so can a <code>.select()</code> after an insert or update, until you list the columns. And the grant is per role, not per user, so the owner loses their own email too. Supabase calls column privileges an advanced feature it doesn’t recommend for most users. Option B avoids both.</p>
-<p>A third route is a view that exposes only the public columns. A plain view runs as its owner and skips RLS (Security Advisor: “Security Definer View”), so if you take it, make sure the view selects only columns you would publish.</p>
+
+<h2 id="view">Does a view hide the column?</h2>
+<p>Not on its own. This version looks safe, because <code>security_invoker</code> is the setting that makes a view respect your policies:</p>
+[[CODE looks safe, hides nothing]]
+create view public.profile_cards with (security_invoker = true) as
+  select id, display_name, avatar_url from public.profiles;
+[[/CODE]]
+<p>A <code>security_invoker</code> view runs with the caller’s own access, so the caller must be able to read <code>profiles</code> for the view to work. A visitor can skip the view and ask <code>profiles</code> for the email. In our lab that returned both emails. If you make the policy on <code>profiles</code> owner-only instead, the emails are safe, but the view shows visitors 0 rows.</p>
+<p>A view can do the job if it runs as its owner, the table stays owner-only, and nobody can write through the view:</p>
+[[CODE a read-only public view over a private table]]
+drop view if exists public.profile_cards;
+-- Use your own policy's name. Any other public read policy on profiles keeps the emails open.
+drop policy if exists "Public profiles are viewable by everyone" on public.profiles;
+create policy "read own profile" on public.profiles
+  for select to authenticated using ((select auth.uid()) = id);
+
+create view public.profile_cards as
+  select id, display_name, avatar_url from public.profiles;
+revoke all on public.profile_cards from anon, authenticated;
+grant select on public.profile_cards to anon, authenticated;
+comment on view public.profile_cards is 'Public on purpose: name and avatar only.';
+[[/CODE]]
+<p>With this in place, a visitor read both names, no emails, and got <code>permission denied</code> when they tried to change a name. Without the <code>revoke all</code> line, projects with Supabase’s older default grants let strangers <a href="/learn/supabase-views-security-invoker">edit rows through the view</a>. Security Advisor will still list it as a “Security Definer View”, which is why the comment is there.</p>
 
 <h2 id="verify">How to check it worked</h2>
 <p>Ask the API for everything, as a visitor, with only your public key, from a terminal:</p>
@@ -87,7 +109,7 @@ My public.profiles table is readable by everyone (for the directory page), so it
 <h3>If my app doesn't show the email, is it safe?</h3>
 <p>No. Anyone with your public key can query the table directly and ask for every column. In our lab a logged-out visitor read every email and phone number that the page never displayed.</p>
 <h3>Should I use a view to hide columns?</h3>
-<p>It can work, but a normal view runs as its owner and skips row level security, and the Security Advisor flags it as a Security Definer View. A separate owner-only table is simpler to get right.</p>
+<p>Only with care. A <code>security_invoker</code> view hides nothing, because the caller can still read the table underneath. A view that runs as its owner can work if the table is owner-only and you revoke write access to the view. A separate owner-only table is simpler to get right.</p>
 
 <h2 id="sources">Sources and lab</h2>
 <ul>
@@ -95,4 +117,5 @@ My public.profiles table is readable by everyone (for the directory page), so it
   <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security#views-and-rls">Supabase: Views and RLS</a>.</li>
   <li><a href="https://www.postgresql.org/docs/current/ddl-priv.html">PostgreSQL: Privileges</a>.</li>
   <li>Lab: Postgres 17.11 and 18.6 with PostgREST 12.2.12 and a Supabase role shim, real HTTP requests as a logged-out visitor and two signed-in users, 5 Dec 2026. Synthetic data only. Same results on both versions.</li>
+  <li>View tests: Supabase’s Postgres 17 image, run as each database role, 29 Dec 2026.</li>
 </ul>
