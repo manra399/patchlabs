@@ -2399,13 +2399,13 @@ where openai_api_key is not null and openai_key_secret_id is null;
 -- 3. once your edge function (service role) reads vault.decrypted_secrets instead, drop the old column
 alter table public.user_settings drop column openai_api_key;""", "fix-pl-049") +
     """<p>If the old column has to stay for a while, stop the API reading it. Revoking only that column does nothing: Supabase usually grants <code>select</code> on the whole table, and Postgres ignores a column revoke while the table grant stands. Take the table grant away, then give back the safe columns:</p>""" +
-    sql("""revoke select on public.user_settings from anon, authenticated;
+    sql("""revoke select on public.user_settings from public, anon, authenticated;
 grant select (user_id, theme) on public.user_settings to authenticated;   -- every column except the key
 
 -- check it: both must be false
 select has_column_privilege('anon', 'public.user_settings', 'openai_api_key', 'select') as anon_can_read,
        has_column_privilege('authenticated', 'public.user_settings', 'openai_api_key', 'select') as signed_in_can_read;""", "fix-pl-049-keep-column") +
-    """<p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p>""" +
+    """<p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. A column you add later starts out unreadable too: grant that one column in the same migration, never the whole table. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p>""" +
     """<p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>""",
     proof_tr=tr("patchlabs-cli 0.15.0 on synthetic migrations · 22 Dec 2026", [
         "{STEP:SCAN}    patchlabs scan .",

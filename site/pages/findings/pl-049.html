@@ -162,13 +162,13 @@ where openai_api_key is not null and openai_key_secret_id is null;
 alter table public.user_settings drop column openai_api_key;</code></pre>
 </div><p>If the old column has to stay for a while, stop the API reading it. Revoking only that column does nothing: Supabase usually grants <code>select</code> on the whole table, and Postgres ignores a column revoke while the table grant stands. Take the table grant away, then give back the safe columns:</p><div class="code">
   <div class="code-bar"><span class="name">fix-pl-049-keep-column</span><button class="copy" type="button" data-copy>Copy</button></div>
-<pre class="wrap-lines"><code>revoke select on public.user_settings from anon, authenticated;
+<pre class="wrap-lines"><code>revoke select on public.user_settings from public, anon, authenticated;
 grant select (user_id, theme) on public.user_settings to authenticated;<span class="c">   -- every column except the key</span>
 
 <span class="c">-- check it: both must be false</span>
 select has_column_privilege('anon', 'public.user_settings', 'openai_api_key', 'select') as anon_can_read,
        has_column_privilege('authenticated', 'public.user_settings', 'openai_api_key', 'select') as signed_in_can_read;</code></pre>
-</div><p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p><p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>
+</div><p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. A column you add later starts out unreadable too: grant that one column in the same migration, never the whole table. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p><p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
       <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>

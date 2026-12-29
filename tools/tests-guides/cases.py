@@ -100,6 +100,14 @@ case("supabase-hide-column-from-users", "split table").sql(PROFILES + "create po
     .want("alice", "with x as (update public.profile_private set phone='9' returning 1) select count(*) from x", 1)
 case("supabase-hide-column-from-users", "column grants").sql(PROFILES + "create policy r on public.profiles for select to anon, authenticated using (true);") \
     .page("grant select (id, display_name").want("anon", "select email from public.profiles", "!42501").want("alice", "select email from public.profiles", "!42501") \
+    .want("anon", "select count(display_name) from public.profiles", 2) \
+    .sql("alter table public.profiles add column city text;").want("anon", "select count(city) from public.profiles", "!42501") \
+    .page("add column bio text").want("anon", "select count(*) filter (where bio is null) from public.profiles", 2).want("anon", "select email from public.profiles", "!42501")
+LEFTOVER = PROFILES + "create policy r on public.profiles for select to anon, authenticated using (true); grant select on public.profiles to public;"
+case("supabase-hide-column-from-users", "leftover grant to public").sql(LEFTOVER + "revoke select on public.profiles from anon, authenticated;") \
+    .want("anon", "select count(phone) from public.profiles", 2) \
+    .page("grant select (id, display_name").want("anon", "select phone from public.profiles", "!42501").want("alice", "select phone from public.profiles", "!42501").page("as visitor_can_read") \
+    .want("postgres", "select string_agg(attname, ',' order by attnum) from pg_attribute where attrelid = 'public.profiles'::regclass and attnum > 0 and has_column_privilege('anon', attrelid, attnum, 'select')", "id,display_name,avatar_url") \
     .want("anon", "select count(display_name) from public.profiles", 2)
 case("supabase-hide-column-from-users", "views").sql(PROFILES + 'create policy "Public profiles are viewable by everyone" on public.profiles for select to anon, authenticated using (true);') \
     .page("with (security_invoker = true) as").want("anon", N + "profile_cards", 2).want("anon", "select count(email) from public.profiles", 2) \
