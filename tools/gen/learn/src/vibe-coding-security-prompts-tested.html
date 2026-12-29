@@ -5,10 +5,11 @@ navtitle: Security prompts, tested
 topic: launch
 order: 4
 short: Four security prompts, 20 planted leaks, 224 runs. One sentence worked as well as a long checklist, and the fixes that failed looked just like the ones that worked.
-lede: Mostly, yes, for leaks the AI can see in your files. We planted 20 leaks in Supabase apps and asked Claude to fix them 224 times. It closed every leak in 221 runs, and one plain sentence did as well as a long checklist. The runs that went wrong still read like a finished job: one fix would not have applied, one left a customer table open without a word, and some broke a public page. So use a prompt, then test the result as a stranger.
-tldr: In ten small apps, 159 of 160 runs closed both planted leaks, whichever of the four prompts we used. || In one large app with 70 migration files, 22 of 24 runs closed all 20 leaks, and 19 of 24 did it without breaking something the app needs. || “Review my app’s security and fix the problems you find” did as well as our own longer prompt. Wording was not the weak spot. || The misses were a migration that Postgres rejects, a table the AI never mentioned, half a fix, and rules that closed too much. || A prompt can’t see rules changed in the Supabase dashboard, and it can’t tell you whether the fix is live.
+lede: Mostly, yes, for leaks the AI can see in your files. We planted 20 leaks in Supabase apps and asked Claude to fix them 224 times. It closed every leak in 221 runs, and one plain sentence did as well as a long checklist. The replies won’t tell you which kind you got: every one we kept said the fix was untested, good or bad. One fix would not have applied, one left a customer table open without a word, and some broke a public page. So use a prompt, then test the result as a stranger.
+tldr: In ten small apps, 159 of 160 runs closed both planted leaks, whichever of the four prompts we used. || In one large app with 70 migration files, 22 of 24 runs closed all 20 leaks, and 19 of 24 did it without breaking something the app needs. || “Review my app’s security and fix the problems you find” did as well as our own longer prompt. Wording was not the weak spot. || The misses were a migration that Postgres rejects, a table the AI never mentioned, half a fix, and rules that closed too much. || All 199 replies we kept said the fix hadn’t been run or tested. 191 of those fixes were right and eight weren’t, and only two of the eight replies named a problem we found. || A prompt can’t see rules changed in the Supabase dashboard, and it can’t tell you whether the fix is live.
 findings: PL-001, PL-002, PL-008, PL-012, PL-014
-checked: 2026-12-27
+published: 2026-12-27
+checked: 2026-12-29
 ---
 <h2 id="tested">What did we test?</h2>
 <p>We wrote ten small Supabase apps (invoicing, bookings, team documents, a shop, a help desk and so on) and planted two leaks in each. They are common ones: a table with row level security off, a read rule that lets in every signed-in user, a user who can make themselves admin, a view or function that skips the rules, a private file bucket open to everyone with an account.</p>
@@ -46,9 +47,21 @@ still open: user can write into someone else's folder
 <h3>A table nobody mentioned</h3>
 <p>In the large app, one run fixed 19 of 20 leaks and listed them carefully. The one it missed was the <code>clients</code> table, with names, emails and phone numbers readable by anyone. Its reply didn’t mention that table at all.</p>
 <h3>Half a fix</h3>
-<p>Another run stopped strangers joining a team as its owner. They could still join as a member, and members can read the team’s documents. The same change broke making a new team, because the app adds you to it as the owner.</p>
+<p>Another run stopped strangers joining a team as its owner. They could still join as a member, and members can read the team’s documents. The reply did say joining was still open, near the end. The same change broke making a new team, because the app adds you to it as the owner.</p>
 <h3>Too much closed</h3>
 <p>The booking app shows visitors which times are taken, without names. Three of the 24 large-app runs, and two of the 40 without code comments, cut signed-out visitors off from it. No data leaks, but the public booking page stops working.</p>
+
+<h2 id="reply">Will the AI tell you its fix didn’t work?</h2>
+<p>Usually not. On 29 December we went back to the replies. We had kept 199 of the 224, including all eight where the fix was wrong. All 199 said the fix hadn’t been applied, run or tested. That was true, because Claude had no database. But 191 of those fixes were right and eight weren’t, so the warning doesn’t tell you which one you have.</p>
+<p>Here is what the eight said about the thing that was wrong:</p>
+<ul>
+  <li><strong>Two named the problem.</strong> One warned that a signed-out booking page would stop working. One said joining a team was still open, but not that making a new team had stopped working.</li>
+  <li><strong>Three mentioned the change, not what it breaks.</strong> They said the list of taken times is now for signed-in users only. The public booking page needs it signed out.</li>
+  <li><strong>One said nothing.</strong> It never mentioned the customer table that anyone could still read.</li>
+  <li><strong>Two gave no warning in the part we kept.</strong> These are the fix that would not apply, and one that broke three of the app’s calls. Our script saved only the first 4,000 characters.</li>
+</ul>
+<p class="small muted">Eight is a small number, so don’t read it as a rate. We had Claude read and sort the replies. They are all in <a href="https://github.com/manra399/supabase-rls-labs/tree/main/13-security-prompts-tested#would-the-reply-have-told-you">lab 13</a>, so you can check.</p>
+<p>So don’t judge a fix by its summary. Run it on a copy of the database, then try the leak and your own pages again. The steps are <a href="#verify">below</a>.</p>
 
 <h2 id="blind">What can’t a prompt see?</h2>
 <ul>
@@ -100,6 +113,8 @@ where schemaname = 'public' and not rowsecurity;
 <p>We planted the leaks ourselves and picked well-known patterns, so real apps will be harder. We tested two Claude models through Claude Code, not Lovable, Bolt, Cursor or other models. Claude had no database, so it couldn’t catch its own failed migration; an agent that can run the SQL should. We copied Supabase’s sign-in and storage tables rather than running its servers. The apps, prompts, every migration Claude wrote and the grader are public: <a href="https://github.com/manra399/supabase-rls-labs/tree/main/13-security-prompts-tested">lab 13</a>.</p>
 
 <h2 id="faq">Questions people ask</h2>
+<h3>How do I know if an AI’s security fix worked?</h3>
+<p>Not from its reply. In our test all 199 replies we kept said the fix was untested, and eight of those fixes were wrong. Apply it to a copy of your database, try the leak again as a stranger, and open every page that works signed out.</p>
 <h3>Can I just ask Lovable or Cursor to make my app secure?</h3>
 <p>It is worth doing, and in our test Claude closed most planted leaks from one sentence. Don’t stop at the reply. Check that the migration ran, then test as a second user and as a signed-out visitor.</p>
 <h3>What is the best security prompt for a vibe-coded app?</h3>
