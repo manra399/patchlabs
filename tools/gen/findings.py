@@ -2405,7 +2405,7 @@ grant select (user_id, theme) on public.user_settings to authenticated;   -- eve
 -- check it: both must be false
 select has_column_privilege('anon', 'public.user_settings', 'openai_api_key', 'select') as anon_can_read,
        has_column_privilege('authenticated', 'public.user_settings', 'openai_api_key', 'select') as signed_in_can_read;""", "fix-pl-049-keep-column") +
-    """<p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. A column you add later starts out unreadable too: grant that one column in the same migration, never the whole table. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p>""" +
+    """<p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. A column you add later starts out unreadable too. If the app should read it, grant that one column in the same migration, never the whole table. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p>""" +
     """<p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>""",
     proof_tr=tr("patchlabs-cli 0.15.0 on synthetic migrations · 22 Dec 2026", [
         "{STEP:SCAN}    patchlabs scan .",

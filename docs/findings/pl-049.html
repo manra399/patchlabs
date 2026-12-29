@@ -292,7 +292,7 @@ grant select (user_id, theme) on public.user_settings to authenticated;<span cla
 <span class="c">-- check it: both must be false</span>
 select has_column_privilege('anon', 'public.user_settings', 'openai_api_key', 'select') as anon_can_read,
        has_column_privilege('authenticated', 'public.user_settings', 'openai_api_key', 'select') as signed_in_can_read;</code></pre>
-</div><p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. A column you add later starts out unreadable too: grant that one column in the same migration, never the whole table. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p><p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>
+</div><p>After that, <code>select('*')</code> fails on this table for signed-in users, so ask for the columns by name. A column you add later starts out unreadable too. If the app should read it, grant that one column in the same migration, never the whole table. The <a href="/learn/supabase-hide-column-from-users">hide-a-column guide</a> shows both ways in the lab.</p><p>Show users the last 4 characters, not the key. If the table was ever readable by other people, tell users to rotate those keys: a key that was public for a day may already be in use.</p>
       <p class="small muted">Code findings come with the file, the line and a one-line fix in the report, for your engineer to make. PatchLabs never pushes to your repo.</p>
 
       <h2 id="prompt"><span class="lab" aria-hidden="true">Prompt</span>How do I ask my AI builder to fix it?</h2>
