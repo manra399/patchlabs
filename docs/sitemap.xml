@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://patchlabs.dev/</loc><lastmod>2026-12-28T05:27:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/about</loc><lastmod>2026-12-02T11:15:12Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-30T11:17:51+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-30T17:23:06+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/0security</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/aikido</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
@@ -29,7 +29,7 @@
   <url><loc>https://patchlabs.dev/docs/findings</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/github-action</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/glossary</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/docs/mcp</loc><lastmod>2026-12-30T11:17:51+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/docs/mcp</loc><lastmod>2026-12-30T11:20:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/monitoring</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/reading-a-report</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/docs/receipts</loc><lastmod>2026-11-16T05:18:22Z</lastmod></url>
@@ -190,13 +190,13 @@
   <url><loc>https://patchlabs.dev/research/methodology</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/sample-report</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/security</loc><lastmod>2026-12-28T23:14:28Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/solutions/agencies</loc><lastmod>2026-12-30T11:17:51+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/solutions/agencies</loc><lastmod>2026-12-30T11:20:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/agency-handover</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/agency-kit</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/engineers</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/solutions/founders</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/status</loc><lastmod>2026-11-10T09:16:58Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/support</loc><lastmod>2026-12-30T11:17:51+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/support</loc><lastmod>2026-12-30T11:20:10Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/</loc><lastmod>2026-12-26T17:35:36Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/ai-view-check</loc><lastmod>2026-12-28T23:14:28Z</lastmod></url>
   <url><loc>https://patchlabs.dev/tools/chat-render-check</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
