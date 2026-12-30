@@ -80,18 +80,33 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
   </div>
 </section>
 
-<section class="sec band" id="payments" aria-labelledby="pay-h">
+<section class="sec band" aria-labelledby="decay-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab red">Stuck in a fix loop?</p>
+      <h2 id="decay-h">Debugging decay: when the fix that clears the error opens the table.</h2>
+      <p class="lede">Builders call it debugging decay: each round of fixes changes more code, and the bug moves instead of leaving. Lovable’s own debugging guide says to use <b>Try to fix</b> once or twice, then restore a working version from version history if fixes have tangled the code.<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup> There is a security side too. When the error is a row-level security error, the quickest change that makes it go away is to switch RLS off or add a policy that allows everyone. Both clear the error. Both let anyone with the app’s public key read the table.</p>
+    </div>
+    <div class="fit">
+      <div><h3>What we saw in our lab</h3><ul class="ticks compact mb-0"><li class="x"><span>Sign-up failing with “new row violates row-level security policy”: switching RLS off on <code>profiles</code> fixed sign-up, and an anonymous visitor could then read every email and phone number.</span></li><li class="x"><span>Contact form failing on <code>.insert().select()</code>: adding “Enable read access for all users” fixed the form, and anyone could then read every submission.</span></li><li class="x"><span>Switching RLS off on the form table: an anonymous visitor could edit and delete every row.</span></li></ul><p class="small muted mt-2">Supabase’s Postgres 17.11 and PostgREST 12.2.12 with Supabase’s default grants, 23 and 24 Nov 2026. Test data only.</p></div>
+      <div><h3>Before you accept a fix that touched the database</h3><ul class="ticks compact mb-0"><li><span>Ask the agent which tables and policies it changed.</span></li><li><span>Search the change for <code>disable row level security</code> and <code>using (true)</code>.</span></li><li><span>If either is there, revert and use the safe fix for your error: <a href="/learn/lovable-authentication-errors">sign-up errors</a>, <a href="/learn/lovable-contact-form-rls-error">form errors</a>, <a href="/learn/lovable-supabase-storage-errors">upload errors</a>.</span></li><li><span><a href="#repo-lovable">Run the free check</a> to see who can read each table now.</span></li></ul></div>
+    </div>
+    <ol class="footnotes" start="2" style="counter-reset: fn 1"><li id="fn2">Lovable docs, “Debugging prompts”, read 30 Dec 2026: <a href="https://docs.lovable.dev/prompting/prompting-debugging" rel="noopener">docs.lovable.dev/prompting/prompting-debugging</a>. PatchLabs is independent and not affiliated with Lovable.</li></ol>
+  </div>
+</section>
+
+<section class="sec" id="payments" aria-labelledby="pay-h">
   <div class="wrap split top">
     <div>
       <p class="lab red">If your app takes payments</p>
       <h2 id="pay-h">Can a free user mark themselves as paid?</h2>
       <p class="lede">Lovable’s built-in payments (Paddle or Stripe) add a <code>payments-webhook</code> function that writes who has paid into your database. If a normal “users can update own profile” rule also covers that row, a free user can switch on the paid plan with one request, without paying.</p>
       <div class="stats mt-3" style="--cols:3">
-        <div class="stat"><b class="num">54</b><span>public repos with a payments webhook<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup></span></div>
-        <div class="stat"><b class="num">35</b><span>write paid state into the database<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup></span></div>
-        <div class="stat red"><b class="num">6</b><span>let signed-in users write it, unguarded<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup></span></div>
+        <div class="stat"><b class="num">54</b><span>public repos with a payments webhook<sup class="fn"><a href="#fn3" aria-label="Footnote 3">3</a></sup></span></div>
+        <div class="stat"><b class="num">35</b><span>write paid state into the database<sup class="fn"><a href="#fn3" aria-label="Footnote 3">3</a></sup></span></div>
+        <div class="stat red"><b class="num">6</b><span>let signed-in users write it, unguarded<sup class="fn"><a href="#fn3" aria-label="Footnote 3">3</a></sup></span></div>
       </div>
-      <ol class="footnotes" start="2" style="counter-reset: fn 1"><li id="fn2">Static read of committed code in 54 public GitHub repos with a <code>functions/payments-webhook</code> Edge Function, 13 Dec 2026. No app was contacted or tested and none is named. <a href="/learn/lovable-payments-paid-access#repos">How we counted</a>.</li></ol>
+      <ol class="footnotes" start="3" style="counter-reset: fn 2"><li id="fn3">Static read of committed code in 54 public GitHub repos with a <code>functions/payments-webhook</code> Edge Function, 13 Dec 2026. No app was contacted or tested and none is named. <a href="/learn/lovable-payments-paid-access#repos">How we counted</a>.</li></ol>
     </div>
     <div>
       <ol class="steps"><li><h3>Run the free check</h3><p>Paste your public repo into the <a href="/tools/rls-check">free RLS check</a>. No sign-up. It reads your payments webhook next to your migrations and flags <a href="/findings/pl-047">PL-047</a> if users can write the columns it sets.</p></li><li><h3>Read the fix</h3><p>The <a href="/learn/lovable-payments-paid-access#fix">guide</a> has the lab-tested fix: keep paid state where only the webhook can write it, and the prompt to give Lovable’s agent.</p></li><li><h3>Check it holds</h3><p>Run the check again after the change. Your checkout and the webhook keep working; only users lose the write.</p></li></ol>
@@ -99,7 +114,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
   </div>
 </section>
 
-<section class="sec" aria-labelledby="land-h">
+<section class="sec band" aria-labelledby="land-h">
   <div class="wrap split top">
     <div>
       <p class="lab">How the fix lands</p>
@@ -117,12 +132,13 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
       <p class="lab">Questions</p>
       <h2 id="faq-h">Lovable questions.</h2>
       <p class="muted">Something else? <a href="mailto:manraj@patchlabs.dev">Email the founder</a>.</p>
-      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a></div>
+      <div class="other-builders mt-3" aria-label="Other builders"><a class="link-arrow" href="/for/supabase">Supabase apps</a><a class="link-arrow" href="/for/bolt">Bolt apps</a><a class="link-arrow" href="/for/replit">Replit apps</a><a class="link-arrow" href="/for/cursor">Grok Build (Cursor) apps</a><a class="link-arrow" href="/for/emergent">Emergent apps</a></div>
       <h3 class="h4 mt-4">Guides</h3>
       <ul class="small"><li><a href="/learn/lovable-payments-paid-access">Lovable Payments: can a free user unlock paid?</a></li><li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure? Six checks in 10 minutes</a></li><li><a href="/learn/lovable-authentication-errors">Sign-up fails with “Database error saving new user”: the safe fix</a></li><li><a href="/learn/lovable-supabase-storage-errors">Uploads fail or storage is full: the safe fix</a></li><li><a href="/learn/lovable-contact-form-rls-error">Contact form fails with a row-level security error: the safe fix</a></li><li><a href="/learn/is-supabase-anon-key-safe">Is it safe to expose the Supabase anon key?</a></li><li><a href="/learn/ai-builder-scan-vs-independent-check">Your builder’s scan vs an independent check</a></li></ul>
     </div>
     <div>
       <details class="acc"><summary>Isn’t Lovable’s own security scan enough?</summary><div class="acc-body"><p>Use it: it’s built in and catches common problems. It tells you a rule looks risky. We rebuild the database, test as an anonymous visitor, a signed-in stranger and the owner, and prove the fix before you apply it. They work well together. <a href="/compare">Comparisons</a>.</p></div></details>
+      <details class="acc"><summary>Lovable’s fix keeps breaking other things. Should I keep clicking Try to fix?</summary><div class="acc-body"><p>Lovable’s own guide suggests once or twice, then reverting to a working version. If a fix touched the database, check it didn’t switch row-level security off or add a policy with <code>using (true)</code>: those clear the error by letting everyone read the table. <a href="#decay-h">What we saw in our lab</a>.</p></div></details>
       <details class="acc"><summary>Do you need access to my Lovable account or Supabase project?</summary><div class="acc-body"><p>No. We only read the public GitHub repo. We never ask for your Supabase password or service-role key, and checks never connect to your live app or database.</p></div></details>
       <details class="acc"><summary>My repo is private. What can I do?</summary><div class="acc-body"><p>Private repos need our GitHub App, which is coming. If you’d rather not make the repo public, <a href="mailto:manraj@patchlabs.dev?subject=Private%20repo">email us</a> and we’ll tell you when it’s ready.</p></div></details>
       <details class="acc"><summary>Will the fix break my app?</summary><div class="acc-body"><p>Every fix must keep the owner reading their own rows, and the report includes a risk note about anything that could behave differently, such as a logged-out page that relied on the old rule. Read it before you apply.</p></div></details>

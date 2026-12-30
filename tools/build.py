@@ -18,7 +18,7 @@ The layout wraps the body with site/partials/head.html, then header.html + foote
 ' aria-current="page"' on the current link) and {{year}}. site/static/** is copied to docs/ as is.
 
     python3 tools/build.py          # build once
-    python3 tools/build.py --check  # build, then fail if any internal link points at a missing page or file
+    python3 tools/build.py --check  # build, then fail if any internal link points at a missing page, file or #anchor
 """
 import datetime, os, re, shutil, sys
 
@@ -181,19 +181,31 @@ def build():
 
 
 def check_links():
-    bad = []
+    """Every internal link must reach a page or file, and every #anchor must exist on the page it names."""
+    def target(path):
+        p = os.path.join(OUT, path.lstrip("/"))
+        return next((c for c in (p, p + ".html", os.path.join(p, "index.html")) if os.path.isfile(c)), None)
+
+    bad, ids = [], {}
+    made_by_js = {"/demo/app#live"}  # app-pages.js draws this section
     for d, _, files in os.walk(OUT):
         for f in files:
-            if not f.endswith(".html"):
+            if not f.endswith((".html", ".xml")):
                 continue
             src = os.path.join(d, f)
-            for href in re.findall(r'(?:href|src)="(/[^"#?]*)', open(src).read()):
-                if href.startswith("//"):
+            text = re.sub(r"<script\b.*?</script>", "", open(src).read(), flags=re.S)  # links built in JavaScript
+            for path, frag in re.findall(r'(?:href|src)="(?:https://patchlabs\.dev)?(/[^"#?]*|(?=#))(?:\?[^"#]*)?(?:#([^"]*))?"', text):
+                if path.startswith("//"):
                     continue
-                p = os.path.join(OUT, href.lstrip("/"))
-                if not (os.path.exists(p) or os.path.exists(p + ".html") or os.path.exists(os.path.join(p, "index.html"))):
-                    bad.append(f"{os.path.relpath(src, OUT)} → {href}")
-    return bad
+                t = target(path) if path else src
+                if not t:
+                    bad.append(f"{os.path.relpath(src, OUT)} → {path}")
+                elif frag and t.endswith(".html") and f"{path}#{frag}" not in made_by_js:
+                    if t not in ids:
+                        ids[t] = set(re.findall(r'\bid="([^"]+)"', open(t).read()))
+                    if frag not in ids[t]:
+                        bad.append(f"{os.path.relpath(src, OUT)} → {path}#{frag} (no such anchor)")
+    return sorted(set(bad))
 
 
 if __name__ == "__main__":

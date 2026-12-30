@@ -55,6 +55,7 @@ PAGES = {
            ("Make sure the repo matches", "If you applied the SQL by hand, keep the migration file in the repo too, so the next change builds on it."),
            ("Re-check", "Run the check again. It confirms the leak is closed in what the repo now describes.")],
     faq=[("Isn’t Lovable’s own security scan enough?", "Use it: it’s built in and catches common problems. It tells you a rule looks risky. We rebuild the database, test as an anonymous visitor, a signed-in stranger and the owner, and prove the fix before you apply it. They work well together. <a href=\"/compare\">Comparisons</a>."),
+         ('Lovable’s fix keeps breaking other things. Should I keep clicking Try to fix?', 'Lovable’s own guide suggests once or twice, then reverting to a working version. If a fix touched the database, check it didn’t switch row-level security off or add a policy with <code>using (true)</code>: those clear the error by letting everyone read the table. <a href="#decay-h">What we saw in our lab</a>.'),
          ("Do you need access to my Lovable account or Supabase project?", "No. We only read the public GitHub repo. We never ask for your Supabase password or service-role key, and checks never connect to your live app or database."),
          ("My repo is private. What can I do?", "Private repos need our GitHub App, which is coming. If you’d rather not make the repo public, <a href=\"mailto:manraj@patchlabs.dev?subject=Private%20repo\">email us</a> and we’ll tell you when it’s ready."),
          ("Will the fix break my app?", "Every fix must keep the owner reading their own rows, and the report includes a risk note about anything that could behave differently, such as a logged-out page that relied on the old rule. Read it before you apply."),
@@ -173,6 +174,8 @@ supabase db push --remote</code></pre>
            ("Re-check", "Run the check again to confirm the leak is closed.")],
     faq=[("My Replit app uses Replit’s database. Can you check it at all?", "The key scan runs on any public repo, so exposed AI, payment and database keys in your code and git history are still found. The leak lab needs Supabase migrations, so it can’t run on that app yet."),
          ("How do I get my Repl onto GitHub?", "Replit has Git built in, so you can connect a GitHub repo and push. Check Replit’s docs for the current steps."),
+         ('Replit Agent can now run Google Ads for my app. Should I check it first?', 'Yes, before the first paid click. Since 12 November, Replit Agent can draft and launch Google Ads campaigns for Pro users, and you approve the budget (<a href="https://replit.com/blog/replit-agent-ads-commerce" rel="noopener">Replit, 12 Nov 2026</a>). Emergent launched a similar ads agent on 3 December (<a href="https://techcrunch.com/2026/12/03/vibe-coding-startups-look-to-advertising-for-growth-but-spam-risks-loom/" rel="noopener">TechCrunch</a>). Replit’s announcement describes approval steps for spending money, not a data-access check on the app the ads send people to. Paid traffic brings strangers who sign up, poke around and open the browser’s developer tools. Ten minutes first: the free <a href="/tools/headers-check">site check</a> on your live URL, the <a href="/tools/key-check">key check</a> on your public repo, and, if the app uses Supabase, the <a href="/tools/rls-check">RLS check</a> on its migrations. Then turn the ads on.', 'ads'),
+         ('Replit has its own security scan now. Why use PatchLabs?', 'Replit announced <code>/scan</code> for Cloud Agents on 17 December 2026 as early access: it is gated at organisation level, needs SCIM and works on source code. PatchLabs is a different fit: free for up to 5 apps, built for a solo founder or small agency, and focused on what your Supabase row level security lets a stranger read, proven in a throwaway copy of your database. Use either, or both. Source: <a href="https://replit.com/blog/openai-daybreak-early-access" rel="noopener">Replit’s announcement</a>.'),
          ("Do you need access to my Replit account?", "No. We only read the public GitHub repo."),
          ("Is PatchLabs part of Replit?", "No. PatchLabs is independent and not affiliated with Replit.")]),
 
@@ -213,6 +216,7 @@ supabase db push --remote</code></pre>
            ("Ship it your usual way", "<code>supabase db push --remote</code>, your CI, or Supabase’s GitHub integration if you use it."),
            ("Re-check after the merge", "From the dashboard, on a schedule, or from CI with an API key. <a href=\"/product/monitoring\">Monitoring</a>.")],
     faq=[("Cursor is now Grok Build. Does anything change for the check?", "No. The check reads <code>supabase/migrations</code> in your GitHub repo, not your editor. <a href=\"https://grok.com/news/cursor-is-now-grok-build\" rel=\"noopener\">The 30 Nov 2026 announcement</a> says Cursor becomes the Grok Build desktop app with the core app unchanged, and that from 7 December you tag <code>@Build</code> instead of <code>@Cursor</code> on GitHub and Slack. It doesn’t mention MCP settings or rules files, so if the PatchLabs server stops appearing, check where your Grok Build version keeps MCP servers."),
+         ('Grok Build Live Apps checks my app before it publishes. Do I still need this?', 'It depends where your data lives. Since 5 November, Live Apps (launched as Cursor) can build and host an app, set up a Postgres database for it, and run four always-on checks before every publish: secrets written in app files, credential files, <code>.env</code> files and source maps, plus an AI security review that blocks serious issues (<a href="https://cursor.com/changelog/build-live-apps" rel="noopener">changelog, 5 Nov 2026</a>; <a href="https://docs.grok.com/build/agents-window/cloud-agent/apps" rel="noopener">Apps docs</a>). Neither page mentions row level security, who can read which rows, or Supabase.</p><p>Those checks run when you publish through Live Apps. If your app keeps its data in Supabase and you deploy it somewhere else, run the <a href="/tools/rls-check">free RLS check</a> on the repo. If the app uses the Postgres database Live Apps set up, our check doesn\'t cover it yet, because it reads <code>supabase/migrations</code>. Where both apply, keep both: their gate stops a key from shipping; ours proves an anonymous visitor and a stranger can\'t read your users\' rows, before and after the fix. Pages read 30 Dec 2026.', 'live-apps'),
          ("Does the MCP server cost anything?", "The free RLS check and starting a check work without an account. Listing and running checks for monitored apps needs your workspace API key. <a href=\"/docs/mcp\">MCP docs</a>."),
          ("Will the Grok Build agent see my findings?", "Only if you add the MCP server and ask it to check. Reports are otherwise shared by link."),
          ("Do you run my code?", "No. The lab only applies the SQL in your migrations; nothing from your repo is executed."),
@@ -223,7 +227,7 @@ OTHERS = [("lovable", "Lovable"), ("supabase", "Supabase"), ("bolt", "Bolt"), ("
 
 
 GUIDES = {
-    "lovable": [("is-my-lovable-app-secure", "Is my Lovable app secure? Six checks in 10 minutes"), ("lovable-authentication-errors", "Sign-up fails with “Database error saving new user”: the safe fix"), ("lovable-supabase-storage-errors", "Uploads fail or storage is full: the safe fix"), ("lovable-contact-form-rls-error", "Contact form fails with a row-level security error: the safe fix"), ("is-supabase-anon-key-safe", "Is it safe to expose the Supabase anon key?"), ("ai-builder-scan-vs-independent-check", "Your builder’s scan vs an independent check")],
+    "lovable": [("lovable-payments-paid-access", 'Lovable Payments: can a free user unlock paid?'), ("is-my-lovable-app-secure", "Is my Lovable app secure? Six checks in 10 minutes"), ("lovable-authentication-errors", "Sign-up fails with “Database error saving new user”: the safe fix"), ("lovable-supabase-storage-errors", "Uploads fail or storage is full: the safe fix"), ("lovable-contact-form-rls-error", "Contact form fails with a row-level security error: the safe fix"), ("is-supabase-anon-key-safe", "Is it safe to expose the Supabase anon key?"), ("ai-builder-scan-vs-independent-check", "Your builder’s scan vs an independent check")],
     "supabase": [("check-supabase-rls-every-table", "Check RLS is on for every Supabase table"), ("is-supabase-anon-key-safe", "Is it safe to expose the Supabase anon key?"), ("rls-policies-explained", "Supabase RLS policies explained")],
     "bolt": [("bolt-replit-app-security", "How to secure an app built with Bolt or Replit"), ("vibe-coding-security-risks", "Security risks of vibe-coded apps, with data"), ("ai-builder-scan-vs-independent-check", "Your builder’s scan vs an independent check")],
     "replit": [("bolt-replit-app-security", "How to secure an app built with Bolt or Replit"), ("vibe-coding-security-risks", "Security risks of vibe-coded apps, with data"), ("check-supabase-rls-every-table", "Check RLS is on for every Supabase table")],
@@ -231,12 +235,52 @@ GUIDES = {
 }
 
 
+# Sections only one page has, between the common leak and how the fix lands. Edit them here, never in site/pages/for.
+EXTRA = {"lovable": """<section class="sec band" aria-labelledby="decay-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="lab red">Stuck in a fix loop?</p>
+      <h2 id="decay-h">Debugging decay: when the fix that clears the error opens the table.</h2>
+      <p class="lede">Builders call it debugging decay: each round of fixes changes more code, and the bug moves instead of leaving. Lovable’s own debugging guide says to use <b>Try to fix</b> once or twice, then restore a working version from version history if fixes have tangled the code.<sup class="fn"><a href="#fn2" aria-label="Footnote 2">2</a></sup> There is a security side too. When the error is a row-level security error, the quickest change that makes it go away is to switch RLS off or add a policy that allows everyone. Both clear the error. Both let anyone with the app’s public key read the table.</p>
+    </div>
+    <div class="fit">
+      <div><h3>What we saw in our lab</h3><ul class="ticks compact mb-0"><li class="x"><span>Sign-up failing with “new row violates row-level security policy”: switching RLS off on <code>profiles</code> fixed sign-up, and an anonymous visitor could then read every email and phone number.</span></li><li class="x"><span>Contact form failing on <code>.insert().select()</code>: adding “Enable read access for all users” fixed the form, and anyone could then read every submission.</span></li><li class="x"><span>Switching RLS off on the form table: an anonymous visitor could edit and delete every row.</span></li></ul><p class="small muted mt-2">Supabase’s Postgres 17.11 and PostgREST 12.2.12 with Supabase’s default grants, 23 and 24 Nov 2026. Test data only.</p></div>
+      <div><h3>Before you accept a fix that touched the database</h3><ul class="ticks compact mb-0"><li><span>Ask the agent which tables and policies it changed.</span></li><li><span>Search the change for <code>disable row level security</code> and <code>using (true)</code>.</span></li><li><span>If either is there, revert and use the safe fix for your error: <a href="/learn/lovable-authentication-errors">sign-up errors</a>, <a href="/learn/lovable-contact-form-rls-error">form errors</a>, <a href="/learn/lovable-supabase-storage-errors">upload errors</a>.</span></li><li><span><a href="#repo-lovable">Run the free check</a> to see who can read each table now.</span></li></ul></div>
+    </div>
+    <ol class="footnotes" start="2" style="counter-reset: fn 1"><li id="fn2">Lovable docs, “Debugging prompts”, read 30 Dec 2026: <a href="https://docs.lovable.dev/prompting/prompting-debugging" rel="noopener">docs.lovable.dev/prompting/prompting-debugging</a>. PatchLabs is independent and not affiliated with Lovable.</li></ol>
+  </div>
+</section>
+
+<section class="sec" id="payments" aria-labelledby="pay-h">
+  <div class="wrap split top">
+    <div>
+      <p class="lab red">If your app takes payments</p>
+      <h2 id="pay-h">Can a free user mark themselves as paid?</h2>
+      <p class="lede">Lovable’s built-in payments (Paddle or Stripe) add a <code>payments-webhook</code> function that writes who has paid into your database. If a normal “users can update own profile” rule also covers that row, a free user can switch on the paid plan with one request, without paying.</p>
+      <div class="stats mt-3" style="--cols:3">
+        <div class="stat"><b class="num">54</b><span>public repos with a payments webhook<sup class="fn"><a href="#fn3" aria-label="Footnote 3">3</a></sup></span></div>
+        <div class="stat"><b class="num">35</b><span>write paid state into the database<sup class="fn"><a href="#fn3" aria-label="Footnote 3">3</a></sup></span></div>
+        <div class="stat red"><b class="num">6</b><span>let signed-in users write it, unguarded<sup class="fn"><a href="#fn3" aria-label="Footnote 3">3</a></sup></span></div>
+      </div>
+      <ol class="footnotes" start="3" style="counter-reset: fn 2"><li id="fn3">Static read of committed code in 54 public GitHub repos with a <code>functions/payments-webhook</code> Edge Function, 13 Dec 2026. No app was contacted or tested and none is named. <a href="/learn/lovable-payments-paid-access#repos">How we counted</a>.</li></ol>
+    </div>
+    <div>
+      <ol class="steps"><li><h3>Run the free check</h3><p>Paste your public repo into the <a href="/tools/rls-check">free RLS check</a>. No sign-up. It reads your payments webhook next to your migrations and flags <a href="/findings/pl-047">PL-047</a> if users can write the columns it sets.</p></li><li><h3>Read the fix</h3><p>The <a href="/learn/lovable-payments-paid-access#fix">guide</a> has the lab-tested fix: keep paid state where only the webhook can write it, and the prompt to give Lovable’s agent.</p></li><li><h3>Check it holds</h3><p>Run the check again after the change. Your checkout and the webhook keep working; only users lose the write.</p></li></ol>
+    </div>
+  </div>
+</section>
+
+"""}
+
+
 def page(slug, d):
     works = "".join(f"<li><span>{w}</span></li>" for w in d["works"])
     notyet = "".join(f'<li class="x"><span>{w}</span></li>' for w in d["notyet"])
     lands = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in d["lands"])
-    faq = "\n      ".join(f'<details class="acc"><summary>{q}</summary><div class="acc-body"><p>{a}</p></div></details>' for q, a in d["faq"])
-    others = "".join(f'<a class="link-arrow" href="/for/{s}">{n} apps</a>' for s, n in OTHERS if s != slug)
+    # A FAQ item is (question, answer) or (question, answer, id); the changelog links to the ids.
+    faq = "\n      ".join(f'<details class="acc"{f' id="{i[0]}"' if i else ""}><summary>{q}</summary><div class="acc-body"><p>{a}</p></div></details>' for q, a, *i in d["faq"])
+    extra = EXTRA.get(slug, "")
+    others = "".join(f'<a class="link-arrow" href="/for/{s}">{n} apps</a>' for s, n in OTHERS + [("emergent", "Emergent")] if s != slug)  # emergent.html is written by hand
     sql = FIX_SQL.format(title=d["sql_title"], body=d["sql"])
     guides = "".join(f'<li><a href="/learn/{g}">{t}</a></li>' for g, t in GUIDES.get(slug, []))
     return f"""<!--
@@ -299,7 +343,7 @@ head: <link rel="stylesheet" href="/assets/pages/A-product.css">
   </div>
 </section>
 
-<section class="sec band" aria-labelledby="land-h">
+{extra}<section class="sec band" aria-labelledby="land-h">
   <div class="wrap split top">
     <div>
       <p class="lab">How the fix lands</p>
