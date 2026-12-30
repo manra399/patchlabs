@@ -167,8 +167,8 @@
 <h1>MCP server</h1>
 <p class="lede">Ask your AI assistant or coding agent to check an app for leaks. PatchLabs runs a remote MCP server, so Claude, ChatGPT, Claude Code, Codex, Cursor, VS Code, Windsurf and other MCP clients can run the free RLS, Vite and headers checks, start full checks and re-check monitored apps.</p>
 <div class="callout note" id="answer"><p><strong>In short:</strong> PatchLabs is a free remote MCP server for security checks of apps built with Lovable, Supabase, Bolt or Replit. Add <code>https://api.patchlabs.dev/mcp/public</code> to any MCP client: no account, no API key, no OAuth. <code>rls_check</code> reads a public GitHub repo’s <code>supabase/migrations</code> and lists row-level-security mistakes with the SQL to fix each one; <code>headers_check</code> grades a live site’s HTTPS, certificate, security headers and cookies. It is listed in the official MCP registry as <code>dev.patchlabs/patchlabs</code>. How it compares with other security MCP servers: <a href="/compare/security-mcp-servers">security MCP servers compared</a>.</p></div>
-<div class="code"><div class="code-bar"><span class="name">Server URL, no sign-in (4 open tools)</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp/public</code></pre></div>
-<div class="code"><div class="code-bar"><span class="name">Server URL, optional API key (all 7 tools)</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">Server URL, no sign-in (5 open tools)</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp/public</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">Server URL, optional API key (all 8 tools)</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>https://api.patchlabs.dev/mcp</code></pre></div>
 <p class="small">Listed in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=dev.patchlabs/patchlabs">official MCP registry</a>, in <a href="https://github.com/punkpeye/awesome-remote-mcp-servers">awesome-remote-mcp-servers</a> and on <a href="https://glama.ai/mcp/connectors/dev.patchlabs/patchlabs">Glama</a>, which tests the server every hour and publishes its uptime and a tool-quality score.</p>
 
 <h2 id="tools">Tools</h2>
@@ -296,6 +296,17 @@ http_headers = { "X-API-Key" = "pl_live_…" }</code></pre></div>
 </ul>
 <div class="callout note"><p><strong>Your agent can’t skip verification.</strong> <code>start_check</code> creates the check, but it only runs after someone commits <code>patchlabs-verify.txt</code> to the repo. And when your agent shows you a fix, apply it as written: the proof covers the exact file.</p></div>
 
+<h2 id="skill">The skill that comes with the server</h2>
+<p>Since 30 December 2026 the server also ships a skill, <code>check-app-for-leaks</code>. A skill is a short set of written instructions that Claude reads when a task needs it. This one tells it which check to run, how to explain the result in plain English, and when to stop and ask you. You don’t install it separately. It arrives with the server and updates when we update it.</p>
+<div class="code"><div class="code-bar"><span class="name">Claude Code</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>/patchlabs:check-app-for-leaks you/your-app</code></pre></div>
+<ul>
+  <li><strong>What it does.</strong> Runs the right free check, explains what a stranger could read, and drafts the fix as one new migration for you to review.</li>
+  <li><strong>What it tells Claude not to do.</strong> Run SQL on your database, merge, deploy, or ask for a password or key.</li>
+  <li><strong>What it can’t know.</strong> The free check reads your migration files, not your live database, and the skill tells Claude to say so.</li>
+</ul>
+<p>In Claude Code you need version 2.1.332 or later. In Claude’s own chats, skills load from connectors on Pro, Max and Ultra; on Team and Enterprise an admin may need to turn them on. After you add a connector, Anthropic says a skill can take up to a day to show. The five tools work without it. We tested the skill in Claude Code 2.1.358, and not yet in a Claude chat. <a href="https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers">Anthropic’s page on skills from MCP servers</a> has the full list of where they work.</p>
+<p>You can read both files before you use them: <a href="https://github.com/manra399/patchlabs/tree/main/api/skills/check-app-for-leaks">the skill on GitHub</a>.</p>
+
 <h2 id="pull-request">Let your agent open the fix as a pull request</h2>
 <p>The server has one MCP prompt, <code>fix_as_pull_request</code>. Pick it in your client’s prompt menu (in Claude Code it shows up as a slash command) and give it your repo. Your own coding agent then runs the quick check, starts the full lab check, waits for the tested fix, saves it as a new migration on a new branch and opens a pull request. The repo owner reads the SQL and merges it, or doesn’t.</p>
 <ol>
@@ -322,7 +333,8 @@ http_headers = { "X-API-Key" = "pl_live_…" }</code></pre></div>
 <dl class="defs">
   <dt>Transport</dt><dd>JSON-RPC 2.0 over Streamable HTTP: <code>POST /mcp</code>. Stateless, with plain JSON responses (no server-sent events). <code>GET /mcp</code> answers 405.</dd>
   <dt>Versions</dt><dd><code>2026-07-28</code> (the current spec: no handshake, the version and client capabilities travel in each request&rsquo;s <code>_meta</code> and the <code>MCP-Protocol-Version</code>, <code>Mcp-Method</code> and <code>Mcp-Name</code> headers), plus the handshake versions <code>2025-11-25</code>, <code>2025-06-18</code>, <code>2025-03-26</code> and <code>2024-11-05</code>. An <code>initialize</code> for a version we don&rsquo;t know is answered with <code>2025-11-25</code>; a 2026-07-28-style request for an unknown version gets <code>UnsupportedProtocolVersionError</code> (<code>-32022</code>, HTTP 400) listing the versions above.</dd>
-  <dt>Methods</dt><dd>2026-07-28: <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code>, <code>prompts/list</code>, <code>prompts/get</code>; every result carries <code>resultType</code> and our <code>serverInfo</code> in <code>_meta</code>, and discover and list results carry <code>ttlMs</code> and <code>cacheScope</code>. Handshake versions: <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>, <code>prompts/list</code>, <code>prompts/get</code>; batches are accepted and notifications get <code>202</code> with no body. One prompt (<code>fix_as_pull_request</code>); no resources, subscriptions or tasks.</dd>
+  <dt>Methods</dt><dd>2026-07-28: <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code>, <code>prompts/list</code>, <code>prompts/get</code>, <code>skills/list</code>, <code>skills/get</code>, <code>resources/list</code>, <code>resources/read</code>; every result carries <code>resultType</code> and our <code>serverInfo</code> in <code>_meta</code>, and discover and list results carry <code>ttlMs</code> and <code>cacheScope</code>. Handshake versions: <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>, <code>prompts/list</code>, <code>prompts/get</code>; batches are accepted and notifications get <code>202</code> with no body. One prompt (<code>fix_as_pull_request</code>); no subscriptions or tasks.</dd>
+  <dt>Skills</dt><dd>One skill, through the MCP Skills extension (<code>io.modelcontextprotocol/skills</code>): <code>skill://check-app-for-leaks/SKILL.md</code>, with the SHA-256 and size of each file in the listing. Clients on the handshake versions can read the same two files as plain resources.</dd>
   <dt>Errors</dt><dd>A failing tool returns a normal result with <code>isError: true</code> and the plain-English reason, such as an invalid key or a run limit.</dd>
   <dt>Results</dt><dd>Tool results carry the JSON both as text and as <code>structuredContent</code>, and every tool declares an <code>outputSchema</code> for it.</dd>
 </dl>
@@ -342,12 +354,12 @@ curl -s https://api.patchlabs.dev/mcp -H 'Content-Type: application/json' \
   <div class="out" aria-live="polite"></div>
 </div>
 <p>The same limits apply as for the API: the RLS check allows 20 requests an hour per network, and <code>run_check</code> uses the workspace’s monthly runs. See <a href="/docs/api#rate-limits">rate limits</a>.</p>
-<div class="docs-meta"><span>Updated 6 Dec 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20MCP%20server">Tell the founder</a></span></div>
+<div class="docs-meta"><span>Updated 30 Dec 2026</span><span>Something unclear or wrong? <a href="mailto:manraj@patchlabs.dev?subject=Docs%3A%20MCP%20server">Tell the founder</a></span></div>
 <nav class="docs-pager" aria-label="Previous and next"><a href="/docs/github-action" rel="prev"><span>Previous</span>GitHub Action</a><a class="next" href="/docs/claude-plugin" rel="next"><span>Next</span>Claude Code plugin</a></nav>
 </article>
 <aside class="toc" aria-label="On this page">
 <h2>On this page</h2>
-<ul><li><a href="#tools">Tools</a></li><li><a href="#install">Install</a></li><li><a href="#prompts">Things to ask</a></li><li><a href="#pull-request">Fix as a pull request</a></li><li><a href="#faq">Questions</a></li><li><a href="#protocol">Protocol details</a></li></ul>
+<ul><li><a href="#tools">Tools</a></li><li><a href="#install">Install</a></li><li><a href="#prompts">Things to ask</a></li><li><a href="#skill">The skill</a></li><li><a href="#pull-request">Fix as a pull request</a></li><li><a href="#faq">Questions</a></li><li><a href="#protocol">Protocol details</a></li></ul>
 </aside>
 </div>
 </main>

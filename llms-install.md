@@ -19,12 +19,13 @@ Add this to `cline_mcp_settings.json` (Cline > MCP Servers > Configure):
 }
 ```
 
-`https://api.patchlabs.dev/mcp/public` serves four tools with no sign-in:
+`https://api.patchlabs.dev/mcp/public` serves five tools with no sign-in:
 
 | Tool | Arguments | What it does |
 |---|---|---|
 | `rls_check` | `repo` (owner/name or GitHub URL of a public repo) | Static check of the repo's `supabase/migrations` (root, else the shallowest one up to 3 folders deep, else declarative schemas in `supabase/schemas`) for row-level-security mistakes, each with the SQL fix. Read-only. |
 | `headers_check` | `url` | One load of a public site's home page: HTTPS, TLS certificate, security headers, cookie flags. Read-only. |
+| `vite_check` | `repo` | Whether a public repo's Vite dev server is open to CVE-2026-140097. Read-only. |
 | `start_check` | `repo`, `email` | Requests the full lab check. It runs only after the repo owner commits a one-line verification file. |
 | `get_check` | `check_id` | Status, report and tested fix for a check. Read-only. |
 

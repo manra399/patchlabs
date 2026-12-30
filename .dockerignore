@@ -1,0 +1,5 @@
+*
+!api
+!db
+**/__pycache__
+**/tests

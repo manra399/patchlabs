@@ -22,8 +22,9 @@ Key facts:
 
 ## Free MCP server for Supabase and Lovable security checks
 PatchLabs runs a free remote MCP server. Any MCP client can use it with no account, no API key and no OAuth.
-- No-sign-in URL (4 open tools): https://api.patchlabs.dev/mcp/public
-- Full URL (all 7 tools; optional X-API-Key header): https://api.patchlabs.dev/mcp
+- No-sign-in URL (5 open tools): https://api.patchlabs.dev/mcp/public
+- Skill that ships with the server (since 30 Dec 2026): check-app-for-leaks (skill://check-app-for-leaks/SKILL.md): which check to run, how to explain it, where to stop. Details: https://patchlabs.dev/docs/mcp#skill
+- Full URL (all 8 tools; optional X-API-Key header): https://api.patchlabs.dev/mcp
 - Official MCP registry name: dev.patchlabs/patchlabs. Transport: Streamable HTTP, stateless JSON-RPC 2.0.
 - Tools: rls_check {repo} (static Supabase RLS check of a public GitHub repo's supabase/migrations: RLS off, policies open to anyone or any signed-in user, always-true policies, exposed SECURITY DEFINER functions, public buckets, views that skip RLS; each finding has an ID, the table and the SQL fix), headers_check {url} (one load of a public home page: HTTPS, TLS certificate, security headers, cookie flags), vite_check {repo} (root package.json, vite.config and lockfile: is the Vite dev server open to CVE-2026-140097, PL-048, with the fix), start_check {repo, email} (requests the full lab check; runs only after the repo owner commits a one-line verification file), get_check {check_id}. With a workspace API key: list_apps, list_checks, run_check.
 - Limits, stated honestly: rls_check reads migrations in public repos only and never connects to the live database, so changes made only in the Supabase dashboard are not seen (Supabase's own MCP server, via get_advisors, reads the live project's Security Advisor). Private repos are not supported yet; the open-source patchlabs CLI runs the static checks locally.
