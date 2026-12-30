@@ -5,8 +5,22 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-29T17:45:00Z</updated>
+  <updated>2026-12-30T05:45:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>The free check now reads rules made in a loop</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-30-do-blocks"/>
+    <id>https://patchlabs.dev/changelog#dec-30-do-blocks</id>
+    <updated>2026-12-30T05:45:00Z</updated>
+    <summary>The free RLS check skipped DO blocks, so it could say row level security was off on a table that had it, or miss an open rule made in a loop. Compared with real databases built from 50 public apps, 59 tables were wrongly called open before and none are now. If you got that finding before 30 December, run the check again.</summary>
+  </entry>
+  <entry>
+    <title>The fix check tries to wipe tables that belong to nobody</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-30-unowned"/>
+    <id>https://patchlabs.dev/changelog#dec-30-unowned</id>
+    <updated>2026-12-30T05:45:00Z</updated>
+    <summary>The fix check now tries to change and delete rows in tables with no owner column, such as site settings and guest bookings. If a visitor can, the report calls it a leak.</summary>
+  </entry>
   <entry>
     <title>Column grants: new columns start blocked, and old grants can linger</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-29-new-columns"/>

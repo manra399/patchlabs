@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://patchlabs.dev/</loc><lastmod>2026-12-28T05:27:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/about</loc><lastmod>2026-12-02T11:15:12Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-29T17:15:17Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/changelog</loc><lastmod>2026-12-30T05:29:26+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/0security</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/compare/aikido</loc><lastmod>2026-12-27T11:16:32Z</lastmod></url>
@@ -96,7 +96,7 @@
   <url><loc>https://patchlabs.dev/how-it-works</loc><lastmod>2026-12-13T11:31:25Z</lastmod></url>
   <url><loc>https://patchlabs.dev/integrations</loc><lastmod>2026-12-11T11:15:54Z</lastmod></url>
   <url><loc>https://patchlabs.dev/leaking-now</loc><lastmod>2026-12-07T11:01:00Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/</loc><lastmod>2026-12-29T23:13:31+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/</loc><lastmod>2026-12-29T23:13:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-builder-scan-vs-independent-check</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-chat-output-xss</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/ai-coding-agent-key-egress</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
@@ -111,7 +111,7 @@
   <url><loc>https://patchlabs.dev/learn/first-hour-after-a-leak</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/free-security-scan-vibe-coded-app</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-my-lovable-app-secure</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/learn/is-supabase-anon-key-safe</loc><lastmod>2026-12-29T23:13:31+00:00</lastmod></url>
+  <url><loc>https://patchlabs.dev/learn/is-supabase-anon-key-safe</loc><lastmod>2026-12-29T23:13:32Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/is-using-true-safe-supabase</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-app-due-diligence</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
   <url><loc>https://patchlabs.dev/learn/lovable-apps-expose-data-study</loc><lastmod>2026-12-27T23:35:23Z</lastmod></url>
@@ -180,7 +180,7 @@
   <url><loc>https://patchlabs.dev/pricing</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/</loc><lastmod>2026-12-16T16:57:29Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/code</loc><lastmod>2026-12-26T05:35:07Z</lastmod></url>
-  <url><loc>https://patchlabs.dev/product/fix</loc><lastmod>2026-12-29T11:15:42Z</lastmod></url>
+  <url><loc>https://patchlabs.dev/product/fix</loc><lastmod>2026-12-30T05:29:26+00:00</lastmod></url>
   <url><loc>https://patchlabs.dev/product/lab</loc><lastmod>2026-12-27T17:26:14Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/live-posture</loc><lastmod>2026-12-28T23:14:28Z</lastmod></url>
   <url><loc>https://patchlabs.dev/product/watch</loc><lastmod>2026-12-16T14:51:47Z</lastmod></url>
