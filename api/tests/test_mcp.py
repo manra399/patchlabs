@@ -1,5 +1,5 @@
 """Remote MCP server: raw JSON-RPC 2.0 requests against POST /mcp."""
-import json, os
+import json, os, re
 
 from helpers import ROOT, STATE, add_repo, claim, finish, outbox, sign_in, verified_app
 
@@ -49,7 +49,7 @@ def test_notifications_and_protocol_errors(client):
     assert client.post("/mcp", content=b"{nope", headers=H).json()["error"]["code"] == -32700
     assert client.post("/mcp", content=json.dumps({"id": 1, "method": "x"}), headers=H).json()["error"]["code"] == -32600
     assert client.post("/mcp", content=b"[]", headers=H).json()["error"]["code"] == -32600
-    assert rpc(client, "resources/list")["error"]["code"] == -32601
+    assert rpc(client, "resources/subscribe")["error"]["code"] == -32601
     assert rpc(client, "tools/call", {"name": "nope"})["error"]["code"] == -32602
     assert rpc(client, "tools/call", {"name": "get_check", "arguments": {}})["error"]["code"] == -32602
     assert client.get("/mcp").status_code == 405
@@ -169,7 +169,8 @@ def test_modern_protocol(client):
     assert r.status_code == 200, r.text
     res = r.json()["result"]
     assert res["resultType"] == "complete" and res["supportedVersions"][0] == MODERN and "2025-11-25" in res["supportedVersions"]
-    assert res["capabilities"] == {"tools": {"listChanged": False}, "prompts": {"listChanged": False}} and res["ttlMs"] > 0 and res["cacheScope"] == "public"
+    assert res["capabilities"] == {"tools": {"listChanged": False}, "prompts": {"listChanged": False}, "resources": {},
+                                   "extensions": {"io.modelcontextprotocol/skills": {}}} and res["ttlMs"] > 0 and res["cacheScope"] == "public"
     assert res["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "patchlabs"
     tl = mrpc(client, "tools/list").json()["result"]
     assert tl["resultType"] == "complete" and tl["cacheScope"] == "public" and len(tl["tools"]) == 8
@@ -197,7 +198,7 @@ def test_modern_protocol(client):
     assert r.status_code == 400 and r.json()["error"]["code"] == -32020
     r = mrpc(client, "tools/list", meta={"io.modelcontextprotocol/protocolVersion": MODERN})
     assert r.status_code == 400 and r.json()["error"]["code"] == -32602
-    for m in ("ping", "resources/list", "initialize-ish"):
+    for m in ("ping", "resources/subscribe", "initialize-ish"):
         r = mrpc(client, m)
         assert r.status_code == 404 and r.json()["error"]["code"] == -32601
     # modern header without _meta in the body; unknown header version without _meta
@@ -317,3 +318,39 @@ def test_server_card_matches_server_json(client):
     assert len(card["description"]) <= 100
     assert [r["url"] for r in card["remotes"]] == [r["url"] for r in reg["remotes"]]
     assert client.get("/mcp/public/server-card").json() == card
+
+
+def test_skills_over_mcp(client):
+    import hashlib, yaml
+    for path in ("/mcp", "/mcp/public"):
+        listed = mrpc(client, "skills/list", path=path).json()["result"]
+        assert listed["resultType"] == "complete" and listed["ttlMs"] > 0 and listed["cacheScope"] == "public"
+        assert [s["frontmatter"]["name"] for s in listed["skills"]] == ["check-app-for-leaks"]
+        for s in listed["skills"]:
+            assert s["uri"] == f"skill://{s['frontmatter']['name']}/SKILL.md" == s["resources"][0]["uri"]
+            got = mrpc(client, "skills/get", {"uri": s["uri"]}, path=path).json()["result"]
+            assert got["skill"] == s and got["resultType"] == "complete"
+            for f in s["resources"]:
+                r = mrpc(client, "resources/read", {"uri": f["uri"]}, path=path, headers={"Mcp-Name": f["uri"]}).json()["result"]
+                (c,), raw = r["contents"], r["contents"][0]["text"].encode()
+                assert c["uri"] == f["uri"] and r["resultType"] == "complete" and r["ttlMs"] > 0
+                assert len(raw) == f["size"] and "sha256:" + hashlib.sha256(raw).hexdigest() == f["digest"]
+            text = mrpc(client, "resources/read", {"uri": s["uri"]}, path=path, headers={"Mcp-Name": s["uri"]}).json()["result"]["contents"][0]["text"]
+            assert text.startswith("---\n") and yaml.safe_load(text.split("---\n")[1]) == s["frontmatter"]
+            # every file SKILL.md names is served, and every tool it names is on the public endpoint
+            for ref in set(re.findall(r"`(references/[^`]+)`", text)):
+                assert s["uri"].replace("SKILL.md", ref) in [f["uri"] for f in s["resources"]]
+            assert set(re.findall(r"`([a-z]+_check)`", text)) == {"rls_check", "headers_check", "vite_check", "start_check", "get_check"}
+    # unknown skills and files, and the Mcp-Name header resources/read needs
+    assert mrpc(client, "skills/get", {"uri": "skill://nope/SKILL.md"}).json()["error"]["code"] == -32602
+    for bad in ("skill://check-app-for-leaks/../../app.py", "file:///etc/passwd"):
+        assert mrpc(client, "resources/read", {"uri": bad}, headers={"Mcp-Name": bad}).json()["error"]["code"] == -32602
+    r = mrpc(client, "resources/read", {"uri": "skill://check-app-for-leaks/SKILL.md"})
+    assert r.status_code == 400 and r.json()["error"]["code"] == -32020
+    # handshake versions: the files are plain resources, and the extension is not declared there
+    caps = rpc(client, "initialize", {"protocolVersion": "2025-11-25"})["result"]["capabilities"]
+    assert caps["resources"] == {} and "extensions" not in caps
+    uris = [x["uri"] for x in rpc(client, "resources/list")["result"]["resources"]]
+    assert "skill://check-app-for-leaks/SKILL.md" in uris
+    assert rpc(client, "resources/read", {"uri": uris[0]})["result"]["contents"][0]["text"]
+    assert rpc(client, "resources/read", {"uri": ["x"]})["error"]["code"] == -32602

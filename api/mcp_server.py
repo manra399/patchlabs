@@ -9,8 +9,10 @@ Dual-era (spec "Versioning and Compatibility", 2026-07-28):
 - legacy 2025-11-25 .. 2024-11-05: initialize handshake (answered statelessly), ping, tools/list, tools/call, JSON-RPC batches.
 Prompts (both eras): fix_as_pull_request, a recipe for the user's own coding agent to take a check's tested fix and open it as a
 pull request for the repo owner to approve. PatchLabs itself never gets write access and never merges.
-Not implemented (so not advertised): resources, subscriptions/listen, tasks, MRTR input requests, logging."""
-import base64, binascii, json, logging, re
+Skills (extension io.modelcontextprotocol/skills, SEP-2640): skills/list, skills/get and resources/read serve the folders in
+api/skills/, read once at start-up, with the SHA-256 and size of every file. No directoryRead.
+Not implemented (so not advertised): subscriptions/listen, tasks, MRTR input requests, logging, resource templates."""
+import base64, binascii, hashlib, json, logging, pathlib, re
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -26,12 +28,13 @@ MODERN = ("2026-07-28",)
 LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")  # newest first: initialize falls back to LEGACY[0]
 SUPPORTED = MODERN + LEGACY
 PROTOCOLS = LEGACY  # kept for older imports
-VERSION = "3.3.0"  # matches server.json and the GitHub release
+VERSION = "3.4.0"  # matches server.json and the GitHub release
 SERVER_INFO = {"name": "patchlabs", "title": "PatchLabs", "version": VERSION, "websiteUrl": "https://patchlabs.dev",
                "icons": [{"src": "https://patchlabs.dev/assets/patchlabs-logo-400.png", "mimeType": "image/png", "sizes": ["400x400"]}]}
 M_VERSION, M_CAPS, M_SERVER = ("io.modelcontextprotocol/protocolVersion", "io.modelcontextprotocol/clientCapabilities",
                                "io.modelcontextprotocol/serverInfo")
-CAPS = {"tools": {"listChanged": False}, "prompts": {"listChanged": False}}
+CAPS = {"tools": {"listChanged": False}, "prompts": {"listChanged": False}, "resources": {}}
+SKILLS_EXT = "io.modelcontextprotocol/skills"  # declared in server/discover only: the handshake versions have no "extensions"
 LIST_TTL_MS = 3_600_000  # the tool list only changes on a deploy
 MAX_BODY, MAX_BATCH = 256 * 1024, 20
 # /mcp/public has no credentials to protect, so hosted AI clients that send their own Origin may call it.
@@ -39,7 +42,8 @@ PUBLIC_ORIGINS = ("https://chatgpt.com", "https://chat.openai.com", "https://pla
 INSTRUCTIONS = ("PatchLabs finds personal-data leaks in Supabase / Lovable apps. rls_check is a static scan (no sign-up) of a public repo's "
                 "migrations. headers_check grades a public site's HTTPS, certificate, security headers and cookies from one page load. "
                 "vite_check says whether a public repo's Vite dev server is open to CVE-2026-140097. "
-                "start_check asks for the full lab check (the owner proves they own the repo with a one-line file) and get_check reads it. list_apps, "
+                "start_check asks for the full lab check (the owner proves they own the repo with a one-line file) and get_check reads it. "
+                "The skill check-app-for-leaks (skill://check-app-for-leaks/SKILL.md) says which check to use and how to explain the result. list_apps, "
                 "list_checks and run_check work on a workspace's monitored apps and need the workspace API key in the X-API-Key header.")
 
 
@@ -244,6 +248,49 @@ def get_prompt(params):
             "messages": [{"role": "user", "content": {"type": "text", "text": FIX_PR_TEXT.format(repo=repo, start=start)}}]}, None
 
 
+def load_skills(root):
+    """Every folder in api/skills/ as (skills/list entries, {uri: file text}). Frontmatter is flat "key: value" lines: hosts compare
+    it field by field with their own YAML reading, so a value YAML would read differently is refused at start-up."""
+    entries, files = [], {}
+    for folder in sorted(p for p in root.iterdir() if (p / "SKILL.md").is_file()):
+        manifest = []
+        for f in sorted((p for p in folder.rglob("*.md")), key=lambda p: (p.name != "SKILL.md", str(p))):
+            raw, uri = f.read_bytes(), f"skill://{f.relative_to(root).as_posix()}"
+            files[uri] = raw.decode("utf-8")
+            manifest.append({"uri": uri, "digest": "sha256:" + hashlib.sha256(raw).hexdigest(), "size": len(raw)})
+        front = {}
+        for line in files[manifest[0]["uri"]].split("---\n")[1].splitlines():
+            k, v = line.split(": ", 1)
+            if not re.fullmatch(r"[A-Za-z][^#]*", v) or ": " in v or v != v.strip() or v.lower() in ("true", "false", "yes", "no", "on", "off", "null"):
+                raise ValueError(f"{folder.name}: write {k} as plain text that YAML reads unchanged")
+            front[k] = v
+        if front["name"] != folder.name:
+            raise ValueError(f"{folder.name}: name must match the folder")
+        entries.append({"uri": manifest[0]["uri"], "frontmatter": front, "resources": manifest})
+    return entries, files
+
+
+SKILLS, SKILL_FILES = load_skills(pathlib.Path(__file__).parent / "skills")
+RESOURCES = [{"uri": u, "name": u.removeprefix("skill://"), "mimeType": "text/markdown", "size": len(t.encode())} for u, t in SKILL_FILES.items()]
+
+
+def resource_method(method, params):
+    """skills/* and resources/*, the same in both eras. Returns (result, None), (None, (code, message)) or None for another method."""
+    uri = params.get("uri")
+    if method == "skills/list":
+        return {"skills": SKILLS}, None
+    if method == "skills/get":
+        entry = next((s for s in SKILLS if s["uri"] == uri), None)
+        return ({"skill": entry}, None) if entry else (None, (-32602, f"Unknown skill: {uri}"))
+    if method == "resources/list":
+        return {"resources": RESOURCES}, None
+    if method == "resources/read":
+        if not isinstance(uri, str) or uri not in SKILL_FILES:
+            return None, (-32602, f"Resource not found: {uri}")
+        return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": SKILL_FILES[uri]}]}, None
+    return None
+
+
 def _public(t):
     """Public copy of a tool: no mention of the key-only tools (run_check, list_apps), which /mcp/public does not serve."""
     if t["name"] != "get_check":
@@ -323,7 +370,7 @@ def call(mid, params, request, c, public):
 
 
 def discover(public):
-    return {"supportedVersions": list(SUPPORTED), "capabilities": CAPS,
+    return {"supportedVersions": list(SUPPORTED), "capabilities": {**CAPS, "extensions": {SKILLS_EXT: {}}},
             "instructions": PUBLIC_INSTRUCTIONS if public else INSTRUCTIONS, "ttlMs": LIST_TTL_MS, "cacheScope": "public"}
 
 
@@ -336,10 +383,10 @@ def modern(m, version, request, c, public):
                                   f"_meta {version!r}"), 400
     if h.get("mcp-method") != method:
         return error(mid, -32020, f"Header mismatch: Mcp-Method header {h.get('mcp-method')!r} does not match body value {method!r}"), 400
-    if method in ("tools/call", "prompts/get"):
-        sent = h.get("mcp-name")
-        if sent is None or header_value(sent) != params.get("name"):
-            return error(mid, -32020, f"Header mismatch: Mcp-Name header {sent!r} does not match body value {params.get('name')!r}"), 400
+    if method in ("tools/call", "prompts/get", "resources/read"):
+        sent, want = h.get("mcp-name"), params.get("uri" if method == "resources/read" else "name")
+        if sent is None or header_value(sent) != want:
+            return error(mid, -32020, f"Header mismatch: Mcp-Name header {sent!r} does not match body value {want!r}"), 400
     if not isinstance(params["_meta"].get(M_CAPS), dict):
         return error(mid, -32602, f"Missing _meta {M_CAPS}"), 400
     if method == "server/discover":
@@ -356,6 +403,11 @@ def modern(m, version, request, c, public):
         res, err = get_prompt(params)
         if err:
             return error(mid, *err), 200
+    elif found := resource_method(method, params):
+        res, err = found
+        if err:
+            return error(mid, *err), 200
+        res = {**res, "ttlMs": LIST_TTL_MS, "cacheScope": "public"}
     else:
         return error(mid, -32601, f"Method not found: {method}"), 404
     return {"jsonrpc": "2.0", "id": mid, "result": {"resultType": "complete", **res, "_meta": {M_SERVER: SERVER_INFO}}}, 200
@@ -403,6 +455,10 @@ def one(m, request, c, public=False, batched=False):
         res = {"prompts": PROMPTS}
     elif method == "prompts/get":
         res, err = get_prompt(params)
+        if err:
+            return error(mid, *err), 200
+    elif found := resource_method(method, params):
+        res, err = found
         if err:
             return error(mid, *err), 200
     else:
