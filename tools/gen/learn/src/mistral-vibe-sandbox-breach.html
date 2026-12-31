@@ -1,0 +1,101 @@
+title: Mistral Vibe sandbox breach: what to rotate, and which logs expire first
+description: Mistral says an intruder reached Vibe sandboxes created on 3 and 4 November 2026. What a sandbox holds, what to rotate, and the GitHub logs to save by 31 January.
+h1: The Mistral Vibe breach: what to rotate, and the logs to save before they expire
+navtitle: The Mistral Vibe breach and your GitHub logs
+topic: keys
+order: 6
+published: 2026-12-31
+checked: 2026-12-31
+cta: keys
+short: An intruder reached Vibe cloud sandboxes from 3 and 4 November. What to rotate, how to look for pushes you didn’t make, and when each GitHub log runs out.
+lede: If you ran a Mistral Vibe cloud session on 3 or 4 November 2026, replace every key that session could see and revoke the Mistral app’s access to your GitHub account. Then save your GitHub security log by 31 January 2027, because GitHub keeps it for only 90 days.
+tldr: Mistral told affected customers on 24 December that an intruder reached a limited number of Vibe sandboxes created on 3 and 4 November. It can’t say exactly what was in each one or what was copied. || A Vibe Code sandbox holds a copy of your repo and a GitHub token that can push code as you. Mistral hasn’t confirmed whether any GitHub token was taken. || Closing a sandbox doesn’t cancel a key. Only the service that issued the key can do that. || GitHub’s record of clones lasts 7 days, so it ran out around 10 November. Your personal security log for 3 November runs out around 1 February 2027. || One command, below, lists every push to a repo since 3 November.
+findings: PL-009, PL-010, PL-011
+---
+<p>This guide is for founders and agencies who let a cloud coding agent work on their repos. We have no inside information. We haven’t seen Mistral’s email ourselves and found no public notice from Mistral, so the incident facts come from two press reports that describe the email. What a sandbox holds comes from Mistral’s own documentation, and the log limits come from GitHub’s. All of it was read on 31 December 2026.</p>
+
+<h2 id="what-happened">What is known, and what isn’t</h2>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">Question</th><th scope="col">Answer so far</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Which sandboxes</th><td>A limited number, created on 3 and 4 November 2026 and running during the attack. They served Vibe Code and Vibe Work.</td></tr>
+    <tr><th scope="row">What may be exposed</th><td>Code from connected GitHub repos, files uploaded to Vibe, session content and history, and any secrets kept in the sandbox.</td></tr>
+    <tr><th scope="row">What was copied</th><td>Unknown. Mistral says it can’t confirm what each sandbox held or what was taken.</td></tr>
+    <tr><th scope="row">What Mistral did</th><td>It says it stopped the access within hours, revoked stolen system credentials and shut down the affected sandboxes.</td></tr>
+    <tr><th scope="row">When people were told</th><td>By email from 24 December, about seven weeks later. Mistral confirmed it publicly on 27 December.</td></tr>
+    <tr><th scope="row">Not disclosed</th><td>How the intruder got in, when Mistral noticed, and how many customers were affected.</td></tr>
+    <tr><th scope="row">GitHub tokens</th><td>Mistral hasn’t confirmed whether any were taken. The reports found no public evidence of changed repos.</td></tr>
+  </tbody>
+</table></div>
+<p>Mistral says anything shared with Vibe after 4 November is outside the incident.</p>
+
+<h2 id="inside">What a Vibe Code sandbox holds</h2>
+<p>Mistral’s documentation lists it. Each web session gets its own Linux sandbox with:</p>
+<ul>
+  <li><strong>A copy of your repo,</strong> cloned when the session starts.</li>
+  <li><strong>A GitHub token that acts as you.</strong> It is used to clone, commit, push and open pull requests on the repos you selected. It can’t do more than your own GitHub permissions and the app’s allow, and it can’t get past branch protection.</li>
+  <li><strong>Whatever the session added:</strong> files you uploaded, and keys you pasted or the agent wrote to a file.</li>
+</ul>
+<p>A <code>.env</code> file that git ignores was never in your repo, so cloning didn’t bring it along. One that was committed, even once, may have come with the copy.</p>
+<p>Mistral’s own advice on that page is to treat the sandbox like a CI job, use test or least-privileged credentials, and never expose production secrets to it. That is good advice for any cloud coding agent.</p>
+
+<h2 id="do-now">If you had a session on 3 or 4 November</h2>
+<ol>
+  <li><strong>Check your email</strong> for a notice from Mistral dated 24 December or later. The reports don’t say that people without an email are in the clear, so if your session history shows those dates, carry on with this list.</li>
+  <li><strong>Revoke the Mistral app on GitHub.</strong> There are two places. Your own authorisation is at <a href="https://github.com/settings/applications">github.com/settings/applications</a>, and only you can revoke it. The app’s access to repos is at <a href="https://github.com/settings/installations">github.com/settings/installations</a>. If you still use Vibe, connect it again afterwards with selected repos only.</li>
+  <li><strong>Replace every key the session could see:</strong> keys committed to the repo, now or in its past, and keys you pasted or uploaded. Start with your database and payment keys. <a href="/learn/rotate-leaked-key-git-history#rotate">Where to rotate each kind of key</a>.</li>
+  <li><strong>Look for pushes you didn’t make,</strong> with the command below.</li>
+  <li><strong>Save your logs</strong> before they run out.</li>
+</ol>
+
+<h2 id="keys-in-repo">Find the key files your repo has ever held</h2>
+<p>Run this inside the repo. It lists every environment or certificate file added in any commit, including ones deleted later. It prints names only.</p>
+[[CODE terminal]]
+git log --all --diff-filter=A --name-only --format= -- \
+  '*.env' '*.env.*' '*.pem' | sort -u
+[[/CODE]]
+<p>An <code>.env.example</code> with no real values is fine. For anything else, treat the keys inside as copied and replace them. Keys can also sit in ordinary code files, which this command doesn’t read. The <a href="/tools/key-check">free key check</a> does, in your browser.</p>
+
+<h2 id="pushes">List every push since 3 November</h2>
+<p>Pushes made with that token show up under your own name, so the name won’t give an intruder away. Look at the time and the branch. This needs the <a href="https://cli.github.com">GitHub command line tool</a>, signed in. Put your own repo in the first line.</p>
+[[CODE terminal]]
+REPO=your-name/your-repo
+gh api --paginate "repos/$REPO/activity?time_period=year&per_page=100" --jq '
+  .[] | select(.timestamp >= "2026-11-03")
+        | [.timestamp, .activity_type, .actor.login, .ref] | @tsv'
+[[/CODE]]
+<p>We ran it on <a href="https://github.com/manra399/patchlabs-demo-app">our demo app</a> on 31 December. It listed all ten pushes and new branches since the repo was made on 9 November. Times are in UTC. Check any push from an hour when neither you nor your agent was working, and any branch you don’t recognise.</p>
+<p>A clean list only tells you nobody pushed. It says nothing about whether your code was read. Reading a repo that is already in the sandbox leaves no trace on GitHub.</p>
+
+<h2 id="logs">Which logs you can still save</h2>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">GitHub log</th><th scope="col">When 3 November runs out</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Clones, fetches and pushes in the enterprise audit log</th><td>Kept 7 days. Gone since about 10 November, unless you streamed the log elsewhere.</td></tr>
+    <tr><th scope="row">Your personal <a href="https://github.com/settings/security-log">security log</a></th><td>Kept 90 days: about 1 February 2027</td></tr>
+    <tr><th scope="row">Your organisation’s audit log (owners only)</th><td>Kept 180 days: about 2 May 2027</td></tr>
+  </tbody>
+</table></div>
+<p>Export both of the last two now. If a client later asks what happened to their code, you’ll want the entries, not a memory of them. We worked out the dates from GitHub’s stated limits, so leave yourself a few days.</p>
+
+<h2 id="code-copied">If your code was copied, does your data still hold?</h2>
+<p>For an app on Supabase, your repo shows a reader every table name and every access rule. That should be harmless: a table with correct rules stays closed to someone who has read them. It stops being harmless when a rule is open and you were relying on nobody finding it.</p>
+<p>So once the keys are replaced, check the rules. The <a href="/tools/rls-check">free RLS check</a> reads the migrations in a public repo and lists tables that are open to visitors or to other users. No sign-up. For a private repo, <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> runs the same kind of check on your own machine.</p>
+
+<h2 id="next-time">Before the next cloud session</h2>
+<ul>
+  <li><strong>Give the agent selected repos,</strong> not all of them. Mistral’s setup offers both.</li>
+  <li><strong>Protect your main branch.</strong> Require a review, so a stolen token can’t put code straight into production.</li>
+  <li><strong>Use test keys with low limits.</strong> <a href="/learn/railway-breach-ai-keys#cap">How to cap what a key can spend</a>.</li>
+  <li><strong>Note which sessions used which keys.</strong> Mistral told people seven weeks later. A one-line note is quicker than guessing.</li>
+</ul>
+<p>The same pattern has shown up before: <a href="/learn/cursor-fireworks-breach-agent-traces-keys">keys in Cursor’s agent traces</a> and <a href="/learn/railway-breach-ai-keys">keys stored at Railway</a>.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://theprimary.com/ai-tech/2026-12-30/mistral-vibe-sandbox-breach-credentials">Primary: Mistral revokes credentials after intrusion hits Vibe sandboxes</a> (30 Dec 2026)</li>
+  <li><a href="https://www.esecurityplanet.com/threats/news-mistral-ai-vibe-sandbox-breach/">eSecurity Planet: Mistral AI sandbox breach</a> (29 Dec 2026)</li>
+  <li>Mistral documentation: <a href="https://docs.mistral.ai/vibe/code/web/sandbox-environment">sandbox environment</a> and <a href="https://docs.mistral.ai/vibe/code/web/github-repositories-permissions">GitHub repositories and permissions</a></li>
+  <li>GitHub documentation: <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/security-and-compliance/audit-log-for-an-enterprise">enterprise audit log</a> (180 days, Git events 7 days), <a href="https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization">organisation audit log</a> (180 days), <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/reviewing-your-security-log">security log</a> (90 days), <a href="https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps">revoking a GitHub App</a></li>
+</ul>
+<p>We’ll update this page if Mistral publishes its own account.</p>

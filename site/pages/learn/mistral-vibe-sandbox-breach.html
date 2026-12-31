@@ -1,0 +1,207 @@
+<!--
+title: Mistral Vibe sandbox breach: what to rotate, and which logs expire first | PatchLabs
+description: Mistral says an intruder reached Vibe sandboxes created on 3 and 4 November 2026. What a sandbox holds, what to rotate, and the GitHub logs to save by 31 January.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"The Mistral Vibe breach: what to rotate, and the logs to save before they expire","description":"Mistral says an intruder reached Vibe sandboxes created on 3 and 4 November 2026. What a sandbox holds, what to rotate, and the GitHub logs to save by 31 January.","datePublished":"2026-12-31","dateModified":"2026-12-31","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/mistral-vibe-sandbox-breach"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"The Mistral Vibe breach: what to rotate, and the logs to save before they expire","item":"https://patchlabs.dev/learn/mistral-vibe-sandbox-breach"}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/mistral-vibe-sandbox-breach" aria-current="page">The Mistral Vibe breach and your GitHub logs</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-prompts-tested">Security prompts, tested</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">The Mistral Vibe breach and your GitHub logs</li></ol></nav>
+      <p class="lab">Keys and incidents</p>
+      <h1>The Mistral Vibe breach: what to rotate, and the logs to save before they expire</h1>
+      <p class="lede">If you ran a Mistral Vibe cloud session on 3 or 4 November 2026, replace every key that session could see and revoke the Mistral app’s access to your GitHub account. Then save your GitHub security log by 31 January 2027, because GitHub keeps it for only 90 days.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 31 Dec 2026</span><span>5 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>Mistral told affected customers on 24 December that an intruder reached a limited number of Vibe sandboxes created on 3 and 4 November. It can’t say exactly what was in each one or what was copied.</li><li>A Vibe Code sandbox holds a copy of your repo and a GitHub token that can push code as you. Mistral hasn’t confirmed whether any GitHub token was taken.</li><li>Closing a sandbox doesn’t cancel a key. Only the service that issued the key can do that.</li><li>GitHub’s record of clones lasts 7 days, so it ran out around 10 November. Your personal security log for 3 November runs out around 1 February 2027.</li><li>One command, below, lists every push to a repo since 3 November.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#what-happened">What is known, and what isn’t</a></li><li><a href="#inside">What a Vibe Code sandbox holds</a></li><li><a href="#do-now">If you had a session on 3 or 4 November</a></li><li><a href="#keys-in-repo">Find the key files your repo has ever held</a></li><li><a href="#pushes">List every push since 3 November</a></li><li><a href="#logs">Which logs you can still save</a></li><li><a href="#code-copied">If your code was copied, does your data still hold?</a></li><li><a href="#next-time">Before the next cloud session</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <p>This guide is for founders and agencies who let a cloud coding agent work on their repos. We have no inside information. We haven’t seen Mistral’s email ourselves and found no public notice from Mistral, so the incident facts come from two press reports that describe the email. What a sandbox holds comes from Mistral’s own documentation, and the log limits come from GitHub’s. All of it was read on 31 December 2026.</p>
+
+<h2 id="what-happened">What is known, and what isn’t</h2>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">Question</th><th scope="col">Answer so far</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Which sandboxes</th><td>A limited number, created on 3 and 4 November 2026 and running during the attack. They served Vibe Code and Vibe Work.</td></tr>
+    <tr><th scope="row">What may be exposed</th><td>Code from connected GitHub repos, files uploaded to Vibe, session content and history, and any secrets kept in the sandbox.</td></tr>
+    <tr><th scope="row">What was copied</th><td>Unknown. Mistral says it can’t confirm what each sandbox held or what was taken.</td></tr>
+    <tr><th scope="row">What Mistral did</th><td>It says it stopped the access within hours, revoked stolen system credentials and shut down the affected sandboxes.</td></tr>
+    <tr><th scope="row">When people were told</th><td>By email from 24 December, about seven weeks later. Mistral confirmed it publicly on 27 December.</td></tr>
+    <tr><th scope="row">Not disclosed</th><td>How the intruder got in, when Mistral noticed, and how many customers were affected.</td></tr>
+    <tr><th scope="row">GitHub tokens</th><td>Mistral hasn’t confirmed whether any were taken. The reports found no public evidence of changed repos.</td></tr>
+  </tbody>
+</table></div>
+<p>Mistral says anything shared with Vibe after 4 November is outside the incident.</p>
+
+<h2 id="inside">What a Vibe Code sandbox holds</h2>
+<p>Mistral’s documentation lists it. Each web session gets its own Linux sandbox with:</p>
+<ul>
+  <li><strong>A copy of your repo,</strong> cloned when the session starts.</li>
+  <li><strong>A GitHub token that acts as you.</strong> It is used to clone, commit, push and open pull requests on the repos you selected. It can’t do more than your own GitHub permissions and the app’s allow, and it can’t get past branch protection.</li>
+  <li><strong>Whatever the session added:</strong> files you uploaded, and keys you pasted or the agent wrote to a file.</li>
+</ul>
+<p>A <code>.env</code> file that git ignores was never in your repo, so cloning didn’t bring it along. One that was committed, even once, may have come with the copy.</p>
+<p>Mistral’s own advice on that page is to treat the sandbox like a CI job, use test or least-privileged credentials, and never expose production secrets to it. That is good advice for any cloud coding agent.</p>
+
+<h2 id="do-now">If you had a session on 3 or 4 November</h2>
+<ol>
+  <li><strong>Check your email</strong> for a notice from Mistral dated 24 December or later. The reports don’t say that people without an email are in the clear, so if your session history shows those dates, carry on with this list.</li>
+  <li><strong>Revoke the Mistral app on GitHub.</strong> There are two places. Your own authorisation is at <a href="https://github.com/settings/applications">github.com/settings/applications</a>, and only you can revoke it. The app’s access to repos is at <a href="https://github.com/settings/installations">github.com/settings/installations</a>. If you still use Vibe, connect it again afterwards with selected repos only.</li>
+  <li><strong>Replace every key the session could see:</strong> keys committed to the repo, now or in its past, and keys you pasted or uploaded. Start with your database and payment keys. <a href="/learn/rotate-leaked-key-git-history#rotate">Where to rotate each kind of key</a>.</li>
+  <li><strong>Look for pushes you didn’t make,</strong> with the command below.</li>
+  <li><strong>Save your logs</strong> before they run out.</li>
+</ol>
+
+<h2 id="keys-in-repo">Find the key files your repo has ever held</h2>
+<p>Run this inside the repo. It lists every environment or certificate file added in any commit, including ones deleted later. It prints names only.</p>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>git log --all --diff-filter=A --name-only --format= -- \
+  '*.env' '*.env.*' '*.pem' | sort -u</code></pre></div>
+<p>An <code>.env.example</code> with no real values is fine. For anything else, treat the keys inside as copied and replace them. Keys can also sit in ordinary code files, which this command doesn’t read. The <a href="/tools/key-check">free key check</a> does, in your browser.</p>
+
+<h2 id="pushes">List every push since 3 November</h2>
+<p>Pushes made with that token show up under your own name, so the name won’t give an intruder away. Look at the time and the branch. This needs the <a href="https://cli.github.com">GitHub command line tool</a>, signed in. Put your own repo in the first line.</p>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>REPO=your-name/your-repo
+gh api --paginate "repos/$REPO/activity?time_period=year&amp;per_page=100" --jq '
+  .[] | select(.timestamp &gt;= "2026-11-03")
+        | [.timestamp, .activity_type, .actor.login, .ref] | @tsv'</code></pre></div>
+<p>We ran it on <a href="https://github.com/manra399/patchlabs-demo-app">our demo app</a> on 31 December. It listed all ten pushes and new branches since the repo was made on 9 November. Times are in UTC. Check any push from an hour when neither you nor your agent was working, and any branch you don’t recognise.</p>
+<p>A clean list only tells you nobody pushed. It says nothing about whether your code was read. Reading a repo that is already in the sandbox leaves no trace on GitHub.</p>
+
+<h2 id="logs">Which logs you can still save</h2>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">GitHub log</th><th scope="col">When 3 November runs out</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Clones, fetches and pushes in the enterprise audit log</th><td>Kept 7 days. Gone since about 10 November, unless you streamed the log elsewhere.</td></tr>
+    <tr><th scope="row">Your personal <a href="https://github.com/settings/security-log">security log</a></th><td>Kept 90 days: about 1 February 2027</td></tr>
+    <tr><th scope="row">Your organisation’s audit log (owners only)</th><td>Kept 180 days: about 2 May 2027</td></tr>
+  </tbody>
+</table></div>
+<p>Export both of the last two now. If a client later asks what happened to their code, you’ll want the entries, not a memory of them. We worked out the dates from GitHub’s stated limits, so leave yourself a few days.</p>
+
+<h2 id="code-copied">If your code was copied, does your data still hold?</h2>
+<p>For an app on Supabase, your repo shows a reader every table name and every access rule. That should be harmless: a table with correct rules stays closed to someone who has read them. It stops being harmless when a rule is open and you were relying on nobody finding it.</p>
+<p>So once the keys are replaced, check the rules. The <a href="/tools/rls-check">free RLS check</a> reads the migrations in a public repo and lists tables that are open to visitors or to other users. No sign-up. For a private repo, <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> runs the same kind of check on your own machine.</p>
+
+<h2 id="next-time">Before the next cloud session</h2>
+<ul>
+  <li><strong>Give the agent selected repos,</strong> not all of them. Mistral’s setup offers both.</li>
+  <li><strong>Protect your main branch.</strong> Require a review, so a stolen token can’t put code straight into production.</li>
+  <li><strong>Use test keys with low limits.</strong> <a href="/learn/railway-breach-ai-keys#cap">How to cap what a key can spend</a>.</li>
+  <li><strong>Note which sessions used which keys.</strong> Mistral told people seven weeks later. A one-line note is quicker than guessing.</li>
+</ul>
+<p>The same pattern has shown up before: <a href="/learn/cursor-fireworks-breach-agent-traces-keys">keys in Cursor’s agent traces</a> and <a href="/learn/railway-breach-ai-keys">keys stored at Railway</a>.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://theprimary.com/ai-tech/2026-12-30/mistral-vibe-sandbox-breach-credentials">Primary: Mistral revokes credentials after intrusion hits Vibe sandboxes</a> (30 Dec 2026)</li>
+  <li><a href="https://www.esecurityplanet.com/threats/news-mistral-ai-vibe-sandbox-breach/">eSecurity Planet: Mistral AI sandbox breach</a> (29 Dec 2026)</li>
+  <li>Mistral documentation: <a href="https://docs.mistral.ai/vibe/code/web/sandbox-environment">sandbox environment</a> and <a href="https://docs.mistral.ai/vibe/code/web/github-repositories-permissions">GitHub repositories and permissions</a></li>
+  <li>GitHub documentation: <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/concepts/security-and-compliance/audit-log-for-an-enterprise">enterprise audit log</a> (180 days, Git events 7 days), <a href="https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization">organisation audit log</a> (180 days), <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/reviewing-your-security-log">security log</a> (90 days), <a href="https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps">revoking a GitHub App</a></li>
+</ul>
+<p>We’ll update this page if Mistral publishes its own account.</p>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-009"><span class="n-big">PL-009</span><h3>AI, payment or database key in the code</h3></a><a class="card link" href="/findings/pl-010"><span class="n-big">PL-010</span><h3>Service role key in client code</h3></a><a class="card link" href="/findings/pl-011"><span class="n-big">PL-011</span><h3>Key still in git history</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Are any of these keys also in your code?</h2>
+        <p>Paste code, a <code>.env</code> or your built JavaScript bundle into the free key check. It runs in your browser: no request is sent and nothing is stored. It flags secret keys (AI providers, Stripe, AWS, GitHub, database URLs), tells a Supabase anon key from a service role key, and links to where to rotate each one.</p>
+        <p><a class="btn primary" href="/tools/key-check">Open the free key check</a></p>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Nothing leaves your browser</span><span><a href="/tools/key-check?sample">See a sample result</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 31 Dec 2026. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20mistral-vibe-sandbox-breach">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/cursor-fireworks-breach-agent-traces-keys" rel="prev"><span>Previous guide</span>The Cursor breach started with keys inside AI agent traces. Keep yours out.</a><a class="next" href="/learn/personal-data-headers-ai-prompts" rel="next"><span>Next guide</span>Your users’ personal data is probably in your headers and your AI prompts. Here’s where it ends up.</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#what-happened">What is known, and what isn’t</a></li><li><a href="#inside">What a Vibe Code sandbox holds</a></li><li><a href="#do-now">If you had a session on 3 or 4 November</a></li><li><a href="#keys-in-repo">Find the key files your repo has ever held</a></li><li><a href="#pushes">List every push since 3 November</a></li><li><a href="#logs">Which logs you can still save</a></li><li><a href="#code-copied">If your code was copied, does your data still hold?</a></li><li><a href="#next-time">Before the next cloud session</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>
