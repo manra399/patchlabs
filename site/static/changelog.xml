@@ -5,8 +5,15 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2026-12-30T23:20:00Z</updated>
+  <updated>2026-12-31T05:35:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Free check: rules removed and written again in one script</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-31-remade"/>
+    <id>https://patchlabs.dev/changelog#dec-31-remade</id>
+    <updated>2026-12-31T05:35:00Z</updated>
+    <summary>From 30 December to early 31 December the free RLS check could miss an open rule when one script removed it and wrote it again. That is fixed. If you ran the check in that time, please run it again. It also follows loops inside loops now.</summary>
+  </entry>
   <entry>
     <title>Answers that had gone missing are back</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#dec-30-restored"/>

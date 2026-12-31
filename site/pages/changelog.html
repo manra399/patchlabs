@@ -13,6 +13,7 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
     <h1>What we shipped, when, and what it changed.</h1>
     <p class="lede">Dated entries, real only. Nothing appears here until it works, and anything we measured comes with its sample size. What’s coming next is listed separately and labelled as not shipped.</p>
     <nav class="cl-index" aria-label="Jump to an entry">
+      <a href="#dec-31">31 Dec 2026</a>
       <a href="#dec-30">30 Dec 2026</a><a href="#dec-29">29 Dec 2026</a><a href="#dec-28">28 Dec 2026</a><a href="#dec-27">27 Dec 2026</a><a href="#dec-26">26 Dec 2026</a><a href="#dec-25">25 Dec 2026</a><a href="#dec-24">24 Dec 2026</a><a href="#dec-22">22 Dec 2026</a><a href="#dec-21">21 Dec 2026</a>
       <a href="#dec-16">16 Dec 2026</a>
       <a href="#dec-15">15 Dec 2026</a>
@@ -53,6 +54,16 @@ head: <link rel="stylesheet" href="/assets/pages/C-commercial.css">
 <section class="sec tight" aria-label="Entries">
   <div class="wrap">
     <div class="cl">
+
+      <article class="cl-entry" id="dec-31" aria-labelledby="dec-31-h">
+        <div class="cl-date"><time datetime="2026-12-31">31 Dec 2026</time><span class="pill proven ver">shipped</span></div>
+        <div class="cl-body">
+          <h2 id="dec-31-h">Open rules the free check missed for a day</h2>
+          <ul class="cl-items">
+            <li id="dec-31-remade"><span class="tag fix">Fixed</span><div><h3>Rules removed and written again in one script</h3><p>If you ran the <a href="/tools/rls-check">free RLS check</a> on 30 December or early on 31 December, please run it again. Many migrations remove a rule and write it again inside one <code>DO</code> block. Since 30 December the check read the removal but not the new rule, so a table open to everyone could show up as a table with no rules. That was our mistake, and it is fixed.</p><p>The check also follows a loop inside a loop now, which is how many scripts clear out old rules. Before, it could report a rule that a later script had already removed. When a script removes only some rules, the check treats them all as still there, so it may warn you once too often.</p><p>We rebuilt the databases of the public apps whose results changed and compared the rules one by one. Scripts that depend on tables missing from the repo can still be read wrongly. The fix is also in <a href="https://github.com/manra399/patchlabs-cli">patchlabs-cli</a> 0.17.6 and the Claude plugin 0.3.10.</p></div></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="cl-entry" id="dec-30" aria-labelledby="dec-30-h">
         <div class="cl-date"><time datetime="2026-12-30">30 Dec 2026</time><span class="pill proven ver">shipped</span></div>
