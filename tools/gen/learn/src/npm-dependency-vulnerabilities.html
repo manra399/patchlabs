@@ -8,7 +8,25 @@ short: npm audit and OSV, deciding which advisories matter, and fixing them with
 lede: To find vulnerable npm dependencies, run <code>npm audit</code> (it reads your lockfile and checks every installed version against published advisories), then upgrade direct dependencies to the fixed version and use <code>overrides</code> in <code>package.json</code> for vulnerable packages pulled in by others. Not every advisory matters to your app, so read what the vulnerable function is and whether your code uses it.
 tldr: Your lockfile pins exact versions of every package, including ones you never installed directly. Those versions are what get checked. || <code>npm audit --omit=dev</code> shows what ships to production; OSV (osv.dev) is an open database you can query for any package version. || Fix: upgrade the direct dependency, or force a fixed version of a transitive one with <code>overrides</code>. Test afterwards. || Prioritise advisories in code that handles user input or runs on your server.
 findings: PL-023, PL-024
+checked: 2026-12-31
 ---
+<h2 id="ws">npm audit says ws is high severity in my Supabase or Lovable app. What do I do?</h2>
+<p>Update it with one command. If only Supabase’s client brings it in, it isn’t an emergency: <code>ws</code> is a WebSocket library for servers, and it doesn’t end up in the code your visitors’ browsers run. We built a small Vite app with five <code>@supabase/supabase-js</code> versions from 2.47.2 to 2.105.3, and the affected code was in none of the builds.</p>
+<p>Four new high-severity advisories came out on 30 and 31 December 2026. Together they cover every 8.x version before 8.23.4. A stranger who can connect to a server that uses <code>ws</code> can crash it, use up its memory or keep it too busy to answer. These four don’t let anyone read your data.</p>
+[[CODE terminal]]
+# Who brings ws in?
+npm ls ws
+
+# Update it (with bun: bun update ws)
+npm update ws
+
+# Check
+npm audit
+[[/CODE]]
+<p>Commit the changed lockfile. We ran this on a project with <code>supabase-js</code> 2.75.0 and <code>ws</code> 8.18.3: it moved to 8.23.4, <code>supabase-js</code> stayed where it was, and the warning went away. <code>supabase-js</code> itself stopped depending on <code>ws</code> in 2.105.4 (May 2026).</p>
+<p><strong>When to do it today:</strong> you run your own Node server that accepts WebSocket connections, for example with <code>ws</code> or Socket.IO. Update, then redeploy, because a running server keeps the old version.</p>
+<p>It is common. On 31 December we read the lockfiles of 102 public projects built with Lovable and Supabase, and 101 had an affected version. In 70 of them, Supabase’s client was the only package that asked for it. We picked the projects ourselves, so this isn’t a rate for all apps.</p>
+
 <h2 id="how">Where dependency vulnerabilities come from</h2>
 <p>An app built with AI tools typically has a few dozen direct dependencies in <code>package.json</code> and several hundred packages in total once their own dependencies are counted. The lockfile (<code>package-lock.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code>) records the exact version of every one. When a security problem is found in a package, an advisory is published naming the affected versions and the version that fixes it. Your app is affected if your lockfile pins an affected version.</p>
 <p>Templates and generated projects can start out pinned to older versions, and nothing updates them on its own while the app keeps working.</p>
@@ -80,6 +98,7 @@ npm audit fix
 <ul>
   <li><a href="https://docs.npmjs.com/cli/commands/npm-audit">npm: npm audit</a></li>
   <li><a href="https://docs.npmjs.com/cli/configuring-npm/package-json#overrides">npm: overrides</a></li>
+  <li>GitHub advisories for <code>ws</code>: <a href="https://github.com/advisories/GHSA-rx28-c24h-x234">GHSA-rx28-c24h-x234</a>, <a href="https://github.com/advisories/GHSA-w7p6-25gg-jppr">GHSA-w7p6-25gg-jppr</a>, <a href="https://github.com/advisories/GHSA-8862-65x6-997w">GHSA-8862-65x6-997w</a>, <a href="https://github.com/advisories/GHSA-25qv-j4h4-x525">GHSA-25qv-j4h4-x525</a> (read 31 Dec 2026)</li>
   <li><a href="https://osv.dev">OSV: open source vulnerability database</a></li>
   <li><a href="https://google.github.io/osv-scanner/">osv-scanner</a></li>
 </ul>
@@ -87,3 +106,5 @@ npm audit fix
 <h2 id="faq">Questions people ask</h2>
 <h3>How do I fix the @supabase/ssr cookie vulnerability (cookie below 0.7.0)?</h3>
 <p>Run <code>npm ls cookie</code> to see which package pulls it in, then update <code>@supabase/ssr</code> to its latest version. If the old <code>cookie</code> still appears, force a fixed version with <code>overrides</code>, then run <code>npm audit</code> and test sign-in again.</p>
+<h3>Is the ws vulnerability dangerous for a Lovable app?</h3>
+<p>Usually not. In most Lovable projects <code>ws</code> comes in through Supabase’s client and never reaches the browser. Run <code>npm update ws</code>, commit the lockfile and carry on. It is urgent only if you also run a Node server that accepts WebSocket connections.</p>
