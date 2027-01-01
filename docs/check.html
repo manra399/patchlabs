@@ -253,6 +253,12 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     };
     if (hasFindings) PL.taxonomy().then(function (tx) { PL.report($('findings-body'), c, { bare: true, taxonomy: tx, appId: c.app_id, noTicket: !session.get() }); });
+    if ($('keep') && $('keep').firstChild) $('keep').querySelector('.btn').addEventListener('click', function () {  // the anonymous page counter (site.js): a number per day, nothing about who
+      try {
+        if (navigator.sendBeacon && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+          navigator.sendBeacon('https://api.patchlabs.dev/t', new Blob([JSON.stringify({ p: '/clicked/keep-app', r: 'check' })], { type: 'text/plain' }));
+      } catch (x) {}
+    });
     if (id !== 'sample') extras(c);
   }
 
