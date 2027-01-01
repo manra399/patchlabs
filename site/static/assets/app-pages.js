@@ -54,7 +54,7 @@
       try {
         var r = await Promise.all([PL.call('/workspaces/' + S.ws.id), PL.call('/workspaces/' + S.ws.id + '/apps')]);
         S.wsd = r[0]; S.apps = r[1].apps;
-        renderHead(); renderMeters(); renderApps(); renderPortfolio(); live(); enrich();
+        renderHead(); renderMeters(); renderApps(); renderPortfolio(); live(); enrich(); addFromLink();
       } catch (e) {
         if (PL.handled(e)) return;
         if (e.status === 404 && !PL.demo) { PL.store.del('pl_ws'); location.reload(); return; }
@@ -294,6 +294,22 @@
       });
     }
     $('add').onclick = addApp;
+
+    /* ---- /app/?add=owner/repo, linked from a finished report: open the form filled in, or the app if it's here ---- */
+    function addFromLink() {
+      var repo = PL.demo ? null : PL.qs('add');
+      if (!repo) return;
+      history.replaceState(null, '', location.pathname);
+      if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) || !PL.can(S.wsd, 'manage')) return;
+      var mine = S.apps.filter(function (a) { return a.repo.toLowerCase() === repo.toLowerCase(); })[0];
+      if (mine && mine.verified) { location.replace(PL.href('app', { id: mine.id })); return; }
+      addApp(null, mine);
+      if (!mine && $('a-repo')) {
+        $('a-repo').value = repo;
+        if (S.wsd.limits.schedules.indexOf('weekly') >= 0) $('a-sched').value = 'weekly';
+        $('a-go').focus();
+      }
+    }
 
     /* ---- earlier anonymous checks ---- */
     async function earlier() {

@@ -204,7 +204,7 @@
       '<p class="row"><code class="verify-code" id="vcode">' + PL.esc(v.code) + '</code><button class="copy" type="button" data-copy data-copy-text="' + PL.esc(v.code) + '">Copy code</button></p>' +
       '<div class="row mt-2"><a class="btn primary" target="_blank" rel="noopener" href="' + PL.esc(v.add_url) + '">Add the file on GitHub <span aria-hidden="true">↗</span></a>' +
       '<button class="btn secondary" type="button" data-verify>I’ve added it</button></div><p class="err" role="alert" data-verr></p>' +
-      '<p class="small muted mt-2 mb-0">The GitHub link opens the new-file page with the name and code filled in: press “Commit changes”, then come back. You can delete the file once you’re verified.</p></div>';
+      '<p class="small muted mt-2 mb-0">The GitHub link opens the new-file page with the name and code filled in: press “Commit changes”, then come back. If the file is already there from an earlier check, replace the code in it with this one. You can delete the file once you’re verified.</p></div>';
   };
   PL.wireVerify = function (root, appId, onDone) {
     var b = root.querySelector('[data-verify]'), err = root.querySelector('[data-verr]');

@@ -245,7 +245,7 @@
     html += '</div>' + (hasFindings ? '<section class="check-findings" id="findings" aria-labelledby="fh"><h2 id="fh">Every finding</h2><p class="sec-sub">Grouped by where we found it: the lab rebuild of your database, and your code with its git history.</p><div id="findings-body">' + PL.skeleton(4) + '</div></section>' : '') +
       '<div id="owner"></div><article class="panel report">' + DOMPurify.sanitize(marked.parse(c.report_md || ''), REPORT_PURIFY) + '</article>';
     if (c.fix_sql) html += '<div class="code"><div class="code-bar"><span class="name">supabase/migrations/' + esc(name) + '</span><button class="copy" type="button" data-copy="#fixsql">Copy</button></div><pre class="scroll wrap-lines" id="fixsql">' + esc(c.fix_sql) + '</pre></div>';
-    html += '<div id="record"></div><div id="receipt"></div>';
+    html += '<div id="record"></div><div id="keep">' + (id === 'sample' ? '' : keepHtml(c)) + '</div><div id="receipt"></div>';
     html += '<p class="small muted mt-3">Questions about this report? Reply to the email we sent, or write to <a href="mailto:manraj@patchlabs.dev">manraj@patchlabs.dev</a>. <a href="/#check">Start another check</a>.</p>';
     b.innerHTML = html;
     if ($('dl')) $('dl').onclick = function () {
@@ -254,6 +254,15 @@
     };
     if (hasFindings) PL.taxonomy().then(function (tx) { PL.report($('findings-body'), c, { bare: true, taxonomy: tx, appId: c.app_id, noTicket: !session.get() }); });
     if (id !== 'sample') extras(c);
+  }
+
+  // The step after a first report: most people who open one have no session yet. Members see their own tools instead.
+  function keepHtml(c) {
+    var href = c.app_id ? '/app/app?id=' + encodeURIComponent(c.app_id) : '/app/?add=' + encodeURIComponent(c.repo);
+    return '<section class="panel" aria-labelledby="keep-h"><p class="lab">Is this your app?</p><h2 class="h3" id="keep-h">' + (c.status === 'no_leaks' ? 'Keep it that way' : 'Check it again after the fix') + '</h2>' +
+      '<p class="muted">The next migration you merge can open a new leak. We can run this full check every week and email you when something new appears. Free for up to 5 apps, no card.</p>' +
+      '<div class="row"><a class="btn primary" href="' + esc(href) + '">' + (c.app_id ? 'Open this app' : 'Re-check it every week') + '</a><a class="link-arrow" href="/product/watch">How re-checks work</a></div>' +
+      '<p class="small muted mt-3 mb-0">' + (c.app_id ? 'Sign in with the email you used for this check. There is no password: we send you a link.' : 'You sign in with an email link, with no password, and prove the repo is yours with one small file.') + '</p></section>';
   }
 
   /* ---- owner tools (signed-in members of the app's workspace), recorded decisions, signed receipt ---- */
@@ -289,6 +298,7 @@
     (c.answers || []).forEach(function (a) { ans[a.question] = a.answer; });
     if ($('qcallout') && qs.length) $('qcallout').hidden = true;
     renderRecord(c, true);
+    if ($('keep')) $('keep').innerHTML = '';
     var h = '<section class="panel owner-tools" aria-labelledby="own-h"><div class="row between"><p class="lab mb-0">Your decision</p><a class="small" href="/app/app?id=' + esc(c.app_id) + '">Open the app</a></div>' +
       '<h2 class="h3 mt-2" id="own-h">' + (t.length ? 'Approve the fix, or mark tables as intended' : 'Your team’s record for this check') + '</h2>' +
       '<p class="muted small">You’re a member of the workspace that monitors this app. Decisions and answers go into the signed receipt below.</p>';
