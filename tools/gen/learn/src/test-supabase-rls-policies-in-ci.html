@@ -134,7 +134,8 @@ order by schemaname, tablename, cmd, policyname;
 <h3>How do I test Supabase RLS policies?</h3>
 <p>Inside a transaction, <code>set local role anon</code> or <code>authenticated</code>, set <code>request.jwt.claim.sub</code> to a user id, and run the query your app runs. Wrap the checks in pgTAP so they run with <code>supabase test db</code>.</p>
 <h3>Is there a Supabase RLS tester?</h3>
-<p>The Security Advisor and <code>supabase db advisors</code> read your schema for known mistakes. They do not act as a user. For behaviour, write pgTAP tests as above or use the test helpers package Supabase’s pgTAP guide describes.</p>
+<p>Not as a separate tool any more. The Supabase Dashboard had an RLS Tester as a feature preview from 28 April 2026, and Supabase <a href="https://github.com/supabase/supabase/pull/47866">removed it on 13 July 2026</a> while it rethinks the idea. Some guides still tell you to use it.</p>
+<p>What you can use today: the SQL Editor’s <strong>Run as</strong> menu runs one query as a signed-out visitor or as a user you pick. Start any insert, update or delete with <code>begin;</code> and end with <code>rollback;</code>, because the editor works on your real data. For checks that run on every change, write pgTAP tests as above. The Security Advisor and <code>supabase db advisors</code> only read your schema for known mistakes. They don’t act as a user.</p>
 <h3>How do I export RLS policies from Postgres?</h3>
 <p>Query the <code>pg_policies</code> view, which lists every policy with its roles, command and conditions. <code>pg_dump</code>, and <code>supabase db dump</code> which runs it, writes policies as <code>create policy</code> statements in the schema.</p>
 <h3>Why does my RLS test pass in the SQL editor but the app still leaks?</h3>
@@ -149,6 +150,7 @@ order by schemaname, tablename, cmd, policyname;
 <li><a href="https://supabase.com/docs/reference/cli/supabase-db-advisors">Supabase CLI: supabase db advisors</a> (checked 22 Dec 2026)</li>
 <li><a href="https://supabase.com/docs/reference/cli/supabase-db-dump">Supabase CLI: supabase db dump</a> (checked 22 Dec 2026)</li>
 <li><a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase docs: Row Level Security</a> (checked 22 Dec 2026)</li>
+<li><a href="https://github.com/supabase/supabase/pull/45121">supabase/supabase #45121: RLS Tester preview</a> and <a href="https://github.com/supabase/supabase/pull/47866">#47866: its removal</a>; the <strong>Run as</strong> menu is in the Dashboard’s source code (checked 1 Jan 2027)</li>
 <li><a href="https://github.com/supabase/setup-cli">supabase/setup-cli README</a> (checked 22 Dec 2026)</li>
 <li><a href="https://github.com/usebasejump/supabase-test-helpers">usebasejump/supabase-test-helpers</a> (checked 22 Dec 2026)</li>
 <li><a href="https://pgtap.org/documentation.html">pgTAP documentation</a> (checked 22 Dec 2026)</li>
