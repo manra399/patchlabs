@@ -1,6 +1,7 @@
 // End-to-end test of the signed-in app (/app/*, /admin, owner tools on /check) in headless Chrome, driven over CDP,
 // against the local stack: start it with `tools/e2e/stack.sh up`, stop it with `tools/e2e/stack.sh down`.
 //   node tools/e2e.mjs            # runs every flow, screenshots into .shots/app/, prints pass/fail per step
+// The roles test has its own stack, so both can run at once: STACK=roles tools/e2e/stack.sh up && node tools/e2e-roles.mjs
 // Uses synthetic data only (acme/* repos, @example.test emails) and test tokens from tools/e2e/stack.sh.
 // Based on tools/shot.mjs; adds typing, clicking, waiting, localStorage, downloads and several browser contexts.
 import { spawn } from 'node:child_process';
@@ -10,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'http://localhost:9137', API = 'http://localhost:8001', STUB = 'http://localhost:9298';
+const SITE = 'http://localhost:9137', API = `http://localhost:${process.env.API_PORT || 8011}`, STUB = 'http://localhost:9298';
 const OUTBOX = join(ROOT, '.shots/e2e-outbox/outbox.jsonl');
 const SHOTS = join(ROOT, '.shots/app');
 const W = { Authorization: 'Bearer e2e-worker-token' }, A = { Authorization: 'Bearer e2e-admin-token' };
@@ -100,11 +101,18 @@ class Page {
   }
   text(sel = 'body') { return this.eval(`(document.querySelector(${JSON.stringify(sel)})||{}).innerText || ''`); }
   path() { return this.eval('location.pathname + location.search'); }
+  // fonts loaded, two frames painted and every finite animation over (600 ms at most, for pages that never stop moving)
+  settle() {
+    return this.eval(`Promise.race([new Promise(r => setTimeout(r, 600)), (async () => {
+      await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => 0)));
+    })()]).then(() => true)`);
+  }
   async shot(name, { light390 = true, dark = true } = {}) {
     if (!SHOT_ONLY) return;
     const variants = [[1440, false, '1440'], ...(light390 ? [[390, false, '390']] : []), ...(dark ? [[1440, true, 'dark']] : [])];
     for (const [w, d, tag] of variants) {
-      await this.size(w, d); await this.eval('window.scrollTo(0, 0)'); await sleep(600);
+      await this.size(w, d); await this.eval('window.scrollTo(0, 0)'); await this.settle();
       const s = await this.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
       writeFileSync(join(SHOTS, `${name}-${tag}.png`), Buffer.from(s.data, 'base64'));
       const sw = await this.eval('document.documentElement.scrollWidth');
@@ -129,6 +137,7 @@ async function linkFor(to, since) {
   }
   throw new Error('no sign-in email for ' + to);
 }
+const limit = async body => { const r = await http(`/admin/workspaces/${S.wid}`, { method: 'PATCH', headers: A, body }); assert(r.status === 200, 'admin limits ' + r.status); };
 const assert = (cond, msg) => { if (!cond) throw new Error('assertion failed: ' + msg); };
 const QUESTIONS = ['Should sellers’ business emails be public on their shop pages?', { question: 'Is the orders table meant to be readable by signed-in shoppers?', recommended: 'No: only the buyer and the seller' }];
 async function workerFinish(expectId, status, tables) {
@@ -230,6 +239,8 @@ await step('add app: unknown repo shows the API error', p, async () => {
 await step('add app → verification panel → "not found yet" error → file added → first check queued', p, async () => {
   await p.type('#a-repo', 'github.com/acme/shop');
   await p.type('#a-label', 'Acme Ltd');
+  assert(await p.eval(`document.querySelector('#a-sched').value`) === 'weekly', 'weekly re-checks selected by default');
+  await p.shot('add-app-form');
   await p.click('#a-go');
   await p.waitText('Add the file on GitHub', 'dialog');
   S.code = await p.text('#vcode');
@@ -246,12 +257,15 @@ await step('add app → verification panel → "not found yet" error → file ad
   await p.shot('add-app-done', { light390: false, dark: false });
   await p.click('dialog [data-close]');
   await p.waitText('Checking', '#apps');
-}, { allow: ['HTTP 409: POST http://localhost:8001/apps/'] });
+}, { allow: [`HTTP 409: POST ${API}/apps/`] });
 
-await step('free plan: "Add app" explains the 1-app limit instead of the form', p, async () => {
+await step('app limit reached: "Add app" explains the limit instead of the form', p, async () => {
+  await limit({ app_limit: 1 });
+  await p.goto('/app/'); await p.waitText('acme/shop', '#apps');
   await p.click('#add');
   await p.waitText('allows 1 app', 'dialog');
   await p.click('dialog [data-close]');
+  await limit({ app_limit: null });
 });
 
 await step('worker finishes the first check; dashboard shows "Fix ready" via live refresh', p, async () => {
@@ -275,7 +289,7 @@ await step('app page: status, first-check diff, history, then 409 for a stale "R
   await p.waitText('already queued or running', '#runmsg');
   await p.waitText('Leaking', '#top');           // re-check running while the last result had leaks
   await p.waitText('A check is running', '#top');
-}, { allow: ['HTTP 409: POST http://localhost:8001/apps/'] });
+}, { allow: [`HTTP 409: POST ${API}/apps/`] });
 
 await step('worker finishes the re-check; app page refreshes by itself with new / fixed / still leaking', p, async () => {
   await workerFinish(S.check2, 'done', ['profiles', 'orders']);
@@ -295,8 +309,9 @@ await step('run limit reached shows the 429 message with an upgrade link', p, as
   await http(`/admin/workspaces/${S.wid}`, { method: 'PATCH', headers: A, body: { run_limit: null } });
 }, { allow: ['HTTP 429'] });
 
-await step('schedule (free plan: weekly disabled), client label, badge toggle with live preview and snippets', p, async () => {
-  assert(await p.eval(`document.querySelector('#sched option[value=weekly]').disabled`), 'weekly disabled on free');
+await step('schedule (weekly and monthly on the free plan), client label, badge toggle with live preview and snippets', p, async () => {
+  assert(await p.eval(`document.querySelector('#sched').value`) === 'weekly', 'added with weekly re-checks');
+  assert(!(await p.eval(`!!document.querySelector('#sched option:disabled')`)), 'every schedule is open on free');
   await p.select('#sched', 'off'); await p.waitText('No scheduled re-checks', '#next-at');
   let a = await http(`/apps/${S.aid}`, { headers: { Authorization: 'Bearer ' + S.session } });
   assert(a.json.schedule === 'off', 'schedule saved off');
@@ -308,7 +323,7 @@ await step('schedule (free plan: weekly disabled), client label, badge toggle wi
   await p.click('#badge'); await p.waitText('Badge is public', '#badge-l');
   await p.waitFor(`document.querySelector('#badge-img').complete && document.querySelector('#badge-img').naturalWidth > 0`, 'badge image loaded');
   const after = await http(`/badge/${S.aid}.svg`);
-  assert(after.text.includes('fix in progress'), 'badge public: ' + after.text.slice(0, 80));
+  assert(after.text.includes('re-checking') && !/leak/i.test(after.text), 'public badge reads re-checking and never hints at a leak: ' + (after.text.match(/aria-label="[^"]*"/) || [])[0]);
   assert((await http(`/public/apps/${S.aid}`)).status === 200, 'public status 200');
   const md = await p.text('#snip-md');
   assert(md.includes(`https://api.patchlabs.dev/badge/${S.aid}.svg`) && md.includes(`https://patchlabs.dev/proof?app=${S.aid}`), 'markdown snippet');
@@ -366,17 +381,19 @@ await step('check page for an anonymous viewer: no owner tools, recorded decisio
   await cdp('Target.closeTarget', { targetId: anon.tid });
 });
 
-await step('settings: profile name, free plan seat limit blocks invites, upgrade request', p, async () => {
+await step('settings: profile name, seat limit blocks invites, upgrade request', p, async () => {
+  await limit({ seat_limit: 1 });
   await p.goto('/app/settings');
   await p.type('#p-name', 'Olive Owner'); await p.click('#p-save');
   await p.waitText('Name saved', '.toast-host');
   await p.waitText('The 1 seat', '#team');
-  await p.select('#u-plan', 'maker');
-  await p.type('#u-note', 'Need a second seat for a teammate (e2e).');
+  await limit({ seat_limit: null });
+  await p.select('#u-plan', 'agency');
+  await p.type('#u-note', 'Need more apps and seats (e2e).');
   await p.click('#u-go');
-  await p.waitText('Request sent for Maker', '#plan');
+  await p.waitText('Request sent for Agency', '#plan');
   const fm = outbox().filter(m => m.to === 'founder@example.test').pop();
-  assert(fm && fm.subject.includes('to maker'), 'founder emailed');
+  assert(fm && fm.subject.includes('to agency'), 'founder emailed');
 });
 
 await step('admin: token gate, refused token, upgrade request applied, plan editor, recent checks with cost', null, async () => {
@@ -389,17 +406,17 @@ await step('admin: token gate, refused token, upgrade request applied, plan edit
   assert(await ad.eval(`sessionStorage.pl_admin === 'e2e-admin-token'`), 'token in sessionStorage');
   await ad.shot('admin-workspaces');
   await ad.click('#t-up');
-  await ad.waitText('Set Maker', '#up');
+  await ad.waitText('Set Agency', '#up');
   await ad.click('#up [data-apply]');
   await ad.waitText('applied', '#up');
   let w = await http('/admin/workspaces', { headers: A });
-  assert(w.json.workspaces.find(x => x.id === S.wid).plan === 'maker', 'plan is maker');
+  assert(w.json.workspaces.find(x => x.id === S.wid).plan === 'agency', 'plan is agency');
   await ad.shot('admin-upgrades', { light390: false, dark: false });
   // plan editor: raise the app limit to 5
   await ad.click('#t-ws');
   await ad.type(`#ws tr[data-wid="${S.wid}"] [data-k=app_limit]`, '5');
   await ad.click(`#ws tr[data-wid="${S.wid}"] [data-save]`);
-  await ad.waitText('is now on Maker', '.toast-host');
+  await ad.waitText('is now on Agency', '.toast-host');
   w = await http('/admin/workspaces', { headers: A });
   assert(w.json.workspaces.find(x => x.id === S.wid).app_limit === 5, 'app_limit 5');
   await ad.click('#t-ck');
@@ -407,14 +424,14 @@ await step('admin: token gate, refused token, upgrade request applied, plan edit
   await ad.shot('admin-checks', { dark: false });
   // reload keeps the token for this tab
   await ad.goto('/admin'); await ad.waitFor(`!document.querySelector('#console').hidden`, 'still unlocked after reload');
-  const probs = ad.take().filter(x => !x.includes('HTTP 401: GET http://localhost:8001/admin/'));
+  const probs = ad.take().filter(x => !x.includes(`HTTP 401: GET ${API}/admin/`));
   assert(!probs.length, probs.join('; '));
   await cdp('Target.closeTarget', { targetId: ad.tid });
 });
 
-await step('settings on Maker: invite, revoke, invite again; seat count updates', p, async () => {
+await step('settings on Agency: invite, revoke, invite again; seat count updates', p, async () => {
   await p.goto('/app/settings');
-  await p.waitText('1 seat left', '#team');
+  await p.waitText('9 seats left', '#team');
   await p.type('#i-email', MATE); await p.click('#i-go');
   await p.waitText('Pending invites', '#team');
   await p.click('[data-revoke-inv]');
@@ -512,7 +529,7 @@ await step('data export downloads JSON with the account in it', p, async () => {
 });
 
 await step('delete an app (typed confirmation) and see it gone from the dashboard', p, async () => {
-  // add a throwaway second app (Maker allows 3), leave it unverified, then delete it from its page
+  // add a throwaway second app (the admin step set the limit to 5), leave it unverified, then delete it from its page
   await p.goto('/app/');
   await p.click('#add'); await p.type('#a-repo', 'acme/blog'); await p.click('#a-go');
   await p.waitText('Add the file on GitHub', 'dialog');
@@ -539,7 +556,7 @@ await step('expired session (401) clears the session and returns to login with n
   assert(!(await p.eval('localStorage.pl_session')), 'session cleared');
   assert((await p.path()).includes('next=%2Fapp%2Fapp%3Fid%3D'), 'next kept');
   await p.eval(`localStorage.pl_session = ${JSON.stringify(good)}`);
-}, { allow: ['HTTP 401: GET http://localhost:8001/me'] });
+}, { allow: [`HTTP 401: GET ${API}/me`] });
 
 await step('sign out (#signout) revokes the session server-side', p, async () => {
   await p.goto('/app/');

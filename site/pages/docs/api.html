@@ -350,7 +350,7 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
 <p>Plan, limits, usage, webhook, members and pending invites. What you get depends on your role: the webhook, its secret and invites only for owners and admins; a client gets only the name, plan, their own membership and <code>permissions</code>.</p>
 <div class="code"><div class="code-bar"><span class="name">Request</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s https://api.patchlabs.dev/workspaces/$WORKSPACE_ID -H "Authorization: Bearer $PL_SESSION"</code></pre></div>
 <div class="code"><div class="code-bar"><span class="name">Response · 200 OK</span></div><pre><code>{"id": "…", "name": "Acme", "plan": "agency", "role": "owner", "created_at": "…",
- "limits": {"apps": 3, "runs_per_month": 30, "seats": 2, "schedules": ["off", "weekly", "monthly"]},
+ "limits": {"apps": 25, "runs_per_month": 200, "seats": 10, "schedules": ["off", "weekly", "monthly"]},
  "usage": {"apps": 2, "runs_this_month": 5, "members": 2},
  "webhook_url": "https://hooks.slack.com/services/…", "webhook_format": "auto", "webhook_kind": "slack",
  "permissions": ["decide", "manage", "owner", "run", "view", "view_team"],

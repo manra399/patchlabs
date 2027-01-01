@@ -10,8 +10,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'http://localhost:9137', API = 'http://localhost:8001', STUB = 'http://localhost:9298';
-const OUTBOX = '/Users/manraj/PycharmProjects/patchlabs/.shots/e2e-outbox/outbox.jsonl';
+const SITE = 'http://localhost:9138', API = `http://localhost:${process.env.API_PORT || 8012}`, STUB = 'http://localhost:9299';
+const OUTBOX = join(ROOT, '.shots/e2e-outbox-roles/outbox.jsonl');
 const SHOTS = join(ROOT, '.shots/app');
 const W = { Authorization: 'Bearer e2e-worker-token' }, A = { Authorization: 'Bearer e2e-admin-token' };
 const OWNER = 'owner@example.test', MATE = 'teammate@example.test';
@@ -100,11 +100,18 @@ class Page {
   }
   text(sel = 'body') { return this.eval(`(document.querySelector(${JSON.stringify(sel)})||{}).innerText || ''`); }
   path() { return this.eval('location.pathname + location.search'); }
+  // fonts loaded, two frames painted and every finite animation over (600 ms at most, for pages that never stop moving)
+  settle() {
+    return this.eval(`Promise.race([new Promise(r => setTimeout(r, 600)), (async () => {
+      await document.fonts.ready; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => 0)));
+    })()]).then(() => true)`);
+  }
   async shot(name, { light390 = true, dark = true } = {}) {
     if (!SHOT_ONLY) return;
     const variants = [[1440, false, '1440'], ...(light390 ? [[390, false, '390']] : []), ...(dark ? [[1440, true, 'dark']] : [])];
     for (const [w, d, tag] of variants) {
-      await this.size(w, d); await this.eval('window.scrollTo(0, 0)'); await sleep(600);
+      await this.size(w, d); await this.eval('window.scrollTo(0, 0)'); await this.settle();
       const s = await this.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
       writeFileSync(join(SHOTS, `${name}-${tag}.png`), Buffer.from(s.data, 'base64'));
       const sw = await this.eval('document.documentElement.scrollWidth');
@@ -124,7 +131,7 @@ const outbox = () => existsSync(OUTBOX) ? readFileSync(OUTBOX, 'utf8').split('\n
 async function linkFor(to, since) {
   for (let i = 0; i < 40; i++) {
     const m = outbox().slice(since).filter(x => x.to === to && /\/app\/login\?/.test(x.text)).pop();
-    if (m) return m.text.match(/http:\/\/localhost:9137\/app\/login\?\S+/)[0];
+    if (m) return m.text.match(/http:\/\/localhost:9138\/app\/login\?\S+/)[0];
     await sleep(150);
   }
   throw new Error('no sign-in email for ' + to);

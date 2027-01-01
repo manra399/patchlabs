@@ -266,7 +266,7 @@
           '<p class="muted">We rebuild the database from its migrations in our lab, try each exploit as an anonymous visitor, a signed-in stranger and the owner, read the code and its history, then write a fix and prove it. It usually takes 5 to 15 minutes, and we’ll email you when the report is ready.</p>' +
           '<div class="modal-foot" style="padding-left:0;padding-right:0">' + (r && r.check_id ? '<a class="btn secondary" href="/check?id=' + esc(r.check_id) + '">Watch the check</a>' : '') + '<a class="btn primary" href="/app/app?id=' + esc(a.id) + '">Open the app</a></div>';
       };
-      var schedOpts = ['monthly', 'weekly', 'off'].map(function (s) {
+      var schedOpts = ['weekly', 'monthly', 'off'].map(function (s) {
         var ok = l.schedules.indexOf(s) >= 0;
         return '<option value="' + s + '"' + (ok ? '' : ' disabled') + '>' + esc(PL.SCHEDULES[s]) + (ok ? '' : ' (upgrade to use)') + '</option>';
       }).join('');

@@ -61,8 +61,8 @@ curl -s -X POST https://api.patchlabs.dev/apps/$APP_ID/verify -H "Authorization:
 <div class="table-wrap"><table class="table compact">
   <thead><tr><th scope="col">Schedule</th><th scope="col">What happens</th><th scope="col">Plans</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>monthly</code></th><td>A check every 30 days. The default.</td><td>All plans</td></tr>
-    <tr><th scope="row"><code>weekly</code></th><td>A check every 7 days</td><td>All plans</td></tr>
+    <tr><th scope="row"><code>monthly</code></th><td>A check every 30 days. The default if an API call names no schedule.</td><td>All plans</td></tr>
+    <tr><th scope="row"><code>weekly</code></th><td>A check every 7 days. Already selected when you add an app on the site.</td><td>All plans</td></tr>
     <tr><th scope="row"><code>off</code></th><td>No scheduled checks; run them yourself</td><td>All plans</td></tr>
   </tbody>
 </table></div>
