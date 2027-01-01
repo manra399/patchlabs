@@ -5,14 +5,21 @@
   <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://patchlabs.dev/changelog.xml"/>
   <id>https://patchlabs.dev/changelog</id>
-  <updated>2027-01-01T12:00:00Z</updated>
+  <updated>2027-01-01T18:00:00Z</updated>
   <author><name>Manraj Singh Dhillon</name><email>manraj@patchlabs.dev</email></author>
+  <entry>
+    <title>Prove a repo once</title>
+    <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#jan-01-proof"/>
+    <id>https://patchlabs.dev/changelog#jan-01-proof</id>
+    <updated>2027-01-01T18:00:00Z</updated>
+    <summary>Adding a repo to a workspace no longer asks for a second code when the file from your own free check is still in the repo.</summary>
+  </entry>
   <entry>
     <title>From one report to a weekly check</title>
     <link rel="alternate" type="text/html" href="https://patchlabs.dev/changelog#jan-01-keep"/>
     <id>https://patchlabs.dev/changelog#jan-01-keep</id>
     <updated>2027-01-01T12:00:00Z</updated>
-    <summary>A finished report now asks whether the app is yours and takes you to weekly re-checks, free for up to 5 apps, with your repo filled in.</summary>
+    <summary>A finished report now asks whether the app is yours, then opens it, or a form to turn on weekly re-checks if you left them off. Free for up to 5 apps.</summary>
   </entry>
   <entry>
     <title>Is there a Supabase RLS tester? Not any more</title>

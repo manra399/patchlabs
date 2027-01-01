@@ -205,6 +205,9 @@ def notify_app_check(c, cid):
             event(c, cid, "webhook_failed", str(e)[:300])
 
 
+EARLIER_PROOF_DAYS = 90  # how long a verified one-off check can vouch for the same person's app
+
+
 class NewApp(BaseModel):
     repo: str = Field(max_length=200)
     client_label: str | None = Field(default=None, max_length=100)
@@ -249,17 +252,28 @@ def create_app(wid: str, body: NewApp, user=Depends(current_user), c=Depends(db)
                   (aid, w["id"], repo, branch, clean_text(body.client_label) or None, "patchlabs-" + secrets.token_hex(8),
                    schedule, user["id"])).fetchone()
     audit.log(c, w["id"], "app.added", user, target=app_target(a), detail={"repo": repo, "schedule": schedule})
-    return app_view(c, a)
+    codes, detail = earlier_codes(c, user, repo), None
+    try:
+        if codes and repo_has_code(repo, branch, *codes):  # already proven by their one-off check: no second file to commit
+            detail = mark_verified(c, a, user).get("detail")
+            a = c.execute("SELECT * FROM apps WHERE id = %s", (aid,)).fetchone()
+    except HTTPException:
+        pass  # GitHub unreachable: the app is added, and they verify it as usual
+    return {**app_view(c, a), **({"detail": detail} if detail else {})}
 
 
-@router.post("/apps/{aid}/verify")
-def verify_app(aid: str, user=Depends(current_user), c=Depends(db)):
-    a = app_for(c, user, aid, "manage")
-    if a["verified_at"]:
-        return {"verified": True, "check_id": None}
-    if not repo_has_code(a["repo"], a["branch"], a["verify_code"]):
-        raise HTTPException(409, f"We couldn't find {VERIFY_FILE} with your code on the default branch yet. "
-                                 "GitHub can take a minute to update; try again shortly.")
+def earlier_codes(c, user, repo):
+    """Codes of this person's own one-off checks of the repo, verified in the last EARLIER_PROOF_DAYS days. Each was issued for
+    their email address, and they have signed in with it. Checks run from a workspace (trigger set) carry the app's code, not the
+    person's, so they never count. It only counts while the repo's verification file still holds it, so
+    knowing a code (the file is public) proves nothing, and nobody else's check can vouch for them."""
+    return [r["verify_code"] for r in c.execute(
+        "SELECT verify_code FROM checks WHERE trigger IS NULL AND lower(email) = lower(%s) AND lower(repo) = lower(%s) "
+        "AND verified_at > now() - make_interval(days => %s)", (user["email"], repo, EARLIER_PROOF_DAYS)).fetchall()]
+
+
+def mark_verified(c, a, user):
+    """The repo is proven: verify the app for good and queue its first check."""
     a = c.execute(f"UPDATE apps SET verified_at = now(), next_check_at = {NEXT_AT} WHERE id = %s RETURNING *", (a["id"],)).fetchone()
     audit.log(c, a["workspace_id"], "app.verified", user, target=app_target(a))
     repo_key = f"{a['workspace_id']}:{a['repo'].lower()}"
@@ -272,6 +286,17 @@ def verify_app(aid: str, user=Depends(current_user), c=Depends(db)):
                     "detail": "Verified. This month's runs are used up: run the first check next month, or wait for the scheduled one."}
         record(c, "run", w["id"])
     return {"verified": True, "check_id": queue_check(c, a, "verify", user["email"], user)}
+
+
+@router.post("/apps/{aid}/verify")
+def verify_app(aid: str, user=Depends(current_user), c=Depends(db)):
+    a = app_for(c, user, aid, "manage")
+    if a["verified_at"]:
+        return {"verified": True, "check_id": None}
+    if not repo_has_code(a["repo"], a["branch"], a["verify_code"], *earlier_codes(c, user, a["repo"])):
+        raise HTTPException(409, f"We couldn't find {VERIFY_FILE} with your code on the default branch yet. "
+                                 "GitHub can take a minute to update; try again shortly.")
+    return mark_verified(c, a, user)
 
 
 @router.get("/apps/{aid}")

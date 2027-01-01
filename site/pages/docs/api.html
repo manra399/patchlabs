@@ -484,7 +484,7 @@ curl -s -X POST https://api.patchlabs.dev/v1/apps/$APP_ID/checks -H "X-API-Key: 
            "freshness": {"stale": false, "days_since_check": 3, "stale_after_days": 14}}]}</code></pre></div>
 </div></section>
 <section class="ep" aria-labelledby="post-workspaces-wid-apps"><header><h3 id="post-workspaces-wid-apps"><span class="method post">POST</span> <code>/workspaces/{wid}/apps</code></h3><span class="auth">Session · owner/admin</span></header><div class="body">
-<p>Add an app. It starts unverified and returns its verification details.</p>
+<p>Add an app. It starts unverified and returns its verification details, unless the file from your own free check of the repo (same email, verified in the last 90 days) is still there: then <code>verified</code> is true, there is no <code>verify</code>, and the first check is queued.</p>
 <p class="small muted mb-1">Body</p><dl class="fields">
 <dt>repo <i>string</i></dt><dd>Public GitHub repo.</dd>
 <dt>client_label <i>string, optional</i></dt><dd>Up to 100 characters.</dd>

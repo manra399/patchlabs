@@ -312,14 +312,15 @@ def repo_lookup(repo):
     return repo, branch
 
 
-def repo_has_code(repo, branch, code):
+def repo_has_code(repo, branch, *codes):
+    """True when the repo's verification file holds exactly one of these codes."""
     try:
         # The contents API is always fresh; raw.githubusercontent.com serves a branch's old content for minutes.
         # Fall back to raw only when the unauthenticated API limit (60 an hour) is used up.
         r = httpx.get(f"{GITHUB_API}/repos/{repo}/contents/{VERIFY_FILE}", timeout=10, headers={"Accept": "application/vnd.github.raw"})
         if r.status_code in (403, 429):
             r = httpx.get(f"{RAW_GITHUB}/{repo}/{branch or 'HEAD'}/{VERIFY_FILE}", timeout=10, follow_redirects=True)
-        return r.status_code == 200 and r.text.strip() == code  # the whole file is the code: one repo can't vouch for many
+        return r.status_code == 200 and r.text.strip() in codes  # the whole file is the code: one repo can't vouch for many
     except httpx.HTTPError:
         raise HTTPException(503, "We couldn't reach GitHub. Try again in a minute.")
 

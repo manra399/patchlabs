@@ -208,7 +208,7 @@ ep("GET", "/workspaces/{wid}/apps", "Session · any role", "Every app in the wor
            "last_check": {"id": "…", "status": "no_leaks", "finished_at": "…", "tables_leaking": []},
            "open_check_id": null, "suppressed_tables": [],
            "freshness": {"stale": false, "days_since_check": 3, "stale_after_days": 14}}]}""")
-ep("POST", "/workspaces/{wid}/apps", "Session · owner/admin", "Add an app. It starts unverified and returns its verification details.",
+ep("POST", "/workspaces/{wid}/apps", "Session · owner/admin", "Add an app. It starts unverified and returns its verification details, unless the file from your own free check of the repo (same email, verified in the last 90 days) is still there: then <code>verified</code> is true, there is no <code>verify</code>, and the first check is queued.",
    [("repo", "string", "Public GitHub repo."), ("client_label", "string, optional", "Up to 100 characters."),
     ("schedule", "off | weekly | monthly, optional", "Defaults to <code>monthly</code>; must be allowed by the plan.")],
    f"""curl -s -X POST {B}/workspaces/$WORKSPACE_ID/apps {SESSION} {JSONH} \\

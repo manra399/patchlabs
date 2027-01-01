@@ -199,14 +199,15 @@ git push origin HEAD:main   <span class="c"># use your default branch name</span
 
 <h2 id="apps">Verifying a monitored app</h2>
 <p>When you add an app to a workspace, it gets its own code and the same file check. The difference is that an app is verified <strong>for good</strong>: once the file is found, the first check is queued automatically, and every later check (scheduled, run-now or from CI) skips verification.</p>
+<p>Most people never see this step: a free check with “Re-check it every week” ticked adds the app to your workspace when it finishes. If you unticked it, or you add the same repo to another workspace, the file from your free check still counts. As long as it is still in the repo and you sign in with the same email, the app is verified as soon as you add it, for 90 days after the free check was verified.</p>
 <div class="code"><div class="code-bar"><span class="name">Terminal</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s -X POST https://api.patchlabs.dev/apps/$APP_ID/verify \
   -H "Authorization: Bearer $PL_SESSION"
 <span class="c"># {"verified": true, "check_id": "…"}</span></code></pre></div>
 
 <h2 id="after">After verification</h2>
 <ul>
-  <li>You can delete <code>patchlabs-verify.txt</code> once the check has started. Nothing else depends on it.</li>
-  <li>The code proves one thing for one check (or one app). It grants no access to anything and is useless to anyone else.</li>
+  <li>You can delete <code>patchlabs-verify.txt</code> once the check has started. If you plan to add the repo to another workspace, keep it until then so you don’t have to verify twice.</li>
+  <li>The code works for one repo and the person it was issued to. It grants no access to anything and is useless to anyone else.</li>
   <li>Keep your check page’s address. It is how you get back to the report, and it is in the email we sent.</li>
 </ul>
 <div class="callout note"><p><strong>Treat the report link like a private document link.</strong> Check IDs are long random identifiers that can’t be guessed, but anyone you send the link to can open the report. The report never contains your users’ data, because we never connect to your live database.</p></div>

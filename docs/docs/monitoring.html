@@ -170,7 +170,7 @@
 <ol>
   <li><a href="/app/login">Sign in</a> with your email. We send a magic link; there are no passwords. Your first sign-in creates a personal workspace, and any free checks you ran with that email appear in your dashboard.</li>
   <li>Press <strong>Add app</strong> and enter the repo. Optionally add a <a href="/docs/teams#client-labels">client label</a> and choose a schedule.</li>
-  <li>Commit the <a href="/docs/verification#apps">verification file</a> with the app’s code and press verify. The app is verified for good and its first check is queued straight away.</li>
+  <li>Commit the <a href="/docs/verification#apps">verification file</a> with the app’s code and press verify. If the file from your own free check of this repo is still there, you can skip this step. The app is verified for good and its first check is queued straight away.</li>
 </ol>
 <p>The same with the API (get your workspace ID from <code>GET /me</code>):</p>
 <div class="code"><div class="code-bar"><span class="name">Terminal</span><button class="copy" type="button" data-copy>Copy</button></div><pre><code>curl -s -X POST https://api.patchlabs.dev/workspaces/$WORKSPACE_ID/apps \

@@ -262,7 +262,7 @@
       };
       var doneStep = function (a, r) {
         dlg.setTitle('You’re all set');
-        dlg.body.innerHTML = steps(2) + '<div class="callout done"><p><strong>Verified.</strong> The first check of ' + esc(a.repo) + ' is queued.</p></div>' +
+        dlg.body.innerHTML = steps(2) + '<div class="callout done"><p><strong>Verified.</strong> ' + (r && r.earlier ? 'The file from your earlier check is still in the repo, so there’s nothing more to add. ' : '') + (r && r.detail ? esc(r.detail.replace(/^Verified\. /, '')) : 'The first check of ' + esc(a.repo) + ' is queued.') + '</p></div>' +
           '<p class="muted">We rebuild the database from its migrations in our lab, try each exploit as an anonymous visitor, a signed-in stranger and the owner, read the code and its history, then write a fix and prove it. It usually takes 5 to 15 minutes, and we’ll email you when the report is ready.</p>' +
           '<div class="modal-foot" style="padding-left:0;padding-right:0">' + (r && r.check_id ? '<a class="btn secondary" href="/check?id=' + esc(r.check_id) + '">Watch the check</a>' : '') + '<a class="btn primary" href="/app/app?id=' + esc(a.id) + '">Open the app</a></div>';
       };
@@ -289,7 +289,7 @@
           var body = { repo: repo, schedule: $('a-sched').value };
           if ($('a-label').value.trim()) body.client_label = $('a-label').value.trim();
           var a = await PL.call('/workspaces/' + S.ws.id + '/apps', { method: 'POST', body: body });
-          verifyStep(a);
+          if (a.verified) doneStep(a, { check_id: a.open_check_id, detail: a.detail, earlier: true }); else verifyStep(a);
         } catch (x) { restore(); if (!PL.handled(x)) $('a-err').textContent = x.message; }
       });
     }

@@ -142,7 +142,7 @@ head: <meta name="robots" content="noindex"><link rel="stylesheet" href="/assets
   function keepHtml(c) {
     var href = c.app_id ? '/app/app?id=' + encodeURIComponent(c.app_id) : '/app/?add=' + encodeURIComponent(c.repo);
     return '<section class="panel" aria-labelledby="keep-h"><p class="lab">Is this your app?</p><h2 class="h3" id="keep-h">' + (c.status === 'no_leaks' ? 'Keep it that way' : 'Check it again after the fix') + '</h2>' +
-      '<p class="muted">The next migration you merge can open a new leak. We can run this full check every week and email you when something new appears. Free for up to 5 apps, no card.</p>' +
+      '<p class="muted">The next migration you merge can open a new leak. ' + (c.app_id ? 'This app is already in a PatchLabs workspace: open it to see its history, run a check after a change, or set how often we re-check it.' : 'We can run this full check every week and email you when something new appears. Free for up to 5 apps, no card.') + '</p>' +
       '<div class="row"><a class="btn primary" href="' + esc(href) + '">' + (c.app_id ? 'Open this app' : 'Re-check it every week') + '</a><a class="link-arrow" href="/product/watch">How re-checks work</a></div>' +
       '<p class="small muted mt-3 mb-0">' + (c.app_id ? 'Sign in with the email you used for this check. There is no password: we send you a link.' : 'You sign in with an email link, with no password, and prove the repo is yours with one small file.') + '</p></section>';
   }
