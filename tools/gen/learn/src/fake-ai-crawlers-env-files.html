@@ -51,7 +51,7 @@ rm -f /tmp/pl-body
     <tr><th scope="row"><code>404</code> or <code>403</code></th><td>Not served. Good.</td></tr>
     <tr><th scope="row"><code>200 text/html</code> and <code>&lt;!doctype html&gt;</code></th><td>Your host sends the home page for every unknown path, which single-page apps do. Not a leak, but it means a 200 alone tells you nothing.</td></tr>
     <tr><th scope="row"><code>200</code> and lines like <code>OPENAI_API_KEY=…</code></th><td>Your environment file is public. Go to <a href="#if-exposed">if a file came back</a> now.</td></tr>
-    <tr><th scope="row"><code>200</code> and <code>[core]</code> or <code>[remote "origin"]</code></th><td>Your <code>.git</code> folder is public. Anyone can download the full history, including keys you deleted long ago (finding <a href="/findings/pl-011">PL-011</a>).</td></tr>
+    <tr><th scope="row"><code>200</code> and <code>[core]</code> or <code>[remote "origin"]</code></th><td>Your <code>.git</code> folder is public. Anyone can download the full history, including keys you deleted long ago (finding <a href="/findings/pl-011">PL-011</a>). <a href="/learn/exposed-git-folder">Which servers do this by default, and the fix</a>.</td></tr>
     <tr><th scope="row"><code>200</code> and <code>[default]</code> with <code>aws_access_key_id</code></th><td>Cloud credentials are public. Treat the AWS account as compromised.</td></tr>
   </tbody>
 </table></div>

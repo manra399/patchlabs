@@ -195,6 +195,7 @@
 <li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
 <li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
 <li><a href="/learn/mistral-vibe-sandbox-breach">The Mistral Vibe breach and your GitHub logs</a></li>
+<li><a href="/learn/exposed-git-folder">Is your .git folder public?</a></li>
 <li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
 <li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
 </ul>
@@ -226,6 +227,7 @@
       <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#why-rotate">Why deleting the key isn’t enough</a></li><li><a href="#revert-test">A revert is not a rotation: the Together AI case, and what we tested</a></li><li><a href="#find">Step 0: find every key, including deleted ones</a></li><li><a href="#rotate">Step 1: rotate at the provider</a></li><li><a href="#move">Step 2: put the new key where it belongs</a></li><li><a href="#remove">Step 3: remove it from the code and stop it happening again</a></li><li><a href="#history">Step 4 (optional): rewrite history</a></li><li><a href="#checklist">Checklist</a></li><li><a href="#sources">Sources</a></li><li><a href="#faq">Questions people ask</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
       <h2 id="why-rotate">Why deleting the key isn’t enough</h2>
 <p>Git keeps every version of every file. If <code>.env</code> was committed last month and deleted last week, <code>git show &lt;old commit&gt;:.env</code> still prints it, for anyone who can read the repo. For a public repo that means anyone, and automated scanners watch public pushes for key patterns, so assume a pushed key is found quickly. Forks, clones and caches keep the old commits even if you rewrite yours.</p>
+<p>A private repo isn’t a guarantee either: some web servers hand out the <code>.git</code> folder of a live site. <a href="/learn/exposed-git-folder">Check yours with one command</a>.</p>
 <p>So the only thing that makes a leaked key harmless is making it stop working.</p>
 
 <h2 id="revert-test">A revert is not a rotation: the Together AI case, and what we tested</h2>

@@ -1,0 +1,105 @@
+title: Is your .git folder public? One command to check, and the fix
+description: Express 4 hides /.env but serves /.git by default. We tested eight ways to serve a project folder, read a deleted key back in 7 requests, and list the fix for each.
+h1: Is your .git folder public? Check with one command
+navtitle: Is your .git folder public?
+topic: keys
+order: 7
+published: 2027-01-02
+checked: 2027-01-02
+cta: keys
+short: Some servers hide .env and still hand out .git, with every key you ever deleted. One command to check your site, and the fix for Express, Fastify, Hono, Apache and nginx.
+lede: Run <code>curl -s https://yourapp.com/.git/HEAD | head -c 60</code> on your own site. If it prints <code>ref: refs/heads/</code> and a branch name, strangers can download your code and its whole history, including keys you deleted. A page of HTML or a “not found” message means that file isn’t public.
+tldr: A site leaks its history when the web server’s folder is the project folder, because <code>.git</code> sits inside it. || Express 4 is the trap: with default settings it hid <code>/.env</code> and served <code>/.git/config</code>. Express 5 hid both. || In our lab, a key deleted one commit earlier came back in 7 requests, with no folder listing. || Serve only the build folder. Then replace every key that was ever committed. || A talk on 30 December described this as the way into a live site.
+findings: PL-009, PL-011
+---
+<p>This guide is for founders and agencies who run an app on their own server, a VPS or a container.</p>
+
+<h2 id="check">Check your own site</h2>
+[[CODE terminal]]
+curl -s https://yourapp.com/.git/HEAD | head -c 60
+[[/CODE]]
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">What it prints</th><th scope="col">What it means</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>ref: refs/heads/main</code>, or another branch</th><td>Your history is public. Go to <a href="#if-exposed">if it’s public</a>.</td></tr>
+    <tr><th scope="row">40 letters and numbers</th><td>Also public. Some deploy scripts leave the folder in this state.</td></tr>
+    <tr><th scope="row">HTML, such as <code>&lt;!doctype html&gt;</code></th><td>Not this file. Many apps send their home page for any unknown address, so a 200 status alone proves nothing.</td></tr>
+    <tr><th scope="row">“Not found”, “forbidden” or nothing</th><td>This file isn’t served.</td></tr>
+  </tbody>
+</table></div>
+<p>Check every address you run, including staging and the API’s own domain. Only test sites you own.</p>
+
+<h2 id="tested">Which servers hand it out</h2>
+<p>We made a small project with a fake key, pointed each server at the project folder, and asked for <code>/.git/config</code> and <code>/.env</code>. Nothing was configured beyond the folder. All of it ran on our own machine on 2 January 2027.</p>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">Server</th><th scope="col">.git</th><th scope="col">.env</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Express 4.16.4</th><td><strong>Served</strong></td><td>Hidden</td></tr>
+    <tr><th scope="row">Express 5.2.1</th><td>Hidden</td><td>Hidden</td></tr>
+    <tr><th scope="row">Fastify static 9.1.3</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+    <tr><th scope="row">Hono node 1.19.14</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+    <tr><th scope="row">Vite 5.4.8 dev</th><td><strong>Served</strong></td><td>Hidden</td></tr>
+    <tr><th scope="row">Vite 5.4.8 preview</th><td>Hidden</td><td>Hidden</td></tr>
+    <tr><th scope="row">Apache 2.4.66</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+    <tr><th scope="row">Python http.server</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+  </tbody>
+</table></div>
+<p>Express ran with <code>express.static</code>, Fastify with <code>@fastify/static</code> and Hono with <code>serveStatic</code>. Apache had a minimal config of our own. Vite preview serves only the <code>dist</code> folder. Python also listed every file in <code>.git</code>.</p>
+<p>Three notes on versions:</p>
+<ul>
+  <li><strong>Express 4 does this on purpose.</strong> Its documentation says the default hides dotfiles, but not the files inside a folder whose name starts with a dot. <code>.env</code> is a dotfile. <code>config</code>, inside <code>.git</code>, isn’t one. Express 5 changed the default.</li>
+  <li><strong>Vite’s current documentation</strong> has <code>.git</code> on the dev server’s blocked list. Version 5.4.8 didn’t block it. Either way, a dev server shouldn’t be your live site.</li>
+  <li><strong>Fastify’s current documentation</strong> says dotfiles are hidden by default. Version 9.1.3 served them in our test, so set the option yourself.</li>
+</ul>
+<p>We didn’t run nginx, Caddy or any hosting platform. Use the command above to check those.</p>
+
+<h2 id="why">Why a deleted key comes back</h2>
+<p>In our project, the first commit had an <code>.env</code> file and the second removed it. The live folder’s <code>.gitignore</code> was correct. Then we read the history through Express 4, using only web requests. Git keeps each commit as a small file whose name can be worked out from the one before it, so no folder listing was needed. The second request gave us the name of the latest commit, and the seventh gave us the deleted key.</p>
+<p>So a clean repo today doesn’t help if the folder is public. What counts is every key that was ever committed.</p>
+
+<h2 id="fix">The fix</h2>
+<p><strong>Serve the build folder, not the project.</strong> With Express 4 pointed at <code>dist</code>, both files were gone with no other change. This is the line to look for, in code an AI tool may have written for you:</p>
+[[CODE server.js]]
+app.use(express.static('.'));         // the whole project: .git is public on Express 4
+app.use(express.static(__dirname));   // the same problem when server.js is in the project root
+
+app.use(express.static('dist'));      // only the built site
+[[/CODE]]
+<p>If you can’t move the folder yet, block hidden files as well. We tested the first three. The nginx rule is the standard one, and we haven’t run it.</p>
+[[CODE Express 4]]
+app.use('/.well-known', express.static('.well-known'));  // only if you need it
+app.use(express.static('.', { dotfiles: 'ignore' }));
+[[/CODE]]
+[[CODE Fastify]]
+fastify.register(require('@fastify/static'), { root, dotfiles: 'ignore' })
+[[/CODE]]
+[[CODE Apache (needs mod_alias)]]
+RedirectMatch 404 "/\.(?!well-known/)"
+[[/CODE]]
+[[CODE nginx]]
+location ~ /\.(?!well-known/) {
+    return 404;
+}
+[[/CODE]]
+<p>The exception for <code>.well-known</code> matters: certificate renewal and app links use that folder.</p>
+<p><strong>Using Docker?</strong> <code>COPY . .</code> can copy <code>.git</code> and <code>.env</code> into the image. Put both names in a <code>.dockerignore</code> file next to the Dockerfile, then rebuild.</p>
+
+<h2 id="if-exposed">If it’s public</h2>
+<ol>
+  <li><strong>Stop serving it.</strong> Use the fix above, deploy, and run the check again. It takes minutes, and it closes the door while you do the rest.</li>
+  <li><strong>Replace every key ever committed.</strong> Treat them all as copied. <a href="/learn/rotate-leaked-key-git-history#find">How to find them in your history</a>, and <a href="/learn/rotate-leaked-key-git-history#rotate">where to replace each kind</a>.</li>
+  <li><strong>Open <code>.git/config</code> on the server.</strong> If the address in it contains a token, as in <code>https://token@github.com/…</code>, revoke that token too.</li>
+  <li><strong>Search your access logs</strong> for <code>/.git/</code> with a 200 status. Many requests under <code>/.git/objects/</code> mean someone took the history.</li>
+  <li><strong>Check your database rules.</strong> A reader of your code knows every table name. The <a href="/tools/rls-check">free RLS check</a> lists tables open to strangers, for a public repo with Supabase migrations.</li>
+</ol>
+
+<h2 id="incident">The case that prompted this page</h2>
+<p>On 30 December 2026, at the 40th Chaos Communication Congress, a hacker using the name Martha Root described taking down a site that sold secretly filmed videos. Gizmodo’s report of the talk says the way in was an address ending in <code>/.git/config</code>: the whole repository was public on the live server. According to that report, years of history held live database credentials and the master encryption key, in a backup file inside the repo.</p>
+<p>These are the speaker’s own claims. We found no independent confirmation, and we haven’t watched the talk. The weakness itself is old and common enough that scanners ask for <code>/.git/config</code> by name: <a href="/learn/fake-ai-crawlers-env-files">what they ask for, and how they disguise themselves</a>.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://gizmodo.com/pink-ranger-hacker-strikes-again-seizing-site-that-sold-secretly-filmed-videos-of-women-2000858911">Gizmodo’s report of the talk</a> (30 Dec 2026) and <a href="https://media.ccc.de/v/40c3-4034-ooops-they-did-it-again">the recording</a></li>
+  <li>Express: <a href="https://expressjs.com/en/4x/api/express/">version 4 static file options</a> and <a href="https://expressjs.com/en/guide/migrating-5.html">what changed in version 5</a></li>
+  <li><a href="https://github.com/fastify/fastify-static">@fastify/static options</a>, <a href="https://vite.dev/config/server-options">Vite server options</a>, <a href="https://docs.docker.com/build/concepts/context/">Docker build context and .dockerignore</a></li>
+</ul>

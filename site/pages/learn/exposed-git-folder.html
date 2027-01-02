@@ -1,0 +1,208 @@
+<!--
+title: Is your .git folder public? One command to check, and the fix | PatchLabs
+description: Express 4 hides /.env but serves /.git by default. We tested eight ways to serve a project folder, read a deleted key back in 7 requests, and list the fix for each.
+layout: marketing
+nav: learn
+head: <link rel="stylesheet" href="/assets/pages/E-docs.css"><link rel="stylesheet" href="/assets/pages/G-learn.css"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Is your .git folder public? Check with one command","description":"Express 4 hides /.env but serves /.git by default. We tested eight ways to serve a project folder, read a deleted key back in 7 requests, and list the fix for each.","datePublished":"2027-01-02","dateModified":"2027-01-02","author":{"@type":"Person","name":"Manraj Singh Dhillon","url":"https://patchlabs.dev/about"},"publisher":{"@type":"Organization","name":"PatchLabs","url":"https://patchlabs.dev"},"mainEntityOfPage":"https://patchlabs.dev/learn/exposed-git-folder"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://patchlabs.dev/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://patchlabs.dev/learn"},{"@type":"ListItem","position":3,"name":"Is your .git folder public? Check with one command","item":"https://patchlabs.dev/learn/exposed-git-folder"}]}]}</script>
+-->
+<main id="main">
+  <div class="wrap wide docs learn">
+    <nav class="docs-nav l-nav" aria-label="Guides">
+<details open><summary>All guides</summary>
+<h2>Learn</h2><ul><li><a href="/learn">All guides</a></li><li><a href="/findings">Finding index</a></li></ul>
+<h2>Supabase database</h2><ul>
+<li><a href="/learn/secure-lovable-supabase-app">Secure a Lovable app’s database</a></li>
+<li><a href="/learn/lovable-apps-expose-data-study">The Lovable data study (Nov 2026)</a></li>
+<li><a href="/learn/rls-policies-explained">RLS policies explained</a></li>
+<li><a href="/learn/supabase-security-checklist">Supabase security checklist</a></li>
+<li><a href="/learn/supabase-views-security-invoker">Views and security_invoker</a></li>
+<li><a href="/learn/supabase-storage-policies">Storage bucket policies</a></li>
+<li><a href="/learn/supabase-realtime-security">Realtime security</a></li>
+<li><a href="/learn/is-my-lovable-app-secure">Is my Lovable app secure?</a></li>
+<li><a href="/learn/is-supabase-anon-key-safe">Is the anon key safe?</a></li>
+<li><a href="/learn/lovable-mobile-app-security">Lovable mobile app security</a></li>
+<li><a href="/learn/check-supabase-rls-every-table">RLS on every table</a></li>
+<li><a href="/learn/supabase-security-definer-functions">SECURITY DEFINER functions</a></li>
+<li><a href="/learn/supabase-multi-tenant-rls">Multi-tenant RLS and tenant isolation</a></li>
+<li><a href="/learn/plaintext-passwords-ai-built-login">Plain-text passwords in AI-built logins</a></li>
+<li><a href="/learn/supabase-mcp-patient-data">Supabase MCP and patient data</a></li>
+<li><a href="/learn/users-can-see-each-others-data">Users see each other’s data</a></li>
+<li><a href="/learn/lovable-authentication-errors">Sign-up errors and the safe fix</a></li>
+<li><a href="/learn/lovable-supabase-storage-errors">Storage errors and the quota</a></li>
+<li><a href="/learn/lovable-app-due-diligence">Due diligence on a Lovable app</a></li>
+<li><a href="/learn/lovable-contact-form-rls-error">Form submit RLS error</a></li>
+<li><a href="/learn/lovable-debugging-decay">Debugging decay: find the fix that leaked</a></li>
+<li><a href="/learn/supabase-permission-denied-new-table">“Permission denied” on a new table</a></li>
+<li><a href="/learn/supabase-pgvector-rag-leaks">AI document search (pgvector)</a></li>
+<li><a href="/learn/supabase-sign-up-security">Sign-up security</a></li>
+<li><a href="/learn/supabase-new-row-violates-row-level-security">“New row violates RLS”</a></li>
+<li><a href="/learn/supabase-select-returns-empty-array">Empty array, no error</a></li>
+<li><a href="/learn/supabase-update-delete-not-working">Update or delete does nothing</a></li>
+<li><a href="/learn/supabase-infinite-recursion-policy">“Infinite recursion” in a policy</a></li>
+<li><a href="/learn/supabase-function-search-path-mutable">“Function Search Path Mutable”</a></li>
+<li><a href="/learn/supabase-security-advisor-warnings">Security Advisor warnings explained</a></li>
+<li><a href="/learn/is-using-true-safe-supabase">Is using (true) safe?</a></li>
+<li><a href="/learn/supabase-hide-column-from-users">Hide a column from other users</a></li>
+<li><a href="/learn/supabase-users-make-themselves-admin">Users making themselves admin</a></li>
+<li><a href="/learn/supabase-auth-uid-null-rls-not-working">auth.uid() is null</a></li>
+<li><a href="/learn/supabase-storage-bucket-public-by-mistake">Bucket public by mistake</a></li>
+<li><a href="/learn/supabase-read-only-integration-role">Read-only role for an integration</a></li>
+<li><a href="/learn/supabase-lock-column-rls">Lock one column (price, status)</a></li>
+<li><a href="/learn/supabase-rls-clerk-nextauth-custom-jwt">RLS with Clerk, NextAuth or a custom JWT</a></li>
+</ul>
+<h2>Auth and server code</h2><ul>
+<li><a href="/learn/user-metadata-vs-app-metadata">user_metadata vs app_metadata</a></li>
+<li><a href="/learn/secure-supabase-edge-functions">Secure Edge Functions</a></li>
+<li><a href="/learn/lovable-payments-paid-access">Lovable Payments: paid access</a></li>
+<li><a href="/learn/stripe-webhook-supabase-edge-function">Stripe webhooks in Edge Functions</a></li>
+<li><a href="/learn/ai-chat-output-xss">AI chat replies as HTML</a></li>
+<li><a href="/learn/supabase-getsession-vs-getuser-server">getSession vs getUser on the server</a></li>
+<li><a href="/learn/mcp-server-dns-rebinding">Local MCP servers and DNS rebinding</a></li>
+<li><a href="/learn/mcp-server-security-checklist">MCP server security checklist</a></li>
+</ul>
+<h2>Keys and incidents</h2><ul>
+<li><a href="/learn/rotate-leaked-key-git-history">Rotate a leaked key</a></li>
+<li><a href="/learn/first-hour-after-a-leak">The first hour after a leak</a></li>
+<li><a href="/learn/api-keys-exposed-env-vars-and-github">Keys in env vars and GitHub</a></li>
+<li><a href="/learn/railway-breach-ai-keys">The Railway breach and your AI keys</a></li>
+<li><a href="/learn/supabase-service-role-key">The service_role key</a></li>
+<li><a href="/learn/fake-ai-crawlers-env-files">Fake AI crawlers and your .env</a></li>
+<li><a href="/learn/claude-code-settings-local-json-secrets">Claude Code settings.local.json secrets</a></li>
+<li><a href="/learn/ai-coding-agent-key-egress">An agent that can read a key and reach the internet</a></li>
+<li><a href="/learn/cursor-fireworks-breach-agent-traces-keys">The Cursor breach and keys in agent traces</a></li>
+<li><a href="/learn/mistral-vibe-sandbox-breach">The Mistral Vibe breach and your GitHub logs</a></li>
+<li><a href="/learn/exposed-git-folder" aria-current="page">Is your .git folder public?</a></li>
+<li><a href="/learn/personal-data-headers-ai-prompts">Personal data in headers and AI prompts</a></li>
+<li><a href="/learn/prompt-injection-ai-security-review">Prompt injection in AI security reviews</a></li>
+</ul>
+<h2>Launch and other stacks</h2><ul>
+<li><a href="/learn/vibe-coded-app-security-checklist">Pre-launch checklist</a></li>
+<li><a href="/learn/firebase-security-rules-basics">Firebase rules basics</a></li>
+<li><a href="/learn/security-headers-ai-built-apps">Security headers</a></li>
+<li><a href="/learn/free-security-scan-vibe-coded-app">Free security scans, in order</a></li>
+<li><a href="/learn/npm-dependency-vulnerabilities">Vulnerable npm dependencies</a></li>
+<li><a href="/learn/third-party-script-compromise-optimizely">Hijacked third-party scripts</a></li>
+<li><a href="/learn/chrome-p256-ca-distrust-march-2027">Chrome P-256 CA cut-off</a></li>
+<li><a href="/learn/test-supabase-rls-policies-in-ci">Test RLS policies in CI</a></li>
+<li><a href="/learn/vibe-coding-security-prompts-tested">Security prompts, tested</a></li>
+<li><a href="/learn/vibe-coding-security-risks">Vibe-coding security risks</a></li>
+<li><a href="/learn/bolt-replit-app-security">Secure a Bolt or Replit app</a></li>
+<li><a href="/learn/ai-builder-scan-vs-independent-check">Builder scan vs independent check</a></li>
+<li><a href="/learn/openai-gpt-4o-shutdown-january-2027">OpenAI model shutdowns (GPT-4o, Jan 2027)</a></li>
+<li><a href="/learn/rocket-new-shutdown-move-your-app">Rocket shuts down: move your app</a></li>
+<li><a href="/learn/staff-vibe-coded-apps-client-data">Staff-built apps with client data</a></li>
+</ul>
+</details></nav>
+    <article class="docs-main prose guide">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/learn">Learn</a></li><li aria-current="page">Is your .git folder public?</li></ol></nav>
+      <p class="lab">Keys and incidents</p>
+      <h1>Is your .git folder public? Check with one command</h1>
+      <p class="lede">Run <code>curl -s https://yourapp.com/.git/HEAD | head -c 60</code> on your own site. If it prints <code>ref: refs/heads/</code> and a branch name, strangers can download your code and its whole history, including keys you deleted. A page of HTML or a “not found” message means that file isn’t public.</p>
+      <p class="l-byline"><span>By <a href="/about">Manraj Singh Dhillon</a>, technical founder</span><span>Checked 2 Jan 2027</span><span>4 min read</span></p>
+      <div class="l-tldr"><p class="l-tldr-h">TL;DR</p><ul><li>A site leaks its history when the web server’s folder is the project folder, because <code>.git</code> sits inside it.</li><li>Express 4 is the trap: with default settings it hid <code>/.env</code> and served <code>/.git/config</code>. Express 5 hid both.</li><li>In our lab, a key deleted one commit earlier came back in 7 requests, with no folder listing.</li><li>Serve only the build folder. Then replace every key that was ever committed.</li><li>A talk on 30 December described this as the way into a live site.</li></ul></div>
+      <nav class="l-toc" aria-label="In this guide"><p class="l-toc-h">In this guide</p><ol><li><a href="#check">Check your own site</a></li><li><a href="#tested">Which servers hand it out</a></li><li><a href="#why">Why a deleted key comes back</a></li><li><a href="#fix">The fix</a></li><li><a href="#if-exposed">If it’s public</a></li><li><a href="#incident">The case that prompted this page</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ol></nav>
+      <p>This guide is for founders and agencies who run an app on their own server, a VPS or a container.</p>
+
+<h2 id="check">Check your own site</h2>
+<div class="code"><div class="code-bar"><span class="name">terminal</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>curl -s https://yourapp.com/.git/HEAD | head -c 60</code></pre></div>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">What it prints</th><th scope="col">What it means</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>ref: refs/heads/main</code>, or another branch</th><td>Your history is public. Go to <a href="#if-exposed">if it’s public</a>.</td></tr>
+    <tr><th scope="row">40 letters and numbers</th><td>Also public. Some deploy scripts leave the folder in this state.</td></tr>
+    <tr><th scope="row">HTML, such as <code>&lt;!doctype html&gt;</code></th><td>Not this file. Many apps send their home page for any unknown address, so a 200 status alone proves nothing.</td></tr>
+    <tr><th scope="row">“Not found”, “forbidden” or nothing</th><td>This file isn’t served.</td></tr>
+  </tbody>
+</table></div>
+<p>Check every address you run, including staging and the API’s own domain. Only test sites you own.</p>
+
+<h2 id="tested">Which servers hand it out</h2>
+<p>We made a small project with a fake key, pointed each server at the project folder, and asked for <code>/.git/config</code> and <code>/.env</code>. Nothing was configured beyond the folder. All of it ran on our own machine on 2 January 2027.</p>
+<div class="table-wrap"><table class="table compact">
+  <thead><tr><th scope="col">Server</th><th scope="col">.git</th><th scope="col">.env</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Express 4.16.4</th><td><strong>Served</strong></td><td>Hidden</td></tr>
+    <tr><th scope="row">Express 5.2.1</th><td>Hidden</td><td>Hidden</td></tr>
+    <tr><th scope="row">Fastify static 9.1.3</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+    <tr><th scope="row">Hono node 1.19.14</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+    <tr><th scope="row">Vite 5.4.8 dev</th><td><strong>Served</strong></td><td>Hidden</td></tr>
+    <tr><th scope="row">Vite 5.4.8 preview</th><td>Hidden</td><td>Hidden</td></tr>
+    <tr><th scope="row">Apache 2.4.66</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+    <tr><th scope="row">Python http.server</th><td><strong>Served</strong></td><td><strong>Served</strong></td></tr>
+  </tbody>
+</table></div>
+<p>Express ran with <code>express.static</code>, Fastify with <code>@fastify/static</code> and Hono with <code>serveStatic</code>. Apache had a minimal config of our own. Vite preview serves only the <code>dist</code> folder. Python also listed every file in <code>.git</code>.</p>
+<p>Three notes on versions:</p>
+<ul>
+  <li><strong>Express 4 does this on purpose.</strong> Its documentation says the default hides dotfiles, but not the files inside a folder whose name starts with a dot. <code>.env</code> is a dotfile. <code>config</code>, inside <code>.git</code>, isn’t one. Express 5 changed the default.</li>
+  <li><strong>Vite’s current documentation</strong> has <code>.git</code> on the dev server’s blocked list. Version 5.4.8 didn’t block it. Either way, a dev server shouldn’t be your live site.</li>
+  <li><strong>Fastify’s current documentation</strong> says dotfiles are hidden by default. Version 9.1.3 served them in our test, so set the option yourself.</li>
+</ul>
+<p>We didn’t run nginx, Caddy or any hosting platform. Use the command above to check those.</p>
+
+<h2 id="why">Why a deleted key comes back</h2>
+<p>In our project, the first commit had an <code>.env</code> file and the second removed it. The live folder’s <code>.gitignore</code> was correct. Then we read the history through Express 4, using only web requests. Git keeps each commit as a small file whose name can be worked out from the one before it, so no folder listing was needed. The second request gave us the name of the latest commit, and the seventh gave us the deleted key.</p>
+<p>So a clean repo today doesn’t help if the folder is public. What counts is every key that was ever committed.</p>
+
+<h2 id="fix">The fix</h2>
+<p><strong>Serve the build folder, not the project.</strong> With Express 4 pointed at <code>dist</code>, both files were gone with no other change. This is the line to look for, in code an AI tool may have written for you:</p>
+<div class="code"><div class="code-bar"><span class="name">server.js</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>app.use(express.static('.'));         // the whole project: .git is public on Express 4
+app.use(express.static(__dirname));   // the same problem when server.js is in the project root
+
+app.use(express.static('dist'));      // only the built site</code></pre></div>
+<p>If you can’t move the folder yet, block hidden files as well. We tested the first three. The nginx rule is the standard one, and we haven’t run it.</p>
+<div class="code"><div class="code-bar"><span class="name">Express 4</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>app.use('/.well-known', express.static('.well-known'));  // only if you need it
+app.use(express.static('.', { dotfiles: 'ignore' }));</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">Fastify</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>fastify.register(require('@fastify/static'), { root, dotfiles: 'ignore' })</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">Apache (needs mod_alias)</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>RedirectMatch 404 "/\.(?!well-known/)"</code></pre></div>
+<div class="code"><div class="code-bar"><span class="name">nginx</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre class="wrap-lines"><code>location ~ /\.(?!well-known/) {
+    return 404;
+}</code></pre></div>
+<p>The exception for <code>.well-known</code> matters: certificate renewal and app links use that folder.</p>
+<p><strong>Using Docker?</strong> <code>COPY . .</code> can copy <code>.git</code> and <code>.env</code> into the image. Put both names in a <code>.dockerignore</code> file next to the Dockerfile, then rebuild.</p>
+
+<h2 id="if-exposed">If it’s public</h2>
+<ol>
+  <li><strong>Stop serving it.</strong> Use the fix above, deploy, and run the check again. It takes minutes, and it closes the door while you do the rest.</li>
+  <li><strong>Replace every key ever committed.</strong> Treat them all as copied. <a href="/learn/rotate-leaked-key-git-history#find">How to find them in your history</a>, and <a href="/learn/rotate-leaked-key-git-history#rotate">where to replace each kind</a>.</li>
+  <li><strong>Open <code>.git/config</code> on the server.</strong> If the address in it contains a token, as in <code>https://token@github.com/…</code>, revoke that token too.</li>
+  <li><strong>Search your access logs</strong> for <code>/.git/</code> with a 200 status. Many requests under <code>/.git/objects/</code> mean someone took the history.</li>
+  <li><strong>Check your database rules.</strong> A reader of your code knows every table name. The <a href="/tools/rls-check">free RLS check</a> lists tables open to strangers, for a public repo with Supabase migrations.</li>
+</ol>
+
+<h2 id="incident">The case that prompted this page</h2>
+<p>On 30 December 2026, at the 40th Chaos Communication Congress, a hacker using the name Martha Root described taking down a site that sold secretly filmed videos. Gizmodo’s report of the talk says the way in was an address ending in <code>/.git/config</code>: the whole repository was public on the live server. According to that report, years of history held live database credentials and the master encryption key, in a backup file inside the repo.</p>
+<p>These are the speaker’s own claims. We found no independent confirmation, and we haven’t watched the talk. The weakness itself is old and common enough that scanners ask for <code>/.git/config</code> by name: <a href="/learn/fake-ai-crawlers-env-files">what they ask for, and how they disguise themselves</a>.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://gizmodo.com/pink-ranger-hacker-strikes-again-seizing-site-that-sold-secretly-filmed-videos-of-women-2000858911">Gizmodo’s report of the talk</a> (30 Dec 2026) and <a href="https://media.ccc.de/v/40c3-4034-ooops-they-did-it-again">the recording</a></li>
+  <li>Express: <a href="https://expressjs.com/en/4x/api/express/">version 4 static file options</a> and <a href="https://expressjs.com/en/guide/migrating-5.html">what changed in version 5</a></li>
+  <li><a href="https://github.com/fastify/fastify-static">@fastify/static options</a>, <a href="https://vite.dev/config/server-options">Vite server options</a>, <a href="https://docs.docker.com/build/concepts/context/">Docker build context and .dockerignore</a></li>
+</ul>
+      <h2 id="related-findings" class="l-rel-h">Related findings</h2>
+      <p>The checks behind this guide, each with example code, a self-check and the fix.</p>
+      <div class="grid g3 not-prose l-rel"><a class="card link" href="/findings/pl-009"><span class="n-big">PL-009</span><h3>AI, payment or database key in the code</h3></a><a class="card link" href="/findings/pl-011"><span class="n-big">PL-011</span><h3>Key still in git history</h3></a></div>
+      <div class="f-cta l-cta">
+        <p class="lab">Free check</p>
+        <h2>Are any of these keys also in your code?</h2>
+        <p>Paste code, a <code>.env</code> or your built JavaScript bundle into the free key check. It runs in your browser: no request is sent and nothing is stored. It flags secret keys (AI providers, Stripe, AWS, GitHub, database URLs), tells a Supabase anon key from a service role key, and links to where to rotate each one.</p>
+        <p><a class="btn primary" href="/tools/key-check">Open the free key check</a></p>
+        <div class="form-meta"><span>Free, no sign-up</span><span>Nothing leaves your browser</span><span><a href="/tools/key-check?sample">See a sample result</a></span></div>
+      </div>
+      <p class="small muted mt-4">Written by Manraj Singh Dhillon. Last checked 2 Jan 2027. Code samples are synthetic and run against your own project; nothing here names a real app. Spotted a mistake? <a href="mailto:manraj@patchlabs.dev?subject=Guide%3A%20exposed-git-folder">Tell us</a>.</p>
+      <nav class="docs-pager" aria-label="Previous and next guide"><a href="/learn/mistral-vibe-sandbox-breach" rel="prev"><span>Previous guide</span>The Mistral Vibe breach: what to rotate, and the logs to save before they expire</a><a class="next" href="/learn/personal-data-headers-ai-prompts" rel="next"><span>Next guide</span>Your users’ personal data is probably in your headers and your AI prompts. Here’s where it ends up.</a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul><li><a href="#check">Check your own site</a></li><li><a href="#tested">Which servers hand it out</a></li><li><a href="#why">Why a deleted key comes back</a></li><li><a href="#fix">The fix</a></li><li><a href="#if-exposed">If it’s public</a></li><li><a href="#incident">The case that prompted this page</a></li><li><a href="#sources">Sources</a></li><li><a href="#related-findings">Related findings</a></li></ul>
+    </aside>
+  </div>
+  <script>if (window.matchMedia('(max-width: 820px)').matches) { var dn = document.querySelector('.docs-nav details'); if (dn) dn.open = false; }</script>
+</main>

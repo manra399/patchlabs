@@ -12,6 +12,7 @@ findings: PL-009, PL-010, PL-011
 ---
 <h2 id="why-rotate">Why deleting the key isn’t enough</h2>
 <p>Git keeps every version of every file. If <code>.env</code> was committed last month and deleted last week, <code>git show &lt;old commit&gt;:.env</code> still prints it, for anyone who can read the repo. For a public repo that means anyone, and automated scanners watch public pushes for key patterns, so assume a pushed key is found quickly. Forks, clones and caches keep the old commits even if you rewrite yours.</p>
+<p>A private repo isn’t a guarantee either: some web servers hand out the <code>.git</code> folder of a live site. <a href="/learn/exposed-git-folder">Check yours with one command</a>.</p>
 <p>So the only thing that makes a leaked key harmless is making it stop working.</p>
 
 <h2 id="revert-test">A revert is not a rotation: the Together AI case, and what we tested</h2>
