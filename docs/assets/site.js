@@ -243,6 +243,14 @@
     });
   });
 
+  /* ---- every form: an error goes away when the form is edited (the .err sits inside the form or right beside it) ---- */
+  d.addEventListener('input', function (e) {
+    var f = e.target.closest && e.target.closest('form'); if (!f) return;
+    var errs = $$('.err[role="alert"]', f);
+    if (!errs.length && f.parentNode) errs = Array.prototype.filter.call(f.parentNode.children, function (c) { return c.matches('.err[role="alert"]'); });
+    errs.forEach(function (x) { if (x.textContent) x.textContent = ''; });
+  });
+
   /* ---- hero lab replay: [data-replay] window; lines .ln (data-wait = ms before the line, data-status/-text update the pill) ---- */
   $$('[data-replay]').forEach(function (el) {
     var lines = $$('.ln', el), btn = el.querySelector('[data-replay-toggle]'), pill = el.querySelector('[data-replay-status]');

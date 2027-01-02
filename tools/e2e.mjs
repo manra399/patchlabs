@@ -234,6 +234,8 @@ await step('add app: unknown repo shows the API error', p, async () => {
   await p.click('#add');
   await p.type('#a-repo', 'acme/missing-repo'); await p.click('#a-go');
   await p.waitText('couldn', '#a-err');
+  await p.type('#a-repo', 'acme/missing-rep');
+  assert((await p.text('#a-err')) === '', 'the error goes away when the repo is edited');
 }, { allow: ['HTTP 422'] });
 
 await step('add app → verification panel → "not found yet" error → file added → first check queued', p, async () => {
